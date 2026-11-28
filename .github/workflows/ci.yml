@@ -198,11 +198,16 @@ jobs:
         run: k6 run --summary-export k6-static-panel.json perf/static-load.js
         env:
           BASE_URL: http://127.0.0.1:8081
+      - name: k6 static load test — courier app image (KAN-106)
+        run: k6 run --summary-export k6-static-courier.json perf/static-load.js
+        env:
+          BASE_URL: http://127.0.0.1:8082
       - name: k6 backend scenarios — smoke on the stand-in mock (REST + WebSocket + orders; KAN-74)
         run: |
           node perf/backend/mock-server.mjs > backend-mock.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4020/healthz && break; sleep 0.5; done
           k6 run --summary-export k6-backend-smoke.json -e PROFILE=smoke -e BASE_URL=http://127.0.0.1:4020/v1 perf/backend/restaurant.js
+          k6 run --summary-export k6-backend-courier-smoke.json -e PROFILE=smoke -e BASE_URL=http://127.0.0.1:4020/v1 perf/backend/courier.js
       - name: k6 speed test for every screen
         env:
           BASE_URL: http://127.0.0.1:8080
@@ -279,6 +284,35 @@ jobs:
         with:
           name: lighthouse-panel-reports
           path: perf/results/lighthouse-panel-*
+          retention-days: 30
+
+  # Same budget for the courier app (KAN-106): first visit, login and the signed-in orders tab.
+  lighthouse-courier:
+    name: Lighthouse mobile — courier app (≥ 90)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: quality
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:courier:mock
+      - name: Serve the courier build and audit
+        run: |
+          npm run preview:courier:perf > preview-courier.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:4177/ && break; sleep 1; done
+          npm run lighthouse
+        env:
+          LH_APP: courier
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: lighthouse-courier-reports
+          path: perf/results/lighthouse-courier-*
           retention-days: 30
 
   android:

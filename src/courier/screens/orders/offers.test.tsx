@@ -157,7 +157,7 @@ describe('offers list', () => {
     expect(stream.connected).toBe(0);
     expect(useCourierLive.getState().status).toBe('idle');
     expect(cards()).toHaveLength(0);
-    expect(within(top()).getByText('آفلاین هستید', { selector: 'h4' })).toBeInTheDocument();
+    expect(within(top()).getByText('آفلاین هستید', { selector: 'h2' })).toBeInTheDocument();
   });
 });
 
