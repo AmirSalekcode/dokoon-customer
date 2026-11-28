@@ -54,7 +54,7 @@
   cursor: pointer;
 }
 .danger {
-  color: var(--status-bad);
+  color: var(--status-bad-text);
 }
 .link:focus-visible {
   outline: var(--focus-ring);

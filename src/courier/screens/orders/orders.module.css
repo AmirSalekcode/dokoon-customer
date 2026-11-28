@@ -55,7 +55,7 @@
   box-shadow: none;
 }
 .bad b {
-  color: var(--status-bad);
+  color: var(--status-bad-text);
 }
 .fix {
   flex: none;
