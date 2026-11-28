@@ -80,6 +80,32 @@ for (const vp of [
       await axe(page, 'order pickup');
     });
 
+    test('customer leg, cash handover with a mismatch warning, and the summary', async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('dkc-mock-offer-ms', '0'));
+      await openCourier(page);
+      await goOnlineWithOffers(page);
+      await top(page)
+        .getByRole('button', { name: /کیلومتر/ })
+        .first()
+        .click();
+      await page.getByRole('alertdialog').getByRole('button', { name: 'قبول سفارش' }).click();
+      await top(page).getByRole('button', { name: 'به رستوران رسیدم' }).click();
+      const boxes = top(page).getByRole('checkbox');
+      await expect(boxes.first()).toBeVisible();
+      for (let i = 0; i < (await boxes.count()); i++) await boxes.nth(i).click();
+      await top(page).getByRole('button', { name: 'سفارش را تحویل گرفتم' }).click();
+      await expect(top(page).getByRole('button', { name: 'به مشتری رسیدم' })).toBeVisible();
+      await axe(page, 'order to customer');
+      await top(page).getByRole('button', { name: 'به مشتری رسیدم' }).click();
+      // A different amount shows the red warning (it must stay readable in dark mode too).
+      await top(page).getByRole('textbox').fill('۴۰۰۰۰۰');
+      await expect(top(page)).toContainText('فرق دارد');
+      await axe(page, 'cash handover with a mismatch');
+      await top(page).getByRole('button', { name: 'سفارش تحویل شد' }).click();
+      await expect(top(page).getByRole('heading', { name: /^سفارش تحویل شد،/ })).toBeVisible();
+      await axe(page, 'trip summary');
+    });
+
     test('earnings, history, details and settlements', async ({ page }) => {
       await openCourier(page);
       await tab(page, 'درآمد').click();
