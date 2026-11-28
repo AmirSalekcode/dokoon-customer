@@ -15,6 +15,7 @@ export default tseslint.config(
       'storybook-static',
       'android',
       'android-panel/android',
+      'android-courier/android',
       'prototype',
       'public/mockServiceWorker.js',
       'src/api/schema.d.ts',

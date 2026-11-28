@@ -8,6 +8,7 @@ import { useCourierSession } from '../api/session';
 import { CHeader } from '../components/CHeader';
 import { initOfferAlerts } from '../alert/alerts';
 import { initCourierLive } from '../realtime/live';
+import { initCourierDeepLinks } from '../native/app';
 import { isCourierTab, useCourierNav, type CourierTab } from '../nav/nav';
 import { courierScreenFor, SHELL_SCREENS } from '../screens/registry';
 import { CourierOverlayHost } from './overlays';
@@ -79,11 +80,14 @@ export function CourierShell() {
     // Live offers follow the online switch (KAN-94).
     const stopLive = initCourierLive();
     const stopAlerts = initOfferAlerts();
+    // Android app links (KAN-103); no-op on the web.
+    const stopLinks = initCourierDeepLinks();
     return () => {
       stopBack();
       stopNet();
       stopLive();
       stopAlerts();
+      stopLinks();
     };
   }, []);
 

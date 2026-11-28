@@ -6,6 +6,7 @@ dev-dist
 storybook-static
 android
 android-panel/android
+android-courier/android
 prototype
 prototype-restaurant
 docs

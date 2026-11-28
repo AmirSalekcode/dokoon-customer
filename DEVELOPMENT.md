@@ -17,6 +17,7 @@ React 19 + TypeScript + Vite 8, PWA (vite-plugin-pwa / Workbox) and Capacitor 8 
 | `npm run lighthouse` | Lighthouse mobile on the URL entry points of a running `preview:perf` (budget: Performance & Accessibility ≥ 90); reports in `perf/results/` |
 | `npm run android:debug` | Mock build → `cap sync` → `android/app/build/outputs/apk/debug/app-debug.apk` |
 | `npm run android:panel:debug` | Restaurant app (KAN-71): panel mock build → `android-panel/` `cap sync` → `android-panel/android/app/build/outputs/apk/debug/app-debug.apk` (`ir.dokoonapp.restaurant`, «دکون رستوران») |
+| `npm run android:courier:debug` | Courier app (KAN-103): courier mock build → `android-courier/` `cap sync` → `android-courier/android/app/build/outputs/apk/debug/app-debug.apk` (`ir.dokoonapp.courier`, «دکون پیک») |
 
 Restaurant Android app (`android-panel/`, its own `capacitor.config.ts`, `webDir: ../dist-panel`): phones are
 locked to portrait and tablets rotate (MainActivity); the WebView plays sound without a tap, so the app skips the
@@ -24,7 +25,15 @@ locked to portrait and tablets rotate (MainActivity); the WebView plays sound wi
 `orders|menu|reports|account|notifs|sound|help`). Icons/splash: `node scripts/gen-android-panel-icons.mjs`.
 Never `npm install` inside `android-panel/` — its `package.json` only marks the Capacitor root.
 
-Native code shared by both apps (KAN-72): `native-android/dokoon-plugins` (our own Capacitor plugin
+Courier Android app (`android-courier/`, its own `capacitor.config.ts`, `webDir: ../dist-courier`): phones are
+locked to portrait and tablets rotate (MainActivity); the WebView plays sound without a tap (new-offer alert);
+the session token lives in the Keystore through the shared plugin (`src/courier/api/session.ts`); Android back
+follows the courier nav stack (`initSystemBack`). Deep links `ir.dokoonapp.courier://orders|earn|account` and
+`hist|settle|info|docs|support|cookies` (`src/courier/native/app.ts`; ignored before the tabs, during an open
+offer alert or an active delivery). Icons/splash: `node scripts/gen-android-courier-icons.mjs`. Never
+`npm install` inside `android-courier/`.
+
+Native code shared by the Android apps (KAN-72): `native-android/dokoon-plugins` (our own Capacitor plugin
 `DokoonNative`, JS side `src/lib/native.ts`), included from each app's `settings.gradle` and registered in
 each `MainActivity`. It stores the session encrypted with an Android Keystore key (`src/lib/secureStore.ts`;
 the web keeps localStorage), keeps the screen on during the shift, vibrates, and posts the local «سفارش جدید»
