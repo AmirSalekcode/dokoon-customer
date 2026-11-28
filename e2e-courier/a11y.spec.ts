@@ -191,3 +191,41 @@ test('offline from any screen shows the offline page; online again returns to th
     await expect(top(page)).toHaveAttribute('data-screen', s.screen);
   }
 });
+
+// axe files some colour pairs as «needs review» (layered backgrounds) instead of failures, so red text in
+// dark mode is measured directly: sign-out on the page and the inline error under a form (D-143).
+test.describe('dark mode red text', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('sign-out and an inline error stay ≥ 4.5:1 on their dark surface', async ({ page }) => {
+    await openCourier(page);
+    await tab(page, 'حساب').click();
+    const ratio = (sel: ReturnType<Page['locator']>) =>
+      sel.evaluate((el) => {
+        const rgb = (s: string) => (s.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number);
+        const lum = ([r, g, b]: number[]) => {
+          const f = (v: number) => {
+            const c = v / 255;
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          };
+          return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+        };
+        let bgEl: Element | null = el;
+        let bg = 'rgba(0, 0, 0, 0)';
+        while (bgEl && /rgba\(.*, 0\)$|transparent/.test(bg)) {
+          bg = getComputedStyle(bgEl).backgroundColor;
+          bgEl = bgEl.parentElement;
+        }
+        const [a, b] = [lum(rgb(getComputedStyle(el).color)), lum(rgb(bg))].sort((x, y) => y - x);
+        return (a + 0.05) / (b + 0.05);
+      });
+    expect(await ratio(top(page).getByRole('button', { name: 'خروج از حساب' }))).toBeGreaterThanOrEqual(4.5);
+
+    await accountRow(page, /اطلاعات من/).click();
+    await top(page).getByRole('button', { name: 'درخواست تغییر شبا' }).click();
+    await top(page).getByLabel('شماره‌ی شبای تازه').fill('IR062960000000100324200001');
+    // The login code went to this mobile moments ago: the mock answers 429 with an inline error.
+    await top(page).getByRole('button', { name: 'ارسال کد تأیید' }).click();
+    expect(await ratio(top(page).getByRole('alert'))).toBeGreaterThanOrEqual(4.5);
+  });
+});
