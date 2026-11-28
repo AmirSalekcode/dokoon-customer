@@ -368,3 +368,31 @@ describe('restaurant panel speed and load', () => {
     expect(src).toContain("ws_connected: ['rate>0.99']");
   });
 });
+
+// KAN-106 (D-144): courier speed/load budgets in CI.
+describe('courier app speed and load', () => {
+  const ci = wf('.github/workflows/ci.yml');
+
+  it('audits the courier app with Lighthouse on its own preview', () => {
+    const job = ci.jobs['lighthouse-courier'];
+    expect(job.needs).toBe('quality');
+    expect(runs(job)).toContain('npm run build:courier:mock');
+    expect(runs(job)).toContain('npm run preview:courier:perf');
+    expect(JSON.stringify(job)).toContain('"LH_APP":"courier"');
+  });
+
+  it('load-tests the courier image and smoke-runs the courier backend scenarios on the mock', () => {
+    const job = ci.jobs['docker-perf'];
+    const steps = job.steps.map((x) => JSON.stringify(x)).join(' ');
+    expect(steps).toContain('http://127.0.0.1:8082');
+    expect(runs(job)).toContain('perf/backend/courier.js');
+  });
+
+  it('the courier script carries the D-144 target load and the one-winner rule', () => {
+    const src = read('perf/backend/courier.js');
+    expect(src).toContain('couriers: 500');
+    expect(src).toContain('racers: 20');
+    expect(src).toContain('accept_won: [`count==${RACE_OFFERS}`]');
+    expect(src).toContain("accept_unexpected: ['count==0']");
+  });
+});

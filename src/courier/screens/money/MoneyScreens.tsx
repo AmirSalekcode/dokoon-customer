@@ -48,7 +48,7 @@ export function HistScreen() {
   else if (h.status !== 'ready') body = <LoadingState variant="list" rows={4} />;
   else if (!h.items.length)
     body = (
-      <EmptyState
+      <EmptyState level={2}
         art="dk-fries"
         title="هنوز سفارشی تحویل نداده‌اید"
         text="سفارش‌هایی که تحویل می‌دهید اینجا می‌آیند."
@@ -103,7 +103,7 @@ export function HistDetailScreen({ route }: CourierScreenProps) {
           <p className={s.note}>برای مشکل در همین سفارش با پشتیبانی دکون تماس بگیرید.</p>
         </>
       ) : (
-        <EmptyState art="dk-fries" title="این سفارش پیدا نشد" text="به تاریخچه برگردید و دوباره انتخاب کنید." />
+        <EmptyState level={2} art="dk-fries" title="این سفارش پیدا نشد" text="به تاریخچه برگردید و دوباره انتخاب کنید." />
       )}
     </div>
   );
@@ -128,7 +128,7 @@ export function SettleScreen() {
   else if (!list) body = <LoadingState variant="list" rows={3} />;
   else if (!list.length)
     body = (
-      <EmptyState art="dk-cake" title="هنوز تسویه‌ای نیست" text="بعد از اولین هفته‌ی کار، تسویه اینجا می‌آید." />
+      <EmptyState level={2} art="dk-cake" title="هنوز تسویه‌ای نیست" text="بعد از اولین هفته‌ی کار، تسویه اینجا می‌آید." />
     );
   else
     body = (
@@ -168,7 +168,7 @@ export function SettleDetailScreen({ route }: CourierScreenProps) {
           <p className={s.note}>اعداد نمونه‌اند تا قانون تسویه‌ی نقدی قطعی شود.</p>
         </>
       ) : (
-        <EmptyState art="dk-cake" title="این تسویه پیدا نشد" text="به فهرست تسویه‌ها برگردید و دوباره انتخاب کنید." />
+        <EmptyState level={2} art="dk-cake" title="این تسویه پیدا نشد" text="به فهرست تسویه‌ها برگردید و دوباره انتخاب کنید." />
       )}
     </div>
   );

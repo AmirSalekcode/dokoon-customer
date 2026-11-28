@@ -150,6 +150,7 @@
 ### CP-22 (KAN-106): E2E کامل، Lighthouse، K6، امنیت، چک‌لیست انتشار
 - **توضیح:** E2E همه‌ی مسیرها (ورود، ثبت‌نام، آنلاین، پذیرش، تحویل نقد، انصراف، تمدید مدرک)؛ Lighthouse روی فرانت؛ اسکریپت K6 (پیک‌های هم‌زمان WS + پذیرش هم‌زمان یک سفارش) آماده برای بک‌اند — اجرای واقعی فقط با API واقعی؛ به‌روزرسانی چک‌لیست امنیت؛ `docs/release-checklist-courier.md`.
 - **وابستگی:** همه
+- **وضعیت (2026-11-28):** ساخته شد (D-144). `e2e-courier/journey.spec.ts` (یک شیفت کامل)، `perf/backend/courier.js` + مسیرهای پیک در `mock-server.mjs`، Lighthouse پیک (`LH_APP=courier`، CI `lighthouse-courier`)، k6 روی image پیک، `docs/release-checklist-courier.md`، بخش بار در چک‌لیست امنیت. Epic E8 (KAN-84) با مرج این تسک کامل می‌شود.
 
 ---
 

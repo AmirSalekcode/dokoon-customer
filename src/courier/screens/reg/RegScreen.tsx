@@ -269,7 +269,7 @@ export function RegScreen({ route }: CourierScreenProps) {
         ) : null}
 
         {step === 4 ? (
-          <EmptyState
+          <EmptyState level={2}
             art="dk-fries"
             title="درخواست شما ثبت شد"
             text="مدیر شهر مدارک را بررسی می‌کند و نتیجه را پیامک می‌کند. معمولاً کمتر از یک روز کاری طول می‌کشد."

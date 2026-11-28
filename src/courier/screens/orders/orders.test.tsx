@@ -73,7 +73,7 @@ describe('orders tab', () => {
     render(<CourierApp />);
     expect(screen.getByRole('heading', { name: 'سلام مهدی کریمی عزیز' })).toBeInTheDocument();
     expect(sw()).toHaveAttribute('aria-checked', 'false');
-    expect(within(top()).getByText('آفلاین هستید', { selector: 'h4' })).toBeInTheDocument();
+    expect(within(top()).getByText('آفلاین هستید', { selector: 'h2' })).toBeInTheDocument();
     expect(within(top()).getByTestId('tracking')).toHaveTextContent('ردیابی خاموش');
     expect(fix).toBeNull();
   });
