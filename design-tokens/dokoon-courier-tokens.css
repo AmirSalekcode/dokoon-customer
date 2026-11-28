@@ -24,7 +24,7 @@
   --status-ok:#1F1A17; --status-ok-ink:#FFFFFF;
   --status-wait:#F5B32F; --status-wait-ink:#1F1A17;
   --status-bad:#C8281E; --status-bad-ink:#FFFFFF;
-  /* Red used as text (errors, warnings, sign-out): its own token so dark mode can lighten it to stay readable. */
+  /* Red used as text (errors, warnings, sign-out): its own token so dark mode can lighten it. */
   --status-bad-text:var(--status-bad);
   --status-on:var(--primary); --status-on-ink:#FFFFFF;
   --status-off:var(--ln); --status-off-ink:var(--mu);
