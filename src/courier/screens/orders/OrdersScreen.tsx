@@ -97,7 +97,7 @@ export function OrdersScreen() {
         ) : null}
 
         {free && offersStatus === 'error' && offers.length === 0 ? (
-          <EmptyState
+          <EmptyState level={2}
             art="dk-fries"
             title="پیشنهادها دریافت نشد"
             text="ارتباط با سرور برقرار نشد. پیشنهادهای تازه با اتصال زنده هم می‌رسند."
@@ -110,7 +110,7 @@ export function OrdersScreen() {
         ) : null}
 
         {free && offers.length === 0 && offersStatus === 'ready' ? (
-          <EmptyState
+          <EmptyState level={2}
             art="dk-fries"
             title="منتظر سفارش باشید"
             text="تا سفارشی نزدیک شما ثبت شود، همین‌جا بمانید. با صدا خبر می‌دهیم."
@@ -118,7 +118,7 @@ export function OrdersScreen() {
         ) : null}
 
         {!online && !hasActive ? (
-          <EmptyState
+          <EmptyState level={2}
             art="dk-fries"
             title="آفلاین هستید"
             text="برای دیدن و گرفتن سفارش‌ها، کلید بالا را روشن کنید."

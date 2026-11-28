@@ -1,6 +1,7 @@
 // Tiny stand-in backend for the k6 backend scenarios' CI smoke run (KAN-74, D-104). NOT the real API:
-// it only answers the endpoints perf/backend/restaurant.js uses, with contract-shaped JSON, plus a minimal
-// RFC 6455 WebSocket at /v1/r/stream that pushes `order.created` frames. Real capacity numbers come only
+// it only answers the endpoints perf/backend/restaurant.js and courier.js (KAN-106) use, with contract-shaped
+// JSON, plus a minimal RFC 6455 WebSocket at /v1/r/stream (`order.created` frames) and /v1/c/stream
+// (`offer.created` frames). Real capacity numbers come only
 // from running the same script against the backend's staging (BASE_URL / WS_URL).
 //
 //   node perf/backend/mock-server.mjs            (PORT defaults to 4020)
@@ -25,6 +26,81 @@ const order = (id, status = 'new') => ({
   payment: 'online',
 });
 const answered = new Set();
+const empty = (res, status = 204) => {
+  res.writeHead(status);
+  res.end();
+};
+
+// ---- courier (KAN-106): the endpoints perf/backend/courier.js uses ----
+const offer = (id) => ({
+  id,
+  rest: 'کبابی سنتی زاگرس',
+  fromArea: 'خیابان امام',
+  toArea: 'کوی ولیعصر',
+  km: 2.4,
+  kmToRest: 0.8,
+  minutes: 14,
+  earn: 48000,
+  cash: false,
+  expiresAt: new Date(Date.now() + 30_000).toISOString(),
+});
+/** offerId → `token|idempotency-key` of the courier who won it (first accept wins, atomically). */
+const taken = new Map();
+const tokenOf = (req) => req.headers.authorization?.replace(/^Bearer\s+/i, '') ?? '';
+
+const courierRoutes = [
+  [
+    'POST',
+    /^\/c\/stream\/ticket$/,
+    (req, res) => json(res, 200, { ticket: `ct-${randomUUID()}`, expiresInSec: 30 }),
+  ],
+  ['PUT', /^\/c\/status$/, (req, res) => json(res, 200, { online: true })],
+  ['POST', /^\/c\/location$/, (req, res) => empty(res)],
+  [
+    'GET',
+    /^\/c\/me$/,
+    (req, res) => json(res, 200, { id: 'c1', name: 'پیک نمونه', status: 'approved', docs: [] }),
+  ],
+  ['GET', /^\/c\/offers$/, (req, res) => json(res, 200, [offer(`o-${randomUUID().slice(0, 8)}`)])],
+  ['GET', /^\/c\/orders\/active$/, (req, res) => empty(res)],
+  [
+    'GET',
+    /^\/c\/earnings$/,
+    (req, res) =>
+      json(res, 200, {
+        period: 'today',
+        total: 480000,
+        trips: 9,
+        hours: 5,
+        avg: 53000,
+        balance: 1320000,
+        cashHeld: 598000,
+        chart: [],
+      }),
+  ],
+  [
+    'POST',
+    /^\/c\/offers\/([\w-]+)\/accept$/,
+    (req, res, m) => {
+      // One winner per offer (courier rule 4); the winner's own retry (same key) gets the same answer.
+      const me = `${tokenOf(req)}|${req.headers['idempotency-key'] ?? ''}`;
+      const winner = taken.get(m[1]);
+      if (winner && winner !== me) return json(res, 409, { code: 'OFFER_TAKEN', message: 'x' });
+      taken.set(m[1], me);
+      if (taken.size > 50_000) taken.clear();
+      return json(res, 200, {
+        id: `a-${m[1]}`,
+        no: 4821,
+        stage: 'toRest',
+        rest: 'کبابی سنتی زاگرس',
+        cash: false,
+        earn: 48000,
+        items: [],
+      });
+    },
+  ],
+  ['POST', /^\/c\/orders\/([\w-]+)\/withdraw$/, (req, res) => empty(res)],
+];
 
 const routes = [
   [
@@ -81,9 +157,13 @@ const server = createServer((req, res) => {
   if (url.pathname === '/healthz') return json(res, 200, { ok: true });
   if (!url.pathname.startsWith(PREFIX)) return json(res, 404, { code: 'NOT_FOUND' });
   const path = url.pathname.slice(PREFIX.length);
-  if (path !== '/orders' && path.startsWith('/r/') && !req.headers.authorization?.startsWith('Bearer '))
+  if (
+    path !== '/orders' &&
+    (path.startsWith('/r/') || path.startsWith('/c/')) &&
+    !req.headers.authorization?.startsWith('Bearer ')
+  )
     return json(res, 401, { code: 'UNAUTHORIZED' });
-  for (const [method, re, fn] of routes) {
+  for (const [method, re, fn] of [...routes, ...courierRoutes]) {
     const m = path.match(re);
     if (m && req.method === method) {
       req.resume();
@@ -104,7 +184,10 @@ function frame(text) {
 server.on('upgrade', (req, socket) => {
   const url = new URL(req.url ?? '/', 'http://x');
   const key = req.headers['sec-websocket-key'];
-  if (url.pathname !== `${PREFIX}/r/stream` || !key || !url.searchParams.get('ticket')?.startsWith('t-')) {
+  const ticket = url.searchParams.get('ticket') ?? '';
+  const courier = url.pathname === `${PREFIX}/c/stream` && ticket.startsWith('ct-');
+  const restaurant = url.pathname === `${PREFIX}/r/stream` && ticket.startsWith('t-');
+  if (!key || !(courier || restaurant)) {
     socket.end('HTTP/1.1 401 Unauthorized\r\n\r\n');
     return;
   }
@@ -117,7 +200,13 @@ server.on('upgrade', (req, socket) => {
   );
   const timer = setInterval(() => {
     socket.write(
-      frame(JSON.stringify({ event: 'order.created', data: order(`o-${randomUUID().slice(0, 4)}`) })),
+      frame(
+        JSON.stringify(
+          courier
+            ? { event: 'offer.created', data: offer(`o-${randomUUID().slice(0, 8)}`) }
+            : { event: 'order.created', data: order(`o-${randomUUID().slice(0, 4)}`) },
+        ),
+      ),
     );
   }, 1000);
   socket.on('data', (buf) => {

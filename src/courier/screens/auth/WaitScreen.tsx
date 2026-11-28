@@ -69,7 +69,7 @@ export function WaitScreen({ route }: CourierScreenProps) {
 
   return (
     <div className={s.center}>
-      <EmptyState art="dk-fries" title={t.title} text={t.text} />
+      <EmptyState level={2} art="dk-fries" title={t.title} text={t.text} />
       <Button size="lg" block loading={busy} onClick={() => void onCheck()}>
         بررسی دوباره
       </Button>

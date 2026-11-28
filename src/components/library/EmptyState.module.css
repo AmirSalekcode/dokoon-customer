@@ -13,7 +13,7 @@
   filter: drop-shadow(0 8px 8px var(--art-shadow));
   animation: bob 3.4s ease-in-out infinite;
 }
-.es h4 {
+.title {
   margin: var(--sp-2) 0 0;
   font-size: var(--fs-16);
   font-weight: var(--fw-bold);

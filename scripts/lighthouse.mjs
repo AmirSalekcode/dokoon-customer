@@ -52,11 +52,49 @@ export const PANEL_PAGES = [
   },
 ];
 
-/** Pages and default URL for `LH_APP` (customer | panel). */
+/**
+ * Courier app (KAN-106), same budget: `LH_APP=courier` against `npm run preview:courier:perf` (port 4177).
+ * URL entry points: first visit (cookie card on the login page), the login page of a returning courier, and
+ * the orders tab of a signed-in, online-ready courier. The web session is an HttpOnly cookie (never in
+ * localStorage), so `signIn` pages sign in through the real login form first (mock OTP 1234); the mock
+ * keeps that cookie for the audit. New demo offers are switched off so no alert covers the page.
+ */
+const COURIER_CONSENT = {
+  version: 1,
+  performance: false,
+  analytics: false,
+  decidedAt: '2026-11-28',
+  synced: true,
+};
+export const COURIER_PAGES = [
+  { id: 'courier-first-visit', path: '/', seed: {} },
+  { id: 'courier-login', path: '/', seed: { 'dkc-consent': COURIER_CONSENT } },
+  {
+    id: 'courier-orders',
+    path: '/',
+    seed: { 'dkc-consent': COURIER_CONSENT, 'dkc-mock-offer-ms': 0 },
+    signIn: { phone: '09131234567', code: '1234' },
+  },
+];
+
+/** Pages and default URL for `LH_APP` (customer | panel | courier). */
 export function target(app = 'customer') {
-  return app === 'panel'
-    ? { pages: PANEL_PAGES, base: 'http://127.0.0.1:4175' }
-    : { pages: PAGES, base: 'http://127.0.0.1:4173' };
+  if (app === 'panel') return { pages: PANEL_PAGES, base: 'http://127.0.0.1:4175' };
+  if (app === 'courier') return { pages: COURIER_PAGES, base: 'http://127.0.0.1:4177' };
+  return { pages: PAGES, base: 'http://127.0.0.1:4173' };
+}
+
+/** Sign in through the courier login form (phone → code) and wait for the orders tab. */
+async function courierSignIn(ctx, base, { phone, code }) {
+  await ctx.grantPermissions(['geolocation', 'notifications'], { origin: base });
+  await ctx.setGeolocation({ latitude: 32.0105, longitude: 51.8664 });
+  const page = await ctx.newPage();
+  await page.goto(`${base}/`);
+  await page.getByLabel('شماره‌ی موبایل').fill(phone);
+  await page.getByRole('button', { name: 'دریافت کد تأیید' }).click();
+  await page.getByLabel('کد ۴ رقمی').fill(code);
+  await page.locator('main[data-screen="orders"]:not([hidden])').waitFor({ timeout: 15_000 });
+  await page.close();
 }
 
 /** Category scores (0–100) that are under budget. */
@@ -96,6 +134,7 @@ async function main() {
         for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, JSON.stringify(v));
       }, p.seed);
       await seedPage.close();
+      if (p.signIn) await courierSignIn(ctx, base, p.signIn);
 
       const res = await lighthouse(`${base}${p.path}`, {
         port,
@@ -154,8 +193,9 @@ async function main() {
     await ctx.close();
     rmSync(profile, { recursive: true, force: true });
   }
-  const summaryFile =
-    process.env.LH_APP === 'panel' ? 'lighthouse-panel-summary.json' : 'lighthouse-summary.json';
+  const summaryFile = ['panel', 'courier'].includes(process.env.LH_APP)
+    ? `lighthouse-${process.env.LH_APP}-summary.json`
+    : 'lighthouse-summary.json';
   writeFileSync(path.join(outDir, summaryFile), JSON.stringify(summary, null, 2));
   if (failed) process.exitCode = 1;
 }

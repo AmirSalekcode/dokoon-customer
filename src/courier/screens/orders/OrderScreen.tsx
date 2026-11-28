@@ -295,7 +295,7 @@ export function OrderScreen() {
       <div className={s.wrap}>
         <TopBar title="سفارش" onBack={back} level={1} />
         <div className={s.body}>
-          <EmptyState art="dk-fries" title="سفارش فعالی ندارید" text="سفارش تحویل شده یا لغو شده است." />
+          <EmptyState level={2} art="dk-fries" title="سفارش فعالی ندارید" text="سفارش تحویل شده یا لغو شده است." />
         </div>
       </div>
     );
