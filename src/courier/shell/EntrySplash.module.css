@@ -1,5 +1,8 @@
-/* Courier entry animation (EntrySplash.tsx). Timeline over --splash-dur (1.3 s):
-   0–38 % ride in from the right · 38–55 % pause in the middle · 55–88 % ride out to the left · 80–100 % fade. */
+/* Courier entry animation (EntrySplash.tsx), over --splash-dur (2.2 s):
+   0–24 %  the scooter rides in from the right, leans back as it brakes; the halo pops in behind it
+   24–72 % it idles on the spot (gentle bob); the name and the line rise in
+   72–92 % it rides out to the left; the text fades
+   88–100 % the white screen fades into the app */
 .splash {
   position: fixed;
   inset: 0;
@@ -8,66 +11,127 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-4);
+  gap: var(--sp-2);
   background: var(--splash-bg);
-  color: var(--splash-ink);
   pointer-events: none;
   overflow: hidden;
   animation: fade var(--splash-dur) ease-in forwards;
 }
-.road {
+.stage {
+  position: relative;
   inline-size: 100%;
+  block-size: 210px;
   display: flex;
+  align-items: center;
   justify-content: center;
+}
+/* Soft round halo behind the scooter (the reference's pale disc), in light orange. */
+.halo {
+  position: absolute;
+  inline-size: 190px;
+  block-size: 190px;
+  border-radius: var(--r-circle);
+  background: radial-gradient(circle at 40% 35%, var(--sc-halo), var(--sc-halo-lo));
+  transform: scale(0);
+  animation: halo var(--splash-dur) cubic-bezier(0.2, 0.8, 0.2, 1.2) forwards;
+}
+/* Ground shadow follows the scooter. */
+.shadow {
+  position: absolute;
+  inset-block-end: 14px;
+  inline-size: 170px;
+  block-size: 14px;
+  border-radius: var(--r-circle);
+  background: radial-gradient(closest-side, var(--sc-shadow), transparent);
+  animation: ride var(--splash-dur) cubic-bezier(0.25, 0.8, 0.3, 1) forwards;
 }
 .rider {
   position: relative;
-  animation: ride var(--splash-dur) cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+  animation: ride var(--splash-dur) cubic-bezier(0.25, 0.8, 0.3, 1) forwards;
 }
 .bike {
   display: block;
-  inline-size: 154px;
-  block-size: 99px;
-  animation: bump 0.26s ease-in-out infinite alternate;
+  inline-size: 232px;
+  block-size: 174px;
+  transform-origin: 30% 90%;
+  animation:
+    lean var(--splash-dur) ease-out forwards,
+    bob 0.3s ease-in-out infinite alternate;
 }
 .wheel {
   transform-box: fill-box;
   transform-origin: center;
-  animation: spin 0.32s linear infinite;
+  animation: spin 0.28s linear infinite;
 }
-/* Speed lines behind the bike (on its right, since it rides to the left). */
+/* Speed lines behind the scooter (on its right: it rides to the left); only while moving. */
 .lines {
   position: absolute;
-  inset-block-start: 30%;
-  left: 100%;
-  inline-size: 44px;
-  block-size: 22px;
+  inset-block-start: 40%;
+  left: 92%;
+  inline-size: 56px;
+  block-size: 26px;
   background:
-    linear-gradient(currentColor, currentColor) 0 0 / 100% 3px no-repeat,
-    linear-gradient(currentColor, currentColor) 10px 50% / 70% 3px no-repeat,
-    linear-gradient(currentColor, currentColor) 4px 100% / 85% 3px no-repeat;
-  border-radius: var(--r-pill);
-  opacity: 0.45;
+    linear-gradient(var(--sc-body-hi), var(--sc-body-hi)) 0 0 / 100% 4px no-repeat,
+    linear-gradient(var(--sc-body-hi), var(--sc-body-hi)) 14px 50% / 70% 4px no-repeat,
+    linear-gradient(var(--sc-body-hi), var(--sc-body-hi)) 6px 100% / 85% 4px no-repeat;
+  opacity: 0;
+  animation: lines var(--splash-dur) linear forwards;
 }
 .word {
   margin: 0;
-  font-size: var(--fs-20);
-  font-weight: var(--fw-bold);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-xbold);
+  color: var(--splash-text);
   opacity: 0;
-  animation: word var(--splash-dur) ease-out forwards;
+  animation: rise var(--splash-dur) ease-out forwards;
+}
+.accent,
+.dot {
+  color: var(--sc-body);
+}
+.tag {
+  margin: 0;
+  font-size: var(--fs-13);
+  color: var(--splash-mu);
+  opacity: 0;
+  animation: rise-late var(--splash-dur) ease-out forwards;
 }
 
 @keyframes ride {
   0% {
-    transform: translateX(65vw);
+    transform: translateX(70vw);
   }
-  38%,
-  55% {
+  24%,
+  72% {
     transform: translateX(0);
   }
-  88%,
+  92%,
   100% {
-    transform: translateX(-65vw);
+    transform: translateX(-75vw);
+  }
+}
+@keyframes lean {
+  0%,
+  16% {
+    transform: rotate(0);
+  }
+  24% {
+    transform: rotate(3deg);
+  }
+  32%,
+  72% {
+    transform: rotate(0);
+  }
+  78% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes bob {
+  to {
+    translate: 0 -2px;
   }
 }
 @keyframes spin {
@@ -75,28 +139,73 @@
     transform: rotate(-360deg);
   }
 }
-@keyframes bump {
-  to {
-    transform: translateY(-2px);
-  }
-}
-@keyframes word {
+@keyframes halo {
   0%,
-  25% {
-    opacity: 0;
-  }
-  45%,
-  70% {
+  8% {
+    transform: scale(0);
     opacity: 1;
   }
-  85%,
+  26%,
+  74% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes lines {
+  0% {
+    opacity: 0.7;
+  }
+  22%,
+  74% {
+    opacity: 0;
+  }
+  80%,
+  100% {
+    opacity: 0.7;
+  }
+}
+@keyframes rise {
+  0%,
+  26% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  38%,
+  74% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  88%,
   100% {
     opacity: 0;
+    transform: translateY(0);
+  }
+}
+@keyframes rise-late {
+  0%,
+  32% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  44%,
+  74% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
   }
 }
 @keyframes fade {
   0%,
-  80% {
+  88% {
     opacity: 1;
   }
   100% {
