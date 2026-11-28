@@ -33,6 +33,13 @@ describe('panel entry (panel.html)', () => {
     ])
       expect(exists(`public-panel/icons/${f}`), f).toBe(true);
   });
+
+  it('PWA and APK icons are the chef-hat artwork from scripts/restaurant-icon.mjs (D-146)', () => {
+    // The Dokoon mark wearing a chef hat on the dark business tile: the restaurant owner's app.
+    expect(read('public-panel/icons/icon.svg')).toContain('id="chef-hat"');
+    expect(read('scripts/gen-icons.mjs')).toContain("from './restaurant-icon.mjs'");
+    expect(read('scripts/gen-android-panel-icons.mjs')).toContain("from './restaurant-icon.mjs'");
+  });
 });
 
 describe('vite.panel.config.ts', () => {
