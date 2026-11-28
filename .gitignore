@@ -36,3 +36,11 @@ android-panel/android/capacitor-cordova-android-plugins/
 android-panel/android/.idea/
 # Shared native plugin build output (KAN-72)
 native-android/dokoon-plugins/build/
+# Courier Android (KAN-103): same rules as android/
+android-courier/android/app/build/
+android-courier/android/build/
+android-courier/android/.gradle/
+android-courier/android/local.properties
+android-courier/android/app/src/main/assets/public/
+android-courier/android/capacitor-cordova-android-plugins/
+android-courier/android/.idea/

@@ -1,0 +1,10 @@
+{
+  "name": "dokoon-courier-android",
+  "private": true,
+  "description": "Capacitor root for the courier Android app (KAN-103). Packages resolve from ../node_modules; never npm install here.",
+  "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.2"
+  }
+}

@@ -134,6 +134,7 @@
 ### CP-19 (KAN-103): پروژه‌ی اندروید پیک
 - **توضیح:** `android-courier/`، بسته‌ی `ir.dokoonapp.courier` (D-52)، نشست در Keystore، back اندروید.
 - **وابستگی:** CP-06
+- **وضعیت (2026-11-28):** ساخته شد، PR در انتظار مرج. `android-courier/` (`ir.dokoonapp.courier`، «دکون پیک»، آیکون نارنجی)، `npm run android:courier:debug`، deep link در `src/courier/native/app.ts`، تست نگهبان `src/test/android-courier-id.test.ts`. نشست Keystore و back اندروید از قبل در لایه‌ی وب بود (KAN-86، KAN-89).
 
 ### CP-20 (KAN-104): قابلیت‌های بومی
 - **توضیح:** سرویس موقعیت foreground (فقط آنلاین/سفارش فعال)، معافیت باتری، مجوز اعلان، اعلان پیشنهاد جدید، keep-awake، لرزش. Push واقعی منتظر تصمیم باز است.

@@ -38,6 +38,8 @@
     "android:debug": "npm run cap:sync && cd android && gradlew.bat assembleDebug",
     "cap:panel:sync": "npm run build:panel:mock && node scripts/panel-android-web.mjs && cd android-panel && cap sync android",
     "android:panel:debug": "npm run cap:panel:sync && node scripts/gradle.mjs android-panel/android assembleDebug",
+    "cap:courier:sync": "npm run build:courier:mock && node scripts/courier-android-web.mjs && cd android-courier && cap sync android",
+    "android:courier:debug": "npm run cap:courier:sync && node scripts/gradle.mjs android-courier/android assembleDebug",
     "secrets:scan": "node scripts/secret-scan.mjs",
     "secrets:scan:dist": "node scripts/secret-scan.mjs dist",
     "secrets:scan:dist-panel": "node scripts/secret-scan.mjs dist-panel",

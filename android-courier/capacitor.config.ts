@@ -1,0 +1,18 @@
+import type { CapacitorConfig } from '@capacitor/cli';
+
+/**
+ * Courier Android shell (KAN-103, D-125): its own Capacitor project next to the customer and restaurant ones.
+ * appId = reversed domain (courier of dokoonapp.ir → ir.dokoonapp.courier, D-52). It can never change after
+ * the first store upload (guarded by src/test/android-courier-id.test.ts).
+ * Commands run from this folder: `npm run android:courier:debug` at the repo root.
+ */
+const config: CapacitorConfig = {
+  appId: 'ir.dokoonapp.courier',
+  appName: 'دکون پیک',
+  webDir: '../dist-courier',
+  android: {
+    allowMixedContent: false,
+  },
+};
+
+export default config;
