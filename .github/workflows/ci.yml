@@ -347,17 +347,56 @@ jobs:
           path: android-panel/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
 
-  # Phone testing: after every merge to main, the mock-data debug APKs of both apps are published as the
+  # Courier app (KAN-105, D-125): debug APK with demo data from its own Capacitor project.
+  android-courier:
+    name: Android debug APK (courier)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: quality
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: npm ci
+      - run: npm run build:courier:mock
+      - run: node scripts/courier-android-web.mjs
+      - run: npx cap sync android
+        working-directory: android-courier
+      - name: Gradle assembleDebug
+        working-directory: android-courier/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Check package id and name
+        run: |
+          aapt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt"
+          badging="$("$aapt" dump badging android-courier/android/app/build/outputs/apk/debug/app-debug.apk)"
+          echo "$badging" | grep -E "^package|application-label:"
+          echo "$badging" | grep -q "package: name='ir.dokoonapp.courier'" || { echo "::error::wrong package id"; exit 1; }
+          echo "$badging" | grep -q "application-label:'دکون پیک'" || { echo "::error::wrong app name"; exit 1; }
+      - uses: actions/upload-artifact@v5
+        with:
+          name: courier-debug-apk
+          path: android-courier/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
+  # Phone testing: after every merge to main, the mock-data debug APKs of all three apps are published as the
   # «test-build» prerelease, always at the same links (D-72, KAN-73):
   #   https://github.com/<owner>/<repo>/releases/download/test-build/dokoon-test.apk
   #   https://github.com/<owner>/<repo>/releases/download/test-build/dokoon-restaurant-test.apk
-  # Private repo → only collaborators can download it. Not a store build (no real API, debug-signed).
+  #   https://github.com/<owner>/<repo>/releases/download/test-build/dokoon-courier-test.apk (KAN-105)
+  # The repo is public (2026-11-20), so anyone with the link can download them. Not a store build (no real API, debug-signed).
   test-apk-release:
     name: Publish test APK (main only)
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [android, android-panel]
+    needs: [android, android-panel, android-courier]
     permissions:
       contents: write
     steps:
@@ -369,6 +408,10 @@ jobs:
         with:
           name: panel-debug-apk
           path: restaurant
+      - uses: actions/download-artifact@v5
+        with:
+          name: courier-debug-apk
+          path: courier
       - name: Replace the test-build prerelease
         env:
           GH_TOKEN: ${{ github.token }}
@@ -376,5 +419,6 @@ jobs:
         run: |
           mv customer/app-debug.apk dokoon-test.apk
           mv restaurant/app-debug.apk dokoon-restaurant-test.apk
+          mv courier/app-debug.apk dokoon-courier-test.apk
           gh release delete test-build --repo "$REPO" --yes --cleanup-tag || true
-          gh release create test-build dokoon-test.apk dokoon-restaurant-test.apk --repo "$REPO" --prerelease             --target "$GITHUB_SHA"             --title "نسخه‌ی آزمایشی (داده‌ی نمایشی) — ${GITHUB_SHA::7}"             --notes "دو APK آزمایشی با داده‌ی نمایشی (بدون سرور واقعی): dokoon-test.apk اپ مشتری، dokoon-restaurant-test.apk اپ رستوران. برای نصب نسخه‌ی جدید، اگر نصب با خطای امضا متوقف شد، اول نسخه‌ی قبلی را حذف کنید. کد ورود آزمایشی: 1234"
+          gh release create test-build dokoon-test.apk dokoon-restaurant-test.apk dokoon-courier-test.apk --repo "$REPO" --prerelease             --target "$GITHUB_SHA"             --title "نسخه‌ی آزمایشی (داده‌ی نمایشی) — ${GITHUB_SHA::7}"             --notes "سه APK آزمایشی با داده‌ی نمایشی (بدون سرور واقعی): dokoon-test.apk اپ مشتری، dokoon-restaurant-test.apk اپ رستوران، dokoon-courier-test.apk اپ پیک. برای نصب نسخه‌ی جدید، اگر نصب با خطای امضا متوقف شد، اول نسخه‌ی قبلی را حذف کنید. کد ورود آزمایشی: 1234"

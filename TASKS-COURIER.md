@@ -144,6 +144,7 @@
 ### CP-21 (KAN-105): CI/CD اندروید پیک
 - **توضیح:** APK تست روی هر PR مرتبط + build امضاشده با تگ `courier-v*` برای بازار/مایکت.
 - **وابستگی:** CP-19
+- **وضعیت (2026-11-28):** ساخته شد، PR در انتظار مرج. job `android-courier` در CI (APK تست روی هر PR + بررسی شناسه/نام)، `dokoon-courier-test.apk` در `test-build` بعد از هر مرج، job `android-courier-release` در CD با تگ `courier-vX.Y.Z` و راز‌های جدای `COURIER_ANDROID_KEYSTORE_*` (هنوز تعریف نشده‌اند).
 
 ## E8 (KAN-84) — کیفیت نهایی
 ### CP-22 (KAN-106): E2E کامل، Lighthouse، K6، امنیت، چک‌لیست انتشار
