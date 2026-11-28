@@ -21,6 +21,8 @@ interface AxeViolation {
 
 /** WCAG 2.1 A/AA violations on the visible page (hidden lower stack screens are excluded by axe). */
 async function axe(page: Page, where: string) {
+  // Audit the app, not the ~2 s decorative entry animation fading over it (its own spec: splash.spec.ts).
+  await expect(page.getByTestId('entry-splash')).toHaveCount(0, { timeout: 3000 });
   await page.addScriptTag({ path: AXE });
   const violations = await page.evaluate(async () => {
     const r = await (

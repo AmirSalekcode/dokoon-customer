@@ -33,6 +33,16 @@
   /* Owner rule: no colour of the go/ok family in this app. Shared components that read the success
      tokens show "on" in orange instead. */
   --success:var(--primary); --okbg:var(--soft);
+  /* Entry animation (owner, 2026-11-28, reference video): white screen, shaded 3D-style orange courier
+     scooter, ~2.2 s. White in both themes by request, so its text colours are fixed too.
+     --splash-dur must match SPLASH_MS in src/courier/shell/EntrySplash.tsx. */
+  --splash-bg:#FFFFFF; --splash-text:#1F1A17; --splash-mu:#5A4E48; --splash-dur:2.2s;
+  --z-splash:50; /* above every sheet, dialog and the offer alert */
+  /* Scooter illustration (ScooterCourier.tsx): orange body in three tones and warm darks only (courier rule 1). */
+  --sc-body:#E4501E; --sc-body-hi:#FF8A5B; --sc-body-lo:#C2410C; --sc-deep:#8B2313;
+  --sc-tyre:#2A2320; --sc-rim:#E9E4DF; --sc-rim-lo:#9A928B; --sc-seat:#3A2C25; --sc-pants:#3B302A;
+  --sc-skin:#F6CBAA; --sc-skin-lo:#E2A27C; --sc-visor:#1F1A17; --sc-glass:#FFFFFF; --sc-light:#FFE7A8;
+  --sc-halo:#FFF0E6; --sc-halo-lo:#FFDCC8; --sc-shadow:rgba(31,26,23,.18);
 }
 [data-app="courier"][data-theme="dark"]{
   --hd-shadow:0 8px 24px rgba(0,0,0,.45);

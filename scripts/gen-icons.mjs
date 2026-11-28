@@ -10,6 +10,7 @@ import { chromium } from '@playwright/test';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { courierIconSvg } from './courier-icon.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const customerSvg = await readFile(path.join(root, 'assets/logo/Asset_13.svg'), 'utf8');
@@ -41,22 +42,15 @@ const HD_FROM = '#C2410C';
 const HD_TO = '#E4501E';
 const TAG = '#1F1A17';
 
-/** Courier icon: white mark + dark accent on the orange gradient tile. */
-function courierSvg({ mark, rounded }) {
-  const paths = sprite.match(/<symbol id="dk-mark"[^>]*>([\s\S]*?)<\/symbol>/)[1];
-  const tile =
-    '<linearGradient id="gT" x1="0.33" y1="0" x2="0.67" y2="1">' +
-    `<stop offset="0" stop-color="${HD_FROM}"/><stop offset="1" stop-color="${HD_TO}"/></linearGradient>`;
-  const white =
-    '<linearGradient id="gN" x1="126.54" y1="251.16" x2="126.54" y2="0" gradientUnits="userSpaceOnUse">' +
-    '<stop offset=".01" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFF3EA"/></linearGradient>';
-  const accent = `<linearGradient id="gO"><stop offset="0" stop-color="${TAG}"/></linearGradient>`;
-  const size = 128 * mark;
-  const at = (128 - size) / 2;
+/**
+ * Courier icon (owner request 2026-11-28): the Dokoon mark as the delivery box on a white scooter, on the
+ * orange gradient tile — scripts/courier-icon.mjs, shared with the Android launcher icons.
+ */
+function courierSvg({ scale, rounded }) {
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs>${tile}${white}${accent}</defs>` +
-    `<rect width="128" height="128" rx="${rounded ? 28 : 0}" fill="url(#gT)"/>` +
-    `<svg x="${at}" y="${at}" width="${size}" height="${size}" viewBox="0 0 253.08 251.16">${paths}</svg></svg>\n`
+    courierIconSvg(128, 128, scale, rounded ? 'rounded' : 'square')
+      .replace(' width="128" height="128"', '')
+      .replace(' style="display:block"', '') + '\n'
   );
 }
 
@@ -84,12 +78,13 @@ const panel = {
 
 const courier = {
   out: 'public-courier/icons',
-  svg: courierSvg({ mark: 0.6, rounded: true }),
+  svg: courierSvg({ scale: 0.92, rounded: true }),
   targets: [
-    { file: 'icon-192.png', size: 192, svg: courierSvg({ mark: 0.6, rounded: true }) },
-    { file: 'icon-512.png', size: 512, svg: courierSvg({ mark: 0.6, rounded: true }) },
-    { file: 'icon-maskable-512.png', size: 512, svg: courierSvg({ mark: 0.5, rounded: false }) },
-    { file: 'apple-touch-icon.png', size: 180, svg: courierSvg({ mark: 0.6, rounded: false }) },
+    { file: 'icon-192.png', size: 192, svg: courierSvg({ scale: 0.92, rounded: true }) },
+    { file: 'icon-512.png', size: 512, svg: courierSvg({ scale: 0.92, rounded: true }) },
+    // Maskable: keep the artwork inside the 80% safe circle.
+    { file: 'icon-maskable-512.png', size: 512, svg: courierSvg({ scale: 0.72, rounded: false }) },
+    { file: 'apple-touch-icon.png', size: 180, svg: courierSvg({ scale: 0.9, rounded: false }) },
   ],
 };
 

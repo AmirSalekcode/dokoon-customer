@@ -1,57 +1,34 @@
 // Courier Android app launcher icons + splash (KAN-103), rendered with headless Chromium (Playwright).
-// Same look as the courier PWA icon (scripts/gen-icons.mjs, KAN-85): the white Dokoon mark with a dark accent
-// on the orange courier-header gradient (--hd-from → --hd-to). Writes into android-courier/android/app/src/main/res.
+// Same artwork as the courier PWA icon (scripts/courier-icon.mjs, owner request 2026-11-28): the Dokoon mark
+// as the delivery box on a white scooter, on the orange courier-header gradient. Writes into
+// android-courier/android/app/src/main/res.
 // Usage: node scripts/gen-android-courier-icons.mjs
 import { chromium } from '@playwright/test';
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
+import { COLORS, courierIconSvg } from './courier-icon.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const res = path.join(root, 'android-courier/android/app/src/main/res');
-const sprite = await readFile(path.join(root, 'src/assets/art-sprite.svg'), 'utf8');
-// Raster brand assets, not UI: literal colors mirror the tokens (--hd-from, --hd-to, white mark, dark tag).
-const HD_FROM = '#C2410C';
-const HD_TO = '#E4501E';
-const TAG = '#1F1A17';
-const paths = sprite.match(/<symbol id="dk-mark"[^>]*>([\s\S]*?)<\/symbol>/)[1];
-const defs =
-  '<linearGradient id="gT" x1="0.33" y1="0" x2="0.67" y2="1">' +
-  `<stop offset="0" stop-color="${HD_FROM}"/><stop offset="1" stop-color="${HD_TO}"/></linearGradient>` +
-  '<linearGradient id="gN" x1="126.54" y1="251.16" x2="126.54" y2="0" gradientUnits="userSpaceOnUse">' +
-  '<stop offset=".01" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFF3EA"/></linearGradient>' +
-  `<linearGradient id="gO"><stop offset="0" stop-color="${TAG}"/></linearGradient>`;
-
-/** w×h canvas; the mark fills `mark` of the shorter side; `shape`: square | rounded | circle | none (transparent). */
-function svg(w, h, mark, shape) {
-  const m = Math.min(w, h) * mark;
-  const bg =
-    shape === 'none'
-      ? ''
-      : shape === 'circle'
-        ? `<circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(w, h) / 2}" fill="url(#gT)"/>`
-        : `<rect width="${w}" height="${h}" rx="${shape === 'rounded' ? Math.min(w, h) * 0.22 : 0}" fill="url(#gT)"/>`;
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block">` +
-    `<defs>${defs}</defs>${bg}` +
-    `<svg x="${(w - m) / 2}" y="${(h - m) / 2}" width="${m}" height="${m}" viewBox="0 0 253.08 251.16">${paths}</svg></svg>`
-  );
-}
+// Raster brand assets, not UI: the artwork and its literal colors live in scripts/courier-icon.mjs.
+const HD_TO = COLORS.hdTo;
+const svg = courierIconSvg;
 
 const DENSITY = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 const jobs = [];
 for (const [d, k] of Object.entries(DENSITY)) {
   const launcher = Math.round(48 * k);
-  jobs.push([`mipmap-${d}/ic_launcher.png`, launcher, launcher, svg(launcher, launcher, 0.6, 'rounded')]);
+  jobs.push([`mipmap-${d}/ic_launcher.png`, launcher, launcher, svg(launcher, launcher, 0.92, 'rounded')]);
   jobs.push([
     `mipmap-${d}/ic_launcher_round.png`,
     launcher,
     launcher,
-    svg(launcher, launcher, 0.55, 'circle'),
+    svg(launcher, launcher, 0.84, 'circle'),
   ]);
-  // Adaptive foreground: 108dp canvas, keep the mark inside the 66dp safe zone.
+  // Adaptive foreground: 108dp canvas, keep the artwork inside the 66dp safe zone.
   const fg = Math.round(108 * k);
-  jobs.push([`mipmap-${d}/ic_launcher_foreground.png`, fg, fg, svg(fg, fg, 0.42, 'none')]);
+  jobs.push([`mipmap-${d}/ic_launcher_foreground.png`, fg, fg, svg(fg, fg, 0.6, 'none')]);
 }
 const SPLASH = {
   drawable: [480, 320],
@@ -67,7 +44,7 @@ const SPLASH = {
   'drawable-port-xxxhdpi': [1280, 1920],
 };
 for (const [d, [w, h]] of Object.entries(SPLASH))
-  jobs.push([`${d}/splash.png`, w, h, svg(w, h, 0.28, 'square')]);
+  jobs.push([`${d}/splash.png`, w, h, svg(w, h, 0.42, 'square')]);
 
 const browser = await chromium.launch({ args: ['--disable-gpu'] });
 const page = await browser.newPage();
