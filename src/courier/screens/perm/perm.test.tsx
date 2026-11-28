@@ -87,6 +87,18 @@ describe('first visit (after approval)', () => {
     expect(cont()).toBeDisabled();
   });
 
+  it('Android app: a blocked permission card opens the app settings instead of asking again', async () => {
+    const p = fakePermissions({ location: 'denied', notifications: 'granted' });
+    const openSettings = vi.fn(async () => {});
+    setPermissionProvider({ ...p, openSettings });
+    openFirst();
+    const loc = await within(top()).findByRole('region', { name: /موقعیت مکانی/ });
+    expect(within(loc).getByText(/با لمس همین کارت، تنظیمات برنامه باز می‌شود/)).toBeInTheDocument();
+    await userEvent.click(within(loc).getByRole('button', { name: 'اجازه می‌دهم' }));
+    expect(openSettings).toHaveBeenCalledOnce();
+    expect(p.asked).toEqual([]);
+  });
+
   it('returning from the system settings re-reads the states', async () => {
     const p = fakePermissions({ location: 'denied', notifications: 'granted' });
     setPermissionProvider(p);

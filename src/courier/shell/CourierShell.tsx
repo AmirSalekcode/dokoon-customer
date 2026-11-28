@@ -3,12 +3,14 @@ import { ToastHost } from '@/components/base/Toast';
 import { RBottomNav, type RNavItem } from '@/components/library/RBottomNav';
 import { ArtSprite } from '@/components/primitives/ArtSprite';
 import { greeting } from '@/lib/format';
+import { isNative } from '@/lib/platform';
 import { initConnectivity, initSystemBack } from '@/nav/systemBack';
 import { useCourierSession } from '../api/session';
 import { CHeader } from '../components/CHeader';
 import { initOfferAlerts } from '../alert/alerts';
 import { initCourierLive } from '../realtime/live';
 import { initCourierDeepLinks } from '../native/app';
+import { initCourierDevice } from '../native/device';
 import { isCourierTab, useCourierNav, type CourierTab } from '../nav/nav';
 import { courierScreenFor, SHELL_SCREENS } from '../screens/registry';
 import { CourierOverlayHost } from './overlays';
@@ -82,12 +84,15 @@ export function CourierShell() {
     const stopAlerts = initOfferAlerts();
     // Android app links (KAN-103); no-op on the web.
     const stopLinks = initCourierDeepLinks();
+    // Android app: keep-awake while working, background offer notifications (KAN-104).
+    const stopDevice = isNative() ? initCourierDevice() : () => {};
     return () => {
       stopBack();
       stopNet();
       stopLive();
       stopAlerts();
       stopLinks();
+      stopDevice();
     };
   }, []);
 

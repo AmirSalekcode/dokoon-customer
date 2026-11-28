@@ -5,7 +5,9 @@ import { useTheme } from '@/theme/theme';
 import { config } from '@/config/env';
 import { registerPwa } from '@/pwa';
 import { CourierApp } from './CourierApp';
+import { isNative } from '@/lib/platform';
 import { hydrateCourierSession } from './api/session';
+import { installCourierNative } from './native/device';
 import { setCourierSocketFactory } from './realtime/live';
 
 // Apply the theme store (courier.html already set data-theme pre-paint).
@@ -21,6 +23,8 @@ async function start() {
   } else {
     registerPwa();
   }
+  // Android app: native permissions and the foreground location service (KAN-104).
+  if (isNative()) installCourierNative();
   // Android app: the Keystore token must be in memory before routing (courier security checklist).
   await hydrateCourierSession().catch((err: unknown) =>
     console.error('[courier] secure session unavailable', err),

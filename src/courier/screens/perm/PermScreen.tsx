@@ -38,6 +38,8 @@ const INFO: Record<PermKind, { title: string; bgTitle?: string; text: string; d:
   },
 };
 const DENIED_TEXT = 'اجازه بسته شده است. از تنظیمات مرورگر (قفل کنار آدرس) یا تنظیمات گوشی آن را باز کنید.';
+/** Android app (KAN-104): a blocked permission can no longer be asked; the card opens the app settings. */
+const DENIED_TEXT_APP = 'اجازه بسته شده است. با لمس همین کارت، تنظیمات برنامه باز می‌شود.';
 const UNSUPPORTED_LOCATION = 'این مرورگر موقعیت مکانی ندارد؛ با مرورگر دیگری یا اپ اندروید وارد شوید.';
 
 /**
@@ -64,12 +66,19 @@ export function PermScreen({ route }: CourierScreenProps) {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [refresh]);
 
+  const deniedText = provider.openSettings ? DENIED_TEXT_APP : DENIED_TEXT;
+
   const grant = async (kind: PermKind) => {
+    if (states?.[kind] === 'denied' && provider.openSettings) {
+      // Returning from the settings re-reads every state (visibilitychange above).
+      await provider.openSettings().catch(() => {});
+      return;
+    }
     setAsking(kind);
     try {
       const st = await provider.request(kind).catch(() => 'denied' as const);
       setStates((prev) => (prev ? { ...prev, [kind]: st } : prev));
-      if (st === 'denied') toast(DENIED_TEXT, 'warn', 4000);
+      if (st === 'denied') toast(deniedText, 'warn', 4000);
     } finally {
       setAsking(null);
     }
@@ -108,7 +117,7 @@ export function PermScreen({ route }: CourierScreenProps) {
               k === 'location' && st === 'unsupported'
                 ? UNSUPPORTED_LOCATION
                 : st === 'denied'
-                  ? `${info.text} ${DENIED_TEXT}`
+                  ? `${info.text} ${deniedText}`
                   : info.text;
             return (
               <PermissionCard
