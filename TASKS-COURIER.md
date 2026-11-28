@@ -28,7 +28,7 @@
 - **توضیح:** `api:gen:courier` از `courier/dokoon-courier-openapi.yaml`؛ client با همان الگوی پنل (نگاشت خطا به ErrorPage، ۴۰۱ ← ورود، Idempotency-Key برای اقدام‌ها). نشست: کوکی HttpOnly در وب، Keystore در اندروید، هرگز localStorage. موک MSW برای همه‌ی endpointها + موک WS پیشنهادها. کمبودهای قرارداد به `docs/contract-notes.md` اضافه می‌شود (فهرست زیر).
 - **پذیرش:** تست client (۴۰۱/۴۰۹/۵۰۳/آفلاین)؛ هر endpoint موک تست دارد؛ هیچ endpoint اختراعی نیست.
 - **وابستگی:** CP-01
-- **وضعیت (2026-11-21):** ساخته شد، PR در انتظار مرج. `src/courier/api` + `src/courier/mocks` + `src/courier/realtime/events.ts`؛ کمبودهای قرارداد = یادداشت‌های ۳۰–۳۷؛ تصمیم‌ها D-127.
+- **وضعیت (2026-11-21):** مرج شد. `src/courier/api` + `src/courier/mocks` + `src/courier/realtime/events.ts`؛ کمبودهای قرارداد = یادداشت‌های ۳۰–۳۷؛ تصمیم‌ها D-127.
 
 ### CP-03 (KAN-87): انتقال کامپوننت‌های مشترک به `src/components`
 - **توضیح:** `RBottomNav` (با `rail`) و `ReasonSheet` الان داخل `src/panel` هستند؛ به کتابخانه‌ی مشترک منتقل می‌شوند تا پیک دوباره ننویسد. رفتار پنل عوض نمی‌شود. (نیاز به تأیید معماری — سؤال ۱.)
@@ -134,17 +134,17 @@
 ### CP-19 (KAN-103): پروژه‌ی اندروید پیک
 - **توضیح:** `android-courier/`، بسته‌ی `ir.dokoonapp.courier` (D-52)، نشست در Keystore، back اندروید.
 - **وابستگی:** CP-06
-- **وضعیت (2026-11-28):** ساخته شد، PR در انتظار مرج. `android-courier/` (`ir.dokoonapp.courier`، «دکون پیک»، آیکون نارنجی)، `npm run android:courier:debug`، deep link در `src/courier/native/app.ts`، تست نگهبان `src/test/android-courier-id.test.ts`. نشست Keystore و back اندروید از قبل در لایه‌ی وب بود (KAN-86، KAN-89).
+- **وضعیت (2026-11-28):** مرج شد (PR #85). `android-courier/` (`ir.dokoonapp.courier`، «دکون پیک»، آیکون نارنجی)، `npm run android:courier:debug`، deep link در `src/courier/native/app.ts`، تست نگهبان `src/test/android-courier-id.test.ts`. نشست Keystore و back اندروید از قبل در لایه‌ی وب بود (KAN-86، KAN-89).
 
 ### CP-20 (KAN-104): قابلیت‌های بومی
 - **توضیح:** سرویس موقعیت foreground (فقط آنلاین/سفارش فعال)، معافیت باتری، مجوز اعلان، اعلان پیشنهاد جدید، keep-awake، لرزش. Push واقعی منتظر تصمیم باز است.
 - **وابستگی:** CP-09، CP-11، CP-19
-- **وضعیت (2026-11-28):** ساخته شد، PR در انتظار مرج. سرویس foreground موقعیت (`LocationService`، فقط آنلاین/سفارش فعال، بدون مجوز موقعیت پس‌زمینه)، مجوزهای موقعیت/اعلان/باتری با باز کردن تنظیمات برنامه برای مجوز بسته‌شده، keep-awake، لرزش بومی، اعلان محلی پیشنهاد جدید در پس‌زمینه (`src/courier/native/device.ts`). Push واقعی همچنان تصمیم باز است.
+- **وضعیت (2026-11-28):** مرج شد (PR #86). سرویس foreground موقعیت (`LocationService`، فقط آنلاین/سفارش فعال، بدون مجوز موقعیت پس‌زمینه)، مجوزهای موقعیت/اعلان/باتری با باز کردن تنظیمات برنامه برای مجوز بسته‌شده، keep-awake، لرزش بومی، اعلان محلی پیشنهاد جدید در پس‌زمینه (`src/courier/native/device.ts`). Push واقعی همچنان تصمیم باز است.
 
 ### CP-21 (KAN-105): CI/CD اندروید پیک
 - **توضیح:** APK تست روی هر PR مرتبط + build امضاشده با تگ `courier-v*` برای بازار/مایکت.
 - **وابستگی:** CP-19
-- **وضعیت (2026-11-28):** ساخته شد، PR در انتظار مرج. job `android-courier` در CI (APK تست روی هر PR + بررسی شناسه/نام)، `dokoon-courier-test.apk` در `test-build` بعد از هر مرج، job `android-courier-release` در CD با تگ `courier-vX.Y.Z` و راز‌های جدای `COURIER_ANDROID_KEYSTORE_*` (هنوز تعریف نشده‌اند).
+- **وضعیت (2026-11-28):** مرج شد (PR #87)؛ Epic E7 (KAN-83) کامل شد. job `android-courier` در CI (APK تست روی هر PR + بررسی شناسه/نام)، `dokoon-courier-test.apk` در `test-build` بعد از هر مرج، job `android-courier-release` در CD با تگ `courier-vX.Y.Z` و راز‌های جدای `COURIER_ANDROID_KEYSTORE_*` (هنوز تعریف نشده‌اند).
 
 ## E8 (KAN-84) — کیفیت نهایی
 ### CP-22 (KAN-106): E2E کامل، Lighthouse، K6، امنیت، چک‌لیست انتشار
