@@ -33,6 +33,10 @@
   /* Owner rule: no colour of the go/ok family in this app. Shared components that read the success
      tokens show "on" in orange instead. */
   --success:var(--primary); --okbg:var(--soft);
+  /* Entry animation (owner, 2026-11-28): white screen, orange courier on a motorbike, ~1.3 s.
+     White in both themes by request; must match SPLASH_MS in src/courier/shell/EntrySplash.tsx. */
+  --splash-bg:#FFFFFF; --splash-ink:var(--primary); --splash-dur:1.3s;
+  --z-splash:50; /* above every sheet, dialog and the offer alert */
 }
 [data-app="courier"][data-theme="dark"]{
   --hd-shadow:0 8px 24px rgba(0,0,0,.45);
