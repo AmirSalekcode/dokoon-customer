@@ -53,6 +53,14 @@ same `test-build` prerelease. Store build: push a tag `panel-vX.Y.Z` on main; `c
 `vars.VITE_API_BASE_URL`, refuses without them, versions from the tag, verifies signature + package and attaches
 `dokoon-restaurant-X.Y.Z.apk`. Docker images are not rebuilt for `panel-v*` tags.
 
+Courier app (KAN-105): CI job `android-courier` builds its debug APK (demo data) on every PR and checks the
+package id and name; every merge to main adds `dokoon-courier-test.apk` to the `test-build` prerelease. Store
+build (Bazaar/Myket): push a tag `courier-vX.Y.Z` on main; `cd.yml` job `android-courier-release` needs its
+**own** keystore secrets `COURIER_ANDROID_KEYSTORE_BASE64`, `COURIER_ANDROID_KEYSTORE_PASSWORD`,
+`COURIER_ANDROID_KEY_ALIAS`, `COURIER_ANDROID_KEY_PASSWORD` plus `vars.VITE_API_BASE_URL`, refuses without
+them, versions from the tag, verifies signature + package and attaches `dokoon-courier-X.Y.Z.apk`. Docker
+images are not rebuilt for `courier-v*` tags.
+
 ## Layout
 
 ```

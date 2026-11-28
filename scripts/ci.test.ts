@@ -196,15 +196,18 @@ describe('test APK for phones', () => {
     expect(job).toBeDefined();
     expect(job.if).toContain("github.ref == 'refs/heads/main'");
     expect(job.if).toContain("github.event_name == 'push'");
-    expect(job.needs).toEqual(['android', 'android-panel']);
+    expect(job.needs).toEqual(['android', 'android-panel', 'android-courier']);
     expect(runs(ci.jobs.android)).toContain('npm run build:mock');
     expect(runs(ci.jobs['android-panel'])).toContain('npm run build:panel:mock');
+    expect(runs(ci.jobs['android-courier'])).toContain('npm run build:courier:mock');
   });
 
   it('only this job can write releases; the workflow default stays read-only', () => {
     expect(ci.permissions).toEqual({ contents: 'read' });
     expect(job.permissions).toEqual({ contents: 'write' });
-    expect(runs(job)).toContain('gh release create test-build dokoon-test.apk dokoon-restaurant-test.apk');
+    expect(runs(job)).toContain(
+      'gh release create test-build dokoon-test.apk dokoon-restaurant-test.apk dokoon-courier-test.apk',
+    );
   });
 });
 
@@ -266,6 +269,74 @@ describe('restaurant Android app', () => {
     const text = JSON.stringify(cd.jobs['android-panel-release']);
     expect(text).not.toMatch(/secrets\.ANDROID_/);
     expect(text).toContain('secrets.PANEL_ANDROID_KEYSTORE_PASSWORD');
+  });
+});
+
+// KAN-105 (D-125): courier Android app CI/CD.
+describe('courier Android app', () => {
+  const ci = wf('.github/workflows/ci.yml');
+  const cd = wf('.github/workflows/cd.yml');
+
+  it('CI builds its mock-data debug APK from android-courier and checks id + name', () => {
+    const job = ci.jobs['android-courier'];
+    const r = runs(job);
+    expect(job.needs).toBe('quality');
+    expect(r).toContain('npm run build:courier:mock');
+    expect(r).toContain('node scripts/courier-android-web.mjs');
+    expect(r).toMatch(/assembleDebug/);
+    expect(r).toContain("package: name='ir.dokoonapp.courier'");
+    expect(r).toContain("application-label:'دکون پیک'");
+    expect(
+      job.steps.some(
+        (s) =>
+          s.run === 'npx cap sync android' &&
+          (s as { 'working-directory'?: string })['working-directory'] === 'android-courier',
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(job.steps)).toContain('courier-debug-apk');
+  });
+
+  it('store build runs only on courier-v* tags; images and the other releases skip those tags', () => {
+    expect(JSON.stringify(cd.on)).toContain('courier-v*');
+    const job = cd.jobs['android-courier-release'] as Job & { if?: string };
+    expect(job.if).toBe("startsWith(github.ref, 'refs/tags/courier-v')");
+    expect(String((cd.jobs.image as Job & { if?: string }).if)).toContain(
+      "startsWith(github.ref, 'refs/tags/courier-v')",
+    );
+    expect(String((cd.jobs['android-panel-release'] as Job & { if?: string }).if)).toBe(
+      "startsWith(github.ref, 'refs/tags/panel-v')",
+    );
+    expect(String((cd.jobs['android-release'] as Job & { if?: string }).if)).toBe(
+      "startsWith(github.ref, 'refs/tags/v')",
+    );
+  });
+
+  it('refuses without its own keystore or API URL, versions from the tag, verifies signature and package', () => {
+    const job = cd.jobs['android-courier-release'];
+    const r = runs(job);
+    for (const v of [
+      'COURIER_ANDROID_KEYSTORE_BASE64',
+      'COURIER_ANDROID_KEYSTORE_PASSWORD',
+      'COURIER_ANDROID_KEY_ALIAS',
+      'COURIER_ANDROID_KEY_PASSWORD',
+      'VITE_API_BASE_URL',
+    ])
+      expect(r).toContain(v);
+    expect(r).toContain(String.raw`^courier-v([0-9]+)\.([0-9]+)\.([0-9]+)$`);
+    expect(r).toContain('ANDROID_VERSION_CODE=$(( BASH_REMATCH[1] * 10000');
+    expect(r).toMatch(/apksigner"? verify/);
+    expect(r).toContain("package: name='ir.dokoonapp.courier' versionCode='$ANDROID_VERSION_CODE'");
+    expect(r).not.toMatch(/build:courier:mock|build:mock/);
+    expect(r).toContain('npm run build:courier');
+    expect(r).toContain('npm run secrets:scan:dist-courier');
+    expect(r).toContain('node scripts/courier-android-web.mjs');
+    expect(r).toContain('dokoon-courier-$ANDROID_VERSION_NAME.apk');
+  });
+
+  it('never signs with the customer or restaurant keystore', () => {
+    const text = JSON.stringify(cd.jobs['android-courier-release']);
+    expect(text).not.toMatch(/secrets\.ANDROID_|PANEL_ANDROID/);
+    expect(text).toContain('secrets.COURIER_ANDROID_KEYSTORE_PASSWORD');
   });
 });
 
