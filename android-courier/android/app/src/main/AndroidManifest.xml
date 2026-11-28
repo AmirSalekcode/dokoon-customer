@@ -33,6 +33,12 @@
 
         </activity>
 
+        <!-- Foreground location service (KAN-104): only while online or with an active order. -->
+        <service
+            android:name="ir.dokoonapp.plugins.LocationService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -47,4 +53,12 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Courier native features (KAN-104). No ACCESS_BACKGROUND_LOCATION: the foreground service is started
+         while the app is open, and tracking ends when the courier goes offline (courier rule 3). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 </manifest>

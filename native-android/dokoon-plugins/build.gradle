@@ -1,5 +1,6 @@
-// Dokoon's own Capacitor plugin, shared by both Android apps (KAN-72): customer android/ and restaurant
-// android-panel/android/. No third-party plugin: Keystore session storage, keep-screen-on, vibration and
+// Dokoon's own Capacitor plugin, shared by the Android apps (KAN-72): customer android/, restaurant
+// android-panel/android/ and courier android-courier/android/ (KAN-103). No third-party plugin: Keystore
+// session storage, keep-screen-on, vibration, the courier foreground location service (KAN-104) and
 // the local new-order notification. Included from each app's settings.gradle.
 apply plugin: 'com.android.library'
 

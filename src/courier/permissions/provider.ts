@@ -1,7 +1,7 @@
 /**
  * Device permissions of the courier app (KAN-92, courier screen specs «مجوزهای دستگاه»). Screens talk to a
- * `PermissionProvider`; the web one lives here, the Android (Capacitor) one arrives in KAN-104 and is set
- * with `setPermissionProvider` at start.
+ * `PermissionProvider`; the web one lives here, the Android one is `src/courier/native/device.ts` (KAN-104),
+ * set with `setPermissionProvider` at start.
  */
 export type PermKind = 'location' | 'notifications' | 'battery';
 /** `prompt` = not asked yet; `unsupported` = this device/browser cannot give it at all. */
@@ -15,6 +15,8 @@ export interface PermissionProvider {
   backgroundLocation: boolean;
   check: (kind: PermKind) => Promise<PermState>;
   request: (kind: PermKind) => Promise<PermState>;
+  /** Android app: the app's system settings page, for a permission the courier blocked for good. */
+  openSettings?: () => Promise<void>;
 }
 
 type PermissionName = 'geolocation' | 'notifications';

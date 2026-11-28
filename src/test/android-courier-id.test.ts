@@ -86,3 +86,32 @@ describe('courier Android project wiring', () => {
     expect(pkg.scripts['android:courier:debug']).toContain('android-courier/android assembleDebug');
   });
 });
+
+describe('courier native features (KAN-104)', () => {
+  const manifest = () => read(`${APP}/src/main/AndroidManifest.xml`);
+
+  it('declares the foreground location service and its permissions, never background location', () => {
+    const m = manifest();
+    expect(m).toContain('android:name="ir.dokoonapp.plugins.LocationService"');
+    expect(m).toContain('android:foregroundServiceType="location"');
+    for (const p of [
+      'ACCESS_FINE_LOCATION',
+      'ACCESS_COARSE_LOCATION',
+      'FOREGROUND_SERVICE_LOCATION',
+      'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
+    ])
+      expect(m, p).toContain(`android.permission.${p}"`);
+    expect(m).not.toContain('android:name="android.permission.ACCESS_BACKGROUND_LOCATION"');
+  });
+
+  it('the shared plugin manifest and the other apps stay free of location and battery permissions', () => {
+    for (const f of [
+      'native-android/dokoon-plugins/src/main/AndroidManifest.xml',
+      'android-panel/android/app/src/main/AndroidManifest.xml',
+      'android/app/src/main/AndroidManifest.xml',
+    ]) {
+      const m = read(f);
+      expect(m, f).not.toMatch(/LOCATION|IGNORE_BATTERY|LocationService/);
+    }
+  });
+});

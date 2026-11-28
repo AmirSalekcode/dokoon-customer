@@ -33,6 +33,14 @@ follows the courier nav stack (`initSystemBack`). Deep links `ir.dokoonapp.couri
 offer alert or an active delivery). Icons/splash: `node scripts/gen-android-courier-icons.mjs`. Never
 `npm install` inside `android-courier/`.
 
+Courier native features (KAN-104, `src/courier/native/device.ts` + `DokoonNativePlugin`/`LocationService`):
+location, notification and battery-exemption permissions (a blocked one opens the app settings); a foreground
+location service with an ongoing notification that runs exactly while `online || hasActive` and stops when the
+app is swiped away (no `ACCESS_BACKGROUND_LOCATION`); keep-awake on the same condition; native vibration for the
+offer alert; a local «پیشنهاد سفارش جدید» notification while the app is in the background, removed when the
+offer is gone or the app returns. The service and these permissions are declared only in the courier manifest.
+Real push is still an open decision.
+
 Native code shared by the Android apps (KAN-72): `native-android/dokoon-plugins` (our own Capacitor plugin
 `DokoonNative`, JS side `src/lib/native.ts`), included from each app's `settings.gradle` and registered in
 each `MainActivity`. It stores the session encrypted with an Android Keystore key (`src/lib/secureStore.ts`;

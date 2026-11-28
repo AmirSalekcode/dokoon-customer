@@ -1,3 +1,4 @@
+import { DokoonNative } from '@/lib/native';
 import { isNative } from '@/lib/platform';
 
 /**
@@ -39,9 +40,9 @@ function browserDeps(): OfferSoundDeps {
       return C ? new C() : null;
     },
     vibrate: (p) => {
-      // The Android vibrator plugin arrives with KAN-104; the WebView's navigator.vibrate is unreliable there.
-      if (!isNative() && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function')
-        navigator.vibrate(p);
+      // Android app: the native vibrator (KAN-104); the WebView's navigator.vibrate is unreliable there.
+      if (isNative()) void DokoonNative.vibrate({ pattern: p }).catch(() => {});
+      else if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(p);
     },
     setTimer: (fn, ms) => setTimeout(fn, ms),
     clearTimer: (id) => clearTimeout(id as ReturnType<typeof setTimeout>),
