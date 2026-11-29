@@ -1,11 +1,12 @@
 # syntax=docker/dockerfile:1
 # Dokoon web apps (PWA). Multi-stage: build with Node, serve with unprivileged nginx.
-# One Dockerfile, three images (decisions D-91, D-125): APP=customer (default), APP=panel (restaurant
-# panel) or APP=courier (courier app).
+# One Dockerfile, four images (decisions D-91, D-125, KAN-127): APP=customer (default), APP=panel
+# (restaurant panel), APP=courier (courier app) or APP=site (public website).
 #   docker build -t dokoon-web .                                              # customer, production
 #   docker build -t dokoon-web:mock --build-arg BUILD_MODE=mock .             # customer demo with MSW mocks
 #   docker build -t dokoon-panel --build-arg APP=panel .                      # restaurant panel
 #   docker build -t dokoon-courier --build-arg APP=courier .                  # courier app
+#   docker build -t dokoon-site --build-arg APP=site .                        # public website
 # Only PUBLIC VITE_* values may be passed as build args (they end up in the browser bundle).
 
 ARG NODE_VERSION=24
@@ -32,16 +33,18 @@ ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
     VITE_PAYMENT_PROVIDER=$VITE_PAYMENT_PROVIDER \
     VITE_WEBPUSH_VAPID_PUBLIC_KEY=$VITE_WEBPUSH_VAPID_PUBLIC_KEY
 
-# Build the chosen app into out/ with its nginx config next to it, then scan the bundle for secrets.
+# Build the chosen app into out/, scan the bundle for secrets, then put its nginx config next to it
+# (the site's CSP connect-src is rendered from VITE_API_BASE_URL, the same value the bundle uses).
 RUN case "$APP" in \
       customer) cfg=vite.config.ts; conf=docker/nginx.conf ;; \
       panel) cfg=vite.panel.config.ts; conf=docker/nginx.panel.conf ;; \
       courier) cfg=vite.courier.config.ts; conf=docker/nginx.courier.conf ;; \
-      *) echo "APP must be customer, panel or courier, got '$APP'" >&2; exit 1 ;; \
+      site) cfg=vite.site.config.ts; conf=docker/nginx.site.conf ;; \
+      *) echo "APP must be customer, panel, courier or site, got '$APP'" >&2; exit 1 ;; \
     esac \
  && npx vite build --config "$cfg" --mode "$BUILD_MODE" --outDir out \
  && node scripts/secret-scan.mjs out \
- && cp "$conf" nginx.out.conf
+ && if [ "$APP" = site ]; then node scripts/site-nginx.mjs "$conf" nginx.out.conf; else cp "$conf" nginx.out.conf; fi
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
 COPY --from=build /app/nginx.out.conf /etc/nginx/conf.d/default.conf
