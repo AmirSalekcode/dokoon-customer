@@ -5,11 +5,17 @@ import { config } from '@/config/env';
 import { registerPwa } from '@/pwa';
 import { markIos } from '@/lib/ios';
 import { SiteApp } from './SiteApp';
+import { loadSiteDemo } from './config/demo';
 
 // No inline script in site.html (strict CSP): the iOS field-size class is set here, before render.
 // The site has no dark theme, so the theme store is never loaded.
 markIos();
 if (!config.useMocks) registerPwa();
+
+// Dev/mock builds only (KAN-128): the design sample data, exposed for E2E and dev tools. null in production.
+void loadSiteDemo().then((demo) => {
+  if (demo) (window as unknown as { __dkSiteDemo?: typeof demo }).__dkSiteDemo = demo;
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
