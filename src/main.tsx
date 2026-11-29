@@ -8,6 +8,8 @@ import { boot } from './app/boot';
 import { registerPwa } from './pwa';
 import { config } from './config/env';
 import { useNav } from './nav/nav';
+import { EntrySplash } from './components/library/EntrySplash';
+import { DokoonMascot } from './app/splash/DokoonMascot';
 
 // Mock builds only (e2e/integrity.spec.ts opens every screen directly). Holds no data or secrets.
 if (config.useMocks) (window as unknown as { __dkNav?: typeof useNav }).__dkNav = useNav;
@@ -25,6 +27,14 @@ void boot({
         <AppErrorBoundary>
           <App />
         </AppErrorBoundary>
+        {/* Entry animation (D-146): plays over the launch screen, which keeps checking the session. */}
+        <EntrySplash
+          character={<DokoonMascot />}
+          name="دکون"
+          tagline="غذای محبوبت، دم در خونه‌ات"
+          motion="hop"
+          duration="short"
+        />
       </StrictMode>,
     ),
 });

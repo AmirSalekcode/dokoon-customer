@@ -25,6 +25,14 @@
   --t-fast:.2s ease-out; --t-med:.25s ease-out; --t-spring:.2s cubic-bezier(.2,.8,.2,1);
   /* z-index */
   --z-base:1; --z-sticky:10; --z-nav:20; --z-sheet:30; --z-scrim:35; --z-dialog:40;
+  /* entry animation of every app (EntrySplash, D-145/D-146): white in both themes by owner request, so its
+     colours are fixed; --splash-dur / --splash-dur-short must match SPLASH_MS in src/components/library/EntrySplash.tsx */
+  --splash-bg:#FFFFFF; --splash-text:#1F1A17; --splash-mu:#5A4E48; --splash-accent:#E4501E; --splash-dur:2.2s; --splash-dur-short:1.6s;
+  --splash-halo:#FFF0E6; --splash-halo-lo:#FFDCC8; --splash-shadow:rgba(31,26,23,.18); --splash-lines:#FF8A5B;
+  --z-splash:50; /* above every sheet, dialog and alert */
+  /* customer splash mascot (src/app/splash/DokoonMascot.tsx): the logo's navy and orange, shaded */
+  --dm-navy-hi:#2B4A80; --dm-navy:#172B50; --dm-navy-lo:#0F1B35; --dm-navy-deep:#0A1326;
+  --dm-orange-hi:#FFB13B; --dm-orange-lo:#F36B00; --dm-white:#FFFFFF; --dm-pupil:#0F1B35; --dm-cheek:#FF8A5B;
   /* shadows */
   --sh-card:0 4px 16px rgba(31,26,23,.06); --sh-card-hi:0 4px 16px rgba(31,26,23,.12);
   --sh-cta:0 8px 24px rgba(228,80,30,.25); --sh-bar:0 -8px 24px rgba(31,26,23,.12); --sh-sheet:0 -12px 32px rgba(0,0,0,.25);

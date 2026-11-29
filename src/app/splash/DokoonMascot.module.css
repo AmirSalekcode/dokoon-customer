@@ -1,0 +1,50 @@
+/* Inner motion of the customer mascot during the entry animation (timeline: EntrySplash.module.css). */
+.mascot {
+  display: block;
+  inline-size: 216px;
+  block-size: 180px;
+}
+/* Waves while it stands in the middle (24–72 %). */
+.wave {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: wave var(--splash-dur) ease-in-out forwards;
+}
+/* One blink while it stands. */
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink var(--splash-dur) linear forwards;
+}
+@keyframes wave {
+  0%,
+  28% {
+    transform: rotate(0);
+  }
+  36% {
+    transform: rotate(18deg);
+  }
+  44% {
+    transform: rotate(-8deg);
+  }
+  52% {
+    transform: rotate(18deg);
+  }
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+}
+@keyframes blink {
+  0%,
+  46% {
+    transform: scaleY(1);
+  }
+  48% {
+    transform: scaleY(0.1);
+  }
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+}
