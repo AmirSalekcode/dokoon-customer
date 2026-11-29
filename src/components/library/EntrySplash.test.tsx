@@ -57,7 +57,7 @@ describe('<EntrySplash /> (entry animation of every app)', () => {
     expect(container.querySelector('[class*=lines]')).toBeNull();
   });
 
-  it('the short run (customer app) leaves after 1.6 s', () => {
+  it('the short run (customer and restaurant apps) leaves after 1.6 s', () => {
     vi.useFakeTimers();
     reduce(false);
     render(<EntrySplash character={<svg />} name="دکون" tagline="x" motion="hop" duration="short" />);

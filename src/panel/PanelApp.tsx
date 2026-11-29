@@ -19,6 +19,7 @@ export function PanelApp() {
         accent="رستوران"
         tagline="سفارش‌ها را بگیر، آماده کن، بفرست"
         motion="walk"
+        duration="short"
       />
     </>
   );
