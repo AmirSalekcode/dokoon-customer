@@ -1,8 +1,8 @@
 // Renders PWA icons with headless Chromium (Playwright).
 //   public/icons        customer app: assets/logo/Asset_13.svg (navy tile)
-//   public-panel/icons  restaurant panel (D-109): the bare Dokoon mark from the shared sprite, light on the
-//                       dark business-header tile (--hd) — same look as the panel header, and clearly a
-//                       different app from the customer icon on the same home screen.
+//   public-panel/icons  restaurant panel (D-146, replaces D-109): the light Dokoon mark wearing a white chef hat
+//                       on the dark business-header tile (--hd) — scripts/restaurant-icon.mjs, shared with the
+//                       Android launcher icons; clearly the restaurant owner's app next to customer and courier.
 //   public-courier/icons courier app (KAN-85): the same mark, white with a dark accent, on the orange
 //                       courier-header gradient (--hd-from → --hd-to) — a third, clearly different icon.
 // Usage: node scripts/gen-icons.mjs [customer|panel|courier …]   (no argument = all apps)
@@ -11,36 +11,22 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { courierIconSvg } from './courier-icon.mjs';
+import { restaurantIconSvg } from './restaurant-icon.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const customerSvg = await readFile(path.join(root, 'assets/logo/Asset_13.svg'), 'utf8');
-const sprite = await readFile(path.join(root, 'src/assets/art-sprite.svg'), 'utf8');
 // Icons are raster/brand assets, not UI: literal colors mirror the tokens
-// (--logo1 navy; panel: --hd, and the restaurant logo colors --logo1/--logo2 #F6EEE8/#E7DCD2).
+// (--logo1 navy). Panel and courier colors live in scripts/restaurant-icon.mjs and scripts/courier-icon.mjs.
 const NAVY = '#172b50';
-const HD = '#1F1A17';
 
-/** Panel icon: light mark + orange accent on the dark tile. `mark` = share of the tile the mark fills. */
-function panelSvg({ mark, rounded }) {
-  const paths = sprite.match(/<symbol id="dk-mark"[^>]*>([\s\S]*?)<\/symbol>/)[1];
-  const orange = sprite.match(/<linearGradient id="gO"[\s\S]*?<\/linearGradient>/)[0];
-  const light =
-    '<linearGradient id="gN" x1="126.54" y1="251.16" x2="126.54" y2="0" gradientUnits="userSpaceOnUse">' +
-    '<stop offset=".01" stop-color="#F6EEE8"/><stop offset="1" stop-color="#E7DCD2"/></linearGradient>';
-  const size = 128 * mark;
-  const at = (128 - size) / 2;
+/** Panel icon (D-146): the chef-hat artwork on the dark tile; `scale` = share of the tile the artwork fills. */
+function panelSvg({ scale, rounded }) {
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs>${light}${orange}</defs>` +
-    `<rect width="128" height="128" rx="${rounded ? 28 : 0}" fill="${HD}"/>` +
-    `<svg x="${at}" y="${at}" width="${size}" height="${size}" viewBox="0 0 253.08 251.16">${paths}</svg></svg>\n`
+    restaurantIconSvg(128, 128, scale, rounded ? 'rounded' : 'square')
+      .replace(' width="128" height="128"', '')
+      .replace(' style="display:block"', '') + '\n'
   );
 }
-
-// Courier: --hd-from/--hd-to header gradient (160deg), white mark (--logo1/--logo2) and the dark tag color
-// for the accent, which would vanish in orange on the orange tile.
-const HD_FROM = '#C2410C';
-const HD_TO = '#E4501E';
-const TAG = '#1F1A17';
 
 /**
  * Courier icon (owner request 2026-11-28): the Dokoon mark as the delivery box on a white scooter, on the
@@ -66,13 +52,13 @@ const customer = {
 };
 const panel = {
   out: 'public-panel/icons',
-  svg: panelSvg({ mark: 0.6, rounded: true }),
+  svg: panelSvg({ scale: 0.92, rounded: true }),
   targets: [
-    { file: 'icon-192.png', size: 192, svg: panelSvg({ mark: 0.6, rounded: true }) },
-    { file: 'icon-512.png', size: 512, svg: panelSvg({ mark: 0.6, rounded: true }) },
-    // Maskable: full-bleed square, mark inside the 80% safe zone; iOS rounds the corners itself.
-    { file: 'icon-maskable-512.png', size: 512, svg: panelSvg({ mark: 0.5, rounded: false }) },
-    { file: 'apple-touch-icon.png', size: 180, svg: panelSvg({ mark: 0.6, rounded: false }) },
+    { file: 'icon-192.png', size: 192, svg: panelSvg({ scale: 0.92, rounded: true }) },
+    { file: 'icon-512.png', size: 512, svg: panelSvg({ scale: 0.92, rounded: true }) },
+    // Maskable: full-bleed square, artwork inside the 80% safe circle; iOS rounds the corners itself.
+    { file: 'icon-maskable-512.png', size: 512, svg: panelSvg({ scale: 0.72, rounded: false }) },
+    { file: 'apple-touch-icon.png', size: 180, svg: panelSvg({ scale: 0.9, rounded: false }) },
   ],
 };
 
