@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import s from './EntrySplash.module.css';
 
 /**
- * Entry animation of every Dokoon app (owner requests 2026-11-28, D-145/D-146): a white screen; the app's 3D-style
+ * Entry animation of every Dokoon app (owner requests 2026-11-28, D-145/D-148): a white screen; the app's 3D-style
  * character comes in from the right onto a soft halo, the app name and a short line rise in, then it leaves
  * to the left and the app shows. ~2.2 s (or 1.6 s, `short`): long enough to read the name, short enough not
  * to feel like waiting.
@@ -13,7 +13,7 @@ export const SPLASH_MS = { standard: 2200, short: 1600 } as const;
 
 /**
  * `short` (1.6 s) is for the customer app: it is opened many times a day, and its home page keeps the
- * Lighthouse budget (≥ 90) only with the shorter run (D-146). Same timeline, scaled.
+ * Lighthouse budget (≥ 90) only with the shorter run (D-148). Same timeline, scaled.
  */
 export type SplashDuration = keyof typeof SPLASH_MS;
 

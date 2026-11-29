@@ -6,7 +6,7 @@ const stroke = (t: string): CSSProperties => ({ stroke: `var(--ch-${t})` });
 const stop = (t: string): CSSProperties => ({ stopColor: `var(--ch-${t})` });
 
 /**
- * Restaurant app character for the entry animation (owner request 2026-11-28, D-146): a shaded, 3D-style chef —
+ * Restaurant app character for the entry animation (owner request 2026-11-28, D-148): a shaded, 3D-style chef —
  * puffy toque, white double-breasted coat with an orange neckerchief, moustache — walking in with a silver
  * cloche on a tray, steam rising. Faces left: it walks right → left, the way Persian reads.
  * Colours: the restaurant `--ch-*` tokens (whites, warm darks, brand orange; no green, restaurant rule 1).

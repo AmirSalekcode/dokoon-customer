@@ -27,7 +27,7 @@ void boot({
         <AppErrorBoundary>
           <App />
         </AppErrorBoundary>
-        {/* Entry animation (D-146): plays over the launch screen, which keeps checking the session. */}
+        {/* Entry animation (D-148): plays over the launch screen, which keeps checking the session. */}
         <EntrySplash
           character={<DokoonMascot />}
           name="دکون"

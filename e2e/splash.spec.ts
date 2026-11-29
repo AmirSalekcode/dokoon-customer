@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// D-146: the shared entry animation (white screen, the app's 3D-style character, ~2.2 s). Decorative only:
+// D-148: the shared entry animation (white screen, the app's 3D-style character, ~2.2 s). Decorative only:
 // never blocks taps, gone in under 3 s, skipped under reduced motion.
 test('entry animation: white screen with the character, then gone', async ({ page }) => {
   await page.goto('/');
