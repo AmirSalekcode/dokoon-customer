@@ -12,6 +12,7 @@ export default tseslint.config(
       'dist-panel',
       'dist-courier',
       'dist-site',
+      'dist-site-mock',
       'dev-dist',
       'storybook-static',
       'android',

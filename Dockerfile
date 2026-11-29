@@ -33,8 +33,9 @@ ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
     VITE_PAYMENT_PROVIDER=$VITE_PAYMENT_PROVIDER \
     VITE_WEBPUSH_VAPID_PUBLIC_KEY=$VITE_WEBPUSH_VAPID_PUBLIC_KEY
 
-# Build the chosen app into out/, scan the bundle for secrets, then put its nginx config next to it
-# (the site's CSP connect-src is rendered from VITE_API_BASE_URL, the same value the bundle uses).
+# Build the chosen app into out/, scan the bundle for secrets (a production site build also for design
+# sample data, KAN-128), then put its nginx config next to it (the site's CSP connect-src is rendered
+# from VITE_API_BASE_URL, the same value the bundle uses).
 RUN case "$APP" in \
       customer) cfg=vite.config.ts; conf=docker/nginx.conf ;; \
       panel) cfg=vite.panel.config.ts; conf=docker/nginx.panel.conf ;; \
@@ -44,6 +45,7 @@ RUN case "$APP" in \
     esac \
  && npx vite build --config "$cfg" --mode "$BUILD_MODE" --outDir out \
  && node scripts/secret-scan.mjs out \
+ && if [ "$APP" = site ] && [ "$BUILD_MODE" = production ]; then node scripts/check-no-demo.mjs out; fi \
  && if [ "$APP" = site ]; then node scripts/site-nginx.mjs "$conf" nginx.out.conf; else cp "$conf" nginx.out.conf; fi
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
