@@ -73,3 +73,12 @@ Rules specific to this app:
 8. Maps: Neshan or Balad via deep link (user picks, fallback to the other). The prototype's map is a stylized SVG, not a real map.
 9. Responsive via CSS media/container queries: <720 bottom tabs, ≥720 side rail. Do not copy the prototype's separate tablet file.
 10. Open decisions (do not decide silently): cash settlement, safe-call number, Push/sound provider, cancel penalties/rating, final map provider.
+
+## Public site (added)
+Scope: public website for customers and restaurant owners, a **4th Vite entry** (`site.html` + `src/site/`) in this codebase, reusing the shared code; the site's restaurant panel reuses `src/panel` logic inside a website shell (full width, normal scroll, sticky header — not a phone frame). Rules and epic plan: `START_PROMPT_SITE.md` (Jira epics KAN-111..124). Visual reference: `prototype-site/` (unverified Claude Design prototype; `Site.dc.html` = routing/logic, `PanelApp.dc.html` = owner panel).
+Rules specific to the site:
+1. **The site has no dark theme** (light only, v1). The apps' dark theme stays untouched.
+2. Design sample data (demo restaurant-owner account 09130000001 / code 1234, the yellow «ورود نمونه» box, fake contact numbers/addresses, fake home-page stats, the eNamad placeholder) lives **only behind a dev/mock flag** and must never reach the production build.
+3. Couriers have no site flow except the cooperation request form; customer and panel behaviour must match the customer and restaurant apps.
+4. Branches `feat|fix|chore|test/KAN-xxx-slug`, Conventional Commits with the Jira key, TDD (red first).
+5. Open items (`START_PROMPT_SITE.md` §6: customer ETA formula, cash settlement, wallet, courier safe-call number, push/sound provider, penalties/rating, final map provider, real cities, font licence, real social/contact addresses, payment provider): **do not decide silently** — list them and ask.
