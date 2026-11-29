@@ -1,7 +1,7 @@
 name: CD
 
-# Publishes artifacts. Deployment to a server is not wired yet (hosting is an open decision):
-# the image is pushed to GHCR and can be pulled by any host.
+# Publishes artifacts. Server deployment is not wired yet (hosting is an open decision): images are pushed
+# to GHCR and can be pulled by any host; only the public site has a staging webhook (deploy-site-staging).
 on:
   push:
     branches: [main]
@@ -22,7 +22,8 @@ jobs:
     permissions:
       contents: read
       packages: write
-    # One image per app (D-91, D-125): customer → …/web, restaurant panel → …/panel, courier → …/courier.
+    # One image per app (D-91, D-125, KAN-127): customer → …/web, restaurant panel → …/panel,
+    # courier → …/courier, public site → …/site.
     strategy:
       fail-fast: false
       matrix:
@@ -33,6 +34,8 @@ jobs:
             image: panel
           - app: courier
             image: courier
+          - app: site
+            image: site
     steps:
       - uses: actions/checkout@v5
       - uses: docker/setup-buildx-action@v3
@@ -67,6 +70,33 @@ jobs:
             VITE_DEFAULT_MAP=${{ vars.VITE_DEFAULT_MAP || 'neshan' }}
             VITE_PAYMENT_PROVIDER=${{ vars.VITE_PAYMENT_PROVIDER || 'fake' }}
             VITE_WEBPUSH_VAPID_PUBLIC_KEY=${{ vars.VITE_WEBPUSH_VAPID_PUBLIC_KEY }}
+
+  # Public site → staging (KAN-127), main only. Hosting is an open decision, so the deploy is a generic
+  # webhook: the SITE_STAGING_DEPLOY_HOOK secret (an https URL of the staging host) receives the image to pull.
+  # Until that secret exists the job passes and says so in the run summary instead of failing.
+  deploy-site-staging:
+    name: Deploy site image to staging (main only)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    steps:
+      - name: Trigger the staging deploy
+        env:
+          HOOK: ${{ secrets.SITE_STAGING_DEPLOY_HOOK }}
+          IMAGE: ghcr.io/${{ github.repository }}/site
+        run: |
+          # Same tag as docker/metadata-action's type=sha,format=short; GHCR names are lowercase.
+          image="${IMAGE,,}:sha-${GITHUB_SHA::7}"
+          if [ -z "$HOOK" ]; then
+            echo "::notice::Staging is not configured (no SITE_STAGING_DEPLOY_HOOK secret); deploy skipped."
+            echo "Site staging deploy **skipped**: no \`SITE_STAGING_DEPLOY_HOOK\` secret. Image ready: \`$image\`" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          curl -fsS --max-time 60 -X POST -H 'Content-Type: application/json' \
+            --data "{\"image\":\"$image\"}" "$HOOK" > /dev/null
+          echo "Site staging deploy triggered with \`$image\`" >> "$GITHUB_STEP_SUMMARY"
 
   android-release:
     name: Signed release APK (tags only)

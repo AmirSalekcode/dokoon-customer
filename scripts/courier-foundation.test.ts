@@ -130,7 +130,7 @@ describe('courier Docker image', () => {
   it('Dockerfile builds the courier app from APP=courier', () => {
     const df = read('Dockerfile');
     expect(df).toMatch(/courier\) cfg=vite\.courier\.config\.ts; conf=docker\/nginx\.courier\.conf/);
-    expect(df).toMatch(/\*\) echo "APP must be customer, panel or courier/);
+    expect(df).toMatch(/\*\) echo "APP must be customer, panel, courier or site/);
   });
 
   it('nginx serves the courier shell for deep links with noindex, geolocation and a CSP for the live socket', () => {

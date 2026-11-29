@@ -49,6 +49,7 @@
     "secrets:scan:dist": "node scripts/secret-scan.mjs dist",
     "secrets:scan:dist-panel": "node scripts/secret-scan.mjs dist-panel",
     "secrets:scan:dist-courier": "node scripts/secret-scan.mjs dist-courier",
+    "secrets:scan:dist-site": "node scripts/secret-scan.mjs dist-site",
     "preview:perf": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "preview:panel:perf": "vite preview --config vite.panel.config.ts --host 127.0.0.1 --port 4175 --strictPort",
     "preview:courier:perf": "vite preview --config vite.courier.config.ts --host 127.0.0.1 --port 4177 --strictPort",

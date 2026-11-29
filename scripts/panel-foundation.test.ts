@@ -113,7 +113,7 @@ describe('panel Docker image', () => {
     expect(df).toMatch(/^ARG APP=customer$/m);
     expect(df).toMatch(/customer\) cfg=vite\.config\.ts; conf=docker\/nginx\.conf/);
     expect(df).toMatch(/panel\) cfg=vite\.panel\.config\.ts; conf=docker\/nginx\.panel\.conf/);
-    expect(df).toMatch(/\*\) echo "APP must be customer, panel or courier/);
+    expect(df).toMatch(/\*\) echo "APP must be customer, panel, courier or site/);
     expect(df).toMatch(/secret-scan\.mjs out/);
   });
 
