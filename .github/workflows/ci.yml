@@ -39,6 +39,9 @@ jobs:
       # Courier app (D-125): its own bundle and scan.
       - run: npm run build:courier
       - run: npm run secrets:scan:dist-courier
+      # Public site (KAN-126/127): its own bundle and scan.
+      - run: npm run build:site
+      - run: npm run secrets:scan:dist-site
       - uses: actions/upload-artifact@v5
         with:
           name: web-dist
@@ -126,6 +129,26 @@ jobs:
           path: test-results
           retention-days: 7
 
+  e2e-site:
+    name: E2E public site (Playwright, 390×844 + desktop)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e:site
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: playwright-traces-site
+          path: test-results
+          retention-days: 7
+
   storybook:
     name: Storybook build
     runs-on: ubuntu-latest
@@ -189,6 +212,31 @@ jobs:
             done
           done
           curl -fsS http://127.0.0.1:8082/manifest.webmanifest | grep -q 'دکون پیک'
+      - name: Build and check the public site image (security headers, strict CSP, SPA fallback, non-root)
+        # example.test is a reserved test domain: it only proves connect-src follows VITE_API_BASE_URL.
+        run: |
+          docker build --build-arg APP=site --build-arg BUILD_MODE=mock \
+            --build-arg VITE_API_BASE_URL=https://api.example.test/v1 -t dokoon-site:ci .
+          docker run -d --name site -p 8083:8080 --read-only --tmpfs /tmp dokoon-site:ci
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8083/healthz && break; sleep 1; done
+          uid=$(docker exec site id -u); echo "uid=$uid"; [ "$uid" != 0 ] || { echo "runs as root"; exit 1; }
+          curl -fsS http://127.0.0.1:8083/restaurants/some-place | grep -q 'data-app="site"'
+          if curl -fsS http://127.0.0.1:8083/ | grep -q '<script>'; then echo "inline script in site.html"; exit 1; fi
+          for path in / /restaurants/some-place /site.html /sw.js /manifest.webmanifest; do
+            headers=$(curl -fsSI "http://127.0.0.1:8083$path")
+            for h in X-Content-Type-Options X-Frame-Options Referrer-Policy Permissions-Policy Strict-Transport-Security Content-Security-Policy; do
+              echo "$headers" | grep -qi "^$h:" || { echo "missing $h on $path"; echo "$headers"; exit 1; }
+            done
+            if echo "$headers" | grep -qi '^X-Robots-Tag:'; then echo "public site must be indexable ($path)"; exit 1; fi
+          done
+          asset=$(curl -fsS http://127.0.0.1:8083/ | grep -o '/assets/[^"]*\.js' | head -1)
+          curl -fsSI "http://127.0.0.1:8083$asset" | grep -qi 'strict-transport-security' || { echo "missing HSTS on $asset"; exit 1; }
+          csp=$(curl -fsSI http://127.0.0.1:8083/ | grep -i '^content-security-policy:')
+          echo "$csp"
+          echo "$csp" | grep -q "script-src 'self';" || { echo "script-src must be 'self' only"; exit 1; }
+          echo "$csp" | grep -q "connect-src 'self' https://api.example.test;" || { echo "connect-src must be the API origin"; exit 1; }
+          echo "$csp" | grep -q "frame-ancestors 'none'" || exit 1
+          curl -fsS http://127.0.0.1:8083/manifest.webmanifest | grep -q '"name":"دکون"'
       - uses: grafana/setup-k6-action@v1
       - name: k6 static load test
         run: k6 run --summary-export k6-static.json perf/static-load.js
@@ -227,7 +275,7 @@ jobs:
           path: k6-*.json
           retention-days: 30
       - if: always()
-        run: docker logs web || true
+        run: docker logs web || true; docker logs site || true
 
   # Lighthouse mobile (simulated slow 4G + 4× CPU) on the URL entry points of the mock build.
   # Release budget: Performance ≥ 90 and Accessibility ≥ 90 (KAN-45). Reports are kept 30 days.

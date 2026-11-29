@@ -216,6 +216,18 @@ Visual reference `prototype-site/`. **Light only:** the site never loads the the
 | `npm run dev:site` | Site against `VITE_API_BASE_URL` |
 | `npm run build:site` / `build:site:mock` | Typecheck + build into `dist-site/` |
 | `npm run e2e:site` | Playwright for the site (`e2e-site/`, mock build on 127.0.0.1:5180, phone 390×844 + desktop 1280×800) |
+| `npm run secrets:scan:dist-site` | Secret scan of the site bundle |
+| `docker build --build-arg APP=site .` | Site image (nginx `docker/nginx.site.conf`); `docker compose up` serves it on :8083 |
+
+- **Security headers (KAN-127):** `docker/nginx.site.conf` sends `nosniff`, `X-Frame-Options DENY`,
+  `Referrer-Policy strict-origin-when-cross-origin`, `Permissions-Policy`, HSTS (1 year, no `includeSubDomains`)
+  and a strict CSP on every response: `script-src 'self'` (no inline/eval), `font-src 'self'`, `object-src 'none'`,
+  `frame-ancestors 'none'`, and `connect-src 'self'` + the origin of `VITE_API_BASE_URL`, rendered into the image
+  by `scripts/site-nginx.mjs` from the same build value the bundle uses. Indexable (no `X-Robots-Tag`).
+  `e2e-site/csp.spec.ts` boots the site under that exact policy; CI's `docker-perf` job checks the headers with curl.
+- **CD:** GHCR image `…/site`; on main, `deploy-site-staging` POSTs the image tag to the
+  `SITE_STAGING_DEPLOY_HOOK` secret (environment `staging`). Without that secret the job passes and writes
+  "skipped" to the run summary.
 
 - **Boundary:** `src/site` is a fourth `dokoon/app-boundaries` zone. It may import shared code, the customer
   modules it serves the same flows with (`src/api`, `src/cart`, `src/auth`) and only the panel's explicit public
