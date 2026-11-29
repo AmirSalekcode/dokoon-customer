@@ -2,6 +2,7 @@ node_modules/
 dist/
 dist-panel/
 dist-courier/
+dist-site/
 dev-dist/
 storybook-static/
 coverage/
