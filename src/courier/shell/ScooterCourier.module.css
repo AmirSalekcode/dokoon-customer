@@ -1,0 +1,45 @@
+/* Inner motion of the courier scooter during the entry animation (timeline: EntrySplash.module.css). */
+.bike {
+  display: block;
+  inline-size: 232px;
+  block-size: 174px;
+  transform-origin: 30% 90%;
+  animation:
+    lean var(--splash-dur) ease-out forwards,
+    bob 0.3s ease-in-out infinite alternate;
+}
+.wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 0.28s linear infinite;
+}
+/* Leans back as it brakes, forward as it sets off. */
+@keyframes lean {
+  0%,
+  16% {
+    transform: rotate(0);
+  }
+  24% {
+    transform: rotate(3deg);
+  }
+  32%,
+  72% {
+    transform: rotate(0);
+  }
+  78% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes bob {
+  to {
+    translate: 0 -2px;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}

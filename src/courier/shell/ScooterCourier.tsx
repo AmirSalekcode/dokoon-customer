@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import m from './ScooterCourier.module.css';
 
 /** Fill / stroke / stop colour from a courier splash token (`--sc-*`); CSS variables only work as styles. */
 const fill = (t: string): CSSProperties => ({ fill: `var(--sc-${t})` });
@@ -10,9 +11,10 @@ const stop = (t: string): CSSProperties => ({ stopColor: `var(--sc-${t})` });
  * gradient, a highlight and a darker underside, so it reads as volume rather than a flat icon. Colours are
  * the courier `--sc-*` tokens (orange body and warm darks only, courier rule 1).
  */
-export function ScooterCourier({ className, wheelClass }: { className?: string; wheelClass?: string }) {
+export function ScooterCourier() {
+  const wheelClass = m.wheel;
   return (
-    <svg className={className} viewBox="0 0 240 180" role="presentation" focusable="false">
+    <svg className={m.bike} viewBox="0 0 240 180" role="presentation" focusable="false">
       <defs>
         <linearGradient id="dks-body" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" style={stop('body-hi')} />

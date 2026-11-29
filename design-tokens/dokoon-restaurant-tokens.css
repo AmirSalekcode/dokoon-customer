@@ -19,6 +19,12 @@
   /* No green in the restaurant app (owner rule): shared components that read the green tokens
      show "on" in orange instead. */
   --success:var(--primary); --okbg:var(--soft);
+  /* Splash chef (src/panel/shell/ChefCharacter.tsx, D-148): whites, warm darks, brand orange; the shared
+     --splash-* tokens are in dokoon-tokens.css. Same in both themes (the splash is white). */
+  --ch-white:#FFFFFF; --ch-coat-lo:#E2D8D0; --ch-button:#3A2C25; --ch-pants:#3B302A; --ch-pants-lo:#2A2320;
+  --ch-shoe:#1F1A17; --ch-skin:#F6CBAA; --ch-skin-lo:#E2A27C; --ch-skin-dk:#A8634A; --ch-eye:#1F1A17;
+  --ch-hair:#4A3426; --ch-cheek:#FF8A5B; --ch-orange-hi:#FF8A5B; --ch-orange-lo:#C2410C;
+  --ch-metal-hi:#FFFFFF; --ch-metal:#D7D2CD; --ch-metal-lo:#8E8780; --ch-steam:#C9C2BC;
 }
 [data-app="restaurant"][data-theme="dark"]{
   --hd:#0D0907;
