@@ -1,7 +1,9 @@
 import { execSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { lintCss, lintTsx } from './design-lint.mjs';
+import { lintCss, lintRepo, lintTsx } from './design-lint.mjs';
 
 const root = path.resolve(__dirname, '..');
 const rules = (issues: { rule: string }[]) => issues.map((i) => i.rule);
@@ -135,5 +137,18 @@ describe('design lint — the repo', () => {
   it('src/ passes `npm run lint:design`', () => {
     const out = execSync('node scripts/design-lint.mjs', { cwd: root, encoding: 'utf8' });
     expect(out).toMatch(/design lint: 0 issues/);
+  });
+});
+
+describe('design lint — public site (KAN-129)', () => {
+  it('flags a hard-coded color and spacing anywhere under src/site', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'dk-lint-'));
+    try {
+      mkdirSync(path.join(dir, 'src', 'site', 'styles'), { recursive: true });
+      writeFileSync(path.join(dir, 'src', 'site', 'styles', 'tokens.css'), '.a { color: #fff; padding: 24px; }');
+      expect(rules(lintRepo(dir))).toEqual(['color', 'spacing']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
