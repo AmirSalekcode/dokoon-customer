@@ -86,6 +86,7 @@ src/
   app/          App shell: ScreenHost (keeps stack mounted for exact back), OverlayHost, BottomNav
   panel/        restaurant panel (second entry, see below)
   courier/      courier app (third entry, see below)
+  site/         public website (fourth entry, see below)
 ```
 
 ## Restaurant panel (second entry, D-91)
@@ -198,6 +199,28 @@ from `public-courier/` (icons: `node scripts/gen-icons.mjs courier`). Plan and p
   `registerOverlay('alr', View)` (KAN-94). Global offline page (`initConnectivity`), courier error texts
   (`src/courier/errors`), theme switch on the account tab (`dk-theme`). New screens: add the id to
   `COURIER_SCREENS` and the component to `screens/registry.tsx`.
+
+
+## Public site (fourth entry, KAN-126)
+
+The public website (customers + restaurant owners, Epics KAN-111..124, rules in `START_PROMPT_SITE.md`) is the
+fourth entry: `site.html` → `src/site/main.tsx`, built by `vite.site.config.ts` into `dist-site/` with its own PWA
+manifest («دکون»), `robots.txt` (indexable) and a copy of the customer icons in `public-site/icons/` (after
+regenerating `public/icons`, copy them again; `scripts/site-foundation.test.ts` checks they are identical).
+Visual reference `prototype-site/`. **Light only:** the site never loads the theme store and sets no `data-theme`.
+`site.html` has no inline script (strict CSP): the iOS 16px-field class is set by `markIos()` (`src/lib/ios.ts`).
+
+| Command | What it does |
+|---|---|
+| `npm run dev:site:mock` | Site on http://localhost:5179 with mock data |
+| `npm run dev:site` | Site against `VITE_API_BASE_URL` |
+| `npm run build:site` / `build:site:mock` | Typecheck + build into `dist-site/` |
+| `npm run e2e:site` | Playwright for the site (`e2e-site/`, mock build on 127.0.0.1:5180, phone 390×844 + desktop 1280×800) |
+
+- **Boundary:** `src/site` is a fourth `dokoon/app-boundaries` zone. It may import shared code, the customer
+  modules it serves the same flows with (`src/api`, `src/cart`, `src/auth`) and only the panel's explicit public
+  surface `src/panel/public(.ts|/)` (to be created by the site panel epics; panel internals stay private). It
+  never imports `src/courier`, customer screens/app/mocks, and no other app or shared code imports `src/site`.
 
 ## Rules enforced in code
 - Tokens only: components use `var(--…)` from `design-tokens/dokoon-tokens.css`; derived transparencies live in

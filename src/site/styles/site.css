@@ -1,0 +1,2 @@
+/* Site styles: the shared base (tokens, fonts, reset). The site is light only (no dark theme). */
+@import '../../styles/global.css';
