@@ -1,2 +1,17 @@
-/* Site styles: the shared base (tokens, fonts, reset). The site is light only (no dark theme). */
+/* Site styles: the shared base (tokens, fonts, reset) plus the site delta. Light only (no dark theme). */
 @import '../../styles/global.css';
+@import './tokens.css';
+
+/* A website, not an app frame: the document grows and scrolls normally. */
+html,
+body,
+#root {
+  height: auto;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: clip;
+  overscroll-behavior-y: auto;
+  font-size: var(--fs-16);
+}
