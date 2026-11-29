@@ -233,6 +233,22 @@ Visual reference `prototype-site/`. **Light only:** the site never loads the the
   modules it serves the same flows with (`src/api`, `src/cart`, `src/auth`) and only the panel's explicit public
   surface `src/panel/public(.ts|/)` (to be created by the site panel epics; panel internals stay private). It
   never imports `src/courier`, customer screens/app/mocks, and no other app or shared code imports `src/site`.
+- **Design sample data (KAN-128):** the prototype's demo restaurant-owner account (09130000001 / 1234), the
+  yellow «ورود نمونه» box, fake «ارتباط با ما» numbers/address, fake home stats and the eNamad placeholder live
+  only in `src/site/config/demoData.ts`. Screens get them through `loadSiteDemo()` (`src/site/config/demo.ts`):
+  the data in the dev server and `--mode mock` builds (`isDemo()`), `null` in production, where the chunk is not
+  emitted at all. Never import `demoData.ts` directly. CI runs `npm run check:no-demo:site` (fails if a marker
+  from `scripts/check-no-demo.mjs` is in `dist-site`) and `npm run check:demo:site-mock` (the mock build must
+  still carry them); a production `APP=site` Docker build runs the same check. There is no `VITE_*` switch for
+  it: the build mode decides, so an env value can never turn demo data on in production.
+
+## Environment variables are public
+
+Every `VITE_*` variable is inlined into the browser bundle by Vite, so anyone can read it: put only
+browser-safe values there (domain-restricted map web keys, the public VAPID key, the API URL). Real secrets
+(payment merchant keys, SMS/FCM server keys, signing passwords) never get a `VITE_` prefix; they live in the
+backend or in CI secrets (`.env.example` lists them so the secret scanner knows their values).
+`src/config/env.ts` is the only place that reads `import.meta.env` for app config.
 
 ## Rules enforced in code
 - Tokens only: components use `var(--…)` from `design-tokens/dokoon-tokens.css`; derived transparencies live in
