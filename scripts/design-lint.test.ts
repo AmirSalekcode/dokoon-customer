@@ -145,7 +145,10 @@ describe('design lint — public site (KAN-129)', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'dk-lint-'));
     try {
       mkdirSync(path.join(dir, 'src', 'site', 'styles'), { recursive: true });
-      writeFileSync(path.join(dir, 'src', 'site', 'styles', 'tokens.css'), '.a { color: #fff; padding: 24px; }');
+      writeFileSync(
+        path.join(dir, 'src', 'site', 'styles', 'tokens.css'),
+        '.a { color: #fff; padding: 24px; }',
+      );
       expect(rules(lintRepo(dir))).toEqual(['color', 'spacing']);
     } finally {
       rmSync(dir, { recursive: true, force: true });
