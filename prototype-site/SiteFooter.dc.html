@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فوتر سایت</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:300;font-display:swap;src:url(/_blob/e2d8903521fe612c1328d256fa1969dc) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/ce2c08e5e562201147aba58edef9a1e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/a226940ed1a2ea1b56a46cfe00308765) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:700;font-display:swap;src:url(/_blob/17b528d9a48137889acc61a5cb0cf5e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:800;font-display:swap;src:url(/_blob/cb7e089e4aac250aaccb7504002c3b58) format('truetype')}
+body{margin:0}
+.SF_f{font-family:'Yekan Bakh',Tahoma,sans-serif;position:relative;overflow:hidden;background:#fff;color:#1F1A17;border-radius:48px 48px 0 0;box-shadow:0 -12px 40px rgba(120,50,10,.08);margin-top:40px}
+.SF_f::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(270deg,#C2410C,#E4501E,#F5B32F)}
+.SF_w{position:relative;max-width:1200px;margin:0 auto;padding:56px 24px 28px}.SF_g{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px}
+.SF_lg{height:44px;width:auto;--logo1:#172b50;--logo2:#2b4f8a}.SF_g p{color:#7A6E66;max-width:340px;margin:12px 0}
+.SF_so{display:flex;gap:8px;flex-wrap:wrap}.SF_so a{height:40px;padding:0 16px;border-radius:999px;background:#FCE3D0;color:#8B2313;font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;transition:background .2s,transform .2s}.SF_so a:hover{background:#E4501E;color:#fff;transform:translateY(-2px)}
+.SF_g b{font-size:16px}.SF_g ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.SF_g li a{color:#4A3F38;text-decoration:none;display:inline-block;padding:4px 0;background:linear-gradient(#E4501E,#E4501E) right bottom/0 2px no-repeat;transition:background-size .3s ease-out,color .2s}.SF_g li a:hover{background-size:100% 2px;color:#C2410C}
+.SF_g a:focus-visible{outline:3px solid #E4501E;outline-offset:2px}
+.SF_big{position:absolute;left:50%;transform:translateX(-50%);bottom:-28px;width:min(60%,640px);height:auto;opacity:.08;pointer-events:none;user-select:none}
+.SF_b{position:relative;border-top:1px solid #F5E8DC;margin-top:32px;padding-top:16px;font-size:13px;color:#7A6E66;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.SF_e{width:84px;height:84px;border-radius:16px;border:2px dashed #E7DCD2;display:grid;place-items:center;font-size:12px;color:#7A6E66;text-align:center;margin-top:12px}
+@media(max-width:960px){.SF_g{grid-template-columns:repeat(2,minmax(0,1fr))}.SF_f{border-radius:32px 32px 0 0}.SF_big{width:80%;bottom:-8px}}
+@media(prefers-reduced-motion:reduce){.SF_g a,.SF_so a{transition:none}}
+.SF_th{height:34px;padding:0 14px;border:1px solid #F0DFD0;border-radius:999px;background:#FFF7F0;color:#8B2313;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}.SF_th:hover{background:#FCE3D0}
+@media(max-width:600px){.SF_f{border-radius:24px 24px 0 0;margin-top:24px}.SF_w{padding:24px 16px 14px}.SF_g{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}.SF_g>div:first-child{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.SF_lg{height:30px}.SF_g>div:first-child p{flex:1 1 140px;margin:0;font-size:12px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.SF_e{width:52px;height:52px;margin:0;font-size:10px;border-radius:12px}.SF_g b{font-size:13px}.SF_g li a{font-size:12px;padding:2px 0}.SF_g ul{margin-top:4px}.SF_b{margin-top:14px;padding-top:10px;font-size:11px;gap:6px 10px;justify-content:center;text-align:center}.SF_big{display:none}}
+</style>
+</helmet>
+<footer class="SF_f" dir="rtl"><div class="SF_w"><div class="SF_g"><div><svg class="SF_lg" viewBox="0 0 902.92 251.16" role="img" aria-label="دکون Dokoon"><use href="#dk-logo"></use></svg><p>{{ about }}</p><div class="SF_e">جای نماد<br>اینماد</div></div><sc-for list="{{ cols }}" as="c" hint-placeholder-count="3"><div><b>{{ c.title }}</b><ul><sc-for list="{{ c.links }}" as="l" hint-placeholder-count="3"><li><a href="{{ l.href }}" onClick="{{ l.go }}">{{ l.label }}</a></li></sc-for></ul></div></sc-for></div><div class="SF_b"><span>© ۱۴۰۵ دکون. همه‌ی حقوق محفوظ است.</span><span>ساخته‌شده برای شهرهای ما</span></div></div><svg class="SF_big" viewBox="330 70 580 110" aria-hidden="true"><use href="#dk-logo" width="902.92" height="251.16"></use></svg></footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cols": {"editor": null}, "about": {"editor": null}, "socials": {"editor": null}, "themeLabel": {"editor": null}, "onTheme": {"editor": null}, "$preview": {"width": 1440, "height": 420}}'>
+class Component extends DCLogic {
+renderVals() { const P = this.props; const G = (h) => (e) => { try { if (e && e.preventDefault) e.preventDefault(); } catch (x) {} try { if (window.__dkGo) window.__dkGo(h); } catch (x) {} }; return { cols: (P.cols || []).map((c) => ({ title: c.title, links: (c.links || []).map((l) => ({ label: l.label, href: l.href, go: G(l.href) })) })), about: P.about ?? '', themeLabel: P.themeLabel || 'حالت تیره', themeGo: (e) => { try { if (P.onTheme) P.onTheme(); } catch (x) {} }, socials: P.socials || [] }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>کارت دانلود اپ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:300;font-display:swap;src:url(/_blob/e2d8903521fe612c1328d256fa1969dc) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/ce2c08e5e562201147aba58edef9a1e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/a226940ed1a2ea1b56a46cfe00308765) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:700;font-display:swap;src:url(/_blob/17b528d9a48137889acc61a5cb0cf5e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:800;font-display:swap;src:url(/_blob/cb7e089e4aac250aaccb7504002c3b58) format('truetype')}
+body{margin:0}
+.AC_c{font-family:'Yekan Bakh',Tahoma,sans-serif;position:relative;overflow:hidden;height:100%;box-sizing:border-box;background:#fff;color:#1F1A17;border:2px solid #F0DFD0;border-radius:32px;padding:32px;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 24px rgba(31,26,23,.06);transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.AC_c:hover{transform:translateY(-4px);border-color:#E4501E}
+.AC_g{position:absolute;inset:0;pointer-events:none}.AC_c>*:not(.AC_g){position:relative}
+.AC_h{display:flex;align-items:center;gap:12px}.AC_i{flex:none;width:56px;height:56px;border-radius:50%;background:#1F1A17;color:#fff;display:grid;place-items:center;animation:AC_b 3s ease-in-out infinite .5s}
+@keyframes AC_b{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.AC_h small{display:block;font-size:14px;color:#7A6E66}.AC_h h2{margin:0;font-size:26px;font-weight:800;line-height:1.4}.AC_c p{margin:0;color:#7A6E66}
+.AC_r{display:flex;gap:16px;align-items:center}
+.AC_q{flex:none;width:124px;height:124px;border-radius:20px;border:2px dashed #E0CDBD;display:grid;place-items:center;text-align:center;font-size:12px;color:#7A6E66;padding:8px;background:repeating-linear-gradient(45deg,#fff,#fff 6px,#FBF0E6 6px,#FBF0E6 12px)}
+.AC_s{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.AC_b2{font-family:'Yekan Bakh',Tahoma,sans-serif;height:48px;padding:0 20px;border-radius:999px;display:flex;align-items:center;justify-content:space-between;text-decoration:none;font-weight:800;font-size:15px;transition:transform .2s,box-shadow .2s}.AC_b2:hover{transform:translateX(-4px);box-shadow:0 6px 16px rgba(31,26,23,.2)}.AC_b2:focus-visible,.AC_ios:focus-visible{outline:3px solid #E4501E;outline-offset:2px}
+.AC_b2 em{font-style:normal;font-size:12px;font-weight:500;opacity:.85}
+.AC_ios{color:#C2410C;font-weight:800;text-align:center;padding:8px;text-decoration:none}.AC_ios:hover{text-decoration:underline}
+@media(max-width:600px){.AC_c{padding:24px}.AC_h h2{font-size:22px}.AC_r{flex-direction:column;align-items:stretch}.AC_q{width:100%;height:96px}}
+@media(prefers-reduced-motion:reduce){.AC_i{animation:none}.AC_c{transition:none}}
+@supports(animation-timeline:view()){.AC_c{animation:AC_c_r backwards ease-out;animation-timeline:view();animation-range:entry 0% entry 60%}}@keyframes AC_c_r{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div class="AC_c" dir="rtl" onMouseMove="{{ mv }}"><div class="AC_g" style="background: radial-gradient(240px circle at {{ mx }}px {{ my }}px, rgba(228,80,30,.10), transparent 70%)"></div><div class="AC_h"><span class="AC_i"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"></path></svg></span><div><small>پیشنهاد برای سفارش‌های همیشگی</small><h2>اپ دکون را دانلود کن</h2></div></div><p>سفارش سریع‌تر، پیگیری زنده‌ی پیک روی نقشه و اعلان وضعیت سفارش.</p><div class="AC_r"><div class="AC_q">کد QR دانلود<br>(نمونه)</div><div class="AC_s"><sc-for list="{{ stores }}" as="s" hint-placeholder-count="3"><a class="AC_b2" href="{{ s.href }}" onClick="{{ s.go }}" style="background: {{ s.bg }}; color: {{ s.fg }}"><span>{{ s.label }}</span><em>{{ s.sub }}</em></a></sc-for></div></div><a class="AC_ios" href="{{ iosHref }}" onClick="{{ iosGo }}">آیفون دارید؟ نسخه‌ی وب را نصب کنید ←</a></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stores": {"editor": null}, "iosHref": {"editor": null}, "$preview": {"width": 560, "height": 520}}'>
+class Component extends DCLogic {
+constructor(...a) { super(...a); this.state = { mx: 280, my: 80 }; }
+renderVals() { const P = this.props; const G = (h) => (e) => { try { if (e && e.preventDefault) e.preventDefault(); } catch (x) {} try { if (window.__dkGo) window.__dkGo(h); } catch (x) {} }; return { iosGo: G(P.iosHref ?? '#install'), stores: (P.stores || []).map((x) => Object.assign({}, x, { go: G(x.href) })), iosHref: P.iosHref ?? '#install', mx: this.state.mx, my: this.state.my,
+mv: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ mx: e.clientX - r.left, my: e.clientY - r.top }); } }; }
+}
+</script>
+</body>
+</html>

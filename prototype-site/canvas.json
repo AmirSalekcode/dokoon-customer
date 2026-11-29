@@ -1,0 +1,599 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Site.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "سایت دکون (کامل و قابل کلیک)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SiteMobile.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "سایت دکون (موبایل)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ActionBar.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "ActionBar"
+  },
+  "AppCard.dc.html": {
+   "x": 2550,
+   "y": 0,
+   "w": 640,
+   "h": 600,
+   "title": "AppCard"
+  },
+  "Badge.dc.html": {
+   "x": 3270,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "Badge"
+  },
+  "BarChart.dc.html": {
+   "x": 4030,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "BarChart"
+  },
+  "CartItemRow.dc.html": {
+   "x": 4590,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "CartItemRow"
+  },
+  "CartSummary.dc.html": {
+   "x": 5150,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "CartSummary"
+  },
+  "CategoryItem.dc.html": {
+   "x": 5910,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "CategoryItem"
+  },
+  "ChoiceSheet.dc.html": {
+   "x": 6670,
+   "y": 0,
+   "w": 480,
+   "h": 500,
+   "title": "ChoiceSheet"
+  },
+  "ConfirmDialog.dc.html": {
+   "x": 7230,
+   "y": 0,
+   "w": 480,
+   "h": 320,
+   "title": "ConfirmDialog"
+  },
+  "ContactRow.dc.html": {
+   "x": 7790,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "ContactRow"
+  },
+  "CouponCard.dc.html": {
+   "x": 8350,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "CouponCard"
+  },
+  "CtaButton.dc.html": {
+   "x": 8910,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "CtaButton"
+  },
+  "EmptyState.dc.html": {
+   "x": 9470,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "EmptyState"
+  },
+  "ErrorPage.dc.html": {
+   "x": 10230,
+   "y": 0,
+   "w": 480,
+   "h": 720,
+   "title": "ErrorPage"
+  },
+  "ErrorState.dc.html": {
+   "x": 10790,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "ErrorState"
+  },
+  "FaqItem.dc.html": {
+   "x": 11550,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "FaqItem"
+  },
+  "FeatureCard.dc.html": {
+   "x": 12110,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "FeatureCard"
+  },
+  "FilterChip.dc.html": {
+   "x": 12670,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "FilterChip"
+  },
+  "FilterSheet.dc.html": {
+   "x": 13430,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "FilterSheet"
+  },
+  "FoodCard.dc.html": {
+   "x": 14190,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "FoodCard"
+  },
+  "FoodDetails.dc.html": {
+   "x": 14950,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "FoodDetails"
+  },
+  "HeroOrderCard.dc.html": {
+   "x": 15710,
+   "y": 0,
+   "w": 640,
+   "h": 600,
+   "title": "HeroOrderCard"
+  },
+  "HoursRow.dc.html": {
+   "x": 16430,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "HoursRow"
+  },
+  "InfoList.dc.html": {
+   "x": 16990,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "InfoList"
+  },
+  "InstallGuide.dc.html": {
+   "x": 17550,
+   "y": 0,
+   "w": 840,
+   "h": 500,
+   "title": "InstallGuide"
+  },
+  "ListRow.dc.html": {
+   "x": 18470,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "ListRow"
+  },
+  "LoadingState.dc.html": {
+   "x": 19030,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "LoadingState"
+  },
+  "MapPicker.dc.html": {
+   "x": 19790,
+   "y": 0,
+   "w": 480,
+   "h": 320,
+   "title": "MapPicker"
+  },
+  "MenuItemRow.dc.html": {
+   "x": 20350,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "MenuItemRow"
+  },
+  "MenuList.dc.html": {
+   "x": 20910,
+   "y": 0,
+   "w": 480,
+   "h": 600,
+   "title": "MenuList"
+  },
+  "NewOrderAlert.dc.html": {
+   "x": 21470,
+   "y": 0,
+   "w": 480,
+   "h": 924,
+   "title": "NewOrderAlert"
+  },
+  "OptionEditRow.dc.html": {
+   "x": 22030,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "OptionEditRow"
+  },
+  "OptionGroupCard.dc.html": {
+   "x": 22590,
+   "y": 0,
+   "w": 480,
+   "h": 320,
+   "title": "OptionGroupCard"
+  },
+  "OrderCard.dc.html": {
+   "x": 23150,
+   "y": 0,
+   "w": 480,
+   "h": 340,
+   "title": "OrderCard"
+  },
+  "OrderDetail.dc.html": {
+   "x": 23710,
+   "y": 0,
+   "w": 480,
+   "h": 980,
+   "title": "OrderDetail"
+  },
+  "OrderTile.dc.html": {
+   "x": 24270,
+   "y": 0,
+   "w": 480,
+   "h": 330,
+   "title": "OrderTile"
+  },
+  "PanelApp.dc.html": {
+   "x": 24830,
+   "y": 0,
+   "w": 1360,
+   "h": 880,
+   "title": "PanelApp"
+  },
+  "PartnerCard.dc.html": {
+   "x": 26270,
+   "y": 0,
+   "w": 640,
+   "h": 420,
+   "title": "PartnerCard"
+  },
+  "PrepSheet.dc.html": {
+   "x": 26990,
+   "y": 0,
+   "w": 480,
+   "h": 640,
+   "title": "PrepSheet"
+  },
+  "Price.dc.html": {
+   "x": 27550,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "Price"
+  },
+  "PriceSummary.dc.html": {
+   "x": 28310,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "PriceSummary"
+  },
+  "PromoCodeInput.dc.html": {
+   "x": 28870,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "PromoCodeInput"
+  },
+  "QuantityStepper.dc.html": {
+   "x": 29430,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "QuantityStepper"
+  },
+  "RBottomNav.dc.html": {
+   "x": 30190,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "RBottomNav"
+  },
+  "RHeader.dc.html": {
+   "x": 30750,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "RHeader"
+  },
+  "RToast.dc.html": {
+   "x": 31310,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "RToast"
+  },
+  "Rating.dc.html": {
+   "x": 31870,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "Rating"
+  },
+  "ReasonSheet.dc.html": {
+   "x": 32630,
+   "y": 0,
+   "w": 480,
+   "h": 580,
+   "title": "ReasonSheet"
+  },
+  "RestaurantCard.dc.html": {
+   "x": 33190,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "RestaurantCard"
+  },
+  "RestaurantHeader.dc.html": {
+   "x": 33950,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "RestaurantHeader"
+  },
+  "ReviewSheet.dc.html": {
+   "x": 34710,
+   "y": 0,
+   "w": 480,
+   "h": 500,
+   "title": "ReviewSheet"
+  },
+  "RouteLine.dc.html": {
+   "x": 35270,
+   "y": 0,
+   "w": 1080,
+   "h": 300,
+   "title": "RouteLine"
+  },
+  "SearchBar.dc.html": {
+   "x": 36430,
+   "y": 0,
+   "w": 680,
+   "h": 380,
+   "title": "SearchBar"
+  },
+  "SectionHead.dc.html": {
+   "x": 37190,
+   "y": 0,
+   "w": 980,
+   "h": 300,
+   "title": "SectionHead"
+  },
+  "SegTabs.dc.html": {
+   "x": 38250,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "SegTabs"
+  },
+  "SelectCard.dc.html": {
+   "x": 38810,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "SelectCard"
+  },
+  "SiteFooter.dc.html": {
+   "x": 39370,
+   "y": 0,
+   "w": 1520,
+   "h": 500,
+   "title": "SiteFooter"
+  },
+  "SiteHeader.dc.html": {
+   "x": 40970,
+   "y": 0,
+   "w": 1520,
+   "h": 300,
+   "title": "SiteHeader"
+  },
+  "SocialCard.dc.html": {
+   "x": 42570,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "SocialCard"
+  },
+  "SoundPanel.dc.html": {
+   "x": 43130,
+   "y": 0,
+   "w": 480,
+   "h": 380,
+   "title": "SoundPanel"
+  },
+  "StarPicker.dc.html": {
+   "x": 43690,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "StarPicker"
+  },
+  "StatCard.dc.html": {
+   "x": 44250,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "StatCard"
+  },
+  "StatsStrip.dc.html": {
+   "x": 44810,
+   "y": 0,
+   "w": 1280,
+   "h": 310,
+   "title": "StatsStrip"
+  },
+  "StepBar.dc.html": {
+   "x": 46170,
+   "y": 0,
+   "w": 480,
+   "h": 420,
+   "title": "StepBar"
+  },
+  "StepCard.dc.html": {
+   "x": 46730,
+   "y": 0,
+   "w": 480,
+   "h": 380,
+   "title": "StepCard"
+  },
+  "TextField.dc.html": {
+   "x": 47290,
+   "y": 0,
+   "w": 600,
+   "h": 300,
+   "title": "TextField"
+  },
+  "ToggleRow.dc.html": {
+   "x": 47970,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "ToggleRow"
+  },
+  "TopBar.dc.html": {
+   "x": 48530,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "TopBar"
+  },
+  "UploadTile.dc.html": {
+   "x": 49090,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "UploadTile"
+  },
+  "WizardBar.dc.html": {
+   "x": 49650,
+   "y": 0,
+   "w": 480,
+   "h": 300,
+   "title": "WizardBar"
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-11-28T14:00:00Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "notes": {},
+ "order": [
+  "Site.dc.html",
+  "SiteMobile.dc.html",
+  "ActionBar.dc.html",
+  "AppCard.dc.html",
+  "Badge.dc.html",
+  "BarChart.dc.html",
+  "CartItemRow.dc.html",
+  "CartSummary.dc.html",
+  "CategoryItem.dc.html",
+  "ChoiceSheet.dc.html",
+  "ConfirmDialog.dc.html",
+  "ContactRow.dc.html",
+  "CouponCard.dc.html",
+  "CtaButton.dc.html",
+  "EmptyState.dc.html",
+  "ErrorPage.dc.html",
+  "ErrorState.dc.html",
+  "FaqItem.dc.html",
+  "FeatureCard.dc.html",
+  "FilterChip.dc.html",
+  "FilterSheet.dc.html",
+  "FoodCard.dc.html",
+  "FoodDetails.dc.html",
+  "HeroOrderCard.dc.html",
+  "HoursRow.dc.html",
+  "InfoList.dc.html",
+  "InstallGuide.dc.html",
+  "ListRow.dc.html",
+  "LoadingState.dc.html",
+  "MapPicker.dc.html",
+  "MenuItemRow.dc.html",
+  "MenuList.dc.html",
+  "NewOrderAlert.dc.html",
+  "OptionEditRow.dc.html",
+  "OptionGroupCard.dc.html",
+  "OrderCard.dc.html",
+  "OrderDetail.dc.html",
+  "OrderTile.dc.html",
+  "PanelApp.dc.html",
+  "PartnerCard.dc.html",
+  "PrepSheet.dc.html",
+  "Price.dc.html",
+  "PriceSummary.dc.html",
+  "PromoCodeInput.dc.html",
+  "QuantityStepper.dc.html",
+  "RBottomNav.dc.html",
+  "RHeader.dc.html",
+  "RToast.dc.html",
+  "Rating.dc.html",
+  "ReasonSheet.dc.html",
+  "RestaurantCard.dc.html",
+  "RestaurantHeader.dc.html",
+  "ReviewSheet.dc.html",
+  "RouteLine.dc.html",
+  "SearchBar.dc.html",
+  "SectionHead.dc.html",
+  "SegTabs.dc.html",
+  "SelectCard.dc.html",
+  "SiteFooter.dc.html",
+  "SiteHeader.dc.html",
+  "SocialCard.dc.html",
+  "SoundPanel.dc.html",
+  "StarPicker.dc.html",
+  "StatCard.dc.html",
+  "StatsStrip.dc.html",
+  "StepBar.dc.html",
+  "StepCard.dc.html",
+  "TextField.dc.html",
+  "ToggleRow.dc.html",
+  "TopBar.dc.html",
+  "UploadTile.dc.html",
+  "WizardBar.dc.html"
+ ],
+ "pages": [],
+ "title": "دکون | سایت"
+}

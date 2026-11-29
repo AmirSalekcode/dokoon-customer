@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>کارت ویژگی</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:300;font-display:swap;src:url(/_blob/e2d8903521fe612c1328d256fa1969dc) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/ce2c08e5e562201147aba58edef9a1e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/a226940ed1a2ea1b56a46cfe00308765) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:700;font-display:swap;src:url(/_blob/17b528d9a48137889acc61a5cb0cf5e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:800;font-display:swap;src:url(/_blob/cb7e089e4aac250aaccb7504002c3b58) format('truetype')}
+body{margin:0}
+.FC_c{font-family:'Yekan Bakh',Tahoma,sans-serif;position:relative;overflow:hidden;height:100%;box-sizing:border-box;border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:8px;min-height:200px;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.FC_c:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 16px 32px rgba(31,26,23,.14)}
+.FC_plain{background:#fff;color:#1F1A17;box-shadow:0 4px 16px rgba(31,26,23,.06)}.FC_orange{background:linear-gradient(160deg,#C2410C,#E4501E);color:#fff}.FC_dark{background:#1F1A17;color:#fff}.FC_soft{background:#FCE3D0;color:#1F1A17}
+.FC_i{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:rgba(228,80,30,.12);color:#E4501E;transition:transform .4s cubic-bezier(.2,.8,.2,1)}.FC_c:hover .FC_i{transform:rotate(-10deg) scale(1.12)}
+.FC_orange .FC_i,.FC_dark .FC_i{background:rgba(255,255,255,.18);color:#fff}
+.FC_i svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.FC_c h3{margin:8px 0 0;font-size:22px;font-weight:800}.FC_c p{margin:0;opacity:.8}
+.FC_a{position:absolute;left:-20px;bottom:-24px;width:120px;height:120px;opacity:.9;transition:transform .5s}.FC_c:hover .FC_a{transform:scale(1.15) rotate(8deg)}
+@media(prefers-reduced-motion:reduce){.FC_c,.FC_i,.FC_a{transition:none}}
+@supports(animation-timeline:view()){.FC_c{animation:FC_c_r backwards ease-out;animation-timeline:view();animation-range:entry 0% entry 60%}}@keyframes FC_c_r{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div class="FC_c {{ cls }}" dir="rtl"><span class="FC_i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ d }}"></path></svg></span><h3>{{ title }}</h3><p>{{ text }}</p><sc-if value="{{ hasArt }}" hint-placeholder-val="{{ false }}"><svg class="FC_a" viewBox="0 0 100 100" aria-hidden="true"><use href="{{ art }}"></use></svg></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"feature": {"editor": null}, "$preview": {"width": 380, "height": 220}}'>
+class Component extends DCLogic {
+renderVals() { const f = this.props.feature || {}; return { d: f.d ?? '', title: f.title ?? '', text: f.text ?? '', art: f.art ?? '', hasArt: !!f.art, cls: 'FC_' + (f.tone ?? 'plain') }; }
+}
+</script>
+</body>
+</html>

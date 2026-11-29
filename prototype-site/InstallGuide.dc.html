@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>راهنمای نصب</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:300;font-display:swap;src:url(/_blob/e2d8903521fe612c1328d256fa1969dc) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/ce2c08e5e562201147aba58edef9a1e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/a226940ed1a2ea1b56a46cfe00308765) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:700;font-display:swap;src:url(/_blob/17b528d9a48137889acc61a5cb0cf5e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:800;font-display:swap;src:url(/_blob/cb7e089e4aac250aaccb7504002c3b58) format('truetype')}
+body{margin:0}
+.IG_w{font-family:'Yekan Bakh',Tahoma,sans-serif;max-width:760px;margin:0 auto;color:#1F1A17}
+.IG_t{display:flex;justify-content:center;gap:8px;margin-bottom:24px}
+.IG_tb{font-family:'Yekan Bakh',Tahoma,sans-serif;height:48px;padding:0 28px;border-radius:999px;border:2px solid #E4501E;font-weight:800;font-size:16px;cursor:pointer;transition:background .25s,color .25s,transform .2s}.IG_tb:hover{transform:translateY(-2px)}.IG_tb:focus-visible{outline:3px solid #1F1A17;outline-offset:2px}
+.IG_b{background:#fff;border-radius:28px;padding:28px;box-shadow:0 4px 16px rgba(31,26,23,.06);display:flex;flex-direction:column;gap:20px}
+.IG_s{display:flex;gap:16px;align-items:flex-start;animation:IG_i .5s cubic-bezier(.2,.8,.2,1) both}.IG_s:nth-child(2){animation-delay:.08s}.IG_s:nth-child(3){animation-delay:.16s}
+@keyframes IG_i{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.IG_n{flex:none;width:36px;height:36px;border-radius:50%;background:#E4501E;color:#fff;display:grid;place-items:center;font-weight:800}
+.IG_s b{font-size:17px}.IG_s div div{color:#7A6E66;font-size:14px}
+.IG_nt{margin:0;padding:12px 16px;border-radius:16px;background:#FCE3D0;color:#8B2313;font-size:14px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.IG_s{animation:none}}
+@supports(animation-timeline:view()){.IG_w{animation:IG_w_r backwards ease-out;animation-timeline:view();animation-range:entry 0% entry 60%}}@keyframes IG_w_r{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div class="IG_w" dir="rtl"><div class="IG_t" role="tablist"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button class="IG_tb" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="background: {{ t.bg }}; color: {{ t.fg }}">{{ t.label }}</button></sc-for></div><div class="IG_b"><sc-for list="{{ guide }}" as="g" hint-placeholder-count="3"><div class="IG_s"><span class="IG_n">{{ g.n }}</span><div><b>{{ g.title }}</b><div>{{ g.text }}</div></div></div></sc-for><p class="IG_nt">{{ note }}</p></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tabs": {"editor": null}, "guide": {"editor": null}, "note": {"editor": null}, "$preview": {"width": 760, "height": 420}}'>
+class Component extends DCLogic {
+renderVals() { const P = this.props; return { tabs: P.tabs || [], guide: P.guide || [], note: P.note ?? '' }; }
+}
+</script>
+</body>
+</html>

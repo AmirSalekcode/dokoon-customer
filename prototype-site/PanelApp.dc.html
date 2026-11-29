@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>پنل رستوران (وب)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:300;font-display:swap;src:url(/_blob/e2d8903521fe612c1328d256fa1969dc) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/ce2c08e5e562201147aba58edef9a1e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/a226940ed1a2ea1b56a46cfe00308765) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:700;font-display:swap;src:url(/_blob/17b528d9a48137889acc61a5cb0cf5e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:800;font-display:swap;src:url(/_blob/cb7e089e4aac250aaccb7504002c3b58) format('truetype')}
+.rpn{--bg:#FBF0E6;--sf:#FFFFFF;--ink:#1F1A17;--mu:#7A6E66;--ln:#F0DFD0;--soft:#FCE3D0;--pr2:#C2410C;--okbg:#E6F6EC;--hd:#1F1A17;--logo1:#F6EEE8;--logo2:#E7DCD2}
+.rpn.dk{--bg:#17120F;--sf:#241C17;--ink:#F6EEE8;--mu:#B3A59B;--ln:#3A2E27;--soft:#3B2117;--pr2:#FF8A5C;--okbg:#10301C;--hd:#0D0907;--logo1:#F6EEE8;--logo2:#E7DCD2;color-scheme:dark}
+.rpn{font-family:'Yekan Bakh',Tahoma,sans-serif;color:var(--ink,#1F1A17);background:var(--bg,#FBF0E6);position:relative;overflow:hidden;width:100%;max-width:430px;margin:0 auto;height:100%;min-height:844px;font-size:14px;line-height:1.7}
+.rpn.wide{max-width:none;min-height:768px}
+.rpn *{box-sizing:border-box}
+.rpn button{font-family:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(-2deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes glow{0%,100%{box-shadow:0 8px 24px rgba(228,80,30,.25),0 0 0 0 rgba(228,80,30,.35)}50%{box-shadow:0 8px 24px rgba(228,80,30,.25),0 0 0 12px rgba(228,80,30,0)}}
+@keyframes slideU{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rpn .ent{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.rpn .d1{animation-delay:.1s}
+.rpn .d2{animation-delay:.2s}
+.rpn .d3{animation-delay:.3s}
+.rpn .d4{animation-delay:.4s}
+.rpn .sc{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg,#FBF0E6)}
+.rpn .bd{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-bottom:16px}
+.rpn .pad{padding:0 16px}
+.rpn .stk{display:flex;flex-direction:column;gap:12px;padding:12px 16px 16px}
+.rpn .sh{margin:16px 16px 4px;font-size:16px;font-weight:800;line-height:1.5}
+.rpn .sp{height:12px}
+.rpn .shell{position:absolute;inset:0;display:flex;flex-direction:column}
+.rpn.wide .shell{flex-direction:row}
+.rpn .mn{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
+.rpn .rl{flex:none;display:none}
+.rpn.wide .rl{display:block;height:100%}
+.rpn .bn{flex:none}
+.rpn.wide .bn{display:none}
+.rpn .split{flex:1;min-height:0;display:flex;gap:16px;padding:0 16px 16px}
+.rpn .lst{flex:1.1;min-width:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 0 16px}
+.rpn .dtl{flex:1;min-width:0;overflow-y:auto;padding:4px 0 16px}
+.rpn .col{display:flex;flex-direction:column;gap:12px}
+.rpn.wide .gr2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rpn.wide .cen{max-width:720px;margin:0 auto;width:100%}
+.rpn .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rpn.wide .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rpn .demo{margin:0 16px 4px;height:40px;padding:0 16px;border:2px dashed var(--ln,#F0DFD0);border-radius:999px;background:none;color:var(--mu,#7A6E66);font-size:12px;font-weight:700;cursor:pointer;align-self:flex-start}
+.rpn .demo:focus-visible,.rpn .lk:focus-visible,.rpn .stp button:focus-visible{outline:3px solid #E4501E;outline-offset:2px}
+.rpn .nt{margin:0 16px;padding:12px 16px;border-radius:20px;background:var(--soft,#FCE3D0);color:var(--pr2,#C2410C);font-size:14px;font-weight:700;line-height:1.8}
+.rpn .nt.w{background:#FFF3D6;color:#7A4E00}
+.rpn.dk .nt.w{background:#3A2C0B;color:#F5B32F}
+.rpn .dockw{flex:none;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.rpn .scr{position:absolute;inset:0;background:rgba(31,26,23,.52);animation:fade .35s ease-out both;z-index:20}
+.rpn .sheet{position:absolute;left:0;right:0;bottom:0;z-index:30;animation:slideU .35s cubic-bezier(.2,.8,.2,1) both}
+.rpn .dlg{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:40;animation:pop .35s ease-out both}
+.rpn .alr{position:absolute;inset:0;z-index:25;animation:fade .3s ease-out both}
+.rpn .tst{position:absolute;left:16px;right:16px;bottom:96px;z-index:50}
+.rpn.wide .tst{left:auto;right:auto;width:360px;inset-inline-start:128px}
+.rpn .lg{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg,#FBF0E6);overflow-y:auto}
+.rpn .lgh{flex:none;background:var(--hd,#1F1A17);border-radius:0 0 40px 40px;padding:48px 24px 48px;display:flex;flex-direction:column;align-items:center;gap:16px;color:#F6EEE8;text-align:center;--logo1:#fff;--logo2:#F6EEE8}
+.rpn .lgh svg.l{width:180px;height:auto}
+.rpn .lgh .tg{height:28px;padding:0 16px;border-radius:999px;background:#E4501E;color:#fff;font-size:14px;font-weight:800;line-height:28px}
+.rpn .lgh p{margin:0;font-size:14px;line-height:1.8;color:#B3A59B}
+.rpn .lgh .art{width:96px;height:96px;filter:drop-shadow(0 12px 12px rgba(0,0,0,.4));animation:float 4.5s ease-in-out infinite}
+.rpn .lgb{flex:1;padding:24px 16px 24px;display:flex;flex-direction:column;gap:16px;width:100%;max-width:480px;margin:0 auto}
+.rpn .lgb h2{margin:0;font-size:20px;font-weight:800}
+.rpn .btn{height:56px;border:0;border-radius:999px;background:#E4501E;color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(228,80,30,.25);transition:transform .2s ease-out}
+.rpn .btn:hover{transform:scale(1.02)}
+.rpn .btn:disabled{background:var(--ln,#F0DFD0);color:var(--mu,#7A6E66);box-shadow:none;cursor:not-allowed;transform:none}
+.rpn .btn:focus-visible{outline:3px solid #1F1A17;outline-offset:2px}
+.rpn .lk{border:0;background:none;color:var(--pr2,#C2410C);font-size:15px;font-weight:700;height:48px;cursor:pointer}
+.rpn .stp{background:var(--sf,#fff);border-radius:20px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 16px rgba(31,26,23,.06)}
+.rpn .stp span{flex:1;font-size:15px;font-weight:700}
+.rpn .stp button{width:48px;height:48px;border:0;border-radius:50%;background:var(--soft,#FCE3D0);color:var(--pr2,#C2410C);font-size:24px;font-weight:800;cursor:pointer;padding:0}
+.rpn .stp output{min-width:72px;text-align:center;font-size:16px;font-weight:800}
+.rpn .chs{display:flex;gap:8px;flex-wrap:wrap}
+.rpn .acc{background:var(--sf,#fff);border-radius:28px;padding:16px;box-shadow:0 4px 16px rgba(31,26,23,.06);display:flex;gap:12px;align-items:center;margin:12px 16px 0}
+.rpn .acc .av{width:56px;height:56px;border-radius:50%;background:var(--soft,#FCE3D0);flex:none;display:grid;place-items:center}
+.rpn .acc .av svg{width:44px;height:44px}
+.rpn .acc h3{margin:0;font-size:16px;font-weight:800;line-height:1.5}
+.rpn .acc p{margin:0;font-size:12px;color:var(--mu,#7A6E66)}
+.rpn .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rpn .rowa{display:flex;gap:8px}
+.rpn .rowa .btn{flex:1;height:52px;font-size:14px}
+.rpn .rowa .btn.o{background:var(--sf,#fff);color:var(--ink,#1F1A17);border:2px solid var(--ln,#F0DFD0);box-shadow:none}
+.rpn .mask{background:var(--sf,#fff);border-radius:20px;padding:12px 16px;display:flex;flex-direction:column;gap:4px;box-shadow:0 4px 16px rgba(31,26,23,.06)}
+.rpn .mask small{font-size:12px;color:var(--mu,#7A6E66);line-height:1.7}
+.rpn .mask b{font-size:16px;letter-spacing:.5px}
+.rpn .catrow{display:flex;align-items:flex-start;gap:8px}
+.rpn .catrow>*:first-child{flex:1;min-width:0}
+.rpn .catrow .lk{margin-top:28px}
+.rpn .ld{display:flex;justify-content:center;padding:48px}
+.rpn .ld i{width:40px;height:40px;border:4px solid var(--ln,#F0DFD0);border-top-color:#E4501E;border-radius:50%;animation:spin 1s linear infinite}
+@media(prefers-reduced-motion:reduce){.rpn *,.rpn *::after,.rpn *::before{animation:none!important;transition:none!important}}
+.rpn.pnl{max-width:none;height:100%;min-height:0;margin:0}.rpn .tst{z-index:60}
+
+.rpn .shell.em{flex-direction:column!important}
+.rpn .tb{flex:none;position:relative;z-index:30;height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;background:linear-gradient(90deg,#1F1A17,#3A1A10);color:#F6EEE8}
+.rpn .tb .tbl{height:24px;width:auto;flex:none;--logo1:#fff;--logo2:#FFE2CF}
+.rpn .tb .nm{font-size:14px;font-weight:700;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.rpn .tb .swt{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 8px;border:1px solid #5a4a40;border-radius:999px;background:transparent;color:#E7DCD2;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.rpn .tb .swt i{width:26px;height:14px;border-radius:7px;background:#5a4a40;position:relative;transition:background .25s}
+.rpn .tb .swt i::after{content:"";position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:transform .25s}
+.rpn .tb .swt.on i{background:#2E9E5B}.rpn .tb .swt.on i::after{transform:translateX(-12px)}
+.rpn .tb nav{display:flex;align-items:center;gap:4px;margin-inline-start:auto}
+.rpn .tb .tab{height:38px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#E7DCD2;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background .2s,color .2s}
+.rpn .tb .tab:hover{background:rgba(255,255,255,.1)}
+.rpn .tb .tab.on{background:#E4501E;color:#fff}
+.rpn .tb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rpn .tb svg.tbl{width:auto;height:24px;stroke:none;fill:none}
+.rpn .tb .bg{font-style:normal;min-width:18px;height:18px;border-radius:9px;background:#F5B32F;color:#1F1A17;font-size:11px;display:grid;place-items:center;padding:0 5px}
+.rpn .tb .mw{position:relative}
+.rpn .tb .tbs{position:fixed;inset:0;z-index:40;background:transparent}
+.rpn .tb .dd{position:absolute;top:46px;inset-inline-end:0;width:300px;max-width:calc(100vw - 24px);background:var(--sf,#fff);color:var(--ink,#1F1A17);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.3);padding:8px;z-index:50;animation:dkIn .22s both}
+.rpn .tb .dd .ri{width:100%;display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-align:start}
+.rpn .tb .dd .ri:hover{background:var(--soft,#FCE3D0)}.rpn .tb .dd .ri b{font-weight:800}.rpn .tb .dd .ri.dn{color:#C8281E}
+.rpn .tb .dd hr{border:0;border-top:1px solid var(--ln,#F0DFD0);margin:6px 4px}
+.rpn .tb button:focus-visible{outline:3px solid #F5B32F;outline-offset:2px}
+@media(max-width:760px){.rpn .tb{gap:6px;padding:0 8px}.rpn .tb .nm,.rpn .tb .swt span{display:none}.rpn .tb .swt{padding:0 8px}.rpn .tb .tab{padding:0 10px;font-size:12px;gap:4px}.rpn .tb .tab svg{display:none}.rpn .tb .mw .tab span{max-width:64px;overflow:hidden;text-overflow:ellipsis}}
+
+/* ---- website mode (embed) ---- */
+.rpn.pnl.web{position:relative;overflow:visible;height:auto;min-height:100vh;max-width:none;font-size:15px}
+.rpn.pnl.web .shell{position:static;display:block}
+.rpn.pnl.web .shell.em{display:block!important}
+.rpn.pnl.web .tb{position:sticky;top:0;z-index:60;height:60px;padding-inline:max(16px,calc((100% - 1240px)/2));box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.rpn.pnl.web .tb .tbl{height:26px;width:auto;fill:none}
+.rpn.pnl.web .mn{display:block;max-width:1240px;margin:0 auto;width:100%;padding:0 16px 48px;min-height:calc(100vh - 60px)}
+.rpn.pnl.web .ph{padding:28px 0 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.rpn.pnl.web .ph h1{margin:0;font-size:30px;font-weight:800;line-height:1.4}
+.rpn.pnl.web .ph p{margin:2px 0 0;font-size:14px;color:var(--mu)}
+.rpn.pnl.web .bd,.rpn.pnl.web .split,.rpn.pnl.web .lst,.rpn.pnl.web .dtl{overflow:visible;height:auto;flex:none}
+.rpn.pnl.web .split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;padding:0;align-items:start}
+.rpn.pnl.web .dtl{position:sticky;top:76px}
+.rpn.pnl.web .stk{padding:12px 0 16px}
+.rpn.pnl.web .cen{max-width:none}
+.rpn.pnl.web .sh{margin:24px 0 8px;font-size:18px}
+.rpn.pnl.web .nt,.rpn.pnl.web .demo{margin-inline:0}
+.rpn.pnl.web .acc{margin:12px 0 0}
+.rpn.pnl.web .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rpn.pnl.web .gr2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rpn.pnl.web .dockw{position:sticky;bottom:0;z-index:20;max-width:560px;margin:0 auto;padding-bottom:12px}
+.rpn.pnl.web .scr,.rpn.pnl.web .alr{position:fixed;inset:0}
+.rpn.pnl.web .sheet{position:fixed;left:50%;right:auto;width:min(560px,100%);transform:translateX(-50%);animation:fade .3s both}
+.rpn.pnl.web .dlg{position:fixed;left:50%;right:auto;width:min(420px,calc(100% - 32px));transform:translate(-50%,-50%)}
+.rpn.pnl.web .tst{position:fixed;left:50%;right:auto;transform:translateX(-50%);width:min(420px,calc(100% - 32px));inset-inline-start:auto;bottom:24px}
+.rpn.pnl.web .lg{position:fixed;inset:0;z-index:70}
+.rpn.pnl.web .sc{position:fixed;inset:0;z-index:70}
+@media(max-width:860px){.rpn.pnl.web .split{grid-template-columns:1fr}.rpn.pnl.web .dtl{position:static}.rpn.pnl.web .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rpn.pnl.web .ph h1{font-size:22px}.rpn.pnl.web .gr2{grid-template-columns:1fr}.rpn.pnl.web .tb{height:56px}}
+.rpn .tb svg.tbl{stroke:none;fill:none;background:none;position:static;height:26px;width:auto;flex:none;display:block}
+.rpn .xl{display:flex;flex-direction:column;gap:8px}.rpn .xlg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rpn .xlb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;border:2px solid var(--ln);border-radius:20px;background:var(--sf);color:var(--ink);font:inherit;cursor:pointer;transition:transform .2s,border-color .2s}.rpn .xlb:hover{transform:translateY(-2px);border-color:#2E9E5B}.rpn .xlb svg{width:28px;height:28px;fill:none;stroke:#2E9E5B;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.rpn .xlb b{font-size:15px}.rpn .xlb small{font-size:12px;color:var(--mu)}
+@media(max-width:560px){.rpn .xlg{grid-template-columns:1fr}.rpn .xlb{flex-direction:row;justify-content:flex-start;padding:12px 16px}}
+@media(max-width:760px){.rpn.pnl.web .tb,.rpn .tb{height:auto;flex-wrap:wrap;gap:6px 8px;padding:8px 10px 6px}.rpn .tb .tbl{order:1;height:24px}.rpn .tb .swt{order:2;margin-inline-start:auto}.rpn .tb .swt span{display:inline}.rpn .tb nav{order:3;width:100%;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.rpn .tb .tab,.rpn .tb .mw .tab{width:100%;height:50px;flex-direction:column;justify-content:center;gap:2px;padding:0 4px;font-size:12px;border-radius:14px}.rpn .tb .tab svg{display:block;width:20px;height:20px}.rpn .tb .tab span{max-width:none}.rpn .tb .mw{min-width:0}.rpn .tb .bg{position:absolute;top:2px;inset-inline-start:6px;min-width:16px;height:16px;font-size:10px}.rpn .tb .tab{position:relative}.rpn .tb .dd{top:56px;width:min(300px,calc(100vw - 20px))}.rpn.pnl.web .mn{padding:0 12px 40px;min-height:calc(100vh - 120px)}}
+</style>
+</helmet>
+<div class="rpn pnl {{ appCls }}" dir="rtl" lang="fa">
+<sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+<div class="lg"><div class="lgh"><svg class="l" viewBox="0 0 902.92 251.16" role="img" aria-label="دکون Dokoon"><use href="#dk-logo-w"></use></svg><span class="tg">پنل رستوران</span><svg class="art" viewBox="0 0 100 100" aria-hidden="true"><use href="#dk-kebab"></use></svg><p>سفارش‌های رستورانت را همین‌جا مدیریت کن.</p></div>
+<div class="lgb ent d1">
+<sc-if value="{{ isPhoneStep }}" hint-placeholder-val="{{ true }}"><h2>ورود به پنل رستوران</h2><dc-import name="TextField" label="شماره‌ی موبایل مدیر رستوران" value="{{ fm.phone }}" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric" ltr="{{ true }}" error="{{ phoneErr }}" hint="کد تأیید برای همین شماره پیامک می‌شود." on-input="{{ inPhone }}" hint-size="100%,96px"></dc-import><button class="btn" disabled="{{ phoneOff }}" onClick="{{ sendOtp }}">دریافت کد تأیید</button><button class="lk" onClick="{{ toReg }}">رستوران جدید هستم، ثبت‌نام می‌کنم</button></sc-if>
+<sc-if value="{{ isOtpStep }}" hint-placeholder-val="{{ false }}"><h2>کد تأیید را وارد کنید</h2><dc-import name="TextField" label="کد ۴ رقمی" value="{{ fm.otp }}" placeholder="۱۲۳۴" inputmode="numeric" ltr="{{ true }}" error="{{ otpErr }}" hint="{{ otpHint }}" on-input="{{ inOtp }}" hint-size="100%,96px"></dc-import><button class="btn" disabled="{{ otpOff }}" onClick="{{ doLogin }}">ورود</button><button class="lk" onClick="{{ editPhone }}">ویرایش شماره</button></sc-if>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ isReg }}" hint-placeholder-val="{{ false }}">
+<div class="sc"><dc-import name="TopBar" title="ثبت‌نام رستوران" on-back="{{ back }}" hint-size="100%,80px"></dc-import>
+<div class="bd"><div class="stk cen"><dc-import name="WizardBar" steps="{{ wizSteps }}" hint-size="100%,80px"></dc-import>
+<sc-if value="{{ regStep1 }}" hint-placeholder-val="{{ true }}"><dc-import name="TextField" label="نام رستوران" value="{{ fm.rname }}" placeholder="مثلاً کبابی سنتی زاگرس" on-input="{{ inRname }}" hint-size="100%,96px"></dc-import><dc-import name="TextField" label="آدرس رستوران" value="{{ fm.raddr }}" rows="{{ 3 }}" placeholder="شهر، خیابان، پلاک" on-input="{{ inRaddr }}" hint-size="100%,140px"></dc-import><dc-import name="MapPicker" hint-size="100%,200px"></dc-import></sc-if>
+<sc-if value="{{ regStep2 }}" hint-placeholder-val="{{ false }}"><p class="nt">برای تأیید رستوران، این مدارک را بارگذاری کنید.</p><div class="two"><sc-for list="{{ docList }}" as="x" hint-placeholder-count="3"><dc-import name="UploadTile" label="{{ x.label }}" sub="{{ x.sub }}" d="{{ x.d }}" done="{{ x.done }}" on-tap="{{ x.tap }}" hint-size="100%,128px"></dc-import></sc-for></div><p class="nt">فهرست مدارک را دکون تعیین می‌کند. اگر بعداً مدرک تازه‌ای لازم شد، برای شما اعلان می‌آید و از همین‌جا بارگذاری می‌کنید.</p></sc-if>
+<sc-if value="{{ regStep3 }}" hint-placeholder-val="{{ false }}"><dc-import name="TextField" label="شماره‌ی شبا (برای تسویه‌حساب)" value="{{ fm.sheba }}" placeholder="IR…" ltr="{{ true }}" hint="تسویه فقط به حسابی که به نام مدیر رستوران است انجام می‌شود." on-input="{{ inSheba }}" hint-size="100%,120px"></dc-import><dc-import name="ToggleRow" title="پرداخت در محل (نقدی)" sub="مشتری می‌تواند هنگام تحویل به پیک نقد بپردازد" on="{{ fm.cash }}" on-flip="{{ flipRegCash }}" hint-size="100%,72px"></dc-import></sc-if>
+<sc-if value="{{ regStep4 }}" hint-placeholder-val="{{ false }}"><dc-import name="EmptyState" art="dk-all" title="درخواست شما ثبت شد" text="تیم دکون مدارک را بررسی می‌کند و نتیجه را پیامک می‌کند. معمولاً کمتر از یک روز کاری طول می‌کشد." hint-size="100%,300px"></dc-import></sc-if>
+</div></div>
+<div class="dockw"><dc-import name="ActionBar" label="{{ regCta }}" value-text="" disabled="{{ regOff }}" on-tap="{{ regNext }}" hint-size="100%,88px"></dc-import></div></div>
+</sc-if>
+
+<sc-if value="{{ isShift }}" hint-placeholder-val="{{ false }}">
+<div class="lg"><div class="lgh"><svg class="l" viewBox="0 0 902.92 251.16" role="img" aria-label="دکون Dokoon"><use href="#dk-logo-w"></use></svg><span class="tg">شروع شیفت</span><svg class="art" viewBox="0 0 100 100" aria-hidden="true"><use href="#dk-cafe"></use></svg><p>برای دریافت سفارش‌ها با صدا، شیفت را شروع کنید.</p></div>
+<div class="lgb ent d1"><sc-for list="{{ shiftTips }}" as="x" hint-placeholder-count="3"><dc-import name="ListRow" title="{{ x.title }}" sub="{{ x.sub }}" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2" hint-size="100%,72px"></dc-import></sc-for><button class="btn" onClick="{{ startShift }}">شروع شیفت و فعال‌سازی صدا</button></div></div>
+</sc-if>
+
+<sc-if value="{{ isMain }}" hint-placeholder-val="{{ false }}">
+<div class="shell {{ shellCls }}">
+<sc-if value="{{ embed }}" hint-placeholder-val="{{ false }}"><header class="tb"><svg class="tbl" viewBox="0 0 902.92 251.16" role="img" aria-label="دکون Dokoon"><use href="#dk-logo-w"></use></svg><span class="nm">{{ tbRest }}</span><button class="swt {{ tbOpenCls }}" role="switch" aria-checked="{{ tbOpen }}" onClick="{{ toggleOpen }}"><i></i><span>{{ tbOpenTxt }}</span></button><nav aria-label="بخش‌های پنل"><sc-for list="{{ tbNav }}" as="t" hint-placeholder-count="3"><button class="tab {{ t.cls }}" onClick="{{ t.pick }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ t.d }}"></path></svg><span>{{ t.label }}</span><sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><em class="bg">{{ t.badge }}</em></sc-if></button></sc-for><div class="mw"><button class="tab {{ tbAccCls }}" aria-haspopup="menu" aria-expanded="{{ tbMenu }}" onClick="{{ tbToggle }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>حساب و تنظیمات</span></button>
+<sc-if value="{{ tbMenu }}" hint-placeholder-val="{{ false }}"><div class="tbs" onClick="{{ tbToggle }}"></div><div class="dd" role="menu"><button class="ri" onClick="{{ tbAccPage }}"><b>صفحه‌ی حساب</b></button><sc-for list="{{ tbRows }}" as="r" hint-placeholder-count="6"><button class="ri" role="menuitem" onClick="{{ r.pick }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ r.d }}"></path></svg><span>{{ r.title }}</span></button></sc-for><hr><button class="ri" onClick="{{ tbSite }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"></path></svg><span>رفتن به سایت مشتری</span></button><button class="ri dn" onClick="{{ tbLogout }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"></path></svg><span>خروج از حساب</span></button></div></sc-if></div></nav></header></sc-if>
+<sc-if value="{{ notEmbed }}" hint-placeholder-val="{{ true }}"><div class="rl"><dc-import name="RBottomNav" items="{{ navItems }}" active="{{ navActive }}" rail="{{ true }}" on-pick="{{ navPick }}" hint-size="104px,100%"></dc-import></div></sc-if>
+<div class="mn">
+<sc-if value="{{ embed }}" hint-placeholder-val="{{ false }}"><div class="ph"><div><h1>{{ pgTitle }}</h1><p>{{ pgSub }}</p></div></div></sc-if>
+
+<sc-if value="{{ isOrders }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ notEmbed }}" hint-placeholder-val="{{ true }}"><dc-import name="RHeader" rest="{{ rest.name }}" sub="{{ rest.sub }}" open="{{ isOpen }}" on-toggle="{{ toggleOpen }}" hint-size="100%,148px"></dc-import></sc-if>
+<div class="sp"></div>
+<dc-import name="SegTabs" items="{{ ordTabs }}" active="{{ ordTab }}" on-pick="{{ pickOrdTab }}" hint-size="100%,64px"></dc-import>
+<button class="demo" onClick="{{ simNew }}">شبیه‌سازی سفارش جدید (نمونه)</button>
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}"><div class="ld"><i></i></div></sc-if>
+<sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}"><dc-import name="ErrorState" title="سفارش‌ها بارگذاری نشد" text="اتصال را بررسی کنید و دوباره تلاش کنید." on-retry="{{ retry }}" hint-size="100%,320px"></dc-import></sc-if>
+<sc-if value="{{ isReady }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ isClosedBanner }}" hint-placeholder-val="{{ false }}"><p class="nt w">رستوران بسته است و سفارش جدید نمی‌گیرید. برای دریافت سفارش، کلید بالا را روشن کنید.</p><div class="sp"></div></sc-if>
+<div class="split ent d1">
+<div class="lst"><sc-if value="{{ hasOrders }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ tiles }}" as="t" hint-placeholder-count="3"><dc-import name="OrderTile" order="{{ t.order }}" action-label="{{ t.actionLabel }}" action-tone="{{ t.actionTone }}" selected="{{ t.selected }}" on-open="{{ t.open }}" on-action="{{ t.act }}" hint-size="100%,250px"></dc-import></sc-for></sc-if><sc-if value="{{ noOrders }}" hint-placeholder-val="{{ false }}"><dc-import name="EmptyState" art="dk-all" title="{{ emptyTitle }}" text="{{ emptyText }}" hint-size="100%,260px"></dc-import></sc-if></div>
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ false }}"><div class="dtl"><sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}"><dc-import name="OrderDetail" order="{{ selDetail }}" on-primary="{{ selPrimary }}" on-secondary="{{ selSecondary }}" on-add-time="{{ selAddTime }}" on-print="{{ doPrint }}" on-call="{{ doCall }}" hint-size="100%,900px"></dc-import></sc-if><sc-if value="{{ noSel }}" hint-placeholder-val="{{ false }}"><dc-import name="EmptyState" art="dk-all" title="سفارشی انتخاب نشده" text="یکی از سفارش‌ها را از فهرست انتخاب کنید." hint-size="100%,260px"></dc-import></sc-if></div></sc-if>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ isOrder }}" hint-placeholder-val="{{ false }}">
+<dc-import name="TopBar" title="{{ orderTitle }}" on-back="{{ back }}" hint-size="100%,80px"></dc-import>
+<div class="bd"><div class="stk cen"><dc-import name="OrderDetail" order="{{ selDetail }}" on-primary="{{ selPrimary }}" on-secondary="{{ selSecondary }}" on-add-time="{{ selAddTime }}" on-print="{{ doPrint }}" on-call="{{ doCall }}" hint-size="100%,900px"></dc-import></div></div>
+</sc-if>
+
+<sc-if value="{{ isMenu }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ notEmbed }}" hint-placeholder-val="{{ true }}"><dc-import name="RHeader" rest="{{ rest.name }}" sub="{{ rest.sub }}" open="{{ isOpen }}" on-toggle="{{ toggleOpen }}" hint-size="100%,148px"></dc-import></sc-if>
+<div class="sp"></div>
+<dc-import name="SegTabs" items="{{ catTabs }}" active="{{ cat }}" on-pick="{{ pickCat }}" hint-size="100%,64px"></dc-import>
+<div class="bd"><div class="stk cen">
+<div class="rowa"><button class="btn" onClick="{{ addDish }}">افزودن غذا</button><button class="btn o" onClick="{{ openCats }}">مدیریت دسته‌ها</button></div>
+<div class="gr2 col ent d1"><sc-for list="{{ dishRows }}" as="x" hint-placeholder-count="4"><dc-import name="MenuItemRow" item="{{ x.item }}" on-toggle="{{ x.flip }}" on-edit="{{ x.edit }}" hint-size="100%,96px"></dc-import></sc-for></div>
+<sc-if value="{{ noDish }}" hint-placeholder-val="{{ false }}"><dc-import name="EmptyState" art="dk-all" title="غذایی در این دسته نیست" text="با دکمه‌ی بالا اولین غذا را اضافه کنید." hint-size="100%,240px"></dc-import></sc-if>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ isDish }}" hint-placeholder-val="{{ false }}">
+<dc-import name="TopBar" title="{{ dishTitle }}" on-back="{{ back }}" hint-size="100%,80px"></dc-import>
+<div class="bd"><div class="stk cen">
+<dc-import name="TextField" label="نام غذا" value="{{ de.name }}" placeholder="مثلاً چلوکباب کوبیده" error="{{ deNameErr }}" on-input="{{ inDeName }}" hint-size="100%,96px"></dc-import>
+<div class="two"><dc-import name="TextField" label="قیمت" value="{{ de.price }}" suffix="تومان" inputmode="numeric" error="{{ dePriceErr }}" on-input="{{ inDePrice }}" hint-size="100%,96px"></dc-import><dc-import name="TextField" label="قیمت قبل از تخفیف" value="{{ de.old }}" suffix="تومان" inputmode="numeric" on-input="{{ inDeOld }}" hint-size="100%,96px"></dc-import></div>
+<dc-import name="TextField" label="توضیح کوتاه" value="{{ de.desc }}" rows="{{ 3 }}" placeholder="مواد اولیه و مقدار هر پرس" on-input="{{ inDeDesc }}" hint-size="100%,140px"></dc-import>
+<h3 class="sh" style="margin:8px 0 0">دسته‌بندی</h3>
+<div class="chs"><sc-for list="{{ deCats }}" as="c" hint-placeholder-count="3"><dc-import name="FilterChip" label="{{ c.label }}" selected="{{ c.on }}" on-pick="{{ c.pick }}" hint-size="96px,40px"></dc-import></sc-for></div>
+<h3 class="sh" style="margin:8px 0 0">تصویر غذا</h3>
+<div class="chs"><sc-for list="{{ deArts }}" as="c" hint-placeholder-count="5"><dc-import name="FilterChip" label="{{ c.label }}" art="{{ c.art }}" selected="{{ c.on }}" on-pick="{{ c.pick }}" hint-size="96px,40px"></dc-import></sc-for></div>
+<h3 class="sh" style="margin:8px 0 0">عکس غذا</h3>
+<div class="two"><dc-import name="UploadTile" label="عکس غذا" sub="{{ photoSub }}" d="M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" done="{{ photoDone }}" on-tap="{{ upPhoto }}" hint-size="100%,128px"></dc-import><p class="nt" style="margin:0">{{ photoNote }}</p></div>
+<dc-import name="ToggleRow" title="موجود است" sub="با خاموش کردن، غذا برای مشتری ناموجود نمایش داده می‌شود" on="{{ de.available }}" on-flip="{{ flipDeAvail }}" hint-size="100%,72px"></dc-import>
+<h3 class="sh" style="margin:8px 0 0">گروه‌های گزینه و افزودنی</h3>
+<sc-if value="{{ de.allowExtras }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ deGroups }}" as="g" hint-placeholder-count="2"><dc-import name="OptionGroupCard" group="{{ g.group }}" on-add="{{ g.add }}" on-edit="{{ g.edit }}" on-delete="{{ g.del }}" hint-size="100%,240px"></dc-import></sc-for><button class="btn" style="background:var(--sf,#fff);color:var(--pr2,#C2410C);border:2px solid #E4501E;box-shadow:none" onClick="{{ addGroup }}">افزودن گروه گزینه</button></sc-if>
+<sc-if value="{{ noExtras }}" hint-placeholder-val="{{ false }}"><p class="nt w">افزودنی‌ها برای کل رستوران خاموش است. از «تنظیمات تحویل و پرداخت» می‌توانید آن را روشن کنید.</p></sc-if>
+<sc-if value="{{ isEditDish }}" hint-placeholder-val="{{ false }}"><button class="lk" style="color:#C8281E" onClick="{{ askDelDish }}">حذف این غذا</button></sc-if>
+</div></div>
+<div class="dockw"><dc-import name="ActionBar" label="ذخیره‌ی غذا" value-text="" disabled="{{ dishOff }}" on-tap="{{ saveDish }}" hint-size="100%,88px"></dc-import></div>
+</sc-if>
+
+<sc-if value="{{ isReports }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ notEmbed }}" hint-placeholder-val="{{ true }}"><dc-import name="RHeader" rest="{{ rest.name }}" sub="{{ rest.sub }}" open="{{ isOpen }}" on-toggle="{{ toggleOpen }}" hint-size="100%,148px"></dc-import></sc-if>
+<div class="sp"></div>
+<dc-import name="SegTabs" items="{{ perTabs }}" active="{{ per }}" on-pick="{{ pickPer }}" hint-size="100%,64px"></dc-import>
+<div class="bd"><div class="stk cen">
+<div class="stats ent d1"><sc-for list="{{ stats }}" as="s" hint-placeholder-count="4"><dc-import name="StatCard" label="{{ s.label }}" value="{{ s.value }}" sub="{{ s.sub }}" d="{{ s.d }}" tone="{{ s.tone }}" hint-size="100%,116px"></dc-import></sc-for></div>
+<div class="ent d2"><dc-import name="BarChart" title="{{ chartTitle }}" bars="{{ bars }}" hint-size="100%,220px"></dc-import></div>
+<div class="xl ent d3"><h3 class="sh" style="margin:8px 0 0">خروجی اکسل برای حسابداری</h3><p class="nt" style="margin:0">فایل اکسل شامل خلاصه‌ی فروش، کمیسیون، پرفروش‌ها و (برای گزارش روزانه) فهرست سفارش‌هاست.</p><div class="xlg"><sc-for list="{{ xlsBtns }}" as="b" hint-placeholder-count="3"><button class="xlb" onClick="{{ b.go }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 20h14"></path></svg><b>{{ b.label }}</b><small>{{ b.sub }}</small></button></sc-for></div></div>
+<h3 class="sh" style="margin:8px 0 0">پرفروش‌ترین غذاها</h3>
+<dc-import name="InfoList" rows="{{ topDishes }}" hint-size="100%,220px"></dc-import>
+<h3 class="sh" style="margin:8px 0 0">تسویه‌حساب‌ها</h3>
+<p class="nt">سهم رستوران از سفارش‌های آنلاین هر هفته به حساب شبا واریز می‌شود. سفارش‌های نقدی را پیک از مشتری می‌گیرد و در تسویه محاسبه می‌شود.</p>
+<div class="col"><sc-for list="{{ settles }}" as="x" hint-placeholder-count="3"><dc-import name="ListRow" title="{{ x.title }}" sub="{{ x.sub }}" meta="{{ x.meta }}" d="M4 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12M16 14h2" dot="{{ x.dot }}" on-tap="{{ x.tap }}" hint-size="100%,72px"></dc-import></sc-for></div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ isAccount }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ notEmbed }}" hint-placeholder-val="{{ true }}"><dc-import name="RHeader" rest="{{ rest.name }}" sub="{{ rest.sub }}" open="{{ isOpen }}" on-toggle="{{ toggleOpen }}" hint-size="100%,148px"></dc-import></sc-if>
+<div class="bd"><div class="cen">
+<div class="acc ent d1"><div class="av"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#dk-kebab"></use></svg></div><div><h3>{{ rest.name }}</h3><p>{{ rest.owner }} · {{ rest.phone }}</p></div></div>
+<div class="stk gr2"><sc-for list="{{ accRows }}" as="x" hint-placeholder-count="5"><dc-import name="ListRow" title="{{ x.title }}" sub="{{ x.sub }}" d="{{ x.d }}" on-tap="{{ x.tap }}" hint-size="100%,72px"></dc-import></sc-for></div>
+<div class="stk"><button class="lk" style="color:#C8281E" onClick="{{ askLogout }}">خروج از حساب</button><p style="text-align:center;margin:0;font-size:12px;color:var(--mu,#7A6E66)">نسخه‌ی {{ version }}</p></div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ isHours }}" hint-placeholder-val="{{ false }}">
+<dc-import name="TopBar" title="ساعت کاری" on-back="{{ back }}" hint-size="100%,80px"></dc-import>
+<div class="bd"><div class="stk cen"><p class="nt">در ساعت‌های بسته، رستوران به مشتری «بسته» نمایش داده می‌شود.</p><div class="gr2 col"><sc-for list="{{ hourRows }}" as="h" hint-placeholder-count="7"><dc-import name="HoursRow" day="{{ h.day }}" on="{{ h.on }}" from="{{ h.from }}" to="{{ h.to }}" times="{{ times }}" on-flip="{{ h.flip }}" on-from="{{ h.setFrom }}" on-to="{{ h.setTo }}" hint-size="100%,120px"></dc-import></sc-for></div></div></div>
+<div class="dockw"><dc-import name="ActionBar" label="ذخیره‌ی ساعت کاری" value-text="" disabled="{{ false }}" on-tap="{{ saveHours }}" hint-size="100%,88px"></dc-import></div>
+</sc-if>
+
+<sc-if value="{{ isDelivery }}" hint-placeholder-val="{{ false }}">
+<dc-import name="TopBar" title="تنظیمات تحویل و پرداخت" on-back="{{ back }}" hint-size="100%,80px"></dc-import>
+<div class="bd"><div class="stk cen">
+<dc-import name="ToggleRow" title="پرداخت نقدی هنگام تحویل" sub="پیک مبلغ را از مشتری می‌گیرد" on="{{ cfg.allowCash }}" on-flip="{{ flipCash }}" hint-size="100%,72px"></dc-import>
+<dc-import name="ToggleRow" title="افزودنی و گزینه‌ها" sub="اگر خاموش باشد، مشتری گزینه‌ای برای غذاها نمی‌بیند" on="{{ cfg.allowExtras }}" on-flip="{{ flipExtras }}" hint-size="100%,72px"></dc-import>
+<h3 class="sh" style="margin:8px 0 0">بازه‌ی پیش‌فرض آماده‌سازی</h3>
+<p class="nt">هنگام پذیرش هر سفارش می‌توانید زمان دقیق را تغییر دهید. مشتری فقط زمان را می‌بیند.</p>
+<div class="stp"><span>حداقل زمان</span><button aria-label="افزایش" onClick="{{ minUp }}">+</button><output>{{ etaMinText }}</output><button aria-label="کاهش" onClick="{{ minDn }}">−</button></div>
+<div class="stp"><span>حداکثر زمان</span><button aria-label="افزایش" onClick="{{ maxUp }}">+</button><output>{{ etaMaxText }}</output><button aria-label="کاهش" onClick="{{ maxDn }}">−</button></div>
+</div></div>
+<div class="dockw"><dc-import name="ActionBar" label="ذخیره‌ی تنظیمات" value-text="" disabled="{{ false }}" on-tap="{{ saveCfg }}" hint-size="100%,88px"></dc-import></div>
+</sc-if>
+
+<sc-if value="{{ isInfo }}" hint-placeholder-val="{{ false }}">
+<dc-import name="TopBar" title="اطلاعات رستوران" on-back="{{ back }}" hint-size="100%,80px"></dc-import>
+<div class="bd"><div class="stk cen">
+<dc-import name="TextField" label="نام رستوران" value="{{ fm.iname }}" on-input="{{ inIname }}" hint-size="100%,96px"></dc-import>
+<dc-import name="TextField" label="آدرس" value="{{ fm.iaddr }}" rows="{{ 3 }}" on-input="{{ inIaddr }}" hint-size="100%,140px"></dc-import>
+<div class="mask"><small>تلفن رستوران</small><b>{{ rest.phone }}</b></div>
+<div class="mask"><small>شماره‌ی شبا (برای تسویه)</small><b dir="ltr" style="text-align:right">{{ rest.shebaMasked }}</b><small>برای امنیت، شبا فقط به‌صورت پنهان نمایش داده می‌شود. تغییر آن نیازمند کد تأیید پیامکی و بررسی تیم دکون است.</small></div>
+<button class="btn" style="background:var(--sf,#fff);color:var(--pr2,#C2410C);border:2px solid #E4501E;box-shadow:none" onClick="{{ askSheba }}">درخواست تغییر شبا</button>
+<div class="two"><dc-import name="UploadTile" label="لوگو" sub="تغییر لوگو" d="M4 7h3l2-3h6l2 3h3v13H4z" done="{{ true }}" on-tap="{{ toastUpload }}" hint-size="100%,128px"></dc-import><dc-import name="UploadTile" label="مجوز کسب" sub="بارگذاری مجدد" d="M7 3h7l4 4v14H7z" done="{{ true }}" on-tap="{{ toastUpload }}" hint-size="100%,128px"></dc-import></div>
+</div></div>
+<div class="dockw"><dc-import name="ActionBar" label="ذخیره‌ی اطلاعات" value-text="" disabled="{{ false }}" on-tap="{{ saveInfo }}" hint-size="100%,88px"></dc-import></div>
+</sc-if>
+
+<sc-if value="{{ isSound }}" hint-placeholder-val="{{ false }}">
+<dc-import name="TopBar" title="صدا و اعلان" on-back="{{ back }}" hint-size="100%,80px"></dc-import>
+<div class="bd"><div class="stk cen">
+<dc-import name="SoundPanel" playing="{{ snd.playing }}" level="{{ snd.level }}" tone="زنگ سفارش جدید · تا زمان پاسخ تکرار می‌شود" on-play="{{ playSnd }}" on-level="{{ setLevel }}" hint-size="100%,300px"></dc-import>
+<dc-import name="ToggleRow" title="تکرار صدا تا پاسخ" sub="تا وقتی سفارش جدید را نپذیرید یا رد نکنید" on="{{ snd.repeat }}" on-flip="{{ flipRepeat }}" hint-size="100%,72px"></dc-import>
+<dc-import name="ToggleRow" title="لرزش" sub="فقط روی گوشی‌هایی که پشتیبانی می‌کنند" on="{{ snd.vib }}" on-flip="{{ flipVib }}" hint-size="100%,72px"></dc-import>
+<p class="nt w">روی آیفون، صدا و هشدار بلند فقط وقتی برنامه باز است قابل اطمینان است. برای رستوران‌های شلوغ، گوشی یا تبلت اندروید پیشنهاد می‌شود.</p>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ isHelp }}" hint-placeholder-val="{{ false }}">
+<dc-import name="TopBar" title="راهنما و پشتیبانی" on-back="{{ back }}" hint-size="100%,80px"></dc-import>
+<div class="bd"><div class="stk cen">
+<sc-for list="{{ faqs }}" as="f" hint-placeholder-count="4"><dc-import name="FaqItem" q="{{ f.q }}" a="{{ f.a }}" open="{{ f.open }}" on-toggle="{{ f.tap }}" hint-size="100%,56px"></dc-import></sc-for>
+<button class="btn" onClick="{{ toTicket }}">ارسال پیام به پشتیبانی</button>
+<dc-import name="ContactRow" title="تماس با پشتیبانی رستوران‌ها" sub="۰۲۱ ۱۲۳۴ ۵۶۷۸" art="dk-cafe" href="tel:+982112345678" hint-size="100%,96px"></dc-import>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ isGroup }}" hint-placeholder-val="{{ false }}">
+<dc-import name="TopBar" title="{{ groupTitle }}" on-back="{{ back }}" hint-size="100%,80px"></dc-import>
+<div class="bd"><div class="stk cen">
+<dc-import name="TextField" label="عنوان گروه" value="{{ ge.title }}" placeholder="مثلاً نوع برنج، افزودنی‌ها" on-input="{{ inGeTitle }}" hint-size="100%,96px"></dc-import>
+<dc-import name="ToggleRow" title="انتخاب اجباری" sub="مشتری باید حتماً از این گروه یک گزینه انتخاب کند" on="{{ ge.required }}" on-flip="{{ flipGeReq }}" hint-size="100%,72px"></dc-import>
+<div class="stp"><span>حداکثر تعداد انتخاب</span><button aria-label="افزایش" onClick="{{ geMaxUp }}">+</button><output>{{ geMaxText }}</output><button aria-label="کاهش" onClick="{{ geMaxDn }}">−</button></div>
+<h3 class="sh" style="margin:8px 0 0">گزینه‌ها و قیمت</h3>
+<p class="nt">قیمت هر گزینه به مبلغ غذا اضافه می‌شود؛ خالی یا صفر یعنی رایگان.</p>
+<sc-for list="{{ geOpts }}" as="o" hint-placeholder-count="3"><dc-import name="OptionEditRow" opt-name="{{ o.name }}" opt-price="{{ o.price }}" on-name="{{ o.setName }}" on-price="{{ o.setPrice }}" on-delete="{{ o.del }}" hint-size="100%,96px"></dc-import></sc-for>
+<button class="btn" style="background:var(--sf,#fff);color:var(--pr2,#C2410C);border:2px solid #E4501E;box-shadow:none" onClick="{{ addOpt }}">افزودن گزینه</button>
+<sc-if value="{{ isOldGroup }}" hint-placeholder-val="{{ false }}"><button class="lk" style="color:#C8281E" onClick="{{ askDelGe }}">حذف این گروه</button></sc-if>
+</div></div>
+<div class="dockw"><dc-import name="ActionBar" label="ذخیره‌ی گروه" value-text="" disabled="{{ geOff }}" on-tap="{{ saveGe }}" hint-size="100%,88px"></dc-import></div>
+</sc-if>
+
+<sc-if value="{{ isCats }}" hint-placeholder-val="{{ false }}">
+<dc-import name="TopBar" title="دسته‌بندی‌های منو" on-back="{{ back }}" hint-size="100%,80px"></dc-import>
+<div class="bd"><div class="stk cen">
+<p class="nt">نام دسته را مستقیم تغییر دهید. دسته‌ای که غذا دارد حذف نمی‌شود.</p>
+<sc-for list="{{ catRows }}" as="c" hint-placeholder-count="3"><div class="catrow"><dc-import name="TextField" label="{{ c.count }}" value="{{ c.label }}" on-input="{{ c.edit }}" hint-size="100%,96px"></dc-import><button class="lk" style="color:#C8281E" onClick="{{ c.del }}">حذف</button></div></sc-for>
+<button class="btn" style="background:var(--sf,#fff);color:var(--pr2,#C2410C);border:2px solid #E4501E;box-shadow:none" onClick="{{ addCat }}">افزودن دسته</button>
+</div></div>
+<div class="dockw"><dc-import name="ActionBar" label="ذخیره‌ی دسته‌ها" value-text="" disabled="{{ false }}" on-tap="{{ saveCats }}" hint-size="100%,88px"></dc-import></div>
+</sc-if>
+
+<sc-if value="{{ isSettle }}" hint-placeholder-val="{{ false }}">
+<dc-import name="TopBar" title="{{ stlTitle }}" on-back="{{ back }}" hint-size="100%,80px"></dc-import>
+<div class="bd"><div class="stk cen">
+<div class="acc" style="margin:0"><div class="av"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#dk-cake"></use></svg></div><div><h3>{{ stlStatus }}</h3><p>تسویه هر هفته به شبای ثبت‌شده انجام می‌شود</p></div></div>
+<dc-import name="InfoList" rows="{{ stlRows }}" hint-size="100%,260px"></dc-import>
+<p class="nt w">درصد کمیسیون را دکون تعیین می‌کند و ممکن است عوض شود؛ هر تغییر از قبل به شما اطلاع داده می‌شود. نحوه‌ی تسویه‌ی فروش نقدی هنوز نهایی نشده و اعداد این صفحه نمونه است.</p>
+<button class="btn" onClick="{{ stlPrint }}">دریافت صورت‌حساب</button>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ isNotifs }}" hint-placeholder-val="{{ false }}">
+<dc-import name="TopBar" title="اعلان‌ها" action-label="خواندن همه" on-back="{{ back }}" on-action="{{ readAll }}" hint-size="100%,80px"></dc-import>
+<div class="bd"><div class="stk cen">
+<sc-if value="{{ hasNotifs }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ notifRows }}" as="n" hint-placeholder-count="3"><dc-import name="ListRow" title="{{ n.title }}" sub="{{ n.sub }}" meta="{{ n.meta }}" d="{{ n.d }}" dot="{{ n.dot }}" on-tap="{{ n.tap }}" hint-size="100%,72px"></dc-import></sc-for></sc-if>
+<sc-if value="{{ noNotifs }}" hint-placeholder-val="{{ false }}"><dc-import name="EmptyState" art="dk-all" title="اعلانی نیست" text="پیام‌های دکون برای رستوران اینجا نمایش داده می‌شود." hint-size="100%,260px"></dc-import></sc-if>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ isTicket }}" hint-placeholder-val="{{ false }}">
+<dc-import name="TopBar" title="ارسال پیام به پشتیبانی" on-back="{{ back }}" hint-size="100%,80px"></dc-import>
+<div class="bd"><div class="stk cen">
+<h3 class="sh" style="margin:0">موضوع</h3>
+<div class="chs"><sc-for list="{{ tkCats }}" as="c" hint-placeholder-count="4"><dc-import name="FilterChip" label="{{ c.label }}" selected="{{ c.on }}" on-pick="{{ c.pick }}" hint-size="96px,40px"></dc-import></sc-for></div>
+<dc-import name="TextField" label="توضیح مشکل یا درخواست" value="{{ tkText }}" rows="{{ 5 }}" placeholder="هرچه دقیق‌تر بنویسید، سریع‌تر پاسخ می‌گیرید" hint="حداقل ۱۰ حرف" on-input="{{ inTk }}" hint-size="100%,180px"></dc-import>
+</div></div>
+<div class="dockw"><dc-import name="ActionBar" label="ارسال پیام" value-text="" disabled="{{ tkOff }}" on-tap="{{ sendTk }}" hint-size="100%,88px"></dc-import></div>
+</sc-if>
+
+<sc-if value="{{ showBn }}" hint-placeholder-val="{{ true }}"><div class="bn"><dc-import name="RBottomNav" items="{{ navItems }}" active="{{ navActive }}" rail="{{ false }}" on-pick="{{ navPick }}" hint-size="100%,76px"></dc-import></div></sc-if>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ hasOverlay }}" hint-placeholder-val="{{ false }}"><div class="scr" onClick="{{ closeOverlay }}"></div></sc-if>
+<sc-if value="{{ ovPrep }}" hint-placeholder-val="{{ false }}"><div class="sheet"><dc-import name="PrepSheet" opts="{{ prepOpts }}" custom="{{ prepCustom }}" custom-val="{{ prepCustomVal }}" preview="{{ prepPreview }}" can-confirm="{{ prepCan }}" on-pick="{{ pickPrep }}" on-step="{{ stepPrep }}" on-confirm="{{ confirmPrep }}" on-close="{{ closeOverlay }}" hint-size="100%,560px"></dc-import></div></sc-if>
+<sc-if value="{{ ovReason }}" hint-placeholder-val="{{ false }}"><div class="sheet"><dc-import name="ReasonSheet" title="دلیل رد سفارش" text="دلیل برای مشتری ارسال می‌شود و مبلغ آنلاین به او برمی‌گردد." items="{{ reasonItems }}" confirm-label="رد سفارش" can-confirm="{{ reasonCan }}" on-pick="{{ pickReason }}" on-confirm="{{ confirmReason }}" on-close="{{ closeOverlay }}" hint-size="100%,500px"></dc-import></div></sc-if>
+<sc-if value="{{ ovConfirm }}" hint-placeholder-val="{{ false }}"><div class="dlg"><dc-import name="ConfirmDialog" title="{{ dlg.title }}" text="{{ dlg.text }}" confirm-label="{{ dlg.ok }}" cancel-label="انصراف" tone="{{ dlg.tone }}" on-confirm="{{ dlgOk }}" on-cancel="{{ closeOverlay }}" hint-size="100%,240px"></dc-import></div></sc-if>
+<sc-if value="{{ hasAlert }}" hint-placeholder-val="{{ false }}"><div class="alr"><dc-import name="NewOrderAlert" order="{{ alertOrder }}" timer-text="{{ alertTimer }}" progress="{{ alertProg }}" muted="{{ snd.muted }}" on-accept="{{ alertAccept }}" on-reject="{{ alertReject }}" on-mute="{{ alertMute }}" hint-size="100%,844px"></dc-import></div></sc-if>
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div class="tst"><dc-import name="RToast" text="{{ toast }}" tone="{{ toastTone }}" hint-size="100%,72px"></dc-import></div></sc-if>
+<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;z-index:60;background:var(--bg,#FBF0E6)"><dc-import name="ErrorPage" code="{{ err.code }}" title="{{ err.title }}" text="{{ err.text }}" d="{{ err.d }}" cta="{{ err.cta }}" cta-secondary="" on-primary="{{ errRetry }}" on-secondary="{{ errRetry }}" hint-size="100%,100%"></dc-import></div></sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"status": {"editor": "enum", "options": ["ready", "loading", "error"], "default": "ready", "section": "حالت‌های صفحه"}, "layout": {"editor": "enum", "options": ["auto", "phone", "tablet"], "default": "auto", "section": "چیدمان"}, "signed": {"editor": null}, "embed": {"editor": null}, "onSite": {"editor": null}, "dark": {"editor": null}, "onDark": {"editor": null}, "onExit": {"editor": null}, "$preview": {"width": 1280, "height": 800}}'>
+class Component extends DCLogic {
+constructor(...a) {
+super(...a);
+const D = this.D();
+this.state = { logged: false, stack: [{ s: 'login' }], fm: { phone: '', otp: '', rname: '', raddr: '', sheba: '', cash: true, iname: D.rest.name, iaddr: D.rest.addr }, otpSent: false, regStep: 1, docs: {}, orders: D.orders, sel: 'o1', ordTab: 'new', cat: 'all', menu: D.menu, de: null, deId: '', open: true, overlay: '', prep: null, rej: null, dlg: null, alertId: '', alertLeft: 180, toast: '', toastTone: '', per: 'today', hours: D.hours, cfg: { allowCash: true, allowExtras: true, etaMin: 20, etaMax: 35 }, snd: { level: 3, muted: false, playing: false, repeat: true, vib: true }, faqOpen: -1, commission: 12, cats: D.cats, ge: null, stl: '', tk: { cat: 'order', text: '' }, notifs: D.notifs, dark: false, tbm: false, err: '', nextNo: 1252, w: 0 };
+try { if (typeof window !== 'undefined') {
+window.addEventListener('offline', () => this.setS({ err: 'offline' }));
+window.addEventListener('online', () => { if (this.state.err === 'offline') this.setS({ err: '' }); });
+window.addEventListener('resize', () => this.setS({ w: window.innerWidth }));
+this.state.w = window.innerWidth;
+const th = localStorage.getItem('dkr-theme'); if (th === 'dark') this.state.dark = true;
+} } catch (e) {}
+this.tick();
+}
+tick() { setTimeout(() => { const s = this.state; if (s.alertId) { if (s.alertLeft <= 1) { this.timeoutAlert(); } else { this.setS({ alertLeft: s.alertLeft - 1 }); if (!s.snd.muted && s.alertLeft % 3 === 0) this.beep(); } } this.tick(); }, 1000); }
+beep() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!this._ac) this._ac = new C(); const ac = this._ac; const o = ac.createOscillator(); const g = ac.createGain(); o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.05 * this.state.snd.level; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.25); if (this.state.snd.vib && navigator.vibrate) navigator.vibrate(200); } catch (e) {} }
+dk() { return false; }
+fa(v) { return String(v).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+money(n) { return this.fa(String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')); }
+en(v) { return String(v).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
+setS(o) { this.setState(o); }
+D() {
+if (this._d) return this._d;
+const O = (id, name, price) => ({ id: id, name: name, price: price });
+const ex = { id: 'extra', title: 'افزودنی‌ها', required: false, max: 3, options: [O('a', 'برنج اضافه', 45000), O('b', 'کره', 10000), O('c', 'نان سنگک', 15000)] };
+const dr = { id: 'drink', title: 'نوشیدنی', required: false, max: 1, options: [O('a', 'دوغ محلی', 25000), O('b', 'نوشابه', 20000)] };
+const sz = { id: 'size', title: 'نوع برنج', required: true, max: 1, options: [O('a', 'چلو ساده', 0), O('b', 'ته‌چین', 20000)] };
+const M = (id, cat, name, price, old, art, desc, groups, av) => ({ photo: id === 'm1' ? 'approved' : 'none', id: id, cat: cat, name: name, price: price, old: old || 0, art: art, desc: desc, groups: groups || [], available: av !== false });
+this._d = {
+docTypes: [{ id: 'lic', label: 'مجوز کسب', sub: 'عکس یا PDF', required: true, d: 'M7 3h7l4 4v14H7zM14 3v5h4' }, { id: 'nid', label: 'کارت ملی مدیر', sub: 'عکس واضح', required: true, d: 'M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z' }, { id: 'logo', label: 'لوگو و عکس رستوران', sub: 'اختیاری', required: false, d: 'M4 7h3l2-3h6l2 3h3v13H4z' }],
+rest: { name: 'کبابی سنتی زاگرس', sub: 'شهرضا · امتیاز ۴٫۷ · ۱٬۲۴۰ نظر', owner: 'مهدی رضایی', phone: '۰۳۱ ۳۵۲۳ ۴۵۶۷', addr: 'شهرضا، خیابان امام، نبش کوچه‌ی ۱۲', shebaMasked: 'IR۶۲ •••• •••• •••• •••• ۴۵۶۷' },
+cats: [{ key: 'kebab', label: 'کباب‌ها' }, { key: 'chelo', label: 'چلوخورش' }, { key: 'side', label: 'پیش‌غذا و نوشیدنی' }],
+arts: [{ art: 'dk-kebab', label: 'کباب' }, { art: 'dk-chelo', label: 'چلو' }, { art: 'dk-stew', label: 'خورش' }, { art: 'dk-salad', label: 'سالاد' }, { art: 'dk-drink', label: 'نوشیدنی' }, { art: 'dk-rice', label: 'برنج' }],
+menu: [M('m1', 'kebab', 'چلوکباب کوبیده', 285000, 320000, 'dk-kebab', 'دو سیخ کوبیده‌ی گوسفندی با برنج ایرانی و گوجه کبابی', [sz, ex, dr]), M('m2', 'kebab', 'جوجه‌کباب با استخوان', 265000, 0, 'dk-kebab', 'سینه و ران مرغ زعفرانی با برنج', [sz, dr]), M('m3', 'kebab', 'چلوکباب برگ', 395000, 0, 'dk-kebab', 'برگ گوسفندی ممتاز با برنج و کره', [sz, ex]), M('m4', 'chelo', 'قورمه‌سبزی', 240000, 0, 'dk-stew', 'خورش سنتی با گوشت و لوبیا قرمز', [sz]), M('m5', 'chelo', 'قیمه‌ی نثار', 255000, 0, 'dk-stew', 'قیمه با زرشک و پسته', [sz], false), M('m6', 'side', 'سالاد شیرازی', 45000, 0, 'dk-salad', 'خیار، گوجه و پیاز', []), M('m7', 'side', 'دوغ محلی', 25000, 0, 'dk-drink', 'دوغ گازدار', [])],
+orders: [
+{ id: 'o1', no: '۱۲۴۸', status: 'new', min: 0, name: 'سارا احمدی', area: 'شهرضا، خیابان امام · ۰۹۱۳•••۴۵۶۷', items: [{ q: 2, name: 'چلوکباب کوبیده', opt: 'ته‌چین · دوغ محلی', price: 570000 }, { q: 1, name: 'سالاد شیرازی', opt: '', price: 45000 }], note: 'لطفاً کباب‌ها را پخته‌تر بیاورید.', pay: 'online', total: 615000, prep: 0 },
+{ id: 'o2', no: '۱۲۴۷', status: 'new', min: 2, name: 'رضا کریمی', area: 'شهرضا، بلوار ولیعصر · ۰۹۱۲•••۱۱۰۲', items: [{ q: 1, name: 'جوجه‌کباب با استخوان', opt: 'چلو ساده', price: 265000 }], note: '', pay: 'cash', total: 265000, prep: 0 },
+{ id: 'o3', no: '۱۲۴۶', status: 'prep', min: 9, name: 'نگار حسینی', area: 'شهرضا، خیابان شهید رجایی · ۰۹۳۵•••۷۷۲۱', items: [{ q: 3, name: 'چلوکباب برگ', opt: 'چلو ساده', price: 1185000 }], note: '', pay: 'online', total: 1185000, prep: 25 },
+{ id: 'o4', no: '۱۲۴۵', status: 'ready', min: 24, name: 'علی موسوی', area: 'شهرضا، کوی امام رضا · ۰۹۱۳•••۹۹۰۳', items: [{ q: 1, name: 'قورمه‌سبزی', opt: 'ته‌چین', price: 240000 }, { q: 1, name: 'دوغ محلی', opt: '', price: 25000 }], note: '', pay: 'cash', total: 265000, prep: 20, courier: { name: 'حسین جعفری', sub: 'در راه رستوران · ۳ دقیقه' } },
+{ id: 'o5', no: '۱۲۴۴', status: 'way', min: 31, name: 'مریم صادقی', area: 'شهرضا، خیابان مطهری · ۰۹۱۱•••۳۳۴۸', items: [{ q: 2, name: 'چلوکباب کوبیده', opt: 'چلو ساده', price: 570000 }], note: '', pay: 'online', total: 570000, prep: 20, courier: { name: 'محمد نادری', sub: 'در مسیر مشتری' } },
+{ id: 'o6', no: '۱۲۴۳', status: 'done', min: 95, name: 'پریسا قاسمی', area: 'شهرضا، خیابان امام · ۰۹۱۳•••۵۵۰۱', items: [{ q: 1, name: 'جوجه‌کباب با استخوان', opt: '', price: 265000 }], note: '', pay: 'online', total: 265000, prep: 20 },
+{ id: 'o7', no: '۱۲۴۲', status: 'rej', min: 130, name: 'امیر یزدانی', area: 'شهرضا، شهرک صنعتی · ۰۹۱۹•••۲۰۸۷', items: [{ q: 1, name: 'قیمه‌ی نثار', opt: '', price: 255000 }], note: '', pay: 'online', total: 255000, prep: 0, reason: 'مواد اولیه تمام شده' }
+],
+hours: [{ day: 'شنبه', on: true, from: '۱۱:۰۰', to: '۲۳:۰۰' }, { day: 'یکشنبه', on: true, from: '۱۱:۰۰', to: '۲۳:۰۰' }, { day: 'دوشنبه', on: true, from: '۱۱:۰۰', to: '۲۳:۰۰' }, { day: 'سه‌شنبه', on: true, from: '۱۱:۰۰', to: '۲۳:۰۰' }, { day: 'چهارشنبه', on: true, from: '۱۱:۰۰', to: '۲۳:۳۰' }, { day: 'پنجشنبه', on: true, from: '۱۱:۰۰', to: '۰۰:۳۰' }, { day: 'جمعه', on: false, from: '۱۲:۰۰', to: '۲۳:۰۰' }],
+report: {
+today: { rev: 4850000, ord: 17, avg: 285000, prep: 22, chart: [['۱۱', 2], ['۱۲', 5], ['۱۳', 9], ['۱۴', 4], ['۱۵', 2], ['۱۶', 1], ['۱۷', 2], ['۱۸', 5], ['۱۹', 8], ['۲۰', 6]], title: 'سفارش‌های امروز به تفکیک ساعت', top: [['چلوکباب کوبیده', '۹ پرس'], ['جوجه‌کباب با استخوان', '۵ پرس'], ['چلوکباب برگ', '۳ پرس']], subs: ['۱۲٪ بیشتر از دیروز', '۲ سفارش بیشتر', 'مشابه دیروز', '۳ دقیقه سریع‌تر'] },
+week: { rev: 31200000, ord: 112, avg: 278000, prep: 24, chart: [['ش', 14], ['ی', 15], ['د', 12], ['س', 17], ['چ', 19], ['پ', 22], ['ج', 13]], title: 'سفارش‌های این هفته', top: [['چلوکباب کوبیده', '۵۸ پرس'], ['چلوکباب برگ', '۲۹ پرس'], ['جوجه‌کباب با استخوان', '۲۷ پرس']], subs: ['۸٪ بیشتر از هفته‌ی قبل', '۹ سفارش بیشتر', '۲٪ کمتر', 'مشابه هفته‌ی قبل'] },
+month: { rev: 128400000, ord: 463, avg: 277000, prep: 23, chart: [['هفته ۱', 98], ['هفته ۲', 112], ['هفته ۳', 121], ['هفته ۴', 132]], title: 'سفارش‌های این ماه به تفکیک هفته', top: [['چلوکباب کوبیده', '۲۳۱ پرس'], ['چلوکباب برگ', '۱۲۰ پرس'], ['قورمه‌سبزی', '۹۸ پرس']], subs: ['۵٪ بیشتر از ماه قبل', '۲۴ سفارش بیشتر', 'مشابه ماه قبل', '۱ دقیقه سریع‌تر'] }
+},
+notifs: [{ id: 'n1', title: 'واریز هفتگی انجام شد', text: 'مبلغ ۲۷٬۱۰۰٬۰۰۰ تومان به حساب شما واریز شد.', time: 'دیروز', unread: true }, { id: 'n2', title: 'غذای جدید تأیید شد', text: 'قیمت و تصویر «چلوکباب برگ» در اپ مشتری نمایش داده می‌شود.', time: '۲ روز پیش', unread: true }, { id: 'n3', title: 'به‌روزرسانی قوانین', text: 'قوانین تسویه‌حساب رستوران‌ها به‌روز شد.', time: 'هفته‌ی پیش', unread: false }],
+settles: [{ id: 's1', title: 'هفته‌ی جاری', online: 3100000, cash: 1250000, done: false, sub: 'در انتظار پایان هفته' }, { id: 's2', title: 'هفته‌ی ۴ آبان', online: 31000000, cash: 8000000, done: true, sub: 'واریز شد · بانک ملی' }, { id: 's3', title: 'هفته‌ی ۲۸ مهر', online: 27500000, cash: 6500000, done: true, sub: 'واریز شد · بانک ملی' }],
+faqs: [{ q: 'چطور سفارش را قبول کنم؟', a: 'روی «پذیرش سفارش» بزنید، زمان آماده‌سازی را انتخاب و تأیید کنید. مشتری همان زمان را می‌بیند.' }, { q: 'اگر مادهٔ اولیه تمام شد چه کنم؟', a: 'غذا را از بخش منو «ناموجود» کنید. اگر سفارشی آمده بود، آن را با دلیل رد کنید تا مبلغ به مشتری برگردد.' }, { q: 'سفارش‌های نقدی چطور تسویه می‌شوند؟', a: 'پیک پول را از مشتری می‌گیرد. نحوه‌ی تسویه با رستوران در بخش گزارش‌ها دیده می‌شود.' }, { q: 'چطور ساعت کاری را عوض کنم؟', a: 'از تب «حساب» وارد «ساعت کاری» شوید. برای بستن سریع هم می‌توانید کلید بالای صفحه را خاموش کنید.' }],
+reasons: ['مواد اولیه تمام شده', 'رستوران شلوغ است', 'نزدیک ساعت بسته شدن', 'آدرس خارج از محدوده است'],
+errors: { offline: { code: '', title: 'اینترنت متصل نیست', text: 'برای دریافت سفارش‌ها باید به اینترنت وصل باشید. اتصال را بررسی کنید.', d: 'M3 9a15 15 0 0 1 18 0M6 12.5a10 10 0 0 1 12 0M9.5 16a5 5 0 0 1 5 0M12 19.5h.01M4 4l16 16', cta: 'تلاش دوباره' } },
+times: ['۰۶:۰۰', '۰۷:۰۰', '۰۸:۰۰', '۰۹:۰۰', '۱۰:۰۰', '۱۱:۰۰', '۱۲:۰۰', '۱۳:۰۰', '۱۴:۰۰', '۱۵:۰۰', '۱۶:۰۰', '۱۷:۰۰', '۱۸:۰۰', '۱۹:۰۰', '۲۰:۰۰', '۲۱:۰۰', '۲۲:۰۰', '۲۲:۳۰', '۲۳:۰۰', '۲۳:۳۰', '۰۰:۰۰', '۰۰:۳۰', '۰۱:۰۰', '۰۲:۰۰']
+};
+return this._d;
+}
+top() { const s = this.state.stack; return s[s.length - 1].s; }
+push(s) { this.setS({ stack: this.state.stack.concat([{ s: s }]), overlay: '' }); }
+back() { const s = this.state.stack; if (s.length > 1) this.setS({ stack: s.slice(0, -1), overlay: '' }); }
+root(s) { this.setS({ stack: [{ s: s }], overlay: '' }); }
+toast(t, tone) { this.setS({ toast: t, toastTone: tone || '' }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setS({ toast: '' }), 2600); }
+isWide() { const L = this.props.layout; if (L === 'tablet') return true; if (L === 'phone') return false; return (this.state.w || 0) >= 720; }
+upd(id, patch) { this.setS({ orders: this.state.orders.map((o) => (o.id === id ? Object.assign({}, o, patch) : o)) }); }
+crcT() { if (!this._crc) { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t.push(c >>> 0); } this._crc = t; } return this._crc; }
+zipStore(files) { const T = this.crcT(); const enc = new TextEncoder(); const parts = []; const cen = []; let off = 0; const u16 = (n) => [n & 255, (n >> 8) & 255]; const u32 = (n) => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255];
+files.forEach((f) => { const nm = enc.encode(f.name); const d = enc.encode(f.data); let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = T[(c ^ d[i]) & 255] ^ (c >>> 8); c = (c ^ 0xFFFFFFFF) >>> 0;
+const lh = [0x50, 0x4b, 3, 4, 20, 0, 0, 8, 0, 0, 0, 0, 0x21, 0].concat(u32(c), u32(d.length), u32(d.length), u16(nm.length), [0, 0]); parts.push(new Uint8Array(lh), nm, d);
+cen.push(new Uint8Array([0x50, 0x4b, 1, 2, 20, 0, 20, 0, 0, 8, 0, 0, 0, 0, 0x21, 0].concat(u32(c), u32(d.length), u32(d.length), u16(nm.length), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], u32(off))), nm); off += lh.length + nm.length + d.length; });
+let cs = 0; cen.forEach((x) => { cs += x.length; }); const end = new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0].concat(u16(files.length), u16(files.length), u32(cs), u32(off), [0, 0]));
+const all = parts.concat(cen, [end]); let n = 0; all.forEach((x) => { n += x.length; }); const out = new Uint8Array(n); let p = 0; all.forEach((x) => { out.set(x, p); p += x.length; }); return out; }
+xlsxBuild(sheets) { const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); const col = (i) => String.fromCharCode(65 + i);
+const sx = sheets.map((sh) => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols>' + sh.widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols><sheetData>' + sh.rows.map((r, ri) => '<row r="' + (ri + 1) + '">' + r.map((c, ci) => { const ref = col(ci) + (ri + 1); if (c === null || c === '') return ''; const head = ri === sh.head; if (typeof c === 'number') return '<c r="' + ref + '" s="2"><v>' + c + '</v></c>'; return '<c r="' + ref + '" t="inlineStr"' + (head ? ' s="1"' : '') + '><is><t xml:space="preserve">' + esc(c) + '</t></is></c>'; }).join('') + '</row>').join('') + '</sheetData></worksheet>');
+const files = [{ name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((s, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>' },
+{ name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+{ name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => '<sheet name="' + esc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>' },
+{ name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+{ name: 'xl/styles.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><name val="Tahoma"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>' }]
+.concat(sx.map((d, i) => ({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: d }))); return this.zipStore(files); }
+exportXls(per) { const s = this.state; const D = this.D(); const R = D.report[per]; const lab = { today: 'روزانه', week: 'هفتگی', month: 'ماهانه' }[per]; const num = (t) => { const m = String(t).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).match(/\d+/); return m ? Number(m[0]) : 0; };
+const pay = { online: 'آنلاین', cash: 'نقدی' }; const comm = s.commission; const gross = R.rev; const cm = Math.round(gross * comm / 100);
+const sum = [['گزارش ' + lab + ' · ' + D.rest.name, ''], ['شاخص', 'مقدار'], ['درآمد ناخالص (تومان)', gross], ['تعداد سفارش', R.ord], ['میانگین هر سفارش (تومان)', R.avg], ['میانگین زمان آماده‌سازی (دقیقه)', R.prep], ['کمیسیون دکون (٪)', comm], ['کمیسیون (تومان)', cm], ['درآمد پس از کمیسیون (تومان)', gross - cm], ['', ''], ['توضیح: ارقام این فایل نمونه‌ی طراحی است و در نسخه‌ی واقعی از سرور خوانده می‌شود.', '']];
+const brk = [['بازه', 'تعداد سفارش']].concat(R.chart.map((c) => [String(c[0]), c[1]]));
+const top = [['غذا', 'تعداد پرس']].concat(R.top.map((t) => [t[0], num(t[1])]));
+const sheets = [{ name: 'خلاصه', head: 1, widths: [38, 22], rows: sum }, { name: 'تفکیک', head: 0, widths: [22, 16], rows: brk }, { name: 'پرفروش‌ها', head: 0, widths: [30, 16], rows: top }];
+if (per === 'today') { const rows = [['شماره سفارش', 'مشتری', 'وضعیت', 'روش پرداخت', 'اقلام', 'مبلغ (تومان)']]; s.orders.forEach((o) => { rows.push([String(o.no), o.name, this.statusInfo(o)[0], pay[o.pay] || '', o.items.map((i) => i.q + '× ' + i.name).join('، '), o.total]); }); sheets.push({ name: 'سفارش‌ها', head: 0, widths: [14, 20, 22, 14, 48, 16], rows: rows }); }
+try { const bytes = this.xlsxBuild(sheets); const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dokoon-' + per + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); this.toast('فایل اکسل ' + lab + ' آماده شد', 'ok'); } catch (e) { this.toast('ساخت فایل اکسل انجام نشد؛ دوباره تلاش کنید', 'bad'); } }
+getO(id) { return this.state.orders.find((o) => o.id === id); }
+statusInfo(o) { const m = { new: ['جدید', 'new'], prep: ['در حال آماده‌سازی', 'prep'], ready: ['آماده تحویل به پیک', 'ready'], way: ['در مسیر مشتری', 'way'], done: ['تحویل شد', 'done'], rej: ['رد شد', 'bad'] }; return m[o.status]; }
+agoText(m) { return m < 1 ? 'همین الان' : this.fa(m) + ' دقیقه پیش'; }
+payText(o) { return o.pay === 'cash' ? 'نقدی هنگام تحویل' : 'پرداخت آنلاین'; }
+actionFor(o) { if (o.status === 'new') return { label: 'پذیرش سفارش', tone: '' }; if (o.status === 'prep') return { label: 'سفارش آماده است', tone: 'ok' }; if (o.status === 'ready') return { label: 'تحویل به پیک شد', tone: 'dark' }; return null; }
+tileOf(o) { const si = this.statusInfo(o); const ac = this.actionFor(o); const items = o.items.map((i) => this.fa(i.q) + '× ' + i.name).join('، '); let extra = ''; if (o.status === 'prep') extra = 'آماده‌سازی: ' + this.fa(o.prep) + ' دقیقه'; if (o.status === 'rej') extra = o.reason; return { order: { no: '#' + o.no, name: o.name, itemsText: items, total: this.money(o.total) + ' تومان', statusLabel: si[0], tone: si[1], timeText: this.agoText(o.min), pay: o.pay, payLabel: this.payText(o), extraText: extra }, actionLabel: ac ? ac.label : '', actionTone: ac ? ac.tone : '' }; }
+detailOf(o) { if (!o) return null; const si = this.statusInfo(o); const ac = this.actionFor(o); const sub = o.items.reduce((a, i) => a + i.price, 0); return { no: '#' + o.no, statusLabel: si[0], tone: si[1], placed: this.agoText(o.min), etaText: o.status === 'prep' ? 'زمان آماده‌سازی: ' + this.fa(o.prep) + ' دقیقه' : (o.status === 'rej' ? 'دلیل رد: ' + o.reason : ''), canAddTime: o.status === 'prep', items: o.items.map((i) => ({ q: this.fa(i.q), name: i.name, opt: i.opt, price: this.money(i.price) })), note: o.note, rows: [{ label: 'جمع غذاها', value: this.money(sub) + ' تومان' }], total: this.money(o.total) + ' تومان', pay: o.pay, payText: o.pay === 'cash' ? 'نقدی هنگام تحویل؛ پیک از مشتری می‌گیرد' : 'پرداخت آنلاین انجام شده است', customer: o.name, area: o.area, courier: o.courier ? { name: o.courier.name, sub: o.courier.sub, canCall: true } : null, primary: ac ? { label: ac.label, tone: ac.tone } : { label: '' }, secondaryLabel: (o.status === 'new' || o.status === 'prep') ? 'رد یا لغو سفارش' : '' }; }
+act(id) { const o = this.getO(id); if (!o) return; if (o.status === 'new') this.openPrep(id); else if (o.status === 'prep') { this.upd(id, { status: 'ready' }); this.toast('سفارش آماده شد؛ پیک مطلع می‌شود'); } else if (o.status === 'ready') { this.upd(id, { status: 'way' }); this.toast('تحویل به پیک ثبت شد'); } }
+openPrep(id) { this.setS({ prep: { id: id, key: null, custom: 45 }, overlay: 'prep' }); }
+openReject(id) { this.setS({ rej: { id: id, reason: '' }, overlay: 'reason' }); }
+openOrder(id) { if (this.isWide()) this.setS({ sel: id }); else this.setS({ sel: id, stack: this.state.stack.concat([{ s: 'order' }]) }); }
+newOrder() { const s = this.state; const n = s.nextNo; const o = { id: 'n' + n, no: this.fa(n), status: 'new', min: 0, name: 'زهرا نوری', area: 'شهرضا، خیابان شریعتی · ۰۹۱۳•••۶۶۱۴', items: [{ q: 2, name: 'چلوکباب کوبیده', opt: 'ته‌چین', price: 570000 }, { q: 1, name: 'دوغ محلی', opt: '', price: 25000 }], note: 'بدون پیاز لطفاً', pay: 'online', total: 595000, prep: 0 }; this.setS({ orders: [o].concat(s.orders), nextNo: n + 1, alertId: o.id, alertLeft: 180, sel: o.id }); }
+timeoutAlert() { const id = this.state.alertId; this.upd(id, { status: 'rej', reason: 'پاسخی داده نشد' }); this.setS({ alertId: '' }); this.toast('پاسخی ندادید؛ سفارش لغو شد', 'warn'); }
+build() {
+const s = this.state; const D = this.D(); const wide = this.isWide(); const t = this.top(); const st = this.props.status || 'ready';
+const v = { wide: wide, rest: D.rest, version: '۱٫۰٫۰', dark: this.dk(), times: D.times };
+v.appCls = (this.props.embed ? 'web ' : '') + (wide ? 'wide ' : '') + (this.dk() ? 'dk' : '');
+v.isLogin = !s.logged && t === 'login'; v.isReg = !s.logged && t === 'reg'; v.isShift = s.logged && t === 'shift'; v.isMain = s.logged && t !== 'shift';
+v.isPhoneStep = !s.otpSent; v.isOtpStep = s.otpSent;
+const ph = this.en(s.fm.phone).replace(/\s/g, ''); const phOk = /^09\d{9}$/.test(ph);
+v.fm = s.fm; v.phoneErr = ph.length > 0 && !phOk && ph.length >= 11 ? 'شماره‌ی موبایل درست نیست' : ''; v.phoneOff = !phOk; v.otpErr = ''; v.otpHint = 'کد به ' + s.fm.phone + ' ارسال شد. برای نمونه هر کد ۴ رقمی پذیرفته می‌شود.'; v.otpOff = this.en(s.fm.otp).replace(/\D/g, '').length !== 4;
+v.inPhone = (x) => this.setS({ fm: Object.assign({}, this.state.fm, { phone: x }) });
+v.inOtp = (x) => this.setS({ fm: Object.assign({}, this.state.fm, { otp: x }) });
+v.sendOtp = () => this.setS({ otpSent: true });
+v.editPhone = () => this.setS({ otpSent: false });
+v.doLogin = () => this.setS({ logged: true, stack: [{ s: 'shift' }], otpSent: false });
+v.startShift = () => { this.beep(); this.setS({ stack: [{ s: 'orders' }] }); this.toast('شیفت شروع شد؛ صدای هشدار فعال است'); };
+v.shiftTips = [{ title: 'این صفحه را باز نگه دارید', sub: 'سفارش‌ها فقط وقتی صفحه باز و آنلاین است با صدا می‌رسند.' }, { title: 'صدا را تأیید کنید', sub: 'مرورگر بدون یک لمس اول اجازه‌ی پخش صدا نمی‌دهد؛ دکمه‌ی پایین همین کار را می‌کند.' }, { title: 'صفحه را خاموش نگذارید', sub: 'در تنظیمات سیستم، خاموش‌شدن خودکار صفحه را غیرفعال کنید.' }];
+v.toReg = () => this.setS({ stack: [{ s: 'login' }, { s: 'reg' }], regStep: 1 });
+// registration
+v.wizSteps = ['اطلاعات', 'مدارک', 'تسویه', 'بررسی'].map((l, i) => ({ label: l, state: i + 1 < s.regStep ? 'done' : (i + 1 === s.regStep ? 'cur' : 'todo') }));
+v.regStep1 = s.regStep === 1; v.regStep2 = s.regStep === 2; v.regStep3 = s.regStep === 3; v.regStep4 = s.regStep === 4;
+v.docs = s.docs; v.regCta = s.regStep === 3 ? 'ارسال برای بررسی' : (s.regStep === 4 ? 'بازگشت به ورود' : 'ادامه');
+v.regOff = (s.regStep === 1 && (s.fm.rname.trim().length < 2 || s.fm.raddr.trim().length < 8)) || (s.regStep === 2 && D.docTypes.some((x) => x.required && !s.docs[x.id])) || (s.regStep === 3 && this.en(s.fm.sheba).replace(/\s/g, '').length < 20);
+v.regNext = () => { if (s.regStep === 4) { this.setS({ stack: [{ s: 'login' }], regStep: 1 }); return; } this.setS({ regStep: s.regStep + 1 }); };
+v.inRname = (x) => this.setS({ fm: Object.assign({}, s.fm, { rname: x }) }); v.inRaddr = (x) => this.setS({ fm: Object.assign({}, s.fm, { raddr: x }) }); v.inSheba = (x) => this.setS({ fm: Object.assign({}, s.fm, { sheba: x }) });
+v.flipRegCash = () => this.setS({ fm: Object.assign({}, s.fm, { cash: !s.fm.cash }) });
+v.docList = D.docTypes.map((x) => ({ label: x.label + (x.required ? '' : ''), sub: x.required ? x.sub : 'اختیاری · ' + x.sub, d: x.d, done: !!s.docs[x.id], tap: () => { const n = Object.assign({}, s.docs); n[x.id] = true; this.setS({ docs: n }); } }));
+// nav
+v.back = () => this.back();
+const newCnt = s.orders.filter((o) => o.status === 'new').length;
+const D_ = { orders: 'M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1zM9 8h6M9 12h6', menu: 'M5 4v7a3 3 0 0 0 3 3v6M8 4v6M11 4v7a3 3 0 0 1-3 3M17 4c-2 1-3 4-3 7h3v9', reports: 'M5 20V11M12 20V5M19 20v-7', account: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0' };
+v.navItems = [{ key: 'orders', label: 'سفارش‌ها', d: D_.orders, badge: newCnt ? this.fa(newCnt) : '' }, { key: 'menu', label: 'منو', d: D_.menu }, { key: 'reports', label: 'گزارش', d: D_.reports }, { key: 'account', label: 'حساب', d: D_.account }];
+const tabRoots = ['orders', 'menu', 'reports', 'account'];
+v.navActive = ({ order: 'orders', dish: 'menu', group: 'menu', cats: 'menu', settle: 'reports', hours: 'account', delivery: 'account', info: 'account', sound: 'account', help: 'account', notifs: 'account', ticket: 'account' })[t] || t;
+v.navPick = (k) => this.root(k);
+v.showBn = tabRoots.indexOf(t) >= 0;
+v.isOrders = t === 'orders'; v.isOrder = t === 'order'; v.isMenu = t === 'menu'; v.isDish = t === 'dish'; v.isReports = t === 'reports'; v.isAccount = t === 'account'; v.isHours = t === 'hours'; v.isDelivery = t === 'delivery'; v.isInfo = t === 'info'; v.isSound = t === 'sound'; v.isHelp = t === 'help'; v.isGroup = t === 'group'; v.isCats = t === 'cats'; v.isSettle = t === 'settle'; v.isNotifs = t === 'notifs'; v.isTicket = t === 'ticket';
+v.isOpen = s.open; v.isClosedBanner = !s.open;
+v.toggleOpen = () => { if (s.open) this.setS({ dlg: { key: 'close', title: 'بستن رستوران؟', text: 'تا وقتی دوباره روشن نکنید، سفارش جدید نمی‌گیرید. سفارش‌های در جریان سر جایشان می‌مانند.', ok: 'بستن رستوران', tone: 'danger' }, overlay: 'confirm' }); else { this.setS({ open: true }); this.toast('رستوران باز شد'); } };
+// orders
+const cnt = (k) => s.orders.filter((o) => o.status === k).length;
+v.ordTabs = [{ key: 'new', label: 'جدید', count: this.fa(cnt('new')), hot: cnt('new') > 0 }, { key: 'prep', label: 'در حال آماده‌سازی', count: this.fa(cnt('prep')) }, { key: 'ready', label: 'آماده/ در مسیر', count: this.fa(cnt('ready') + cnt('way')) }, { key: 'done', label: 'تاریخچه' }];
+v.ordTab = s.ordTab; v.pickOrdTab = (k) => this.setS({ ordTab: k });
+const inTab = (o) => (s.ordTab === 'ready' ? (o.status === 'ready' || o.status === 'way') : (s.ordTab === 'done' ? (o.status === 'done' || o.status === 'rej') : o.status === s.ordTab));
+const list = s.orders.filter(inTab);
+v.tiles = list.map((o) => { const x = this.tileOf(o); return { order: x.order, actionLabel: x.actionLabel, actionTone: x.actionTone, selected: wide && s.sel === o.id, open: () => this.openOrder(o.id), act: () => this.act(o.id) }; });
+v.hasOrders = list.length > 0; v.noOrders = list.length === 0;
+v.emptyTitle = ({ new: 'سفارش جدیدی نیست', prep: 'سفارشی در حال آماده‌سازی نیست', ready: 'سفارشی در انتظار پیک نیست', done: 'هنوز سفارشی ثبت نشده' })[s.ordTab]; v.emptyText = s.open ? 'همین که سفارشی برسد، با صدا به شما خبر می‌دهیم.' : 'رستوران بسته است؛ برای دریافت سفارش آن را باز کنید.';
+v.isLoading = st === 'loading'; v.isError = st === 'error'; v.isReady = st === 'ready'; v.retry = () => this.toast('در نسخه‌ی نمونه، حالت صفحه از تنظیمات طراحی عوض می‌شود', 'warn');
+const selO = this.getO(s.sel); v.hasSel = !!selO; v.noSel = !selO; v.selDetail = this.detailOf(selO); v.orderTitle = selO ? 'سفارش #' + selO.no : 'سفارش';
+v.selPrimary = () => { if (selO) this.act(selO.id); }; v.selSecondary = () => { if (selO) this.openReject(selO.id); }; v.selAddTime = () => { if (selO) { this.upd(selO.id, { prep: selO.prep + 5 }); this.toast('۵ دقیقه به زمان آماده‌سازی اضافه شد'); } };
+v.doPrint = () => this.toast('رسید برای چاپگر ارسال شد (نمونه)'); v.doCall = () => this.toast('تماس با پیک از طریق شماره‌ی امن دکون (نمونه)');
+v.simNew = () => this.newOrder();
+// alert
+const ao = this.getO(s.alertId); v.hasAlert = !!ao && s.logged;
+v.alertOrder = ao ? { no: '#' + ao.no, items: ao.items.map((i) => ({ q: this.fa(i.q) + '×', name: i.name, opt: i.opt })), note: ao.note, pay: ao.pay, payLabel: this.payText(ao), total: this.money(ao.total) + ' تومان' } : {};
+v.alertTimer = this.fa(Math.floor(s.alertLeft / 60)) + ':' + this.fa(String(s.alertLeft % 60).padStart(2, '0')); v.alertProg = s.alertLeft / 180;
+v.alertAccept = () => { this.openPrep(s.alertId); }; v.alertReject = () => this.openReject(s.alertId); v.alertMute = () => this.setS({ snd: Object.assign({}, s.snd, { muted: !s.snd.muted }) });
+// prep sheet
+const pp = s.prep; const keys = [15, 20, 30, 40]; const cur = pp ? pp.key : null; const mins = pp ? (cur === 'c' ? pp.custom : cur) : 0;
+v.prepOpts = keys.map((k) => ({ key: k, big: this.fa(k), small: 'دقیقه', on: cur === k })).concat([{ key: 'c', big: 'دلخواه', small: 'زمان دیگر', on: cur === 'c' }]);
+v.prepCustom = cur === 'c'; v.prepCustomVal = pp ? this.fa(pp.custom) + ' دقیقه' : ''; v.prepCan = !!cur; v.prepPreview = cur ? 'حدود ' + this.fa(mins) + ' دقیقه تا آماده شدن' : 'یک زمان انتخاب کنید';
+v.pickPrep = (k) => this.setS({ prep: Object.assign({}, s.prep, { key: k }) }); v.stepPrep = (d) => this.setS({ prep: Object.assign({}, s.prep, { custom: Math.max(5, Math.min(120, s.prep.custom + d)) }) });
+v.confirmPrep = () => { const p = s.prep; if (!p || !p.key) return; const m = p.key === 'c' ? p.custom : p.key; this.upd(p.id, { status: 'prep', prep: m }); this.setS({ overlay: '', prep: null, alertId: s.alertId === p.id ? '' : s.alertId, ordTab: 'prep' }); this.toast('سفارش پذیرفته شد · ' + this.fa(m) + ' دقیقه'); };
+// reject
+v.reasonItems = D.reasons.map((r) => ({ id: r, label: r, on: s.rej && s.rej.reason === r })); v.reasonCan = !!(s.rej && s.rej.reason);
+v.pickReason = (id) => this.setS({ rej: Object.assign({}, s.rej, { reason: id }) });
+v.confirmReason = () => { const r = s.rej; if (!r || !r.reason) return; this.upd(r.id, { status: 'rej', reason: r.reason }); this.setS({ overlay: '', rej: null, alertId: s.alertId === r.id ? '' : s.alertId }); this.toast('سفارش رد شد؛ مشتری مطلع می‌شود'); };
+// overlays
+v.hasOverlay = !!s.overlay; v.ovPrep = s.overlay === 'prep'; v.ovReason = s.overlay === 'reason'; v.ovConfirm = s.overlay === 'confirm';
+v.closeOverlay = () => this.setS({ overlay: '', prep: null, rej: null, dlg: null });
+v.dlg = s.dlg || { title: '', text: '', ok: '', tone: '' };
+v.dlgOk = () => { const k = s.dlg && s.dlg.key; if (k === 'close') { this.setS({ open: false, overlay: '', dlg: null }); this.toast('رستوران بسته شد', 'warn'); } else if (k === 'logout') { this.setS({ logged: false, overlay: '', dlg: null, stack: [{ s: 'login' }], alertId: '' }); try { if (this.props.onExit) this.props.onExit(); } catch (x) {} } else if (k === 'delDish') { this.setS({ menu: s.menu.filter((m) => m.id !== s.deId), overlay: '', dlg: null, stack: s.stack.slice(0, -1) }); this.toast('غذا حذف شد'); } else if (k === 'delGroup') { this.setDe({ groups: s.de.groups.filter((x) => x.id !== s.dlg.gid) }); this.setS({ overlay: '', dlg: null, stack: s.top === 'group' ? s.stack : s.stack }); this.toast('گروه حذف شد'); } else if (k === 'delGroup2') { this.setDe({ groups: s.de.groups.filter((x) => x.id !== s.ge.gid) }); this.setS({ overlay: '', dlg: null, ge: null, stack: s.stack.slice(0, -1) }); this.toast('گروه حذف شد'); } else if (k === 'sheba') { this.setS({ overlay: '', dlg: null }); this.toast('درخواست ثبت شد؛ کد تأیید پیامک می‌شود'); } };
+v.hasToast = !!s.toast; v.toast = s.toast; v.toastTone = s.toastTone;
+// menu
+v.catTabs = [{ key: 'all', label: 'همه' }].concat(s.cats.map((c) => ({ key: c.key, label: c.label, count: this.fa(s.menu.filter((m) => m.cat === c.key).length) })));
+v.cat = s.cat; v.pickCat = (k) => this.setS({ cat: k });
+const ml = s.menu.filter((m) => s.cat === 'all' || m.cat === s.cat); v.noDish = ml.length === 0;
+v.dishRows = ml.map((m) => ({ item: { name: m.name, price: this.money(m.price) + ' تومان', old: m.old ? this.money(m.old) : '', art: m.art, available: m.available }, flip: () => { this.setS({ menu: s.menu.map((x) => (x.id === m.id ? Object.assign({}, x, { available: !x.available }) : x)) }); this.toast(m.available ? m.name + ' ناموجود شد' : m.name + ' موجود شد'); }, edit: () => this.editDish(m.id) }));
+v.addDish = () => this.editDish('');
+const de = s.de || { name: '', price: '', old: '', desc: '', cat: 'kebab', art: 'dk-kebab', available: true, groups: [], allowExtras: true };
+v.de = Object.assign({}, de, { allowExtras: s.cfg.allowExtras }); v.isEditDish = !!s.deId; v.dishTitle = s.deId ? 'ویرایش غذا' : 'غذای جدید';
+v.deNameErr = ''; v.dePriceErr = ''; const pr = parseInt(this.en(de.price).replace(/\D/g, ''), 10); v.dishOff = de.name.trim().length < 2 || !(pr > 0);
+v.inDeName = (x) => this.setDe({ name: x }); v.inDePrice = (x) => this.setDe({ price: x }); v.inDeOld = (x) => this.setDe({ old: x }); v.inDeDesc = (x) => this.setDe({ desc: x }); v.flipDeAvail = () => this.setDe({ available: !de.available });
+v.deCats = s.cats.map((c) => ({ label: c.label, on: de.cat === c.key, pick: () => this.setDe({ cat: c.key }) })); v.deArts = D.arts.map((a) => ({ label: a.label, art: a.art, on: de.art === a.art, pick: () => this.setDe({ art: a.art }) }));
+v.noExtras = !s.cfg.allowExtras; const ph_ = de.photo || 'none'; v.photoDone = ph_ !== 'none'; v.photoSub = ph_ === 'pending' ? 'در انتظار تأیید دکون · تغییر' : (ph_ === 'approved' ? 'تأیید شده · تغییر' : 'عکس واقعی غذا'); v.photoNote = ph_ === 'pending' ? 'عکس شما بررسی می‌شود (معمولاً کمتر از یک روز). تا آن موقع تصویر پیش‌فرض دکون نمایش داده می‌شود.' : (ph_ === 'approved' ? 'این عکس برای مشتری‌ها نمایش داده می‌شود. عکس جدید هم قبل از نمایش بررسی می‌شود.' : 'عکس واقعی غذا فروش را بالا می‌برد. عکس از جلو و با نور روز، بدون متن و لوگو باشد.'); v.upPhoto = () => { this.setDe({ photo: 'pending' }); this.toast('عکس ارسال شد؛ بعد از تأیید دکون نمایش داده می‌شود'); };
+const rule = (g) => (g.required ? 'انتخاب ' : 'تا ') + this.fa(g.max || 1) + ' مورد · ' + (g.required ? 'اجباری' : 'اختیاری');
+v.deGroups = de.groups.map((g) => ({ group: { title: g.title, required: g.required, rule: rule(g), options: g.options.map((o) => ({ name: o.name, price: o.price ? this.money(o.price) + ' تومان' : 'رایگان' })) }, add: () => this.editGroup(g.id, true), edit: () => this.editGroup(g.id, false), del: () => this.setS({ dlg: { key: 'delGroup', gid: g.id, title: 'حذف گروه «' + g.title + '»؟', text: 'همه‌ی گزینه‌های این گروه از غذا برداشته می‌شود.', ok: 'حذف گروه', tone: 'danger' }, overlay: 'confirm' }) }));
+v.addGroup = () => this.editGroup('', true);
+v.askDelDish = () => this.setS({ dlg: { key: 'delDish', title: 'حذف این غذا؟', text: 'غذا از منوی مشتری‌ها هم برداشته می‌شود. اگر فقط موقتاً تمام شده، آن را ناموجود کنید.', ok: 'حذف غذا', tone: 'danger' }, overlay: 'confirm' });
+v.saveDish = () => { const d = s.de; const price = parseInt(this.en(d.price).replace(/\D/g, ''), 10); const old = parseInt(this.en(d.old || '').replace(/\D/g, ''), 10) || 0; const item = { id: s.deId || 'm' + Date.now(), cat: d.cat, name: d.name.trim(), price: price, old: old, art: d.art, desc: d.desc, groups: d.groups, available: d.available, photo: d.photo || 'none' }; this.setS({ menu: s.deId ? s.menu.map((m) => (m.id === s.deId ? item : m)) : s.menu.concat([item]), stack: s.stack.slice(0, -1) }); this.toast('غذا ذخیره شد'); };
+// reports
+const R = D.report[s.per]; v.perTabs = [{ key: 'today', label: 'امروز' }, { key: 'week', label: 'این هفته' }, { key: 'month', label: 'این ماه' }]; v.per = s.per; v.pickPer = (k) => this.setS({ per: k });
+v.stats = [{ label: 'درآمد', value: this.money(R.rev) + ' تومان', sub: R.subs[0], tone: 'up', d: 'M4 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12M16 14h2' }, { label: 'تعداد سفارش', value: this.fa(R.ord), sub: R.subs[1], tone: 'up', d: 'M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1zM9 8h6M9 12h6' }, { label: 'میانگین هر سفارش', value: this.money(R.avg) + ' تومان', sub: R.subs[2], tone: '', d: 'M5 20V11M12 20V5M19 20v-7' }, { label: 'زمان آماده‌سازی', value: this.fa(R.prep) + ' دقیقه', sub: R.subs[3], tone: 'up', d: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2' }];
+const mx = Math.max.apply(null, R.chart.map((c) => c[1])); v.chartTitle = R.title; v.bars = R.chart.map((c, i) => ({ label: c[0], v: this.fa(c[1]), h: (c[1] / mx) * 100, on: c[1] === mx }));
+v.topDishes = R.top.map((x) => ({ label: x[0], value: x[1] }));
+const stlCalc = (x) => { const comm = Math.round((x.online + x.cash) * (s.commission / 100)); return { comm: comm, net: x.online - comm }; };
+v.settles = D.settles.map((x) => ({ title: x.title, sub: x.sub, meta: this.money(stlCalc(x).net) + ' تومان', dot: !x.done, tap: () => this.setS({ stl: x.id, stack: s.stack.concat([{ s: 'settle' }]) }) }));
+const sx = D.settles.find((x) => x.id === s.stl) || D.settles[0]; const sc = stlCalc(sx);
+v.stlTitle = sx.title; v.stlStatus = sx.done ? 'واریز شده' : 'در انتظار واریز';
+v.stlRows = [{ label: 'فروش آنلاین', value: this.money(sx.online) + ' تومان' }, { label: 'فروش نقدی (پیک از مشتری می‌گیرد)', value: this.money(sx.cash) + ' تومان' }, { label: 'کمیسیون دکون (' + this.fa(s.commission) + '٪)', value: '−' + this.money(sc.comm) + ' تومان' }, { label: 'مبلغ قابل واریز', value: this.money(sc.net) + ' تومان' }, { label: 'حساب مقصد', value: D.rest.shebaMasked }];
+v.stlDone = sx.done; v.stlPrint = () => this.toast('صورت‌حساب آماده‌ی دریافت است (نمونه)');
+// notifications
+v.notifRows = s.notifs.map((n) => ({ title: n.title, sub: n.text, meta: n.time, dot: n.unread, d: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', tap: () => this.setS({ notifs: s.notifs.map((x) => (x.id === n.id ? Object.assign({}, x, { unread: false }) : x)) }) }));
+v.noNotifs = s.notifs.length === 0; v.hasNotifs = s.notifs.length > 0; v.readAll = () => { this.setS({ notifs: s.notifs.map((x) => Object.assign({}, x, { unread: false })) }); this.toast('همه خوانده شد'); };
+// ticket
+v.tkCats = [['order', 'سفارش'], ['settle', 'تسویه'], ['tech', 'مشکل فنی'], ['other', 'سایر']].map((c) => ({ label: c[1], on: s.tk.cat === c[0], pick: () => this.setS({ tk: Object.assign({}, s.tk, { cat: c[0] }) }) }));
+v.tkText = s.tk.text; v.inTk = (x) => this.setS({ tk: Object.assign({}, s.tk, { text: x }) }); v.tkOff = s.tk.text.trim().length < 10;
+v.sendTk = () => { this.setS({ tk: { cat: 'order', text: '' }, stack: s.stack.slice(0, -1) }); this.toast('پیام ارسال شد؛ پاسخ را در اعلان‌ها می‌بینید'); };
+v.toTicket = () => this.push('ticket');
+// categories manager
+v.catRows = s.cats.map((c) => ({ label: c.label, count: this.fa(s.menu.filter((m) => m.cat === c.key).length) + ' غذا', edit: (x) => this.setS({ cats: s.cats.map((y) => (y.key === c.key ? Object.assign({}, y, { label: x }) : y)) }), del: () => { if (s.menu.some((m) => m.cat === c.key)) { this.toast('اول غذاهای این دسته را به دسته‌ی دیگری ببرید', 'warn'); return; } this.setS({ cats: s.cats.filter((y) => y.key !== c.key) }); this.toast('دسته حذف شد'); } }));
+v.addCat = () => this.setS({ cats: s.cats.concat([{ key: 'c' + Date.now(), label: 'دسته‌ی جدید' }]) });
+v.openCats = () => this.push('cats'); v.saveCats = () => { this.toast('دسته‌بندی‌ها ذخیره شد'); this.back(); };
+// group editor
+const ge = s.ge || { gid: '', title: '', required: false, max: 1, options: [] };
+v.ge = ge; v.groupTitle = ge.gid ? 'ویرایش گروه گزینه' : 'گروه گزینه‌ی جدید'; v.isOldGroup = !!ge.gid; v.geMaxText = this.fa(ge.max) + ' مورد';
+v.geOpts = ge.options.map((o, i) => ({ name: o.name, price: o.price, setName: (x) => this.setGe({ options: ge.options.map((q, j) => (j === i ? Object.assign({}, q, { name: x }) : q)) }), setPrice: (x) => this.setGe({ options: ge.options.map((q, j) => (j === i ? Object.assign({}, q, { price: x }) : q)) }), del: () => this.setGe({ options: ge.options.filter((q, j) => j !== i) }) }));
+v.inGeTitle = (x) => this.setGe({ title: x }); v.flipGeReq = () => this.setGe({ required: !ge.required });
+v.geMaxUp = () => this.setGe({ max: Math.min(8, ge.max + 1) }); v.geMaxDn = () => this.setGe({ max: Math.max(1, ge.max - 1) });
+v.addOpt = () => this.setGe({ options: ge.options.concat([{ id: 'o' + Date.now(), name: '', price: '' }]) });
+v.geOff = ge.title.trim().length < 2 || !ge.options.some((o) => o.name.trim().length > 0);
+v.askDelGe = () => this.setS({ dlg: { key: 'delGroup2', title: 'حذف این گروه؟', text: 'همه‌ی گزینه‌های این گروه از غذا برداشته می‌شود.', ok: 'حذف گروه', tone: 'danger' }, overlay: 'confirm' });
+v.saveGe = () => { const g = s.ge; const out = { id: g.gid || 'g' + Date.now(), title: g.title.trim(), required: g.required, max: g.max, options: g.options.filter((o) => o.name.trim()).map((o, i) => ({ id: o.id || 'o' + i, name: o.name.trim(), price: parseInt(this.en(o.price || '').replace(/\D/g, ''), 10) || 0 })) }; const gs = s.de.groups; this.setS({ de: Object.assign({}, s.de, { groups: g.gid ? gs.map((x) => (x.id === g.gid ? out : x)) : gs.concat([out]) }), ge: null, stack: s.stack.slice(0, -1) }); this.toast('گروه گزینه ذخیره شد'); };
+// account
+const row = (title, sub, d, to) => ({ title: title, sub: sub, d: d, tap: () => this.push(to) });
+v.accRows = [row('ساعت کاری', 'برنامه‌ی هفتگی باز و بسته بودن', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', 'hours'), row('تنظیمات تحویل و پرداخت', 'پرداخت نقدی، افزودنی‌ها، زمان آماده‌سازی', 'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4', 'delivery'), row('اطلاعات رستوران', 'نام، آدرس، شبا و مدارک', 'M4 9l1-5h14l1 5M4 9a3 3 0 0 0 5 2 3 3 0 0 0 6 0 3 3 0 0 0 5-2M5 12v8h14v-8', 'info'), row('اعلان‌ها', 'پیام‌های دکون برای رستوران', 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', 'notifs'), row('صدا و هشدار', 'صدای سفارش جدید و لرزش', 'M5 10v4h3l5 4V6l-5 4zM17 9a4 4 0 0 1 0 6', 'sound'), row('راهنما و پشتیبانی', 'پرسش‌های پرتکرار و تماس', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01', 'help')];
+v.flipDark = () => { if (this.props.onDark) { this.props.onDark(); return; } const nx = !s.dark; this.setS({ dark: nx }); try { localStorage.setItem('dkr-theme', nx ? 'dark' : 'light'); } catch (e) {} };
+v.askLogout = () => this.setS({ dlg: { key: 'logout', title: 'خروج از حساب؟', text: 'برای ورود دوباره به کد تأیید پیامکی نیاز دارید.', ok: 'خروج', tone: 'danger' }, overlay: 'confirm' });
+// hours
+v.hourRows = s.hours.map((h, i) => ({ day: h.day, on: h.on, from: h.from, to: h.to, flip: () => this.setHour(i, { on: !h.on }), setFrom: (x) => this.setHour(i, { from: x }), setTo: (x) => this.setHour(i, { to: x }) }));
+v.saveHours = () => { this.toast('ساعت کاری ذخیره شد'); this.back(); };
+// delivery
+v.cfg = s.cfg; v.flipCash = () => this.setS({ cfg: Object.assign({}, s.cfg, { allowCash: !s.cfg.allowCash }) }); v.flipExtras = () => this.setS({ cfg: Object.assign({}, s.cfg, { allowExtras: !s.cfg.allowExtras }) });
+v.etaMinText = this.fa(s.cfg.etaMin) + ' دقیقه'; v.etaMaxText = this.fa(s.cfg.etaMax) + ' دقیقه';
+const setEta = (k, d) => { const c = Object.assign({}, s.cfg); c[k] = Math.max(5, Math.min(120, c[k] + d)); if (c.etaMax < c.etaMin) { if (k === 'etaMin') c.etaMax = c.etaMin; else c.etaMin = c.etaMax; } this.setS({ cfg: c }); };
+v.minUp = () => setEta('etaMin', 5); v.minDn = () => setEta('etaMin', -5); v.maxUp = () => setEta('etaMax', 5); v.maxDn = () => setEta('etaMax', -5);
+v.saveCfg = () => { this.toast('تنظیمات ذخیره شد'); this.back(); };
+// info
+v.inIname = (x) => this.setS({ fm: Object.assign({}, s.fm, { iname: x }) }); v.inIaddr = (x) => this.setS({ fm: Object.assign({}, s.fm, { iaddr: x }) });
+v.askSheba = () => this.setS({ dlg: { key: 'sheba', title: 'تغییر شماره‌ی شبا', text: 'برای امنیت، ابتدا کد تأیید پیامکی می‌فرستیم و بعد تیم دکون شبای جدید را بررسی می‌کند. تا آن موقع تسویه به شبای قبلی انجام می‌شود.', ok: 'ارسال کد تأیید', tone: '' }, overlay: 'confirm' });
+v.toastUpload = () => this.toast('بارگذاری فایل (نمونه)'); v.saveInfo = () => { this.toast('اطلاعات ذخیره شد'); this.back(); };
+// sound
+v.snd = s.snd; v.playSnd = () => { const p = !s.snd.playing; this.setS({ snd: Object.assign({}, s.snd, { playing: p }) }); if (p) { this.beep(); clearTimeout(this._sp); this._sp = setTimeout(() => this.setS({ snd: Object.assign({}, this.state.snd, { playing: false }) }), 2500); } };
+v.setLevel = (n) => this.setS({ snd: Object.assign({}, s.snd, { level: n }) }); v.flipRepeat = () => this.setS({ snd: Object.assign({}, s.snd, { repeat: !s.snd.repeat }) }); v.flipVib = () => this.setS({ snd: Object.assign({}, s.snd, { vib: !s.snd.vib }) });
+// help
+v.faqs = D.faqs.map((f, i) => ({ q: f.q, a: f.a, open: s.faqOpen === i, tap: () => this.setS({ faqOpen: s.faqOpen === i ? -1 : i }) }));
+// error
+v.hasErr = !!s.err; v.err = D.errors[s.err || 'offline']; v.errRetry = () => { try { if (typeof navigator !== 'undefined' && navigator.onLine === false) return; } catch (e) {} this.setS({ err: '' }); };
+v.embed = !!this.props.embed; v.notEmbed = !v.embed; v.shellCls = v.embed ? 'em' : ''; if (v.embed) v.showBn = false;
+v.tbRest = D.rest.name; v.tbOpen = !!v.isOpen; v.tbOpenCls = v.isOpen ? 'on' : ''; v.tbOpenTxt = v.isOpen ? 'باز است' : 'بسته است';
+v.tbNav = v.navItems.slice(0, 3).map((i) => ({ label: i.label, d: i.d, badge: i.badge || '', hasBadge: !!i.badge, cls: v.navActive === i.key ? 'on' : '', pick: () => { this.setS({ tbm: false }); this.root(i.key); } }));
+v.tbAccCls = (v.navActive === 'account' || s.tbm) ? 'on' : ''; v.tbMenu = !!s.tbm; v.tbToggle = () => this.setS({ tbm: !this.state.tbm });
+v.tbRows = v.accRows.map((r) => ({ title: r.title, d: r.d, pick: () => { this.setS({ tbm: false }); r.tap(); } }));
+v.tbAccPage = () => { this.setS({ tbm: false }); this.root('account'); };
+v.tbDarkLabel = this.dk() ? 'حالت روشن' : 'حالت تیره'; v.tbDark = () => { this.setS({ tbm: false }); v.flipDark(); };
+v.tbSite = () => { this.setS({ tbm: false }); if (this.props.onSite) this.props.onSite(); };
+v.tbLogout = () => { this.setS({ tbm: false }); v.askLogout(); };
+const PT = { orders: ['سفارش‌ها', 'سفارش‌های امروز را ببینید، بپذیرید و تحویل پیک بدهید'], menu: ['منوی رستوران', 'غذاها، قیمت‌ها و موجودی را مدیریت کنید'], reports: ['گزارش‌ها', 'فروش، پرفروش‌ها و تسویه‌حساب‌ها'], account: ['حساب و تنظیمات', 'اطلاعات رستوران، ساعت کاری و پرداخت'] };
+v.pgTitle = (PT[v.navActive] || PT.orders)[0]; v.pgSub = (PT[v.navActive] || PT.orders)[1];
+v.xlsBtns = [{ label: 'اکسل روزانه', sub: 'سفارش‌های امروز', go: () => this.exportXls('today') }, { label: 'اکسل هفتگی', sub: 'هفته‌ی جاری', go: () => this.exportXls('week') }, { label: 'اکسل ماهانه', sub: 'ماه جاری', go: () => this.exportXls('month') }];
+return v;
+}
+editDish(id) { const m = id ? this.state.menu.find((x) => x.id === id) : null; this.setS({ deId: id, de: m ? { name: m.name, price: this.fa(m.price), old: m.old ? this.fa(m.old) : '', desc: m.desc, cat: m.cat, art: m.art, available: m.available, groups: m.groups, photo: m.photo || 'none' } : { name: '', price: '', old: '', desc: '', cat: 'kebab', art: 'dk-kebab', available: true, groups: [], photo: 'none' }, stack: this.state.stack.concat([{ s: 'dish' }]) }); }
+editGroup(gid, addOpt) { const g = gid ? this.state.de.groups.find((x) => x.id === gid) : null; const opts = g ? g.options.map((o) => ({ id: o.id, name: o.name, price: o.price ? this.fa(o.price) : '' })) : []; if (addOpt || !g) opts.push({ id: 'o' + Date.now(), name: '', price: '' }); this.setS({ ge: { gid: gid, title: g ? g.title : '', required: g ? g.required : false, max: g ? g.max : 1, options: opts }, stack: this.state.stack.concat([{ s: 'group' }]) }); }
+setGe(p) { this.setS({ ge: Object.assign({}, this.state.ge, p) }); }
+setDe(p) { this.setS({ de: Object.assign({}, this.state.de, p) }); }
+setHour(i, p) { this.setS({ hours: this.state.hours.map((h, j) => (j === i ? Object.assign({}, h, p) : h)) }); }
+renderVals() { if (this.props.signed && !this._sg) { this._sg = 1; this.state.logged = true; this.state.stack = [{ s: 'shift' }]; } if (this.props.signed === false && this._sg) { this._sg = 0; } return this.build(); }
+}
+</script>
+</body>
+</html>

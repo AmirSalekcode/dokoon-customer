@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>درخشش دنبال‌کننده‌ی ماوس</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:300;font-display:swap;src:url(/_blob/e2d8903521fe612c1328d256fa1969dc) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/ce2c08e5e562201147aba58edef9a1e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/a226940ed1a2ea1b56a46cfe00308765) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:700;font-display:swap;src:url(/_blob/17b528d9a48137889acc61a5cb0cf5e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:800;font-display:swap;src:url(/_blob/cb7e089e4aac250aaccb7504002c3b58) format('truetype')}
+body{margin:0}
+.CG_g{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(228,80,30,.16),rgba(245,179,47,.07) 45%,transparent 70%);mix-blend-mode:multiply;will-change:transform}
+@media(hover:none),(prefers-reduced-motion:reduce){.CG_g{display:none}}
+</style>
+</helmet>
+<div class="CG_g" id="CG_g" aria-hidden="true"></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 300, "height": 120}}'>
+class Component extends DCLogic {
+componentDidMount() {
+try {
+this.tx = 0; this.ty = 0; this.cx = 0; this.cy = 0;
+this.m = (e) => { this.tx = e.clientX; this.ty = e.clientY; };
+this.loop = () => { this.cx += (this.tx - this.cx) * 0.12; this.cy += (this.ty - this.cy) * 0.12; const g = document.getElementById('CG_g'); if (g) g.style.transform = 'translate(' + this.cx + 'px,' + this.cy + 'px)'; this.raf = requestAnimationFrame(this.loop); };
+window.addEventListener('mousemove', this.m, { passive: true }); this.raf = requestAnimationFrame(this.loop);
+} catch (e) {}
+}
+componentWillUnmount() { try { window.removeEventListener('mousemove', this.m); cancelAnimationFrame(this.raf); } catch (e) {} }
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
