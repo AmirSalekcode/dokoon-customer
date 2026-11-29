@@ -3,7 +3,9 @@
 // src/ui … but never import each other's own code:
 //   panel     (src/panel/**)            ↛ customer or courier code
 //   courier   (src/courier/**)          ↛ customer or panel code
-//   customer  (CUSTOMER_ONLY below)     ↛ panel or courier code
+//   customer  (CUSTOMER_ONLY below)     ↛ panel, courier or site code
+//   site      (src/site/**, KAN-126)    ↛ courier code, customer code outside SITE_CUSTOMER, panel code
+//                                        outside its public surface (PANEL_PUBLIC); nothing imports it
 //   shared    (everything else in src) ↛ any app — so a shared component can never pull one app's
 //                                        code into another app's bundle transitively.
 // Tests, stories and src/test may use customer fixtures (mock data) freely. Shared code may use
@@ -30,12 +32,21 @@ export const CUSTOMER_ONLY = [
   'main',
 ];
 /** Apps with their own folder under src/. */
-const APP_DIRS = { 'panel/': 'panel', 'courier/': 'courier' };
+const APP_DIRS = { 'panel/': 'panel', 'courier/': 'courier', 'site/': 'site' };
+/** Customer modules the site serves the same flows with (one API client, one cart, one sign-in). */
+const SITE_CUSTOMER = ['api/', 'cart/', 'auth/'];
+/** The panel's explicit public surface for the site's restaurant-owner panel (src/panel/public[.ts|/]). */
+const PANEL_PUBLIC = ['panel/public', 'panel/public/'];
 const EXEMPT = /(?:\.test|\.stories)\.tsx?$|^test\/|^components\/stories\//;
 
 const toSrc = (abs) => path.relative(SRC, abs).split(path.sep).join('/');
-const isCustomer = (rel) =>
-  CUSTOMER_ONLY.some((p) => (p.endsWith('/') ? rel.startsWith(p) : rel === p || rel.startsWith(p + '.')));
+/** `rel` is the module `p` (any extension) or lies inside the directory `p/`. */
+const matches = (rel, p) => (p.endsWith('/') ? rel.startsWith(p) : rel === p || rel.startsWith(p + '.'));
+const inAny = (rel, list) => list.some((p) => matches(rel, p));
+const isCustomer = (rel) => inAny(rel, CUSTOMER_ONLY);
+/** The site reaches into the customer app and the panel only through the allowlists above. */
+const siteMayUse = (rel, to) =>
+  (to === 'customer' && inAny(rel, SITE_CUSTOMER)) || (to === 'panel' && inAny(rel, PANEL_PUBLIC));
 const zone = (rel) => {
   for (const [dir, name] of Object.entries(APP_DIRS)) if (rel.startsWith(dir)) return name;
   return isCustomer(rel) ? 'customer' : 'shared';
@@ -56,13 +67,14 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        'Keep the customer app, the restaurant panel and the courier app from importing each other.',
+        'Keep the customer app, the restaurant panel, the courier app and the public site from importing each other.',
     },
     schema: [],
     messages: {
       customer: "'{{spec}}' is customer-app code; {{from}} code may only use shared modules (D-91).",
       panel: "'{{spec}}' is restaurant-panel code; {{from}} code may not import it (D-91).",
       courier: "'{{spec}}' is courier-app code; {{from}} code may not import it (D-125).",
+      site: "'{{spec}}' is public-site code; {{from}} code may not import it (KAN-126).",
     },
   },
   create(context) {
@@ -77,6 +89,7 @@ const rule = {
       if (!rel) return;
       const to = zone(rel);
       if (to === 'shared' || to === from) return;
+      if (from === 'site' && siteMayUse(rel, to)) return;
       if (typeOnly && from === 'shared' && to === 'customer') return;
       context.report({ node, messageId: to, data: { spec, from } });
     };

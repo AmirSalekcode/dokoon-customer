@@ -127,3 +127,56 @@ describe('ESLint app boundaries (courier ↔ customer ↔ panel)', () => {
     }
   });
 });
+
+// KAN-126: the public site (src/site) is a fourth zone. It reuses the shared code, the customer modules
+// it serves the same flows with (api, cart, auth) and only the panel's explicit public surface
+// (src/panel/public*) for the site's restaurant-owner panel. No other app may import the site.
+describe('ESLint app boundaries (site)', () => {
+  it('site may import shared code, customer api/cart/auth, the panel public surface and its own code', async () => {
+    const code = [
+      "import { Button } from '@/components/base/Button';",
+      "import { toFaDigits } from '@/lib/format';",
+      "import type { ErrorKind } from '@/errors/errorContent';",
+      "import { createStackNav } from '@/nav/createStackNav';",
+      "import { client } from '@/api/client';",
+      "import { useCart } from '@/cart/cart';",
+      "import { useAuth } from '@/auth/session';",
+      "import { OrdersBoard } from '@/panel/public';",
+      "import { SiteApp } from './SiteApp';",
+      'export { Button, toFaDigits, createStackNav, client, useCart, useAuth, OrdersBoard, SiteApp };',
+      'export type { ErrorKind };',
+    ].join('\n');
+    expect(await errors('src/site/main.tsx', code)).toEqual([]);
+  });
+
+  it('site may not import customer screens/app/mocks, panel internals or the courier app', async () => {
+    const code = [
+      "import { App } from '@/app/App';",
+      "import { HomeScreen } from '@/screens/HomeScreen';",
+      "import { db } from '@/mocks/data';",
+      "import { PanelApp } from '@/panel/PanelApp';",
+      "void import('../panel/realtime/live');",
+      "import { CourierApp } from '@/courier/CourierApp';",
+      'export { App, HomeScreen, db, PanelApp, CourierApp };',
+    ].join('\n');
+    const out = await errors('src/site/main.tsx', code);
+    expect(out).toHaveLength(6);
+    expect(out.filter((m) => /customer/i.test(m))).toHaveLength(3);
+    expect(out.filter((m) => /restaurant-panel/i.test(m))).toHaveLength(2);
+    expect(out.filter((m) => /courier-app/i.test(m))).toHaveLength(1);
+  });
+
+  it('no other app nor shared code may import the site', async () => {
+    const code = "import { SiteApp } from '@/site/SiteApp';\nexport { SiteApp };";
+    for (const file of [
+      'src/screens/HomeScreen.tsx',
+      'src/panel/PanelApp.tsx',
+      'src/courier/CourierApp.tsx',
+      'src/components/library/Thing.tsx',
+    ]) {
+      const out = await errors(file, code);
+      expect(out, file).toHaveLength(1);
+      expect(out[0], file).toMatch(/site code/);
+    }
+  });
+});
