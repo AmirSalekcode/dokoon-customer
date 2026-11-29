@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>نوار واژه‌های غذا</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:300;font-display:swap;src:url(/_blob/e2d8903521fe612c1328d256fa1969dc) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/ce2c08e5e562201147aba58edef9a1e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/a226940ed1a2ea1b56a46cfe00308765) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:700;font-display:swap;src:url(/_blob/17b528d9a48137889acc61a5cb0cf5e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:800;font-display:swap;src:url(/_blob/cb7e089e4aac250aaccb7504002c3b58) format('truetype')}
+body{margin:0}
+.MQ_w{font-family:'Yekan Bakh',Tahoma,sans-serif;overflow:hidden;background:#FCE3D0;color:#1F1A17;padding:22px 0;border-block:1px solid #F3C9AA}
+.MQ_t{display:flex;width:max-content;will-change:transform}
+.MQ_g{display:flex;gap:44px;padding-inline-end:44px;align-items:center;flex:none}
+.MQ_i{display:flex;align-items:center;gap:16px;font-size:56px;font-weight:800;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px #C2410C}
+.MQ_i svg{width:56px;height:56px;filter:drop-shadow(0 6px 6px rgba(120,50,10,.25))}.MQ_d{color:#E4501E;-webkit-text-stroke:0;font-size:28px}
+@media(max-width:700px){.MQ_i{font-size:34px}.MQ_i svg{width:38px;height:38px}}
+</style>
+</helmet>
+<div class="MQ_w" id="MQ_root" dir="rtl" aria-label="غذاهای محبوب"><div class="MQ_t" style="transform: translateX({{ x }}px)"><div class="MQ_g"><sc-for list="{{ items }}" as="i" hint-placeholder-count="6"><span class="MQ_i"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="{{ i.art }}"></use></svg>{{ i.label }}<span class="MQ_d">✦</span></span></sc-for></div><div class="MQ_g" aria-hidden="true"><sc-for list="{{ items }}" as="i" hint-placeholder-count="6"><span class="MQ_i"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="{{ i.art }}"></use></svg>{{ i.label }}<span class="MQ_d">✦</span></span></sc-for></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"items": {"editor": null}, "$preview": {"width": 1440, "height": 160}}'>
+class Component extends DCLogic {
+constructor(...a) { super(...a); this.state = { x: 0 }; this.h = () => { try { const el = document.getElementById('MQ_root'); if (!el) return; const r = el.getBoundingClientRect(); this.setState({ x: Math.round(r.top * 0.8) }); } catch (e) {} }; }
+componentDidMount() { try { window.addEventListener('scroll', this.h, { passive: true, capture: true }); this.h(); } catch (e) {} }
+componentWillUnmount() { try { window.removeEventListener('scroll', this.h, true); } catch (e) {} }
+renderVals() { return { items: this.props.items || [], x: this.state.x }; }
+}
+</script>
+</body>
+</html>

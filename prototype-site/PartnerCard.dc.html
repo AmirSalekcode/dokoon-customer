@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>کارت همکاری</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:300;font-display:swap;src:url(/_blob/e2d8903521fe612c1328d256fa1969dc) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/ce2c08e5e562201147aba58edef9a1e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/a226940ed1a2ea1b56a46cfe00308765) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:700;font-display:swap;src:url(/_blob/17b528d9a48137889acc61a5cb0cf5e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:800;font-display:swap;src:url(/_blob/cb7e089e4aac250aaccb7504002c3b58) format('truetype')}
+body{margin:0}
+.PC_c{font-family:'Yekan Bakh',Tahoma,sans-serif;position:relative;overflow:hidden;height:100%;box-sizing:border-box;background:#1F1A17;color:#fff;border-radius:32px;padding:32px;display:flex;flex-direction:column;gap:12px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.PC_c:hover{transform:translateY(-4px)}.PC_c::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at 0% 0%,rgba(228,80,30,.35),transparent 60%);pointer-events:none}
+.PC_c>*{position:relative}.PC_a{position:absolute!important;left:16px;top:16px;width:92px;height:92px;animation:PC_f 4.5s ease-in-out infinite}
+@keyframes PC_f{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(-2deg)}}
+.PC_c h3{margin:0;font-size:26px;font-weight:800;max-width:70%}.PC_c ul{margin:0;padding:0;list-style:none;color:#E7DCD2;display:flex;flex-direction:column;gap:6px}
+.PC_c li{display:flex;gap:8px;align-items:center}.PC_c li::before{content:"";width:8px;height:8px;border-radius:50%;background:#E4501E;flex:none}
+.PC_x{margin-top:8px;align-self:flex-start}
+@media(prefers-reduced-motion:reduce){.PC_a{animation:none}.PC_c{transition:none}}
+@supports(animation-timeline:view()){.PC_c{animation:PC_c_r backwards ease-out;animation-timeline:view();animation-range:entry 0% entry 60%}}@keyframes PC_c_r{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div class="PC_c" dir="rtl"><svg class="PC_a" viewBox="0 0 100 100" aria-hidden="true"><use href="{{ art }}"></use></svg><h3>{{ title }}</h3><ul><sc-for list="{{ points }}" as="x" hint-placeholder-count="3"><li>{{ x }}</li></sc-for></ul><div class="PC_x"><dc-import name="CtaButton" label="{{ cta }}" href="{{ href }}" tone="primary" hint-size="220px,52px"></dc-import></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"partner": {"editor": null}, "$preview": {"width": 560, "height": 340}}'>
+class Component extends DCLogic {
+renderVals() { const p = this.props.partner || {}; return { art: p.art ?? '', title: p.title ?? '', points: p.points || [], cta: p.cta ?? '', href: p.href ?? '#' }; }
+}
+</script>
+</body>
+</html>

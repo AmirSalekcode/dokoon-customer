@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>پیام کوتاه</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:300;font-display:swap;src:url(/_blob/e2d8903521fe612c1328d256fa1969dc) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/ce2c08e5e562201147aba58edef9a1e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/a226940ed1a2ea1b56a46cfe00308765) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:700;font-display:swap;src:url(/_blob/17b528d9a48137889acc61a5cb0cf5e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:800;font-display:swap;src:url(/_blob/cb7e089e4aac250aaccb7504002c3b58) format('truetype')}
+body{margin:0}
+.TS_w{font-family:'Yekan Bakh',Tahoma,sans-serif;position:fixed;bottom:28px;right:50%;transform:translateX(50%);z-index:120;background:#1F1A17;color:#fff;padding:0 22px;line-height:48px;border-radius:999px;font-weight:700;font-size:15px;box-shadow:0 12px 32px rgba(0,0,0,.25);animation:TS_i .35s cubic-bezier(.2,.8,.2,1);max-width:90vw;white-space:nowrap}
+@keyframes TS_i{from{opacity:0;transform:translateX(50%) translateY(16px)}to{opacity:1;transform:translateX(50%)}}
+</style>
+</helmet>
+<sc-if value="{{ has }}" hint-placeholder-val="{{ true }}"><div class="TS_w" role="status" aria-live="polite" dir="rtl">{{ text }}</div></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"text": {"editor": null}, "$preview": {"width": 420, "height": 90}}'>
+class Component extends DCLogic {
+renderVals() { const t = this.props.text ?? ''; return { text: t, has: !!t }; }
+}
+</script>
+</body>
+</html>

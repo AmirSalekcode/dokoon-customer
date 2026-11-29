@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فیلد متنی</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:300;font-display:swap;src:url(/_blob/e2d8903521fe612c1328d256fa1969dc) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/ce2c08e5e562201147aba58edef9a1e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/a226940ed1a2ea1b56a46cfe00308765) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:700;font-display:swap;src:url(/_blob/17b528d9a48137889acc61a5cb0cf5e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:800;font-display:swap;src:url(/_blob/cb7e089e4aac250aaccb7504002c3b58) format('truetype')}
+body{margin:0}
+.TF_w{font-family:'Yekan Bakh',Tahoma,sans-serif;display:flex;flex-direction:column;gap:6px;color:#1F1A17}.TF_w label{font-weight:700;font-size:14px}
+.TF_w input,.TF_w textarea{font-family:'Yekan Bakh',Tahoma,sans-serif;font-size:16px;border:2px solid #F0DFD0;border-radius:16px;background:#fff;padding:0 16px;height:52px;color:#1F1A17;outline:none;transition:border-color .2s,box-shadow .2s;width:100%;box-sizing:border-box}
+.TF_w textarea{height:110px;padding:12px 16px;resize:vertical;line-height:1.8}
+.TF_w input:focus,.TF_w textarea:focus{border-color:#E4501E;box-shadow:0 0 0 4px rgba(228,80,30,.15)}
+.TF_w.bad input,.TF_w.bad textarea{border-color:#C0392B}.TF_h{font-size:13px;color:#7A6E66}.TF_e{font-size:13px;color:#C0392B;font-weight:700}
+.TF_w input:disabled{background:#FBF0E6;color:#7A6E66}
+</style>
+</helmet>
+<div class="TF_w {{ bad }}" dir="rtl"><label>{{ label }}</label><sc-if value="{{ area }}" hint-placeholder-val="{{ false }}"><textarea value="{{ value }}" onInput="{{ inp }}" placeholder="{{ ph }}" aria-label="{{ label }}"></textarea></sc-if><sc-if value="{{ line }}" hint-placeholder-val="{{ true }}"><input value="{{ value }}" onInput="{{ inp }}" type="{{ type }}" inputmode="{{ mode }}" dir="{{ dir }}" placeholder="{{ ph }}" aria-label="{{ label }}" disabled="{{ off }}"></sc-if><sc-if value="{{ hasH }}" hint-placeholder-val="{{ false }}"><span class="TF_h">{{ hint }}</span></sc-if><sc-if value="{{ bad }}" hint-placeholder-val="{{ false }}"><span class="TF_e">{{ error }}</span></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"f": {"editor": null}, "$preview": {"width": 520, "height": 110}}'>
+class Component extends DCLogic {
+renderVals() { const f = this.props.f || {};
+return { label: f.label ?? '', value: f.value ?? '', ph: f.placeholder ?? '', type: f.type ?? 'text', mode: f.mode ?? 'text', dir: f.dir ?? 'rtl', area: !!f.area, line: !f.area, off: !!f.off, hint: f.hint ?? '', hasH: !!f.hint, error: f.error ?? '', bad: f.error ? 'bad' : '', inp: (e) => { if (f.onInput) f.onInput(e.target.value); } };
+}
+}
+</script>
+</body>
+</html>

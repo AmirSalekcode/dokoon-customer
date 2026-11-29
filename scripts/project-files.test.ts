@@ -73,6 +73,7 @@ describe('.dockerignore', () => {
       'dist',
       'android',
       'prototype',
+      'prototype-site',
       '*.keystore',
       '.cloud',
     ]) {

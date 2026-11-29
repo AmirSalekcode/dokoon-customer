@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بنر پذیرش کوکی</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:300;font-display:swap;src:url(/_blob/e2d8903521fe612c1328d256fa1969dc) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/ce2c08e5e562201147aba58edef9a1e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/a226940ed1a2ea1b56a46cfe00308765) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:700;font-display:swap;src:url(/_blob/17b528d9a48137889acc61a5cb0cf5e6) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:800;font-display:swap;src:url(/_blob/cb7e089e4aac250aaccb7504002c3b58) format('truetype')}
+body{margin:0}
+.CK_b{font-family:'Yekan Bakh',Tahoma,sans-serif;position:fixed;bottom:16px;right:16px;left:16px;z-index:110;max-width:760px;margin:0 auto;background:#fff;border-radius:28px;box-shadow:0 20px 60px rgba(31,26,23,.28);padding:20px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:#1F1A17;direction:rtl;animation:CK_i .5s cubic-bezier(.2,.8,.2,1)}
+.CK_b svg.ck{width:56px;height:56px;flex:none}.CK_t{flex:1;min-width:240px}.CK_t b{font-size:17px}.CK_t p{margin:4px 0 0;font-size:14px;color:#7A6E66}.CK_t a{color:#C2410C;font-weight:700}
+.CK_a{display:flex;gap:8px;flex-wrap:wrap}.CK_m{position:fixed;inset:0;z-index:115;background:rgba(31,26,23,.5);display:grid;place-items:center;padding:16px;font-family:'Yekan Bakh',Tahoma,sans-serif;direction:rtl}
+.CK_p{background:#fff;border-radius:28px;max-width:520px;width:100%;padding:24px;box-shadow:0 24px 64px rgba(0,0,0,.35);animation:CK_i .35s cubic-bezier(.2,.8,.2,1)}.CK_p h3{margin:0 0 4px;font-size:22px}.CK_p>p{margin:0 0 16px;color:#7A6E66}
+.CK_r{display:flex;gap:12px;align-items:center;padding:14px 0;border-top:1px solid #F5E8DC}.CK_r div{flex:1}.CK_r b{display:block}.CK_r small{color:#7A6E66}
+.CK_s{width:52px;height:30px;border-radius:999px;border:0;background:#E7DCD2;position:relative;cursor:pointer;transition:background .2s;flex:none}.CK_s::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 6px rgba(0,0,0,.2)}.CK_s.on{background:#E4501E}.CK_s.on::after{transform:translateX(-22px)}.CK_s:disabled{opacity:.6;cursor:not-allowed}.CK_s:focus-visible{outline:3px solid #1F1A17;outline-offset:2px}
+@keyframes CK_i{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.CK_b,.CK_p{animation:none}}
+</style>
+</helmet>
+<div dir="rtl"><sc-if value="{{ showBar }}" hint-placeholder-val="{{ true }}"><div class="CK_b" role="dialog" aria-label="تنظیمات کوکی"><svg class="ck" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#F5B32F"></circle><circle cx="36" cy="38" r="6" fill="#8B2313"></circle><circle cx="60" cy="34" r="5" fill="#8B2313"></circle><circle cx="58" cy="62" r="7" fill="#8B2313"></circle><circle cx="38" cy="64" r="4.5" fill="#8B2313"></circle></svg><div class="CK_t"><b>درباره‌ی کوکی‌ها</b><p>دکون برای کار کردن سبد خرید و ورود شما از کوکی‌های ضروری استفاده می‌کند. کوکی‌های تحلیلی فقط با اجازه‌ی شما فعال می‌شوند. <a href="#/legal/cookies" onClick="{{ lgGo }}">توضیح بیشتر</a></p></div><div class="CK_a"><dc-import name="CtaButton" label="قبول همه" on-press="{{ c.acceptAll }}" tone="primary" hint-size="130px,52px"></dc-import><dc-import name="CtaButton" label="فقط ضروری" on-press="{{ c.necessary }}" tone="soft" hint-size="130px,52px"></dc-import><dc-import name="CtaButton" label="تنظیمات" on-press="{{ c.openPrefs }}" tone="soft" hint-size="110px,52px"></dc-import></div></div></sc-if>
+<sc-if value="{{ showPrefs }}" hint-placeholder-val="{{ false }}"><div class="CK_m" onClick="{{ c.closePrefs }}"><div class="CK_p" role="dialog" aria-modal="true" aria-label="تنظیمات کوکی" onClick="{{ stop }}"><h3>تنظیمات کوکی</h3><p>انتخاب کن کدام کوکی‌ها فعال باشند.</p><div class="CK_r"><div><b>ضروری</b><small>سبد خرید، ورود و امنیت. همیشه فعال است.</small></div><button class="CK_s on" disabled="{{ true }}" aria-label="ضروری، همیشه فعال"></button></div><div class="CK_r"><div><b>تحلیلی</b><small>به ما کمک می‌کند بفهمیم کدام بخش‌ها بهتر کار می‌کنند.</small></div><button class="CK_s {{ anCls }}" onClick="{{ c.toggleAnalytics }}" aria-label="کوکی تحلیلی" aria-pressed="{{ c.analytics }}"></button></div><div class="CK_a" style="margin-top:16px"><dc-import name="CtaButton" label="ذخیره‌ی انتخاب" on-press="{{ c.save }}" tone="primary" hint-size="150px,52px"></dc-import><dc-import name="CtaButton" label="بستن" on-press="{{ c.closePrefs }}" tone="soft" hint-size="100px,52px"></dc-import></div></div></div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"c": {"editor": null}, "$preview": {"width": 900, "height": 260}}'>
+class Component extends DCLogic {
+renderVals() { const c = this.props.c || {}; return { lgGo: (e) => { try { e.preventDefault(); e.stopPropagation(); if (window.__dkGo) window.__dkGo('#/legal/cookies'); } catch (x) {} }, c, showBar: !!c.showBar, showPrefs: !!c.showPrefs, anCls: c.analytics ? 'on' : '', stop: (e) => { try { e.stopPropagation(); } catch (x) {} } }; }
+}
+</script>
+</body>
+</html>
