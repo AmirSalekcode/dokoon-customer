@@ -85,3 +85,15 @@ export function parseEnv(raw: RawEnv): PublicConfig {
 
 /** App config, validated once at startup. */
 export const config: PublicConfig = parseEnv(import.meta.env as unknown as RawEnv);
+
+/**
+ * Raw public-site settings, parsed by src/site/config/site.ts. Each key is named so that only these
+ * values are inlined into the site bundle.
+ */
+export const siteEnv = {
+  VITE_SITE_PWA_URL: import.meta.env.VITE_SITE_PWA_URL,
+  VITE_SITE_APK_URL: import.meta.env.VITE_SITE_APK_URL,
+  VITE_SITE_APK_SHA256: import.meta.env.VITE_SITE_APK_SHA256,
+  VITE_SITE_BAZAAR_URL: import.meta.env.VITE_SITE_BAZAAR_URL,
+  VITE_SITE_MYKET_URL: import.meta.env.VITE_SITE_MYKET_URL,
+};

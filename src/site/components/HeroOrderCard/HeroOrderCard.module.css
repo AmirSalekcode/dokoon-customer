@@ -1,0 +1,67 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  block-size: 100%;
+  padding: var(--sp-6);
+  border-radius: var(--r-xl);
+  background: linear-gradient(160deg, var(--primary-strong), var(--primary));
+  color: var(--white);
+  box-shadow: var(--sh-cta);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: calc(var(--touch) + var(--sp-2));
+  block-size: calc(var(--touch) + var(--sp-2));
+  border-radius: var(--r-circle);
+  background: var(--white);
+  color: var(--primary-strong);
+}
+.title {
+  margin: 0;
+  font-size: var(--fs-22);
+  font-weight: var(--fw-xbold);
+  line-height: 1.4;
+}
+.text {
+  margin: 0;
+}
+.label {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+}
+.cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.city {
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-5);
+  border: 2px solid var(--white);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--white);
+  font: inherit;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-xbold);
+  cursor: pointer;
+}
+.city[aria-pressed='true'] {
+  background: var(--white);
+  color: var(--primary-strong);
+}
+.card :focus-visible {
+  outline-color: var(--white);
+}
+.note {
+  font-size: var(--fs-13);
+  text-align: center;
+}
