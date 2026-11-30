@@ -1,0 +1,97 @@
+# Public site — components (KAN-133)
+
+Every component of `prototype-site/` and what the code uses for it. Rule: reuse the shared component;
+a website difference is an **optional prop with the old default**, so the apps look the same (ROADMAP-SITE §4.5).
+
+Decisions: **reuse** (as it is) · **prop** (shared component plus an optional prop) · **site** (own component in
+`src/site/components`) · **panel** (reused from `src/panel` by KAN-119/120 through its public surface) ·
+**later** (a page or shell built by its own epic).
+
+| Prototype | Code | Difference on the site | Decision |
+|---|---|---|---|
+| `ActionBar` | `components/library/ActionBar` | none | reuse |
+| `AppCard` | `site/components/AppCard` | marketing card, no QR placeholder | site |
+| `Badge` | `components/library/Badge` | none | reuse |
+| `BarChart` | `components/library/BarChart` | none | reuse |
+| `CartItemRow` | `components/library/CartItemRow` | none | reuse |
+| `CartSummary` | `components/library/CartSummary` | none | reuse |
+| `CategoryItem` | `components/library/CategoryItem` | none | reuse |
+| `ChoiceSheet` | `components/library/ChoiceSheet` | sheet or modal by width (KAN-137) | reuse |
+| `ConfirmDialog` | `components/library/ConfirmDialog` | none | reuse |
+| `ContactRow` | `components/library/ContactRow` | `site/components/ContactLink` checks the address | reuse |
+| `CookieBanner` | `site/components/CookieBanner` | essential cookies only, one button (D-160); the app popup is customer code | site |
+| `CouponCard` | `components/library/CouponCard` | none | reuse |
+| `CtaButton` | `site/components/CtaButton` | website call to action | site |
+| `CursorGlow` | `site/components/CursorGlow` | mouse pointers only | site |
+| `EmptyState` | `components/library/EmptyState` | none | reuse |
+| `ErrorPage` | `components/library/ErrorPage` | none (wired in KAN-136) | reuse |
+| `ErrorState` | `components/library/ErrorState` | none | reuse |
+| `FaqItem` | `components/library/FaqItem` | none | reuse |
+| `FeatureCard` | `site/components/FeatureCard` | marketing card | site |
+| `FilterChip` | `components/library/FilterChip` | none | reuse |
+| `FilterSheet` | `components/library/FilterSheet` | sheet or modal by width (KAN-137) | reuse |
+| `FoodCard` | `components/library/FoodCard` | none: already fills its column | reuse |
+| `FoodDetails` | `components/library/FoodDetails` | shown in the overlay of KAN-137 | reuse |
+| `HeroOrderCard` | `site/components/HeroOrderCard` | no free-text address field (it had nowhere to go) | site |
+| `HomePage` | `site` home page | built in KAN-114 | later |
+| `HoursRow` | `panel/components/HoursRow` | none | panel |
+| `InfoList` | `components/library/InfoList` | none | reuse |
+| `InstallGuide` | `site/components/InstallGuide` | links and checksum from `VITE_SITE_*` | site |
+| `IntroSplash` | `site/components/IntroSplash` | the shared `EntrySplash`, once per session, skippable | prop |
+| `ListRow` | `components/library/ListRow` | none | reuse |
+| `LoadingState` | `components/library/LoadingState` | none | reuse |
+| `MapPicker` | `components/library/MapPicker` | none | reuse |
+| `Marquee` | `site/components/Marquee` | CSS loop instead of scroll-linked movement | site |
+| `MenuItemRow` | `panel/components/MenuItemRow` | none | panel |
+| `MenuList` | `components/library/MenuList` | none | reuse |
+| `NewOrderAlert` | `panel/components/NewOrderAlert` | none | panel |
+| `OptionEditRow` | `panel/components/OptionEditRow` | none | panel |
+| `OptionGroupCard` | `panel/components/OptionGroupCard` | none | panel |
+| `OrderCard` | `components/library/OrderCard` | none | reuse |
+| `OrderDetail` | `panel/components/OrderDetail` | beside the list on wide screens (KAN-119) | panel |
+| `OrderTile` | `panel/components/OrderTile` | none | panel |
+| `PanelApp` | `site/panel` | website shell around panel logic (KAN-119) | later |
+| `PartnerCard` | `site/components/PartnerCard` | marketing card | site |
+| `PrepSheet` | `panel/components/OrderSheets` | none | panel |
+| `Price` | `components/library/Price` | none | reuse |
+| `PriceSummary` | `components/library/PriceSummary` | none | reuse |
+| `PromoCodeInput` | `components/library/PromoCodeInput` | none | reuse |
+| `QuantityStepper` | `components/library/QuantityStepper` | none | reuse |
+| `RBottomNav` | `components/library/RBottomNav` | the site panel uses a header menu (KAN-119) | later |
+| `RHeader` | panel shell header | website header (KAN-119) | later |
+| `RToast` | `components/base/Toast` | `placement="page"` | prop |
+| `Rating` | `components/library/Rating` | none | reuse |
+| `ReasonSheet` | `components/library/ReasonSheet` | sheet or modal by width (KAN-137) | reuse |
+| `RestaurantCard` | `components/library/RestaurantCard` | grid width through `--card-w` (`site/components/CardGrid`) | reuse |
+| `RestaurantHeader` | `components/library/RestaurantHeader` | none | reuse |
+| `ReviewSheet` | `components/library/ReviewSheet` | sheet or modal by width (KAN-137) | reuse |
+| `RouteLine` | none | live courier map and route are out of scope | later |
+| `ScrollProgress` | `site/components/ScrollProgress` | website only | site |
+| `SearchBar` | `components/library/SearchBar` | none | reuse |
+| `SectionHead` | `site/components/SectionHead` | website heading | site |
+| `SegTabs` | `components/library/SegTabs` | none | reuse |
+| `SelectCard` | `components/library/SelectCard` | none | reuse |
+| `Site` | `site/router` | routing and logic (KAN-134) | later |
+| `SiteFooter` | `site` footer | KAN-114 | later |
+| `SiteHeader` | `site` header | KAN-114 | later |
+| `SiteMobile` | none | phone layout is CSS, not a second copy | later |
+| `SocialCard` | `components/library/SocialCard` | optional `href` (`site/components/SocialLink`) | prop |
+| `SoundPanel` | `panel/components/SoundPanel` | none | panel |
+| `StarPicker` | `components/library/StarPicker` | none | reuse |
+| `StatCard` | `components/library/StatCard` | none | reuse |
+| `StatsStrip` | `site/components/StatsStrip` | figures from the server, no counting animation | site |
+| `StepBar` | `components/library/StepBar` | none | reuse |
+| `StepCard` | `site/components/StepCard` | marketing card | site |
+| `SvgDefs` | `components/primitives/ArtSprite` | none | reuse |
+| `TextField` | `components/base/TextField` | none | reuse |
+| `Toast` | `components/base/Toast` | `placement="page"`: fixed to the window, no bottom-nav gap | prop |
+| `ToggleRow` | `components/library/ToggleRow` | none | reuse |
+| `TopBar` | `components/library/TopBar` | none (`level={1}` on pages) | reuse |
+| `UploadTile` | `components/library/UploadTile` | none | reuse |
+| `WizardBar` | `components/library/WizardBar` | none | reuse |
+
+## Open for later epics
+
+- `RestaurantCard` and `FoodCard` are `role="button"`. A website wants real links (open in a new tab,
+  crawling): decide in KAN-134 / KAN-148 whether they take an optional `href`.
+- `ContactRow` labels every link «تماس با …», also for e-mail addresses.

@@ -269,6 +269,10 @@
   align-items: center;
   pointer-events: none;
 }
+.toastHost[data-placement='page'] {
+  position: fixed;
+  bottom: calc(var(--sp-6) + env(safe-area-inset-bottom));
+}
 .toast {
   max-width: 100%;
   padding: var(--sp-3) var(--sp-5);
