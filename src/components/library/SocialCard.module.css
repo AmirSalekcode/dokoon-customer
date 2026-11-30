@@ -53,3 +53,8 @@
 .b:hover {
   background: var(--primary-strong);
 }
+.link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
