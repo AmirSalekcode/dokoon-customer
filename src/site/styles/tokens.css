@@ -13,6 +13,8 @@
   --gutter: 16px;
   /* vertical padding of a page section */
   --site-section: 56px;
+  /* section titles */
+  --site-fs-title: 28px;
   /* easing of the staggered entrance (design system §8, spring) */
   --site-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -21,6 +23,7 @@
   :root[data-app='site'] {
     --gutter: 24px;
     --site-section: 80px;
+    --site-fs-title: 36px;
   }
 }
 
