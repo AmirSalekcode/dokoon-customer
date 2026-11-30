@@ -18,6 +18,10 @@
   overflow: hidden;
   animation: fade var(--splash-dur) ease-in forwards;
 }
+.splash[data-skippable] {
+  pointer-events: auto;
+  cursor: pointer;
+}
 .splash[data-duration='short'] {
   --splash-dur: var(--splash-dur-short);
 }

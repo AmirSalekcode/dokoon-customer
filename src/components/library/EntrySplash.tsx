@@ -32,6 +32,8 @@ export interface EntrySplashProps {
   motion: SplashMotion;
   /** Default `standard` (2.2 s). */
   duration?: SplashDuration;
+  /** When given, a click on the splash ends it (public site); by default clicks pass through. */
+  onSkip?: () => void;
 }
 
 const reducedMotion = () => {
@@ -50,6 +52,7 @@ export function EntrySplash({
   tagline,
   motion,
   duration = 'standard',
+  onSkip,
 }: EntrySplashProps) {
   const [show, setShow] = useState(() => !reducedMotion());
   useEffect(() => {
@@ -65,6 +68,14 @@ export function EntrySplash({
       data-testid="entry-splash"
       data-motion={motion}
       data-duration={duration}
+      data-skippable={onSkip ? true : undefined}
+      onClick={
+        onSkip &&
+        (() => {
+          setShow(false);
+          onSkip();
+        })
+      }
     >
       <div className={s.stage}>
         <span className={s.halo} />

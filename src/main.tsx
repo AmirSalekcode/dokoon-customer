@@ -9,7 +9,7 @@ import { registerPwa } from './pwa';
 import { config } from './config/env';
 import { useNav } from './nav/nav';
 import { EntrySplash } from './components/library/EntrySplash';
-import { DokoonMascot } from './app/splash/DokoonMascot';
+import { DokoonMascot } from './components/library/DokoonMascot';
 
 // Mock builds only (e2e/integrity.spec.ts opens every screen directly). Holds no data or secrets.
 if (config.useMocks) (window as unknown as { __dkNav?: typeof useNav }).__dkNav = useNav;

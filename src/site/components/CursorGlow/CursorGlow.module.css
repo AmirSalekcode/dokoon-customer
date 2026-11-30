@@ -1,0 +1,23 @@
+.glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  --glow-size: 520px;
+  inline-size: var(--glow-size);
+  block-size: var(--glow-size);
+  /* centred on the pointer (physical sides: the transform uses viewport coordinates) */
+  margin: calc(var(--glow-size) / -2) 0 0 calc(var(--glow-size) / -2);
+  border-radius: var(--r-circle);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--primary) 16%, transparent),
+    color-mix(in srgb, var(--warning) 7%, transparent) 45%,
+    transparent 70%
+  );
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: var(--z-base);
+  /* hidden until the pointer first moves */
+  opacity: 0;
+  transition: transform var(--t-fast);
+}

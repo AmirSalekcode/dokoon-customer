@@ -6,7 +6,7 @@ const stroke = (t: string): CSSProperties => ({ stroke: `var(--dm-${t})` });
 const stop = (t: string): CSSProperties => ({ stopColor: `var(--dm-${t})` });
 
 /**
- * Customer app mascot for the entry animation (owner request 2026-11-28, D-148): the Dokoon order bag — a
+ * Customer app and public site mascot for the entry animation (owner request 2026-11-28, D-148): the Dokoon order bag — a
  * shaded, 3D-style navy paper bag (front, lighter top, darker side gusset) that carries the Dokoon logo
  * (white «D» + orange mark, the app icon's colours) on its front, with eyes, a smile, arms and sneakers.
  * It hops in, waves and blinks. Faces left: it travels right → left, the way Persian reads.

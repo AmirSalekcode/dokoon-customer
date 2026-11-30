@@ -1,0 +1,11 @@
+.bar {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  block-size: 3px;
+  z-index: var(--z-dialog);
+  /* grows from the right: the reading start in Persian */
+  transform-origin: right center;
+  background: linear-gradient(270deg, var(--primary-strong), var(--primary), var(--warning));
+  pointer-events: none;
+}
