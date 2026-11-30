@@ -15,3 +15,8 @@ body {
   overscroll-behavior-y: auto;
   font-size: var(--fs-16);
 }
+
+/* The page behind an open sheet or dialog does not scroll (KAN-137). */
+:root[data-app='site']:has([aria-modal='true']) {
+  overflow: hidden;
+}

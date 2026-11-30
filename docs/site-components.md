@@ -17,7 +17,7 @@ Decisions: **reuse** (as it is) · **prop** (shared component plus an optional p
 | `CartSummary` | `components/library/CartSummary` | none | reuse |
 | `CategoryItem` | `components/library/CategoryItem` | none | reuse |
 | `ChoiceSheet` | `components/library/ChoiceSheet` | sheet or modal by width (KAN-137) | reuse |
-| `ConfirmDialog` | `components/library/ConfirmDialog` | none | reuse |
+| `ConfirmDialog` | `site/overlay/SiteConfirm` (base `Dialog`) | an outside click never answers it | site |
 | `ContactRow` | `components/library/ContactRow` | `site/components/ContactLink` checks the address | reuse |
 | `CookieBanner` | `site/components/CookieBanner` | essential cookies only, one button (D-160); the app popup is customer code | site |
 | `CouponCard` | `components/library/CouponCard` | none | reuse |
@@ -90,8 +90,18 @@ Decisions: **reuse** (as it is) · **prop** (shared component plus an optional p
 | `UploadTile` | `components/library/UploadTile` | none | reuse |
 | `WizardBar` | `components/library/WizardBar` | none | reuse |
 
+## Core pieces (KAN-113)
+
+| Need | Use |
+|---|---|
+| Navigate, link, back | `site/router` (`go`, `replace`, `back`, `SiteLink`) |
+| Load data with the four states | `site/lib/useSiteQuery` + `site/components/AsyncView` |
+| Full-page error | `site/errors/SiteErrorPage` (kinds from `src/errors`) |
+| Sheet or dialog | `site/overlay/useOverlay` (state in the URL) with the shared sheets; confirmations: `SiteConfirm` |
+| API and session | `site/auth/session` (`siteApi`, `siteRestaurantApi`, cookie session) |
+
 ## Open for later epics
 
 - `RestaurantCard` and `FoodCard` are `role="button"`. A website wants real links (open in a new tab,
-  crawling): decide in KAN-134 / KAN-148 whether they take an optional `href`.
+  crawling): decide in KAN-148 whether they take an optional `href`.
 - `ContactRow` labels every link «تماس با …», also for e-mail addresses.

@@ -33,6 +33,8 @@ export function Dialog({
       <div
         className={`${s.scrim} ${s.raised}`}
         onClick={dismissOnScrim ? onCancel : undefined}
+        // Keep focus in the dialog, so Escape still reaches it.
+        onMouseDown={(e) => e.preventDefault()}
         data-testid="scrim"
       />
       <div

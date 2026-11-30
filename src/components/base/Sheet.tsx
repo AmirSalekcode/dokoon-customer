@@ -23,6 +23,8 @@ export function Sheet({ label, onClose, height = 'auto', side, raised, className
       <div
         className={[s.scrim, raised && s.raised].filter(Boolean).join(' ')}
         onClick={onClose}
+        // Keep focus in the dialog, so Escape still reaches it.
+        onMouseDown={(e) => e.preventDefault()}
         data-testid="scrim"
       />
       <div

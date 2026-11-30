@@ -88,6 +88,24 @@ export interface RouteMatch {
   query: Params;
 }
 
+/** Query keys that mean «an overlay is open» (one at a time); the value is its id or `1`. */
+export const OVERLAYS = [
+  'food',
+  'filter',
+  'address',
+  'confirm',
+  'dlg',
+  'delconfirm',
+  'review',
+  'menu',
+] as const;
+export type OverlayKind = (typeof OVERLAYS)[number];
+
+export function overlayOf(query: Params | undefined): { kind: OverlayKind; value: string } | null {
+  const kind = OVERLAYS.find((k) => query?.[k]);
+  return kind ? { kind, value: query![kind] } : null;
+}
+
 /** Only used to resolve relative URLs; never navigated to. */
 const BASE = 'https://site.invalid';
 
