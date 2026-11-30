@@ -1,0 +1,57 @@
+.card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  block-size: 100%;
+  min-block-size: 200px;
+  padding: var(--sp-6);
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  color: var(--ink);
+  box-shadow: var(--sh-card);
+}
+.card[data-tone='orange'] {
+  background: linear-gradient(160deg, var(--primary-strong), var(--primary));
+  color: var(--white);
+}
+.card[data-tone='dark'] {
+  background: var(--dock);
+  color: var(--white);
+}
+.card[data-tone='soft'] {
+  background: var(--soft);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--touch) + var(--sp-2));
+  block-size: calc(var(--touch) + var(--sp-2));
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+}
+.card[data-tone='orange'] .icon,
+.card[data-tone='dark'] .icon {
+  background: var(--on-primary-soft);
+  color: var(--white);
+}
+.title {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-22);
+  font-weight: var(--fw-xbold);
+}
+.text {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+.art {
+  position: absolute;
+  inset-inline-end: calc(-1 * var(--sp-5));
+  inset-block-end: calc(-1 * var(--sp-6));
+  inline-size: 120px;
+  block-size: 120px;
+  opacity: 0.9;
+}

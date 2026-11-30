@@ -4,13 +4,14 @@ import '../src/styles/global.css';
 // App delta tokens are scoped to <html data-app="…">, so loading both is harmless until a story asks.
 import '../design-tokens/dokoon-restaurant-tokens.css';
 import '../design-tokens/dokoon-courier-tokens.css';
+import '../src/site/styles/tokens.css';
 import { ArtSprite } from '../src/components/primitives/ArtSprite';
 
-type App = 'customer' | 'restaurant' | 'courier';
+type App = 'customer' | 'restaurant' | 'courier' | 'site';
 
 /**
  * RTL + Persian + theme (toolbar) frame, 390 wide like the app's base frame. `parameters.app` picks the
- * restaurant or courier delta tokens (`data-app` on <html>), as the panel and courier entries do.
+ * restaurant, courier or site delta tokens (`data-app` on <html>), as those entries do.
  */
 function AppFrame({
   dark,

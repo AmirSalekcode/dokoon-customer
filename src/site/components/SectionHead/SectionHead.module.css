@@ -1,0 +1,25 @@
+.head {
+  max-width: var(--site-text-max);
+  margin: 0 auto var(--sp-8);
+  text-align: center;
+}
+.eyebrow {
+  display: inline-block;
+  padding: var(--sp-1) var(--sp-4);
+  border-radius: var(--r-pill);
+  background: var(--soft);
+  color: var(--pr2);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-xbold);
+}
+.title {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--site-fs-title);
+  font-weight: var(--fw-xbold);
+  line-height: 1.5;
+}
+.text {
+  margin: var(--sp-2) 0 0;
+  color: var(--mu);
+  font-size: var(--fs-16);
+}
