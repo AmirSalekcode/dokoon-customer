@@ -4,3 +4,6 @@ import { useSiteQuery } from './useSiteQuery';
 
 /** Public content from the server (D-154). */
 export const useSupportInfo = () => useSiteQuery(() => unwrap(siteApi().GET('/support/info')), []);
+export const useCities = () => useSiteQuery(() => unwrap(siteApi().GET('/cities')), []);
+export const useHomeSections = (cityId?: string) =>
+  useSiteQuery(() => unwrap(siteApi().GET('/home', { params: { query: { cityId } } })), [cityId]);

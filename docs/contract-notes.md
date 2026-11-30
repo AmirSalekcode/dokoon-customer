@@ -275,3 +275,9 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     - `POST /auth/logout` and `/r/auth/logout` clear all three cookies.
     - Declare a `cookieAuth` security scheme and the `X-CSRF-Token` header in both OpenAPI files.
     Until the backend does this the site works only against mocks (release gate, D-161).
+
+44. **Home figures (KAN-140, D-154).** The landing page shows a strip of figures (active cities, partner
+    restaurants, average delivery time, support hours). The `Home` schema has no such field, so the strip
+    is hidden in production and shows sample figures in dev/mock builds only. Proposal: add
+    `stats: [{value: integer, suffix: string, label: string}]` to `Home`. Also declare `/home`,
+    `/cities` and `/restaurants` as `security: []` if guests may read them (the site assumes they may).

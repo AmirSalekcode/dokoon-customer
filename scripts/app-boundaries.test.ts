@@ -141,9 +141,10 @@ describe('ESLint app boundaries (site)', () => {
       "import { client } from '@/api/client';",
       "import { useCart } from '@/cart/cart';",
       "import { useAuth } from '@/auth/session';",
+      "import { toRestaurantCardVM } from '@/features/viewmodels';",
       "import { OrdersBoard } from '@/panel/public';",
       "import { SiteApp } from './SiteApp';",
-      'export { Button, toFaDigits, createStackNav, client, useCart, useAuth, OrdersBoard, SiteApp };',
+      'export { Button, toFaDigits, createStackNav, client, useCart, useAuth, toRestaurantCardVM, OrdersBoard, SiteApp };',
       'export type { ErrorKind };',
     ].join('\n');
     expect(await errors('src/site/main.tsx', code)).toEqual([]);

@@ -33,7 +33,7 @@ Decisions: **reuse** (as it is) · **prop** (shared component plus an optional p
 | `FoodCard` | `components/library/FoodCard` | none: already fills its column | reuse |
 | `FoodDetails` | `components/library/FoodDetails` | shown in the overlay of KAN-137 | reuse |
 | `HeroOrderCard` | `site/components/HeroOrderCard` | no free-text address field (it had nowhere to go) | site |
-| `HomePage` | `site` home page | built in KAN-114 | later |
+| `HomePage` | `site/pages/home` | texts in `site/content/home.ts`; FAQ and restaurants from the server; no live-courier-map claims | site |
 | `HoursRow` | `panel/components/HoursRow` | none | panel |
 | `InfoList` | `components/library/InfoList` | none | reuse |
 | `InstallGuide` | `site/components/InstallGuide` | links and checksum from `VITE_SITE_*` | site |
@@ -105,3 +105,6 @@ Decisions: **reuse** (as it is) · **prop** (shared component plus an optional p
 - `RestaurantCard` and `FoodCard` are `role="button"`. A website wants real links (open in a new tab,
   crawling): decide in KAN-148 whether they take an optional `href`.
 - `ContactRow` labels every link «تماس با …», also for e-mail addresses.
+- `RestaurantCard` names its button with the restaurant name only, so axe reports
+  `label-content-name-mismatch`; `e2e-site/home.spec.ts` switches that one rule off. Fix with the links above
+  (KAN-148).

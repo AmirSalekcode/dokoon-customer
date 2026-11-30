@@ -1,9 +1,15 @@
-import { useLayoutEffect } from 'react';
+import { lazy, Suspense, useLayoutEffect, type ComponentType } from 'react';
 import { LoadingState } from '@/components/library/LoadingState';
+import { PageContainer } from '../components/PageContainer/PageContainer';
 import { loadSession, useSiteSession } from '../auth/session';
 import { SiteErrorPage } from '../errors/SiteErrorPage';
 import { useRouter } from './router';
-import { ROUTES } from './routes';
+import { ROUTES, type RouteName } from './routes';
+
+/** Screens, each in its own chunk (D-159). `full` pages lay out their own full-width sections. */
+const PAGES: Partial<Record<RouteName, { Page: ComponentType; full?: boolean }>> = {
+  home: { Page: lazy(() => import('../pages/home/HomePage')), full: true },
+};
 
 /**
  * Renders the page of the current URL. Screens arrive in the later site epics; until then each route is a
@@ -22,25 +28,38 @@ export function RouterView() {
 
   if (!match) {
     return (
-      <div data-route="notfound">
-        <SiteErrorPage kind="e404" />
-      </div>
+      <PageContainer>
+        <div data-route="notfound">
+          <SiteErrorPage kind="e404" />
+        </div>
+      </PageContainer>
     );
   }
   if (pending) {
     const { auth } = ROUTES[match.name];
     // The session could not be read: say so instead of pretending the user is a guest.
     if (sessionError && auth !== 'public')
-      return <SiteErrorPage kind={sessionError} onRetry={() => void loadSession(auth)} />;
+      return (
+        <PageContainer>
+          <SiteErrorPage kind={sessionError} onRetry={() => void loadSession(auth)} />
+        </PageContainer>
+      );
     return (
-      <div data-route="pending">
-        <LoadingState variant="list" />
-      </div>
+      <PageContainer>
+        <div data-route="pending">
+          <LoadingState variant="list" />
+        </div>
+      </PageContainer>
     );
   }
-  return (
+
+  const screen = PAGES[match.name];
+  const page = (
     <div data-route={match.name}>
-      <h1>دکون</h1>
+      <Suspense fallback={<LoadingState variant="list" />}>
+        {screen ? <screen.Page key={match.name} /> : <h1>دکون</h1>}
+      </Suspense>
     </div>
   );
+  return screen?.full ? page : <PageContainer>{page}</PageContainer>;
 }
