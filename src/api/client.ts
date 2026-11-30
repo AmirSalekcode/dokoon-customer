@@ -1,6 +1,7 @@
 import createClient from 'openapi-fetch';
 import type { paths } from './schema';
 import { createHttp } from './http';
+import { tokenSession } from './sessionAdapter';
 import { useSession } from '@/auth/session';
 import { apiBaseUrl } from '@/lib/apiBase';
 
@@ -38,10 +39,12 @@ async function refreshTokens(baseUrl: string): Promise<boolean> {
 export function createApi(baseUrl = apiBaseUrl()) {
   return createClient<paths>({
     baseUrl,
-    fetch: createHttp({
-      getAccessToken: () => useSession.getState().accessToken,
-      onUnauthorized: () => refreshTokens(baseUrl),
-    }),
+    fetch: createHttp(
+      tokenSession({
+        getAccessToken: () => useSession.getState().accessToken,
+        refresh: () => refreshTokens(baseUrl),
+      }).http,
+    ),
   });
 }
 

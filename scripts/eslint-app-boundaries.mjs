@@ -45,8 +45,11 @@ const matches = (rel, p) => (p.endsWith('/') ? rel.startsWith(p) : rel === p || 
 const inAny = (rel, list) => list.some((p) => matches(rel, p));
 const isCustomer = (rel) => inAny(rel, CUSTOMER_ONLY);
 /** The site reaches into the customer app and the panel only through the allowlists above. */
-const siteMayUse = (rel, to) =>
-  (to === 'customer' && inAny(rel, SITE_CUSTOMER)) || (to === 'panel' && inAny(rel, PANEL_PUBLIC));
+const siteMayUse = (rel, to, fromRel) =>
+  (to === 'customer' && inAny(rel, SITE_CUSTOMER)) ||
+  // The site's mock API (mock builds and tests) is the customer one behind a cookie session (KAN-135).
+  (to === 'customer' && fromRel.startsWith('site/mocks/') && matches(rel, 'mocks/')) ||
+  (to === 'panel' && inAny(rel, PANEL_PUBLIC));
 const zone = (rel) => {
   for (const [dir, name] of Object.entries(APP_DIRS)) if (rel.startsWith(dir)) return name;
   return isCustomer(rel) ? 'customer' : 'shared';
@@ -89,7 +92,7 @@ const rule = {
       if (!rel) return;
       const to = zone(rel);
       if (to === 'shared' || to === from) return;
-      if (from === 'site' && siteMayUse(rel, to)) return;
+      if (from === 'site' && siteMayUse(rel, to, fromRel)) return;
       if (typeOnly && from === 'shared' && to === 'customer') return;
       context.report({ node, messageId: to, data: { spec, from } });
     };

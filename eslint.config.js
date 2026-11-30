@@ -23,6 +23,7 @@ export default tseslint.config(
       'prototype-courier',
       'prototype-site',
       'public/mockServiceWorker.js',
+      'public-site/mockServiceWorker.js',
       'src/api/schema.d.ts',
       'src/panel/api/schema.d.ts',
       'public-panel/mockServiceWorker.js',

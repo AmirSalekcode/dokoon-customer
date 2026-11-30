@@ -104,7 +104,8 @@
     "workerDirectory": [
       "public",
       "public-panel",
-      "public-courier"
+      "public-courier",
+      "public-site"
     ]
   }
 }
