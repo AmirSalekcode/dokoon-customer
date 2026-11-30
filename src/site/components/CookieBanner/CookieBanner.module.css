@@ -1,0 +1,29 @@
+.banner {
+  position: fixed;
+  inset-inline: var(--sp-4);
+  inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom));
+  z-index: var(--z-sheet);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+  max-width: var(--site-text-max);
+  margin-inline: auto;
+  padding: var(--sp-5) var(--sp-6);
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  box-shadow: var(--sh-sheet);
+}
+.body {
+  flex: 1;
+  min-inline-size: 240px;
+}
+.text {
+  margin: var(--sp-1) 0 0;
+  color: var(--mu);
+  font-size: var(--fs-14);
+}
+.more {
+  color: var(--pr2);
+  font-weight: var(--fw-bold);
+}

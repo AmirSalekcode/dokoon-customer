@@ -1,0 +1,62 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  block-size: 100%;
+  padding: var(--sp-6);
+  border: 2px solid var(--ln);
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: calc(var(--touch) + var(--sp-2));
+  block-size: calc(var(--touch) + var(--sp-2));
+  border-radius: var(--r-circle);
+  background: var(--dock);
+  color: var(--white);
+}
+.title {
+  margin: 0;
+  font-size: var(--fs-22);
+  font-weight: var(--fw-xbold);
+  line-height: 1.4;
+}
+.muted {
+  margin: 0;
+  color: var(--mu);
+}
+.stores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.store {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-5);
+  border-radius: var(--r-pill);
+  background: var(--dock);
+  color: var(--white);
+  font-weight: var(--fw-xbold);
+  text-decoration: none;
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--touch);
+  color: var(--pr2);
+  font-weight: var(--fw-xbold);
+}

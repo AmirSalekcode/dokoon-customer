@@ -1,0 +1,46 @@
+.card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  block-size: 100%;
+  padding: var(--sp-8);
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(
+      400px circle at 0% 0%,
+      color-mix(in srgb, var(--primary) 35%, transparent),
+      transparent 60%
+    ),
+    var(--dock);
+  color: var(--white);
+}
+.art {
+  position: absolute;
+  inset-inline-end: var(--sp-4);
+  inset-block-start: var(--sp-4);
+  inline-size: 92px;
+  block-size: 92px;
+}
+.title {
+  max-inline-size: 70%;
+  margin: 0;
+  font-size: var(--fs-24);
+  font-weight: var(--fw-xbold);
+}
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding-inline-start: var(--sp-5);
+  color: var(--primary-tint);
+}
+.points li::marker {
+  color: var(--primary);
+}
+.cta {
+  margin-block-start: auto;
+  padding-block-start: var(--sp-2);
+}
