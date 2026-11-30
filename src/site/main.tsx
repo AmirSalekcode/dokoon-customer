@@ -20,8 +20,13 @@ void loadSiteDemo().then((demo) => {
   if (demo) (window as unknown as { __dkSiteDemo?: typeof demo }).__dkSiteDemo = demo;
 });
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <SiteApp />
-  </StrictMode>,
-);
+async function start() {
+  // Written out literally so the production build drops the mock API and its data.
+  if (import.meta.env.MODE === 'mock') await (await import('./mocks/browser')).startSiteMocks();
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <SiteApp />
+    </StrictMode>,
+  );
+}
+void start();

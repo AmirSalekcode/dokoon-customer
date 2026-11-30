@@ -258,3 +258,20 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     response). After `/unreachable` the order stays open; how the city manager's guidance reaches the courier
     is not defined. Proposal: an `order.updated` with `guidance: string`, or the order cancelled
     (`order.cancelled`).
+
+## Public site (KAN-111..124)
+
+43. **Web session via cookie + CSRF (D-150, KAN-135).** The site never receives or stores a token it can read.
+    Proposal for web clients on both contracts (customer `/auth/*`, restaurant `/r/auth/*`):
+    - `verify` answers with `Set-Cookie` for the session (and refresh) cookie:
+      `HttpOnly; Secure; SameSite=Lax; Path=/`, plus a readable `dk_csrf` cookie (`Secure; SameSite=Lax;
+      Path=/`, `Domain` covering the site if the API is on a subdomain). Tokens in the body are not needed;
+      the site ignores them.
+    - Every call is sent with `credentials: 'include'`; CORS allows the site origin with credentials.
+    - Every `POST/PUT/PATCH/DELETE` from a signed-in browser carries `X-CSRF-Token` equal to `dk_csrf`; the
+      server compares them, checks `Origin`, and answers `403 CSRF` on mismatch.
+    - `POST /auth/refresh` and `/r/auth/refresh` accept an empty body and read the refresh cookie (today the
+      body `{refreshToken}` is required); `401` when it is no longer valid.
+    - `POST /auth/logout` and `/r/auth/logout` clear all three cookies.
+    - Declare a `cookieAuth` security scheme and the `X-CSRF-Token` header in both OpenAPI files.
+    Until the backend does this the site works only against mocks (release gate, D-161).

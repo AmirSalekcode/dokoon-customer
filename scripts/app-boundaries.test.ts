@@ -180,3 +180,16 @@ describe('ESLint app boundaries (site)', () => {
     }
   });
 });
+
+// KAN-135: the site's mock API reuses the customer mock handlers; no other site code may.
+describe('ESLint app boundaries (site mock layer)', () => {
+  const code = "import { handlers } from '@/mocks/handlers';\nexport { handlers };";
+
+  it('src/site/mocks may import the customer mocks', async () => {
+    expect(await errors('src/site/mocks/handlers.ts', code)).toEqual([]);
+  });
+
+  it('the rest of the site may not', async () => {
+    expect(await errors('src/site/app/providers.tsx', code)).toHaveLength(1);
+  });
+});
