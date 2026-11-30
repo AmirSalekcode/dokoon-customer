@@ -6,9 +6,16 @@ import { SiteErrorPage } from '../errors/SiteErrorPage';
 import { useRouter } from './router';
 import { ROUTES, type RouteName } from './routes';
 
-/** Screens, each in its own chunk (D-159). `full` pages lay out their own full-width sections. */
-const PAGES: Partial<Record<RouteName, { Page: ComponentType; full?: boolean }>> = {
-  home: { Page: lazy(() => import('../pages/home/HomePage')), full: true },
+/** Screens, each in its own chunk (D-159); they lay out their own containers. */
+const PAGES: Partial<Record<RouteName, { Page: ComponentType }>> = {
+  home: { Page: lazy(() => import('../pages/home/HomePage')) },
+  about: { Page: lazy(() => import('../pages/static/AboutPage')) },
+  support: { Page: lazy(() => import('../pages/static/SupportPage')) },
+  terms: { Page: lazy(() => import('../pages/static/LegalPage')) },
+  privacy: { Page: lazy(() => import('../pages/static/LegalPage')) },
+  social: { Page: lazy(() => import('../pages/static/SocialsPage')) },
+  install: { Page: lazy(() => import('../pages/static/InstallPage')) },
+  faq: { Page: lazy(() => import('../pages/static/FaqPage')) },
 };
 
 /**
@@ -61,5 +68,6 @@ export function RouterView() {
       </Suspense>
     </div>
   );
-  return screen?.full ? page : <PageContainer>{page}</PageContainer>;
+  // Pages bring their own container.
+  return screen ? page : <PageContainer>{page}</PageContainer>;
 }
