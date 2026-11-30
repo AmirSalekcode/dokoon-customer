@@ -1,17 +1,25 @@
-import { useLayoutEffect, type ReactNode } from 'react';
+import { useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
+import { ArtSprite } from '@/components/primitives/ArtSprite';
 import { bindSession } from './auth/session';
 import { CursorGlow } from './components/CursorGlow/CursorGlow';
 import { IntroSplash } from './components/IntroSplash/IntroSplash';
 import { OfflineBanner } from './components/OfflineBanner/OfflineBanner';
 import { PageContainer } from './components/PageContainer/PageContainer';
 import { ScrollProgress } from './components/ScrollProgress/ScrollProgress';
+import { SiteHeader } from './components/SiteHeader/SiteHeader';
 import { SiteErrorBoundary } from './errors/SiteErrorBoundary';
 import { Reveal } from './motion/Reveal';
-import { initRouter } from './router/router';
+import { initRouter, useRouter } from './router/router';
 import { RouterView } from './router/RouterView';
 import { useSiteTheme } from './theme/useSiteTheme';
 
-/** Public-site shell (KAN-126) with URL routing (KAN-134). Header, footer and pages arrive later. */
+/** A plain hash link would be read by the router as a history step, so focus is moved instead. */
+function skipToContent(e: MouseEvent) {
+  e.preventDefault();
+  document.getElementById('site-main')?.focus();
+}
+
+/** Public-site shell (KAN-126) with URL routing (KAN-134) and the header (KAN-138). */
 export function SiteApp({ extra }: { extra?: ReactNode }) {
   useSiteTheme();
   useLayoutEffect(() => {
@@ -23,12 +31,18 @@ export function SiteApp({ extra }: { extra?: ReactNode }) {
       unbind();
     };
   }, []);
+  // The restaurant panel brings its own shell (KAN-119).
+  const panel = useRouter((st) => !!st.match?.name.startsWith('panel'));
   return (
     <div data-app="site">
+      <ArtSprite />
+      <a className="skip-link" href="#site-main" onClick={skipToContent}>
+        پرش به محتوا
+      </a>
       <ScrollProgress />
       <CursorGlow />
-      <OfflineBanner />
-      <main>
+      {panel ? <OfflineBanner /> : <SiteHeader />}
+      <main id="site-main" tabIndex={-1}>
         <PageContainer>
           <Reveal index={0} count={1}>
             <SiteErrorBoundary>

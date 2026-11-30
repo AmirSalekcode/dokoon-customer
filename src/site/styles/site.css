@@ -20,3 +20,20 @@ body {
 :root[data-app='site']:has([aria-modal='true']) {
   overflow: hidden;
 }
+
+/* «پرش به محتوا»: off screen until the keyboard reaches it (KAN-138). */
+.skip-link {
+  position: absolute;
+  inset-inline-start: var(--sp-4);
+  inset-block-start: var(--sp-2);
+  z-index: var(--z-dialog);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: var(--fw-bold);
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
+}

@@ -1,0 +1,198 @@
+/* Public-site header (KAN-138). No backdrop-filter here: it would trap the fixed phone menu. */
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-nav);
+  background: var(--bg);
+  transition:
+    background var(--t-med),
+    box-shadow var(--t-med);
+}
+.header[data-scrolled] {
+  background: var(--sf);
+  box-shadow: var(--sh-card-hi);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-block: var(--sp-2);
+}
+.spacer {
+  flex: 1;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch);
+  flex: none;
+}
+.nav {
+  display: flex;
+  gap: var(--sp-1);
+  margin-inline-start: var(--sp-4);
+}
+.navLink,
+.menuLink {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.navLink:hover,
+.menuLink:hover {
+  background: var(--soft);
+  color: var(--pr2);
+}
+
+.iconButton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--touch);
+  block-size: var(--touch);
+  border: 0;
+  border-radius: var(--r-circle);
+  background: var(--sf);
+  color: var(--brand-dark);
+  box-shadow: var(--sh-card);
+  cursor: pointer;
+}
+.badge {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--sp-1));
+  inset-inline-end: calc(-1 * var(--sp-1));
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--sp-5);
+  block-size: var(--sp-5);
+  padding-inline: var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--pr2);
+  color: var(--white);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-xbold);
+}
+
+.login,
+.panel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-inline-size: var(--touch);
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-4);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-xbold);
+  text-decoration: none;
+}
+.login {
+  background: var(--pr2);
+  color: var(--white);
+  box-shadow: var(--sh-card-hi);
+}
+.panel {
+  background: var(--soft);
+  color: var(--brand-dark);
+}
+
+.account {
+  position: relative;
+  flex: none;
+}
+.accountButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-inline-size: var(--touch);
+  min-block-size: var(--touch);
+  padding: 0 var(--sp-1);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--soft);
+  color: var(--brand-dark);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-xbold);
+  cursor: pointer;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  inline-size: var(--sp-8);
+  block-size: var(--sp-8);
+  border-radius: var(--r-circle);
+  background: var(--sf);
+}
+/* A phone has room for the initial only; the greeting is in the label and the menu. */
+.greeting,
+.accountButton > svg {
+  display: none;
+}
+.dropdown {
+  position: absolute;
+  inset-block-start: calc(100% + var(--sp-2));
+  inset-inline-end: 0;
+  min-inline-size: calc(var(--touch) * 4);
+  padding: var(--sp-2);
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  box-shadow: var(--sh-card-hi);
+}
+.dropdownTitle {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  color: var(--mu);
+  font-size: var(--fs-13);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--dock);
+  opacity: 0.4;
+}
+.menu {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 2;
+  inline-size: min(calc(var(--touch) * 6), 85vw);
+  padding: var(--sp-3) var(--sp-4);
+  overflow-y: auto;
+  background: var(--sf);
+  box-shadow: var(--sh-sheet);
+}
+.menuLinks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin-block-start: var(--sp-3);
+}
+
+@media (min-width: 768px) {
+  .greeting,
+  .accountButton > svg {
+    display: inline;
+  }
+  .accountButton {
+    padding-inline-end: var(--sp-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header {
+    transition: none;
+  }
+}
