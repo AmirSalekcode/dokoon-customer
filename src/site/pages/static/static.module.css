@@ -1,0 +1,47 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-inline-size: var(--site-text-max);
+  margin-inline: auto;
+  padding-block-end: var(--sp-6);
+}
+.page > * {
+  inline-size: 100%;
+}
+/* The page container already has the gutter. */
+.page > header {
+  padding-inline: 0;
+}
+.heading {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-20);
+  font-weight: var(--fw-xbold);
+}
+.text {
+  margin: 0;
+}
+.draft {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--soft);
+  color: var(--pr2);
+  font-size: var(--fs-14);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-4);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  color: var(--pr2);
+  font-weight: var(--fw-bold);
+  box-shadow: var(--sh-card);
+}
