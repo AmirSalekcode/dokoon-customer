@@ -1,0 +1,96 @@
+/* Public-site footer (KAN-139). */
+.footer {
+  margin-block-start: var(--site-section);
+  padding-block: var(--sp-8) var(--sp-6);
+  border-block-start: var(--sp-1) solid var(--primary);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--sf);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-6) var(--sp-4);
+}
+.brand {
+  grid-column: 1 / -1;
+  color: var(--mu);
+}
+.brand p {
+  max-width: calc(var(--touch) * 7);
+}
+.title {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-xbold);
+}
+.list,
+.socials {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch);
+  color: var(--ink);
+  font-size: var(--fs-14);
+  text-decoration: none;
+}
+.link:hover {
+  color: var(--pr2);
+  text-decoration: underline;
+}
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-4);
+  border-radius: var(--r-pill);
+  background: var(--soft);
+  color: var(--brand-dark);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+}
+.seal {
+  display: inline-grid;
+  place-items: center;
+  inline-size: calc(var(--touch) * 2);
+  min-block-size: calc(var(--touch) * 2);
+  margin-block-start: var(--sp-4);
+}
+.seal img {
+  max-inline-size: 100%;
+}
+.placeholder {
+  border: 2px dashed var(--ln);
+  border-radius: var(--r-lg);
+  font-size: var(--fs-12);
+  text-align: center;
+}
+.bottom {
+  margin: var(--sp-6) 0 0;
+  padding-block-start: var(--sp-4);
+  border-block-start: 1px solid var(--ln);
+  color: var(--mu);
+  font-size: var(--fs-13);
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  /* One row: the wide brand column, then one column per link list (their number depends on config). */
+  .grid {
+    grid-template-columns: minmax(0, 2fr);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .brand {
+    grid-column: auto;
+  }
+}

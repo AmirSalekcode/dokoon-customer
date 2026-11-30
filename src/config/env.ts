@@ -96,4 +96,5 @@ export const siteEnv = {
   VITE_SITE_APK_SHA256: import.meta.env.VITE_SITE_APK_SHA256,
   VITE_SITE_BAZAAR_URL: import.meta.env.VITE_SITE_BAZAAR_URL,
   VITE_SITE_MYKET_URL: import.meta.env.VITE_SITE_MYKET_URL,
+  VITE_SITE_ENAMAD_CODE: import.meta.env.VITE_SITE_ENAMAD_CODE,
 };

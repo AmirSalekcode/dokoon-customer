@@ -6,6 +6,7 @@ import { IntroSplash } from './components/IntroSplash/IntroSplash';
 import { OfflineBanner } from './components/OfflineBanner/OfflineBanner';
 import { PageContainer } from './components/PageContainer/PageContainer';
 import { ScrollProgress } from './components/ScrollProgress/ScrollProgress';
+import { SiteFooter } from './components/SiteFooter/SiteFooter';
 import { SiteHeader } from './components/SiteHeader/SiteHeader';
 import { SiteErrorBoundary } from './errors/SiteErrorBoundary';
 import { Reveal } from './motion/Reveal';
@@ -19,7 +20,7 @@ function skipToContent(e: MouseEvent) {
   document.getElementById('site-main')?.focus();
 }
 
-/** Public-site shell (KAN-126) with URL routing (KAN-134) and the header (KAN-138). */
+/** Public-site shell (KAN-126) with URL routing (KAN-134) header (KAN-138) and footer (KAN-139). */
 export function SiteApp({ extra }: { extra?: ReactNode }) {
   useSiteTheme();
   useLayoutEffect(() => {
@@ -51,6 +52,7 @@ export function SiteApp({ extra }: { extra?: ReactNode }) {
           </Reveal>
         </PageContainer>
       </main>
+      {panel ? null : <SiteFooter />}
       {extra}
       <IntroSplash />
     </div>
