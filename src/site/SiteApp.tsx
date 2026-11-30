@@ -4,12 +4,12 @@ import { bindSession } from './auth/session';
 import { CursorGlow } from './components/CursorGlow/CursorGlow';
 import { IntroSplash } from './components/IntroSplash/IntroSplash';
 import { OfflineBanner } from './components/OfflineBanner/OfflineBanner';
-import { PageContainer } from './components/PageContainer/PageContainer';
 import { ScrollProgress } from './components/ScrollProgress/ScrollProgress';
 import { SiteFooter } from './components/SiteFooter/SiteFooter';
 import { SiteHeader } from './components/SiteHeader/SiteHeader';
 import { SiteErrorBoundary } from './errors/SiteErrorBoundary';
 import { Reveal } from './motion/Reveal';
+import { followInternalLink } from './router/links';
 import { initRouter, useRouter } from './router/router';
 import { RouterView } from './router/RouterView';
 import { useSiteTheme } from './theme/useSiteTheme';
@@ -35,7 +35,7 @@ export function SiteApp({ extra }: { extra?: ReactNode }) {
   // The restaurant panel brings its own shell (KAN-119).
   const panel = useRouter((st) => !!st.match?.name.startsWith('panel'));
   return (
-    <div data-app="site">
+    <div data-app="site" onClick={followInternalLink}>
       <ArtSprite />
       <a className="skip-link" href="#site-main" onClick={skipToContent}>
         پرش به محتوا
@@ -44,13 +44,11 @@ export function SiteApp({ extra }: { extra?: ReactNode }) {
       <CursorGlow />
       {panel ? <OfflineBanner /> : <SiteHeader />}
       <main id="site-main" tabIndex={-1}>
-        <PageContainer>
-          <Reveal index={0} count={1}>
-            <SiteErrorBoundary>
-              <RouterView />
-            </SiteErrorBoundary>
-          </Reveal>
-        </PageContainer>
+        <Reveal index={0} count={1}>
+          <SiteErrorBoundary>
+            <RouterView />
+          </SiteErrorBoundary>
+        </Reveal>
       </main>
       {panel ? null : <SiteFooter />}
       {extra}

@@ -32,7 +32,8 @@
   font-size: var(--fs-20);
 }
 .cta[data-tone='primary'] {
-  background: var(--primary);
+  /* the darker orange: white text on --primary is below 4.5:1 */
+  background: var(--pr2);
   color: var(--white);
   box-shadow: var(--sh-cta);
 }

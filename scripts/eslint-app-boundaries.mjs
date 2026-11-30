@@ -33,8 +33,11 @@ export const CUSTOMER_ONLY = [
 ];
 /** Apps with their own folder under src/. */
 const APP_DIRS = { 'panel/': 'panel', 'courier/': 'courier', 'site/': 'site' };
-/** Customer modules the site serves the same flows with (one API client, one cart, one sign-in). */
-const SITE_CUSTOMER = ['api/', 'cart/', 'auth/'];
+/**
+ * Customer modules the site serves the same flows with (one API client, one cart, one sign-in), and the
+ * pure API-object → component-props mappers (types and lib only), so both format cards the same way (D-168).
+ */
+const SITE_CUSTOMER = ['api/', 'cart/', 'auth/', 'features/viewmodels'];
 /** The panel's explicit public surface for the site's restaurant-owner panel (src/panel/public[.ts|/]). */
 const PANEL_PUBLIC = ['panel/public', 'panel/public/'];
 const EXEMPT = /(?:\.test|\.stories)\.tsx?$|^test\/|^components\/stories\//;
