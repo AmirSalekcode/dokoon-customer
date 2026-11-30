@@ -73,7 +73,7 @@ Decisions: **reuse** (as it is) · **prop** (shared component plus an optional p
 | `SelectCard` | `components/library/SelectCard` | none | reuse |
 | `Site` | `site/router` | routing and logic (KAN-134) | later |
 | `SiteFooter` | `site` footer | KAN-114 | later |
-| `SiteHeader` | `site` header | KAN-114 | later |
+| `SiteHeader` | `site/components/SiteHeader` | search and city picker arrive with the list pages (D-166) | site |
 | `SiteMobile` | none | phone layout is CSS, not a second copy | later |
 | `SocialCard` | `components/library/SocialCard` | optional `href` (`site/components/SocialLink`) | prop |
 | `SoundPanel` | `panel/components/SoundPanel` | none | panel |
