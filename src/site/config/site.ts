@@ -1,3 +1,4 @@
+import { siteEnv } from '@/config/env';
 import { safeUrl } from '@/site/lib/safeUrl';
 
 /**
@@ -29,4 +30,4 @@ export function readSiteConfig(env: Env): SiteConfig {
   };
 }
 
-export const siteConfig = readSiteConfig(import.meta.env);
+export const siteConfig = readSiteConfig(siteEnv);
