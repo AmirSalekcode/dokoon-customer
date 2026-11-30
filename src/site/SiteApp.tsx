@@ -2,8 +2,10 @@ import { useLayoutEffect } from 'react';
 import { bindSession } from './auth/session';
 import { CursorGlow } from './components/CursorGlow/CursorGlow';
 import { IntroSplash } from './components/IntroSplash/IntroSplash';
+import { OfflineBanner } from './components/OfflineBanner/OfflineBanner';
 import { PageContainer } from './components/PageContainer/PageContainer';
 import { ScrollProgress } from './components/ScrollProgress/ScrollProgress';
+import { SiteErrorBoundary } from './errors/SiteErrorBoundary';
 import { Reveal } from './motion/Reveal';
 import { initRouter } from './router/router';
 import { RouterView } from './router/RouterView';
@@ -25,10 +27,13 @@ export function SiteApp() {
     <div data-app="site">
       <ScrollProgress />
       <CursorGlow />
+      <OfflineBanner />
       <main>
         <PageContainer>
           <Reveal index={0} count={1}>
-            <RouterView />
+            <SiteErrorBoundary>
+              <RouterView />
+            </SiteErrorBoundary>
           </Reveal>
         </PageContainer>
       </main>
