@@ -281,3 +281,9 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     is hidden in production and shows sample figures in dev/mock builds only. Proposal: add
     `stats: [{value: integer, suffix: string, label: string}]` to `Home`. Also declare `/home`,
     `/cities` and `/restaurants` as `security: []` if guests may read them (the site assumes they may).
+
+45. **`/partner-requests` limits (KAN-142).** The site validates: `name` 2–60, `phone` `^09\d{9}$`, `cityId`
+    required; `extra` for restaurants `{business: 2–60, address: 5–300}`, for couriers
+    `{vehicle: موتورسیکلت|خودرو|دوچرخه, area: 2–120}` (all trimmed). Proposal: declare these
+    (`minLength`, `maxLength`, `pattern`, the two `extra` shapes) and a `429` answer in the contract, and
+    enforce them with rate limiting on the server. KAN-173 mirrors and tests them.

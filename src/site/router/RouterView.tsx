@@ -16,6 +16,7 @@ const PAGES: Partial<Record<RouteName, { Page: ComponentType }>> = {
   social: { Page: lazy(() => import('../pages/static/SocialsPage')) },
   install: { Page: lazy(() => import('../pages/static/InstallPage')) },
   faq: { Page: lazy(() => import('../pages/static/FaqPage')) },
+  apply: { Page: lazy(() => import('../pages/apply/ApplyPage')) },
 };
 
 /**
