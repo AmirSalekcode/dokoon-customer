@@ -19,3 +19,14 @@ test('footer links navigate and back returns', async ({ page }) => {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('the footer columns sit side by side from 768px', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 844 });
+  await page.goto('/');
+  const headings = page.getByRole('contentinfo').getByRole('heading');
+  await expect(headings.first()).toBeVisible();
+  const tops = await headings.evaluateAll((els) =>
+    els.map((el) => Math.round(el.getBoundingClientRect().top)),
+  );
+  expect(new Set(tops).size).toBe(1);
+});

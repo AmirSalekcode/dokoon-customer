@@ -84,8 +84,11 @@
 }
 
 @media (min-width: 768px) {
+  /* One row: the wide brand column, then one column per link list (their number depends on config). */
   .grid {
-    grid-template-columns: 2fr repeat(auto-fit, minmax(calc(var(--touch) * 2.5), 1fr));
+    grid-template-columns: minmax(0, 2fr);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
   }
   .brand {
     grid-column: auto;
