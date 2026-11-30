@@ -37,6 +37,6 @@ test('a protected deep link asks to log in first, keeping the target', async ({ 
 test('an unknown path shows the not-found page with a way home', async ({ page }) => {
   await page.goto('/no-such-page');
   await expect(page.locator('[data-route="notfound"]')).toBeVisible();
-  await page.getByRole('link', { name: 'صفحه‌ی اصلی' }).click();
+  await page.getByRole('button', { name: 'بازگشت به خانه' }).click();
   await expect(page.locator('[data-route="home"]')).toBeVisible();
 });

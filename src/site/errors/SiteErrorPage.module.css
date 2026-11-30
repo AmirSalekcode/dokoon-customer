@@ -1,0 +1,5 @@
+/* The app's full-page error as a readable column on wide screens. */
+.page {
+  max-width: 420px;
+  margin-inline: auto;
+}
