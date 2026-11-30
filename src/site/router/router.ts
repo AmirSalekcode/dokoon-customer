@@ -2,9 +2,12 @@ import { create } from 'zustand';
 import {
   buildPath,
   matchUrl,
+  OVERLAYS,
+  overlayOf,
   parentUrl,
   ROUTES,
   type Auth,
+  type OverlayKind,
   type Params,
   type Query,
   type RouteMatch,
@@ -34,6 +37,10 @@ let index = 0;
 const scrolls = new Map<number, number>();
 
 const currentUrl = () => window.location.pathname + window.location.search;
+/** `dkOverlay`: this entry was pushed to open an overlay, so closing it is the browser's «back». */
+type Entry = { dkIdx?: number; dkOverlay?: boolean } | null;
+const entry = () => window.history.state as Entry;
+const hasOverlay = (url: string) => !!overlayOf(matchUrl(url)?.query);
 
 export const useRouter = create<RouterState>(() => ({
   url: currentUrl(),
@@ -70,9 +77,34 @@ function navigate(url: string, mode: 'push' | 'replace') {
     window.history.pushState({ dkIdx: index }, '', url);
     sync(0);
   } else {
-    window.history.replaceState({ dkIdx: index }, '', url);
+    const dkOverlay = !!entry()?.dkOverlay && hasOverlay(url);
+    window.history.replaceState({ dkIdx: index, dkOverlay }, '', url);
     sync(window.scrollY);
   }
+}
+
+function withOverlay(next?: [OverlayKind, string]): string {
+  const url = new URL(window.location.href);
+  for (const key of OVERLAYS) url.searchParams.delete(key);
+  if (next) url.searchParams.set(...next);
+  return url.pathname + url.search;
+}
+
+/** Opens an overlay over the current page; an already open one is replaced, never stacked. */
+export function openOverlay(kind: OverlayKind, value = '1') {
+  const url = withOverlay([kind, value]);
+  if (hasOverlay(currentUrl())) return navigate(url, 'replace');
+  scrolls.set(index, window.scrollY);
+  index += 1;
+  window.history.pushState({ dkIdx: index, dkOverlay: true }, '', url);
+  sync(window.scrollY);
+}
+
+export function closeOverlay() {
+  if (!hasOverlay(currentUrl())) return;
+  if (entry()?.dkOverlay) window.history.back();
+  // Opened by a link straight to it: stay on the page.
+  else navigate(withOverlay(), 'replace');
 }
 
 export const go = (name: RouteName, params?: Params, query?: Query) =>
@@ -104,8 +136,8 @@ function onPop(e: PopStateEvent) {
 export function initRouter(): () => void {
   window.removeEventListener('popstate', onPop);
   // A reload keeps the entry's state, so «back» still knows there is a page behind it.
-  index = (window.history.state as { dkIdx?: number } | null)?.dkIdx ?? 0;
-  window.history.replaceState({ dkIdx: index }, '');
+  index = entry()?.dkIdx ?? 0;
+  window.history.replaceState({ ...entry(), dkIdx: index }, '');
   // Scroll is restored by the view after the page has rendered, not by the browser.
   window.history.scrollRestoration = 'manual';
   window.addEventListener('popstate', onPop);

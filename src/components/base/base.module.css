@@ -201,6 +201,32 @@
   background: var(--ln);
 }
 
+/*
+ * The public site (KAN-137) is a scrolling website, not an app frame: overlays are fixed to the window and
+ * from 768px a sheet becomes a centred modal. Scoped to the site; the apps are unchanged.
+ */
+:global(:root[data-app='site']) .scrim,
+:global(:root[data-app='site']) .sheet,
+:global(:root[data-app='site']) .drawer {
+  position: fixed;
+}
+@media (min-width: 768px) {
+  :global(:root[data-app='site']) .sheet {
+    inset: 0;
+    margin: auto;
+    width: 480px;
+    height: fit-content;
+    max-height: 85%;
+    overflow-y: auto;
+    border-radius: var(--r-xl);
+    animation: fade 0.25s ease-out both;
+  }
+  :global(:root[data-app='site']) .sheet.h_tall,
+  :global(:root[data-app='site']) .sheet.h_full {
+    height: 85%;
+  }
+}
+
 /* ---------- Dialog ---------- */
 .dialog {
   position: absolute;
@@ -215,6 +241,11 @@
   box-shadow: var(--sh-sheet);
   outline: none;
   animation: fade 0.25s ease-out both;
+}
+:global(:root[data-app='site']) .dialog {
+  position: fixed;
+  max-width: 420px;
+  margin-inline: auto;
 }
 .dlgTitle {
   margin: 0 0 var(--sp-2);

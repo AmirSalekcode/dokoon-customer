@@ -22,10 +22,15 @@ void loadSiteDemo().then((demo) => {
 
 async function start() {
   // Written out literally so the production build drops the mock API and its data.
-  if (import.meta.env.MODE === 'mock') await (await import('./mocks/browser')).startSiteMocks();
+  let extra = null;
+  if (import.meta.env.MODE === 'mock') {
+    await (await import('./mocks/browser')).startSiteMocks();
+    const { OverlayHarness } = await import('./mocks/OverlayHarness');
+    extra = <OverlayHarness />;
+  }
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <SiteApp />
+      <SiteApp extra={extra} />
     </StrictMode>,
   );
 }

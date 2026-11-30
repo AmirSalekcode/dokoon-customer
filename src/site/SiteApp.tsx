@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, type ReactNode } from 'react';
 import { bindSession } from './auth/session';
 import { CursorGlow } from './components/CursorGlow/CursorGlow';
 import { IntroSplash } from './components/IntroSplash/IntroSplash';
@@ -12,7 +12,7 @@ import { RouterView } from './router/RouterView';
 import { useSiteTheme } from './theme/useSiteTheme';
 
 /** Public-site shell (KAN-126) with URL routing (KAN-134). Header, footer and pages arrive later. */
-export function SiteApp() {
+export function SiteApp({ extra }: { extra?: ReactNode }) {
   useSiteTheme();
   useLayoutEffect(() => {
     // The guard must be in place before the router reads the first URL.
@@ -37,6 +37,7 @@ export function SiteApp() {
           </Reveal>
         </PageContainer>
       </main>
+      {extra}
       <IntroSplash />
     </div>
   );
