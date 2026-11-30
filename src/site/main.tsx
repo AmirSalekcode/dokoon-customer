@@ -6,11 +6,14 @@ import { registerPwa } from '@/pwa';
 import { markIos } from '@/lib/ios';
 import { SiteApp } from './SiteApp';
 import { loadSiteDemo } from './config/demo';
+import { go } from './router/router';
 
 // No inline script in site.html (strict CSP): the iOS field-size class is set here, before render.
 // The site has no dark theme, so the theme store is never loaded.
 markIos();
 if (!config.useMocks) registerPwa();
+// Mock builds only: E2E drives navigation before the header and pages exist.
+if (config.useMocks) (window as unknown as { __dkSiteRouter?: { go: typeof go } }).__dkSiteRouter = { go };
 
 // Dev/mock builds only (KAN-128): the design sample data, exposed for E2E and dev tools. null in production.
 void loadSiteDemo().then((demo) => {
