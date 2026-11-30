@@ -1,0 +1,29 @@
+/*
+ * Site delta tokens (KAN-129): only what a website needs on top of design-tokens/dokoon-tokens.css.
+ * Colours are the shared light ones on purpose (D-162: the prototype's lighter --mu / --pr2 fail contrast).
+ * Breakpoints (media queries cannot use variables): phone < 768, tablet 768–1199, desktop ≥ 1200.
+ */
+@import '../../../design-tokens/dokoon-tokens.css';
+
+:root[data-app='site'] {
+  color-scheme: light;
+  /* page container (includes the gutters) and readable column */
+  --site-max: 1200px;
+  --site-text-max: 760px;
+  --gutter: 16px;
+  /* vertical padding of a page section */
+  --site-section: 56px;
+}
+
+@media (min-width: 768px) {
+  :root[data-app='site'] {
+    --gutter: 24px;
+    --site-section: 80px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root[data-app='site'] {
+    --gutter: 32px;
+  }
+}
