@@ -1,0 +1,57 @@
+.form,
+.field,
+.done {
+  display: flex;
+  flex-direction: column;
+}
+.form {
+  gap: var(--sp-4);
+  /* anchors the off-screen honeypot */
+  position: relative;
+}
+.field {
+  gap: var(--sp-1);
+}
+.label {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+}
+.select {
+  min-block-size: var(--h-input);
+  padding-inline: var(--sp-3);
+  border: 1.5px solid var(--ln);
+  border-radius: var(--r-md);
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-16);
+}
+.select[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-13);
+}
+.trap {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.done {
+  align-items: center;
+  gap: var(--sp-3);
+  text-align: center;
+}
+.ok {
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--touch) * 1.5);
+  block-size: calc(var(--touch) * 1.5);
+  border-radius: var(--r-circle);
+  background: var(--soft);
+  color: var(--pr2);
+}
