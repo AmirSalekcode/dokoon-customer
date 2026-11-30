@@ -72,7 +72,7 @@ Decisions: **reuse** (as it is) · **prop** (shared component plus an optional p
 | `SegTabs` | `components/library/SegTabs` | none | reuse |
 | `SelectCard` | `components/library/SelectCard` | none | reuse |
 | `Site` | `site/router` | routing and logic (KAN-134) | later |
-| `SiteFooter` | `site` footer | KAN-114 | later |
+| `SiteFooter` | `site/components/SiteFooter` | links, socials of `/support/info`, downloads and eNamad from config | site |
 | `SiteHeader` | `site/components/SiteHeader` | search and city picker arrive with the list pages (D-166) | site |
 | `SiteMobile` | none | phone layout is CSS, not a second copy | later |
 | `SocialCard` | `components/library/SocialCard` | optional `href` (`site/components/SocialLink`) | prop |
