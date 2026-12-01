@@ -17,6 +17,13 @@ describe('afterLogin', () => {
     ['new customer', customer({ isNewUser: true }), null, '/setup'],
     ['new customer keeps the target', customer({ isNewUser: true }), '/cart', '/setup?after=%2Fcart'],
     ['customer without a name', customer({ hasName: false }), null, '/setup'],
+    ['number with a restaurant', customer({ hasRestaurant: true }), null, '/setup/role-mismatch'],
+    [
+      'number with a restaurant, new profile',
+      customer({ hasRestaurant: true, isNewUser: true }),
+      null,
+      '/setup/role-mismatch',
+    ],
     ['approved owner', { role: 'owner', status: 'active' }, null, '/panel'],
     ['approved owner, panel target', { role: 'owner', status: 'active' }, '/panel/hours', '/panel/hours'],
     ['approved owner, customer target', { role: 'owner', status: 'active' }, '/orders', '/panel'],
