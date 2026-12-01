@@ -2,13 +2,15 @@ import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } fr
 import { useDialogFocus } from '@/components/base/useDialogFocus';
 import { Icon } from '@/components/primitives/Icon';
 import { Logo } from '@/components/primitives/Logo';
+import { toast } from '@/ui/toast';
 import { useCart } from '@/cart/cart';
 import { formatNumber, greeting } from '@/lib/format';
-import { loadSession, useSiteSession } from '../../auth/session';
+import { loadSession, signOutAll, useSiteSession } from '../../auth/session';
 import { ACCOUNT_NAV, MAIN_NAV, type NavItem } from '../../content/nav';
 import { useMediaQuery } from '../../motion/useMediaQuery';
+import { SiteConfirm } from '../../overlay/SiteConfirm';
 import { useOverlay } from '../../overlay/useOverlay';
-import { replaceUrl, useRouter } from '../../router/router';
+import { openOverlay, replaceUrl, useRouter } from '../../router/router';
 import { buildPath, safeAfter } from '../../router/routes';
 import { SiteLink } from '../../router/SiteLink';
 import { OfflineBanner } from '../OfflineBanner/OfflineBanner';
@@ -126,6 +128,16 @@ function AccountMenu({ name }: { name: string }) {
               {item.label}
             </SiteLink>
           ))}
+          <button
+            type="button"
+            className={s.menuLink}
+            onClick={() => {
+              setOpenOn(null);
+              openOverlay('dlg', 'logout');
+            }}
+          >
+            خروج از حساب
+          </button>
         </div>
       ) : null}
     </div>
@@ -171,12 +183,43 @@ function CartLink() {
   );
 }
 
+/** «از حساب خارج می‌شوید؟» — the answer is not given until the server has ended the session. */
+function LogoutDialog({ close }: { close: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const confirm = async () => {
+    setBusy(true);
+    try {
+      await signOutAll();
+      // Replaces the dialog's history entry too, so «back» does not reopen it.
+      replaceUrl('/');
+      window.scrollTo?.(0, 0);
+    } catch {
+      toast('خروج ممکن نشد. اتصال را بررسی کنید و دوباره تلاش کنید.', 'error');
+      close();
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <SiteConfirm
+      title="از حساب خارج می‌شوید؟"
+      text="برای سفارش دوباره باید با شماره‌ی موبایل وارد شوید."
+      confirmLabel="خروج از حساب"
+      danger
+      busy={busy}
+      onConfirm={() => void confirm()}
+      onCancel={close}
+    />
+  );
+}
+
 /** Sticky header of the public site (KAN-138). The restaurant panel has its own (KAN-119). */
 export function SiteHeader() {
   const wide = useMediaQuery('(min-width: 1200px)');
   const scrolled = useScrolled();
   const { overlay, open, close } = useOverlay();
   const menuOpen = !wide && overlay?.kind === 'menu';
+  const customer = useSiteSession((st) => st.customer);
 
   return (
     <header className={s.header} data-scrolled={scrolled || undefined}>
@@ -211,6 +254,9 @@ export function SiteHeader() {
         )}
       </PageContainer>
       {menuOpen ? <PhoneMenu close={close} /> : null}
+      {overlay?.kind === 'dlg' && overlay.value === 'logout' && customer === 'in' ? (
+        <LogoutDialog close={close} />
+      ) : null}
     </header>
   );
 }
