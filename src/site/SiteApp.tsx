@@ -1,4 +1,5 @@
 import { useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
+import { ToastHost } from '@/components/base/Toast';
 import { ArtSprite } from '@/components/primitives/ArtSprite';
 import { bindSession } from './auth/session';
 import { CursorGlow } from './components/CursorGlow/CursorGlow';
@@ -51,6 +52,7 @@ export function SiteApp({ extra }: { extra?: ReactNode }) {
         </Reveal>
       </main>
       {panel ? null : <SiteFooter />}
+      <ToastHost placement="page" />
       {extra}
       <IntroSplash />
     </div>

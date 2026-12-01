@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { CSRF_COOKIE, CSRF_HEADER, readCookie } from '@/api/sessionAdapter';
 import { handlers as customerHandlers } from '@/mocks/handlers';
+import { loadSiteDemo } from '../config/demo';
 
 /**
  * The site's mock API (mock builds and tests only): the customer mock handlers behind a cookie session
@@ -15,6 +16,10 @@ const setCookie = (name: string, value: string) => {
 };
 const dropCookie = (name: string) => {
   document.cookie = `${name}=; Max-Age=0; Path=/`;
+};
+const startSession = (role: 'customer' | 'owner') => {
+  setCookie(SID, role);
+  setCookie(CSRF_COOKIE, crypto.randomUUID());
 };
 const endSession = () => {
   dropCookie(SID);
@@ -35,16 +40,22 @@ export const siteMockHandlers = [
   }),
   http.post(p('/auth/otp/verify'), async ({ request }) => {
     const { code } = (await request.clone().json()) as { code?: string };
-    if (code === '1234') {
-      setCookie(SID, 'customer');
-      setCookie(CSRF_COOKIE, crypto.randomUUID());
-    }
+    if (code === '1234') startSession('customer');
     return undefined;
   }),
   http.post(p('/auth/refresh'), refresh('customer')),
   http.post(p('/auth/logout'), endSession),
   http.get(p('/me'), () => (readCookie(SID) === 'customer' ? undefined : denied())),
-  // The owner's sign-in and pages arrive with the panel epics.
+  // The owner's pages arrive with the panel epics; only the sample owner account has a restaurant.
+  http.post(p('/r/auth/otp/request'), () => HttpResponse.json({ resendAfterSec: 120, codeLength: 4 })),
+  http.post(p('/r/auth/otp/verify'), async ({ request }) => {
+    const { phone, code } = (await request.clone().json()) as { phone?: string; code?: string };
+    if (code !== '1234')
+      return HttpResponse.json({ code: 'OTP_INVALID', message: 'کد واردشده درست نیست' }, { status: 400 });
+    if (phone !== (await loadSiteDemo())?.ownerAccount.phone) return HttpResponse.json({ status: 'pending' });
+    startSession('owner');
+    return HttpResponse.json({ status: 'active' });
+  }),
   http.post(p('/r/auth/refresh'), refresh('owner')),
   http.post(p('/r/auth/logout'), endSession),
   http.get(p('/r/me'), () =>

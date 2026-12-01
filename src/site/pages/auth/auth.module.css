@@ -1,0 +1,154 @@
+.text {
+  margin: 0;
+  color: var(--mu);
+  font-size: var(--fs-14);
+}
+
+/* Role switch: two native radios drawn as one segmented control. */
+.roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: var(--sp-1);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+}
+.role {
+  position: relative;
+  display: grid;
+}
+.role input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.role span {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--touch);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  pointer-events: none;
+}
+.role input:checked + span {
+  background: var(--soft);
+  color: var(--pr2);
+}
+.role input:focus-visible + span {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.terms {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-13);
+  color: var(--mu);
+}
+.terms p {
+  margin: 0;
+}
+.check {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--touch);
+  block-size: var(--touch);
+}
+.check input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.check span {
+  display: grid;
+  place-items: center;
+  inline-size: var(--sp-6);
+  block-size: var(--sp-6);
+  border: 2px solid var(--ln);
+  border-radius: var(--r-sm);
+  background: var(--sf);
+  color: var(--white);
+  pointer-events: none;
+}
+.check span svg {
+  opacity: 0;
+}
+.check input:checked + span {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.check input:checked + span svg {
+  opacity: 1;
+}
+.check input:focus-visible + span {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pr2);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--soft);
+  color: var(--danger-alt);
+  font-weight: var(--fw-bold);
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1.5px dashed var(--warning);
+  border-radius: var(--r-lg);
+  background: var(--soft);
+  font-size: var(--fs-14);
+}
+.demo small {
+  color: var(--mu);
+}
+
+.code {
+  text-align: center !important;
+  letter-spacing: var(--sp-3);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-xbold);
+}
+.shake {
+  animation: shake 0.4s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shake {
+    animation: none;
+  }
+}

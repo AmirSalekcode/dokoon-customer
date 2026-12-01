@@ -9,6 +9,8 @@ import { ROUTES, type RouteName } from './routes';
 /** Screens, each in its own chunk (D-159); they lay out their own containers. */
 const PAGES: Partial<Record<RouteName, { Page: ComponentType }>> = {
   home: { Page: lazy(() => import('../pages/home/HomePage')) },
+  login: { Page: lazy(() => import('../pages/auth/LoginPage')) },
+  otp: { Page: lazy(() => import('../pages/auth/OtpPage')) },
   about: { Page: lazy(() => import('../pages/static/AboutPage')) },
   support: { Page: lazy(() => import('../pages/static/SupportPage')) },
   terms: { Page: lazy(() => import('../pages/static/LegalPage')) },
