@@ -42,7 +42,10 @@ test('the filter sheet opens from the URL, applies into it and closes with back'
 
   await page.getByRole('button', { name: /فیلتر و مرتب‌سازی/ }).click();
   await page.getByRole('button', { name: 'بیشترین امتیاز' }).click();
-  await page.getByRole('button', { name: /نمایش|اعمال/ }).last().click();
+  await page
+    .getByRole('button', { name: /نمایش|اعمال/ })
+    .last()
+    .click();
   await expect(page).toHaveURL(/\/restaurants\?sort=rating$/);
   await expect(page.getByRole('dialog', { name: 'فیلتر و مرتب‌سازی' })).toBeHidden();
 });

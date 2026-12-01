@@ -11,10 +11,23 @@ describe('restaurant list URL query', () => {
   it('round-trips every filter', () => {
     const state = {
       category: 'kebab',
-      filters: { sort: 'rating' as const, openNow: true, hasDiscount: true, tags: ['pizza', 'cafe'], minRating: 4.5 },
+      filters: {
+        sort: 'rating' as const,
+        openNow: true,
+        hasDiscount: true,
+        tags: ['pizza', 'cafe'],
+        minRating: 4.5,
+      },
     };
     const query = serializeListQuery(state);
-    expect(query).toEqual({ cat: 'kebab', sort: 'rating', open: '1', disc: '1', tags: 'pizza,cafe', rating: '4.5' });
+    expect(query).toEqual({
+      cat: 'kebab',
+      sort: 'rating',
+      open: '1',
+      disc: '1',
+      tags: 'pizza,cafe',
+      rating: '4.5',
+    });
     expect(parseListQuery(query)).toEqual(state);
   });
 
@@ -28,7 +41,7 @@ describe('restaurant list URL query', () => {
     expect(parsed.category).toBe('all');
   });
 
-  it('feeds the customer app\'s own toQuery (same result for the same filters)', () => {
+  it("feeds the customer app's own toQuery (same result for the same filters)", () => {
     const { category, filters } = parseListQuery({ cat: 'c1', open: '1', sort: 'eta' });
     expect(toQuery(category, filters)).toEqual({ category: 'c1', sort: 'eta', openNow: true });
   });
