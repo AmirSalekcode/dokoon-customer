@@ -26,10 +26,16 @@ test('every menu item is visible without a hidden menu, and the header stays on 
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(view.width);
   }
-  await expect(page.locator('[data-app="restaurant"] > header').getByRole('img', { name: 'دکون' })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'بخش‌های پنل' }).getByRole('link', { name: 'سفارش‌ها' })).toHaveAttribute('aria-current', 'page');
+  await expect(
+    page.locator('[data-app="restaurant"] > header').getByRole('img', { name: 'دکون' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'بخش‌های پنل' }).getByRole('link', { name: 'سفارش‌ها' }),
+  ).toHaveAttribute('aria-current', 'page');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  expect(await page.locator('[data-app="restaurant"] > header').evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
+  expect(
+    await page.locator('[data-app="restaurant"] > header').evaluate((el) => getComputedStyle(el).position),
+  ).toBe('sticky');
 });
 
 test('the menu moves between sections and the back button returns', async ({ page }) => {
@@ -46,6 +52,8 @@ test('the menu moves between sections and the back button returns', async ({ pag
 test('the panel has no public footer or green', async ({ page }) => {
   await signInAsOwner(page);
   await expect(page.getByRole('contentinfo')).toHaveCount(0);
-  const bg = await page.locator('[data-app="restaurant"] > header').evaluate((el) => getComputedStyle(el).backgroundColor);
+  const bg = await page
+    .locator('[data-app="restaurant"] > header')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).toBe('rgb(31, 26, 23)');
 });

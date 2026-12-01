@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ToastHost } from '@/components/base/Toast';
-import {
-  panelScreenFor,
-  setPanelApi,
-  useRestaurant,
-  usePanelNav,
-  type PanelApi,
-} from '@/panel/public';
+import { panelScreenFor, setPanelApi, useRestaurant, usePanelNav, type PanelApi } from '@/panel/public';
 import { siteRestaurantApi } from '../auth/session';
 import { goUrl, useRouter } from '../router/router';
 import { PanelHeader } from './PanelHeader';
