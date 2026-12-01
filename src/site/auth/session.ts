@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { ApiError, type ErrorKind } from '@/api/errors';
 import { CSRF_COOKIE, readCookie } from '@/api/sessionAdapter';
 import type { User } from '@/api/types';
+import { useCart } from '@/cart/cart';
+import { announceSignedOut, listenSignedOut } from './sessionSync';
 import { createSiteApi, createSiteRestaurantApi, type SiteApi, type SiteRestaurantApi } from '../api/client';
 import { setAccessCheck, useRouter, type Access } from '../router/router';
 import { ROUTES, type Auth } from '../router/routes';
@@ -111,6 +113,18 @@ export async function signOut(role: Role): Promise<void> {
   signedOut(role);
 }
 
+/**
+ * «خروج از حساب»: ends every session this browser has on the server, empties the cart and tells the other
+ * tabs. If the server cannot be reached this throws and nothing is changed: the user is still signed in.
+ */
+export async function signOutAll(): Promise<void> {
+  const { customer, owner } = useSiteSession.getState();
+  if (customer === 'in') await signOut('customer');
+  if (owner === 'in') await signOut('owner');
+  useCart.getState().clear();
+  announceSignedOut();
+}
+
 function accessFor(auth: Auth): Access {
   if (auth === 'public') return true;
   const status = useSiteSession.getState()[auth];
@@ -137,10 +151,17 @@ export function bindSession(): () => void {
   const offSession = useSiteSession.subscribe((s, prev) => {
     if (s.customer !== prev.customer || s.owner !== prev.owner) setAccessCheck(accessFor);
   });
+  // Another tab signed out: this one has nothing to show for the user any more.
+  const offTabs = listenSignedOut(() => {
+    signedOut('customer');
+    signedOut('owner');
+    useCart.getState().clear();
+  });
   need();
   return () => {
     offRouter();
     offSession();
+    offTabs();
   };
 }
 
