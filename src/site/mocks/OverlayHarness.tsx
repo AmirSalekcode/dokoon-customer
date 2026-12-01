@@ -14,7 +14,7 @@ export function OverlayHarness() {
     (window as unknown as { __dkSiteOverlay?: (kind: OverlayKind) => void }).__dkSiteOverlay = (kind) =>
       open(kind);
   }, [open]);
-  if (overlay?.kind === 'filter') {
+  if (overlay?.kind === 'review') {
     return (
       <Sheet label="نمونه" onClose={close}>
         <SheetHandle />
