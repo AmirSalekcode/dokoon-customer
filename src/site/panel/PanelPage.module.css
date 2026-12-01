@@ -1,0 +1,16 @@
+/* Full width, normal page scroll (KAN-159): the panel is a website, not a phone frame. */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+}
+.stage {
+  flex: 1;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.screen {
+  min-inline-size: 0;
+}

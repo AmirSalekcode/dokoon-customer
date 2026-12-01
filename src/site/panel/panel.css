@@ -1,0 +1,3 @@
+/* The panel's delta tokens (dark header, status colours, no green) for the site's panel pages (KAN-159).
+   They apply under <div data-app="restaurant">, so the public pages never see them. */
+@import '../../../design-tokens/dokoon-restaurant-tokens.css';

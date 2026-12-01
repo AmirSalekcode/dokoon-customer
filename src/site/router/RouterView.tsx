@@ -22,6 +22,18 @@ const PAGES: Partial<Record<RouteName, { Page: ComponentType }>> = {
   install: { Page: lazy(() => import('../pages/static/InstallPage')) },
   faq: { Page: lazy(() => import('../pages/static/FaqPage')) },
   apply: { Page: lazy(() => import('../pages/apply/ApplyPage')) },
+  // The owner's panel: one shell for every /panel/* URL (KAN-159).
+  panel: { Page: lazy(() => import('../panel/PanelPage')) },
+  panelShift: { Page: lazy(() => import('../panel/PanelPage')) },
+  panelOrder: { Page: lazy(() => import('../panel/PanelPage')) },
+  panelMenu: { Page: lazy(() => import('../panel/PanelPage')) },
+  panelFood: { Page: lazy(() => import('../panel/PanelPage')) },
+  panelHours: { Page: lazy(() => import('../panel/PanelPage')) },
+  panelSettings: { Page: lazy(() => import('../panel/PanelPage')) },
+  panelAccount: { Page: lazy(() => import('../panel/PanelPage')) },
+  panelReports: { Page: lazy(() => import('../panel/PanelPage')) },
+  panelSettlements: { Page: lazy(() => import('../panel/PanelPage')) },
+  panelSettlement: { Page: lazy(() => import('../panel/PanelPage')) },
 };
 
 /**
@@ -70,7 +82,7 @@ export function RouterView() {
   const page = (
     <div data-route={match.name}>
       <Suspense fallback={<LoadingState variant="list" />}>
-        {screen ? <screen.Page key={match.name} /> : <h1>دکون</h1>}
+        {screen ? <screen.Page key={match.name.startsWith('panel') ? 'panel' : match.name} /> : <h1>دکون</h1>}
       </Suspense>
     </div>
   );

@@ -1,0 +1,89 @@
+/* Owner-panel website header (KAN-159). Colours are the restaurant delta tokens (--hd, --hd-ink, --hd-mu). */
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-nav);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--sp-4);
+  padding-inline: var(--gutter);
+  background: var(--hd);
+  color: var(--hd-ink);
+  box-shadow: var(--hd-shadow);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-inline-size: 0;
+  padding-block: var(--sp-2);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch);
+  flex: none;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  block-size: var(--sp-6);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--primary-strong);
+  color: var(--white);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-xbold);
+}
+.name {
+  overflow: hidden;
+  color: var(--hd-mu);
+  font-size: var(--fs-14);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nav {
+  display: flex;
+  flex: 1 1 100%;
+  gap: var(--sp-1);
+  overflow-x: auto;
+  padding-block-end: var(--sp-2);
+  scrollbar-width: none;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 auto;
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-pill);
+  color: var(--hd-mu);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.link:hover {
+  color: var(--hd-ink);
+}
+.link[aria-current='page'] {
+  background: var(--primary);
+  color: var(--white);
+}
+.link:focus-visible {
+  outline: 2px solid var(--hd-ink);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .nav {
+    flex: 0 1 auto;
+    margin-inline-start: auto;
+    padding-block-end: 0;
+  }
+  .link {
+    flex: none;
+  }
+}

@@ -63,6 +63,10 @@ export type PanelApi = ReturnType<typeof createPanelApi>;
 let shared: PanelApi | null = null;
 /** The app-wide client, created on first use (after mocks/config are ready). */
 export const panelApi = (): PanelApi => (shared ??= createPanelApi());
+/** The public site runs the panel's screens on its cookie-session client (D-150) instead of bearer tokens. */
+export const setPanelApi = (api: PanelApi | null): void => {
+  shared = api;
+};
 
 export type OrderAction = 'accept' | 'reject' | 'ready' | 'handover' | 'extend';
 interface ActionBody {
