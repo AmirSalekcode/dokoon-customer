@@ -1,0 +1,87 @@
+/* Restaurant page (KAN-148): one column on a phone, menu + cart summary column from 1200px. */
+.page {
+  /* The sticky site header (one touch target + its padding) that the chips sit under. */
+  --hdr: calc(var(--touch) + 2 * var(--sp-2));
+  display: flex;
+  flex-direction: column;
+  padding-block-end: calc(var(--sp-8) + env(safe-area-inset-bottom));
+}
+.infoBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  inline-size: 100%;
+  min-block-size: var(--touch);
+  margin-block-start: var(--sp-3);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  color: var(--pr2);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  box-shadow: var(--sh-card);
+  cursor: pointer;
+}
+.layout {
+  display: block;
+}
+.search {
+  margin-block-start: var(--sp-4);
+}
+/* Sticky category chips; they sit under the site header. */
+.tabs {
+  position: sticky;
+  inset-block-start: var(--hdr);
+  z-index: var(--z-sticky);
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  margin-block-start: var(--sp-3);
+  padding-block: var(--sp-3);
+  background: var(--bg);
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs > * {
+  flex: none;
+}
+.sectionHead {
+  margin-block: var(--sp-5) var(--sp-3);
+  font-size: var(--fs-20);
+  font-weight: var(--fw-bold);
+  line-height: 1.4;
+  scroll-margin-block-start: 140px;
+}
+.foods {
+  display: grid;
+  gap: var(--sp-3);
+}
+/* Phone and tablet: the summary is the shared floating bar. Desktop: a sticky card beside the menu. */
+.side {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--z-sticky);
+}
+@media (min-width: 768px) {
+  .foods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--sp-6);
+    align-items: start;
+  }
+  .side {
+    position: sticky;
+    inset: calc(var(--hdr) + var(--sp-4)) auto auto;
+    z-index: auto;
+  }
+}
