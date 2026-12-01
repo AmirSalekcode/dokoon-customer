@@ -19,4 +19,5 @@ export const ACCOUNT_NAV: NavItem[] = [
   { label: 'حساب من', to: 'account' },
   { label: 'سفارش‌ها', to: 'orders' },
   { label: 'آدرس‌های من', to: 'addresses' },
+  { label: 'تغییر نقش', to: 'setup' },
 ];

@@ -38,6 +38,17 @@ export const siteMockHandlers = [
     if (request.headers.get(CSRF_HEADER) === readCookie(CSRF_COOKIE)) return undefined;
     return HttpResponse.json({ code: 'CSRF', message: 'درخواست نامعتبر است' }, { status: 403 });
   }),
+  // The sample owner's number also signs in as a customer: the server says it owns a restaurant (note 46).
+  http.post(p('/auth/otp/verify'), async ({ request }) => {
+    const { phone, code } = (await request.clone().json()) as { phone?: string; code?: string };
+    const demo = await loadSiteDemo();
+    if (code !== '1234' || !demo || phone !== demo.ownerAccount.phone) return undefined;
+    startSession('customer');
+    return HttpResponse.json({
+      isNewUser: false,
+      user: { id: 'u-owner', phone, name: 'مالک نمونه', hasRestaurant: true },
+    });
+  }),
   http.post(p('/auth/otp/verify'), async ({ request }) => {
     const { code } = (await request.clone().json()) as { code?: string };
     if (code === '1234') startSession('customer');

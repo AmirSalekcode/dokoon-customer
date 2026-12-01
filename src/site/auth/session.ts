@@ -13,7 +13,8 @@ import { ROUTES, type Auth } from '../router/routes';
  * session; a page reload asks `/me` (customer) or `/r/me` (owner) again, only when a page needs it.
  */
 export type Role = 'customer' | 'owner';
-export type Status = 'unknown' | 'in' | 'out';
+/** `denied`: the server answered 403 — this account has no access to the area (the owner's panel). */
+export type Status = 'unknown' | 'in' | 'out' | 'denied';
 
 interface SiteSessionState {
   customer: Status;
@@ -57,6 +58,8 @@ async function read(role: Role): Promise<void> {
     }
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) signedOut(role);
+    else if (role === 'owner' && err instanceof ApiError && err.status === 403)
+      useSiteSession.setState({ owner: 'denied', error: null });
     else useSiteSession.setState({ error: (err instanceof ApiError && err.kind) || 'e500' });
   }
 }
@@ -127,9 +130,18 @@ export async function signOutAll(): Promise<void> {
 
 function accessFor(auth: Auth): Access {
   if (auth === 'public') return true;
-  const status = useSiteSession.getState()[auth];
-  return status === 'unknown' ? 'unknown' : status === 'in';
+  const { customer, owner } = useSiteSession.getState();
+  const status = auth === 'customer' ? customer : owner;
+  if (status === 'unknown') return 'unknown';
+  if (status === 'in') return true;
+  if (auth !== 'owner') return false;
+  // The owner's area: a refused or customer-only account is told so, a guest is asked to sign in.
+  if (status === 'denied') return 'role';
+  return customer === 'unknown' ? 'unknown' : customer === 'in' ? 'role' : false;
 }
+
+/** After the user's name has been saved. */
+export const updateUser = (user: User) => signedIn('customer', user);
 
 /** Connects the router's guard to the session. Call before `initRouter()`; returns the cleanup. */
 export function bindSession(): () => void {
@@ -137,7 +149,10 @@ export function bindSession(): () => void {
   const need = () => {
     const match = useRouter.getState().match;
     const auth = match && ROUTES[match.name].auth;
-    const { error } = useSiteSession.getState();
+    const { error, owner, customer } = useSiteSession.getState();
+    // A guest of the owner's area may be a customer: find out which, to say the right thing.
+    if (auth === 'owner' && !error && owner === 'out' && customer === 'unknown' && !loading.customer)
+      void loadSession('customer');
     if (
       auth &&
       auth !== 'public' &&
