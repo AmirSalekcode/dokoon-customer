@@ -15,6 +15,7 @@ const PAGES: Partial<Record<RouteName, { Page: ComponentType }>> = {
   rolemis: { Page: lazy(() => import('../pages/auth/RoleMismatchPage')) },
   noowner: { Page: lazy(() => import('../pages/auth/NoOwnerPage')) },
   restaurants: { Page: lazy(() => import('../pages/restaurants/RestaurantsPage')) },
+  search: { Page: lazy(() => import('../pages/search/SearchPage')) },
   about: { Page: lazy(() => import('../pages/static/AboutPage')) },
   support: { Page: lazy(() => import('../pages/static/SupportPage')) },
   terms: { Page: lazy(() => import('../pages/static/LegalPage')) },
