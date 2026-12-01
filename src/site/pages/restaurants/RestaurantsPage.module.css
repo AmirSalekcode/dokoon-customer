@@ -1,0 +1,30 @@
+/* Restaurant list layout (KAN-146): the card grid comes from CardGrid; only the page frame lives here. */
+.page {
+  padding-block: var(--sp-6) var(--sp-8);
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-block-end: var(--sp-4);
+}
+.title {
+  margin: 0;
+  font-size: var(--site-fs-title);
+  font-weight: var(--fw-xbold);
+}
+.cats {
+  display: flex;
+  gap: var(--sp-3);
+  overflow-x: auto;
+  padding-block-end: var(--sp-3);
+  margin-block-end: var(--sp-4);
+}
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-block-start: var(--sp-6);
+}

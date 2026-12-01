@@ -15,9 +15,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('back closes the overlay and keeps the page', async ({ page }) => {
-  await open(page, 'filter');
+  await open(page, 'review');
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page).toHaveURL(/\/restaurants\?filter=1$/);
+  await expect(page).toHaveURL(/\/restaurants\?review=1$/);
   await page.goBack();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page).toHaveURL(/\/restaurants$/);
@@ -25,7 +25,7 @@ test('back closes the overlay and keeps the page', async ({ page }) => {
 });
 
 test('the sheet is at the bottom on phones and centred from 768px', async ({ page }) => {
-  await open(page, 'filter');
+  await open(page, 'review');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   const { width, height } = page.viewportSize()!;

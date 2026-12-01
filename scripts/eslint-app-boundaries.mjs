@@ -35,9 +35,9 @@ export const CUSTOMER_ONLY = [
 const APP_DIRS = { 'panel/': 'panel', 'courier/': 'courier', 'site/': 'site' };
 /**
  * Customer modules the site serves the same flows with (one API client, one cart, one sign-in), and the
- * pure API-object → component-props mappers (types and lib only), so both format cards the same way (D-168).
+ * pure API-object → component-props mappers (types and lib only), so both format cards the same way (D-168); and the list-filter model (pure types, defaults and toQuery), so the site filters exactly like the app (KAN-146).
  */
-const SITE_CUSTOMER = ['api/', 'cart/', 'auth/', 'features/viewmodels'];
+const SITE_CUSTOMER = ['api/', 'cart/', 'auth/', 'features/viewmodels', 'features/discovery/filters'];
 /** The panel's explicit public surface for the site's restaurant-owner panel (src/panel/public[.ts|/]). */
 const PANEL_PUBLIC = ['panel/public', 'panel/public/'];
 const EXEMPT = /(?:\.test|\.stories)\.tsx?$|^test\/|^components\/stories\//;
