@@ -126,6 +126,16 @@ export function back() {
   sync(0);
 }
 
+/**
+ * Leaves a step that must not be reachable by «back» (the code page): drops the current entry and puts
+ * `url` in place of the one before it.
+ */
+export function replaceBack(url: string) {
+  if (index === 0) return navigate(url, 'replace');
+  window.addEventListener('popstate', () => navigate(url, 'replace'), { once: true });
+  window.history.back();
+}
+
 function onPop(e: PopStateEvent) {
   scrolls.set(index, window.scrollY);
   index = (e.state as { dkIdx?: number } | null)?.dkIdx ?? 0;

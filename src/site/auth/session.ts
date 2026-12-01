@@ -64,11 +64,44 @@ export function loadSession(role: Role): Promise<void> {
   return (loading[role] ??= read(role).finally(() => delete loading[role]));
 }
 
+/** Asks for a code on the sign-in of the picked role (the two contracts have their own endpoints). */
+export async function requestCode(role: Role, phone: string) {
+  const res =
+    role === 'customer'
+      ? await siteApi().POST('/auth/otp/request', { body: { phone } })
+      : await siteRestaurantApi().POST('/r/auth/otp/request', { body: { phone } });
+  return { status: res.response.status, data: res.data };
+}
+
 /** Customer OTP sign-in. The response's tokens are ignored: the cookie it set is the session. */
 export async function signIn(phone: string, code: string) {
   const res = await siteApi().POST('/auth/otp/verify', { body: { phone, code } });
   if (res.data) signedIn('customer', res.data.user);
-  return { isNewUser: res.data?.isNewUser, error: res.error };
+  return {
+    status: res.response.status,
+    isNewUser: res.data?.isNewUser,
+    user: res.data?.user,
+    error: res.error,
+  };
+}
+
+/**
+ * Restaurant-owner OTP sign-in. Only an `active` restaurant opens the panel; `restaurant` stays undefined
+ * when the server says the number has none (403/404).
+ */
+export async function signInOwner(phone: string, code: string) {
+  try {
+    const res = await siteRestaurantApi().POST('/r/auth/otp/verify', { body: { phone, code } });
+    if (res.data) {
+      if (res.data.status === 'active') signedIn('owner');
+      else signedOut('owner');
+    }
+    return { status: res.response.status, ok: !!res.data, restaurant: res.data?.status };
+  } catch (err) {
+    if (!(err instanceof ApiError && (err.status === 403 || err.status === 404))) throw err;
+    signedOut('owner');
+    return { status: err.status, ok: true, restaurant: undefined };
+  }
 }
 
 /** Only the server can remove an HttpOnly cookie, so a failed call is reported, not hidden. */

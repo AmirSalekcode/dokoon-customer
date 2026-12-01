@@ -287,3 +287,5 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     `{vehicle: موتورسیکلت|خودرو|دوچرخه, area: 2–120}` (all trimmed). Proposal: declare these
     (`minLength`, `maxLength`, `pattern`, the two `extra` shapes) and a `429` answer in the contract, and
     enforce them with rate limiting on the server. KAN-173 mirrors and tests them.
+
+46. **Owner sign-in on the web (KAN-143).** The site signs a restaurant owner in with `/r/auth/otp/request` and `/r/auth/otp/verify`; the panel opens only when `RestaurantAuth.status` is `active`. Any other status, or `403`/`404` from `verify` for a number with no restaurant, sends the visitor to «no restaurant registered». Proposal: state in the restaurant OpenAPI that `verify` answers `403` (not `400`) for a number without a restaurant, add `429` to both `verify` endpoints (too many wrong codes) and declare `/r/auth/otp/*` rate limits. The customer `User` has no flag saying that the number also owns a restaurant; KAN-144 needs `hasRestaurant: boolean` on `User` (optional) for the «this number has a restaurant» page.
