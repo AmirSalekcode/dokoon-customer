@@ -239,6 +239,9 @@ export function SiteHeader() {
           </nav>
         ) : null}
         <span className={s.spacer} />
+        <SiteLink to="search" className={s.iconButton} aria-label="جست‌وجو">
+          <Icon name="search" />
+        </SiteLink>
         <CartLink />
         <Identity />
         {wide ? null : (

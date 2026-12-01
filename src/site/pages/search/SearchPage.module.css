@@ -1,0 +1,45 @@
+/* Search page (KAN-147): a readable column; results are the shared ListRow. */
+.page {
+  max-inline-size: var(--site-text-max);
+  margin-inline: auto;
+  padding-block: var(--sp-6) var(--sp-8);
+}
+.h1 {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--site-fs-title);
+  font-weight: var(--fw-xbold);
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: var(--sp-6) var(--sp-3);
+}
+.title {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-xbold);
+}
+.clear {
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-3);
+  border: 0;
+  background: none;
+  color: var(--pr2);
+  font: inherit;
+  cursor: pointer;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.summary {
+  margin-block: var(--sp-4) 0;
+  color: var(--mu);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
