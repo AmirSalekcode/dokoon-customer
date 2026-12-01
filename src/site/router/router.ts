@@ -18,7 +18,8 @@ import {
  * Thin History-API router (D-152). Each history entry carries its position (`dkIdx`): above 0 the previous
  * entry belongs to the site, so «back» is the browser's own back; at 0 it is the logical parent.
  */
-export type Access = boolean | 'unknown';
+/** `role`: signed in, but the account has no right to this area («role mismatch» page). */
+export type Access = boolean | 'unknown' | 'role';
 export type AccessCheck = (auth: Auth) => Access;
 
 interface RouterState {
@@ -55,9 +56,9 @@ function sync(scrollY: number) {
   let match = matchUrl(url);
   let access: Access = true;
   if (match && ROUTES[match.name].auth !== 'public') access = check(ROUTES[match.name].auth);
-  if (access === false) {
+  if (access === false || access === 'role') {
     // Replace, so «back» from the login page does not return to the protected one.
-    url = buildPath('login', {}, { after: url });
+    url = access === 'role' ? buildPath('rolemis') : buildPath('login', {}, { after: url });
     window.history.replaceState({ dkIdx: index }, '', url);
     match = matchUrl(url);
   }

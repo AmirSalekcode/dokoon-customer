@@ -28,7 +28,15 @@ async function verify(
   }
   const res = await signIn(pending.phone, code);
   if (res.error || res.status !== 200) return { error: failure(res.status) };
-  return { result: { role: 'customer', isNewUser: !!res.isNewUser, hasName: !!res.user?.name?.trim() } };
+  return {
+    result: {
+      role: 'customer',
+      isNewUser: !!res.isNewUser,
+      hasName: !!res.user?.name?.trim(),
+      // Not in the contract yet (note 46): absent means the server did not say.
+      hasRestaurant: (res.user as { hasRestaurant?: boolean } | undefined)?.hasRestaurant === true,
+    },
+  };
 }
 
 function CodeForm({ pending }: { pending: PendingCode }) {
