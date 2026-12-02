@@ -1,0 +1,41 @@
+/* Offers and campaign pages (KAN-150): sections stacked in the site column; cards come from CardGrid. */
+.page {
+  padding-block: var(--sp-6) var(--sp-8);
+}
+.title {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--site-fs-title);
+  font-weight: var(--fw-xbold);
+  line-height: 1.4;
+}
+.head {
+  margin-block: var(--sp-6) var(--sp-3);
+  font-size: var(--fs-20);
+  font-weight: var(--fw-bold);
+  line-height: 1.4;
+}
+.coupons,
+.list {
+  display: grid;
+  gap: var(--sp-3);
+}
+@media (min-width: 768px) {
+  .coupons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.hero {
+  display: grid;
+  gap: var(--sp-4);
+}
+.heroArt {
+  inline-size: 100%;
+  block-size: 200px;
+  border-radius: var(--r-lg);
+  object-fit: cover;
+}
+.text {
+  max-inline-size: var(--site-text-max);
+  margin-block: var(--sp-4) 0;
+  line-height: 1.9;
+}
