@@ -1,10 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { ToastHost } from '@/components/base/Toast';
-import { panelScreenFor, setPanelApi, useRestaurant, usePanelNav, type PanelApi } from '@/panel/public';
-import { siteRestaurantApi } from '../auth/session';
-import { goUrl, useRouter } from '../router/router';
+import { toast } from '@/ui/toast';
+import {
+  PanelOverlayHost,
+  panelScreenFor,
+  reconnectLive,
+  setPanelApi,
+  toggleOpen,
+  useLive,
+  usePanelNav,
+  useRestaurant,
+  useShift,
+  useShiftLive,
+  type PanelApi,
+} from '@/panel/public';
+import { signOutAll, siteRestaurantApi } from '../auth/session';
+import { goUrl, replaceUrl, useRouter } from '../router/router';
 import { PanelHeader } from './PanelHeader';
 import { isPanelRoute, sectionOf, targetForRoute, urlForScreen } from './panelUrls';
+import { needsShift } from './shiftGate';
 import './panel.css';
 import s from './PanelPage.module.css';
 
@@ -22,6 +36,11 @@ function useUrlSync() {
 
   useEffect(() => {
     if (!match || !isPanelRoute(match.name)) return;
+    // Sound needs the tap of «شروع شیفت» in this page load.
+    if (needsShift(match.name, useShift.getState().started)) {
+      replaceUrl(urlForScreen('shift') ?? '/panel/shift');
+      return;
+    }
     const { screen, params } = targetForRoute(match.name, match.params, match.query);
     const nav = usePanelNav.getState();
     const top = nav.stack[nav.stack.length - 1];
@@ -68,6 +87,17 @@ function PanelScreens() {
   );
 }
 
+/** «خروج»: ends the cookie session on the server first, like the public header does (KAN-145). */
+async function logout() {
+  try {
+    await signOutAll();
+    usePanelNav.getState().resetTo('orders');
+    replaceUrl('/');
+  } catch {
+    toast('خروج ممکن نشد. اتصال را بررسی کنید و دوباره تلاش کنید.', 'error');
+  }
+}
+
 /** Website shell of the restaurant owner's panel: dark sticky header, full-width page, normal scroll. */
 export default function PanelPage() {
   const name = useRoute();
@@ -79,13 +109,27 @@ export default function PanelPage() {
     void useRestaurant.getState().load();
   }, []);
   useUrlSync();
+  // Live orders, alert sound and Dokoon's messages while the shift runs (web: no native notifications).
+  useShiftLive({ native: false });
+  const shiftOn = useShift((st) => st.started);
+  const live = useLive((st) => st.status);
+  const switching = useRestaurant((st) => st.switching);
 
   return (
     <div data-app="restaurant" className={s.page} lang="fa" dir="rtl">
-      <PanelHeader section={name ? sectionOf(name) : 'orders'} name={profile?.name} />
+      <PanelHeader
+        section={name ? sectionOf(name) : 'orders'}
+        name={profile?.name}
+        open={profile?.open ?? true}
+        busy={switching}
+        onToggle={profile ? toggleOpen : undefined}
+        live={shiftOn ? live : 'idle'}
+        onRetry={reconnectLive}
+      />
       <div className={s.stage} id="panel-stage">
         <PanelScreens />
       </div>
+      <PanelOverlayHost onLogout={() => void logout()} />
       <ToastHost />
     </div>
   );

@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { PanelHeader } from './PanelHeader';
 
 describe('PanelHeader (KAN-159)', () => {
@@ -34,5 +35,37 @@ describe('PanelHeader (KAN-159)', () => {
   it('shows the restaurant name when it is known', () => {
     render(<PanelHeader section="orders" name="کباب‌سرای نمونه" />);
     expect(screen.getByText('کباب‌سرای نمونه')).toBeInTheDocument();
+  });
+});
+
+describe('PanelHeader shift controls (KAN-160)', () => {
+  it('shows the open/closed switch and calls back; busy disables it', async () => {
+    const onToggle = vi.fn();
+    const { rerender } = render(<PanelHeader section="orders" open onToggle={onToggle} />);
+    const sw = screen.getByRole('switch', { name: 'باز یا بسته بودن رستوران' });
+    expect(sw).toHaveAttribute('aria-checked', 'true');
+    await userEvent.click(sw);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    rerender(<PanelHeader section="orders" open={false} busy onToggle={onToggle} />);
+    expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByRole('switch')).toBeDisabled();
+  });
+
+  it('has no switch or connection badge until the shift is running', () => {
+    render(<PanelHeader section="orders" />);
+    expect(screen.queryByRole('switch')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('shows the live connection and a retry button when it is down', async () => {
+    const onRetry = vi.fn();
+    const { rerender } = render(<PanelHeader section="orders" live="open" onRetry={onRetry} />);
+    expect(screen.getByRole('status')).toHaveTextContent('متصل');
+    rerender(<PanelHeader section="orders" live="connecting" onRetry={onRetry} />);
+    expect(screen.getByRole('status')).toHaveTextContent('در حال اتصال');
+    rerender(<PanelHeader section="orders" live="down" onRetry={onRetry} />);
+    expect(screen.getByRole('status')).toHaveTextContent('قطع شد');
+    await userEvent.click(screen.getByRole('button', { name: 'تلاش دوباره' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });

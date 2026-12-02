@@ -1,3 +1,4 @@
+import type { LiveStatus } from '@/panel/public';
 import { Logo } from '@/components/primitives/Logo';
 import { SiteLink } from '../router/SiteLink';
 import { PANEL_MENU, type PanelSection } from './panelUrls';
@@ -7,13 +8,26 @@ export interface PanelHeaderProps {
   section: PanelSection;
   /** Restaurant name once known. */
   name?: string;
+  /** Open/closed switch (shown when `onToggle` is given). */
+  open?: boolean;
+  busy?: boolean;
+  onToggle?: () => void;
+  /** Live connection while the shift runs; `idle` or missing shows nothing. */
+  live?: LiveStatus;
+  onRetry?: () => void;
 }
+
+const LIVE_TEXT: Record<Exclude<LiveStatus, 'idle'>, string> = {
+  open: 'متصل',
+  connecting: 'در حال اتصال…',
+  down: 'اتصال قطع شد',
+};
 
 /**
  * The owner panel's website header (KAN-159): dark, sticky, white logo without a box. The menu is always
  * visible — on a phone it is a second row — never a hidden drawer or bottom tabs.
  */
-export function PanelHeader({ section, name }: PanelHeaderProps) {
+export function PanelHeader({ section, name, open, busy, onToggle, live, onRetry }: PanelHeaderProps) {
   return (
     <header className={s.header}>
       <div className={s.bar}>
@@ -22,6 +36,33 @@ export function PanelHeader({ section, name }: PanelHeaderProps) {
         </SiteLink>
         <span className={s.tag}>رستوران</span>
         {name ? <span className={s.name}>{name}</span> : null}
+        <span className={s.spacer} />
+        {live && live !== 'idle' ? (
+          <span role="status" className={s.live} data-live={live}>
+            <i aria-hidden="true" />
+            {LIVE_TEXT[live]}
+            {live === 'down' && onRetry ? (
+              <button type="button" className={s.retry} onClick={onRetry}>
+                تلاش دوباره
+              </button>
+            ) : null}
+          </span>
+        ) : null}
+        {onToggle ? (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={!!open}
+            aria-label="باز یا بسته بودن رستوران"
+            aria-busy={busy || undefined}
+            disabled={busy}
+            className={[s.switch, open && s.on].filter(Boolean).join(' ')}
+            onClick={onToggle}
+          >
+            <i aria-hidden="true" />
+            <span aria-hidden="true">{open ? 'باز' : 'بسته'}</span>
+          </button>
+        ) : null}
       </div>
       <nav className={s.nav} aria-label="بخش‌های پنل">
         {PANEL_MENU.map((m) => (

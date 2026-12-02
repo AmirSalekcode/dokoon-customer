@@ -14,8 +14,10 @@
 }
 .bar {
   display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-3);
+  gap: var(--sp-1) var(--sp-3);
   min-inline-size: 0;
   padding-block: var(--sp-2);
 }
@@ -73,6 +75,80 @@
   color: var(--white);
 }
 .link:focus-visible {
+  outline: 2px solid var(--hd-ink);
+  outline-offset: 2px;
+}
+
+/* spacer, connection badge and open/closed switch (KAN-160) */
+.spacer {
+  flex: 1;
+}
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--hd-mu);
+  font-size: var(--fs-12);
+  white-space: nowrap;
+}
+.live i {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: var(--r-circle);
+  background: var(--open-dot);
+}
+.live[data-live='down'] {
+  color: var(--hd-ink);
+}
+.live[data-live='down'] i {
+  background: var(--status-bad);
+}
+.retry {
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-2);
+  border: 0;
+  background: transparent;
+  color: var(--hd-ink);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-4);
+  border: 1.5px solid var(--hd-line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--hd-mu);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.switch:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+.switch i {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: var(--r-circle);
+  background: var(--mu);
+}
+.switch.on {
+  border-color: var(--open-dot);
+  color: var(--hd-ink);
+}
+.switch.on i {
+  background: var(--open-dot);
+}
+.switch:focus-visible,
+.retry:focus-visible {
   outline: 2px solid var(--hd-ink);
   outline-offset: 2px;
 }
