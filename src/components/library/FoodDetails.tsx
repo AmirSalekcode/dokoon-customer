@@ -60,6 +60,8 @@ export interface FoodDetailsData {
   /** Star distribution 5→1: label + percent. */
   dist?: { n: string; pct: number; pctText?: string }[];
   hasMore?: boolean;
+  /** Leave out the whole reviews block (default: shown). */
+  hideReviews?: boolean;
 }
 
 export interface FoodDetailsProps {
@@ -164,63 +166,67 @@ export function FoodDetails({
             </div>
           </section>
         ))}
-        <div className={s.rt}>
-          <h3 className={s.h}>نظرات کاربران</h3>
-          <button type="button" className={s.nr} onClick={onReview}>
-            <Icon name="plus" size={20} />
-            ثبت نظر
-          </button>
-        </div>
-        {reviews.length ? (
+        {f.hideReviews ? null : (
           <>
-            <div className={s.sm}>
-              <div className={s.big}>
-                <b>{f.rating}</b>
-                <span>از {f.reviewCount} نظر</span>
-              </div>
-              <ul className={s.bars} aria-label="پراکندگی امتیازها">
-                {(f.dist ?? []).map((b) => (
-                  <li key={b.n} className={s.br} aria-label={`${b.n} ستاره: ${b.pctText ?? b.pct}٪`}>
-                    <span aria-hidden="true">{b.n}</span>
-                    <i aria-hidden="true">
-                      <u style={{ width: `${b.pct}%` }} />
-                    </i>
-                  </li>
-                ))}
-              </ul>
+            <div className={s.rt}>
+              <h3 className={s.h}>نظرات کاربران</h3>
+              <button type="button" className={s.nr} onClick={onReview}>
+                <Icon name="plus" size={20} />
+                ثبت نظر
+              </button>
             </div>
-            <ul className={s.rvl} aria-label="نظرات کاربران">
-              {reviews.map((v) => (
-                <li key={v.id} className={s.rv}>
-                  <div className={s.rh}>
-                    <span className={s.av}>{v.initial}</span>
-                    <div>
-                      <b>{v.name}</b>
-                      <small>{v.date}</small>
-                    </div>
-                    <span className={s.vs} aria-label={`${toFaDigits(v.stars)} از ۵ ستاره`}>
-                      {'★'.repeat(v.stars)}
-                    </span>
+            {reviews.length ? (
+              <>
+                <div className={s.sm}>
+                  <div className={s.big}>
+                    <b>{f.rating}</b>
+                    <span>از {f.reviewCount} نظر</span>
                   </div>
-                  <p>{v.text}</p>
-                  {v.mine ? <span className={s.mine}>نظر شما</span> : null}
-                </li>
-              ))}
-            </ul>
-            {f.hasMore ? (
+                  <ul className={s.bars} aria-label="پراکندگی امتیازها">
+                    {(f.dist ?? []).map((b) => (
+                      <li key={b.n} className={s.br} aria-label={`${b.n} ستاره: ${b.pctText ?? b.pct}٪`}>
+                        <span aria-hidden="true">{b.n}</span>
+                        <i aria-hidden="true">
+                          <u style={{ width: `${b.pct}%` }} />
+                        </i>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <ul className={s.rvl} aria-label="نظرات کاربران">
+                  {reviews.map((v) => (
+                    <li key={v.id} className={s.rv}>
+                      <div className={s.rh}>
+                        <span className={s.av}>{v.initial}</span>
+                        <div>
+                          <b>{v.name}</b>
+                          <small>{v.date}</small>
+                        </div>
+                        <span className={s.vs} aria-label={`${toFaDigits(v.stars)} از ۵ ستاره`}>
+                          {'★'.repeat(v.stars)}
+                        </span>
+                      </div>
+                      <p>{v.text}</p>
+                      {v.mine ? <span className={s.mine}>نظر شما</span> : null}
+                    </li>
+                  ))}
+                </ul>
+                {f.hasMore ? (
+                  <div className={s.ldg} role="status" aria-label="در حال بارگذاری نظرات">
+                    <i />
+                    <i />
+                  </div>
+                ) : null}
+              </>
+            ) : reviewsLoading ? (
               <div className={s.ldg} role="status" aria-label="در حال بارگذاری نظرات">
                 <i />
                 <i />
               </div>
-            ) : null}
+            ) : (
+              <p className={s.ds}>هنوز نظری ثبت نشده است. اولین نفر باشید.</p>
+            )}
           </>
-        ) : reviewsLoading ? (
-          <div className={s.ldg} role="status" aria-label="در حال بارگذاری نظرات">
-            <i />
-            <i />
-          </div>
-        ) : (
-          <p className={s.ds}>هنوز نظری ثبت نشده است. اولین نفر باشید.</p>
         )}
       </div>
       <div className={s.ft}>

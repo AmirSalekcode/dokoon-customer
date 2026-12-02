@@ -15,7 +15,10 @@ import { siteApi } from '../../auth/session';
 import { AsyncView } from '../../components/AsyncView/AsyncView';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { useSiteQuery } from '../../lib/useSiteQuery';
+import { useOverlay } from '../../overlay/useOverlay';
 import { back, go, openOverlay, useRouter } from '../../router/router';
+import { CartReplaceDialog } from './CartReplaceDialog';
+import { FoodOverlay } from './FoodOverlay';
 import s from './RestaurantPage.module.css';
 import { activeCategory } from './scrollSpy';
 
@@ -68,6 +71,7 @@ export default function RestaurantPage() {
 
 function Menu({ r, menu }: Loaded) {
   const cart = useCart();
+  const { overlay } = useOverlay();
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<string | null>(null);
 
@@ -131,6 +135,9 @@ function Menu({ r, menu }: Loaded) {
         اطلاعات رستوران و ساعت کاری
       </button>
 
+      {overlay?.kind === 'food' ? <FoodOverlay foodId={overlay.value} restaurant={r} /> : null}
+      {overlay?.kind === 'confirm' ? <CartReplaceDialog /> : null}
+
       {!hasMenu ? (
         <EmptyState
           art="dk-cafe"
@@ -168,12 +175,9 @@ function Menu({ r, menu }: Loaded) {
                       const hasGroups = visibleGroups(f, allowExtras).length > 0;
                       const openSheet = () => openOverlay('food', f.id!);
                       const add = () => {
-                        // Options, or another restaurant's cart, need the food sheet (KAN-149).
-                        if (hasGroups || (cart.restaurant && !inThisCart && cart.lines.length > 0)) {
-                          openSheet();
-                          return;
-                        }
-                        cart.add(
+                        // Options need the food sheet; a plain food goes straight in.
+                        if (hasGroups) return openSheet();
+                        const res = cart.add(
                           { id: r.id!, name: r.name! },
                           {
                             foodId: f.id!,
@@ -184,7 +188,9 @@ function Menu({ r, menu }: Loaded) {
                             options: [],
                           },
                         );
-                        toast('به سبد خرید اضافه شد', 'success');
+                        // Another restaurant's cart: ask first.
+                        if (res === 'needs-confirm') openOverlay('confirm');
+                        else toast('به سبد خرید اضافه شد', 'success');
                       };
                       return (
                         <FoodCard
