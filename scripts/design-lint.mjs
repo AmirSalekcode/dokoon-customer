@@ -50,8 +50,8 @@ const MSG = {
 
 const GREEN_RE = /--(?:success|okbg)\b|\bgreen\b/i;
 const TONE_ATTRS = new Set(['tone', 'variant', 'kind']);
-/** Apps under the no-green rule: the restaurant panel and the courier app. */
-const NO_GREEN_DIRS = ['src/panel/', 'src/courier/'];
+/** Apps under the no-green rule: the restaurant panel, the courier app and the site owner panel. */
+const NO_GREEN_DIRS = ['src/panel/', 'src/courier/', 'src/site/panel/'];
 const isNoGreen = (file) => {
   const f = file.split('\\').join('/');
   return NO_GREEN_DIRS.some((d) => f.startsWith(d));

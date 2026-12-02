@@ -155,3 +155,16 @@ describe('design lint — public site (KAN-129)', () => {
     }
   });
 });
+
+// Site owner panel (KAN-159): the panel's «no green» rule also holds inside the website's panel shell.
+describe('design lint — no green in the site owner panel (src/site/panel)', () => {
+  it('flags green tokens in the site panel CSS and TSX', () => {
+    const out = lintCss('src/site/panel/x.module.css', `.a { background: var(--success); }`);
+    expect(rules(out)).toEqual(['no-green']);
+    expect(rules(lintTsx('src/site/panel/x.tsx', `<Toast tone="success" />`))).toEqual(['no-green']);
+  });
+
+  it('does not apply to the public site pages', () => {
+    expect(lintCss('src/site/pages/x.module.css', '.a { background: var(--success); }')).toEqual([]);
+  });
+});

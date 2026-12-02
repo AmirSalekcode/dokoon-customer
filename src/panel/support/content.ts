@@ -38,6 +38,8 @@ export const TICKET_MIN = 10;
  * Restaurant support phone. The real number is not decided yet: demo builds show a sample, production
  * shows only «ارسال پیام» until the owner sets it (D-122).
  */
-export const SUPPORT_PHONE: { href: string; text: string } | null = config.useMocks
-  ? { href: 'tel:+983100000000', text: '۰۳۱ ۰۰۰۰ ۰۰۰۰' }
-  : null;
+export const SUPPORT_PHONE: { href: string; text: string } | null =
+  // The build-time condition keeps the sample number out of production bundles (site check:no-demo).
+  config.useMocks && (import.meta.env.DEV || import.meta.env.MODE === 'mock')
+    ? { href: 'tel:+983100000000', text: '۰۳۱ ۰۰۰۰ ۰۰۰۰' }
+    : null;
