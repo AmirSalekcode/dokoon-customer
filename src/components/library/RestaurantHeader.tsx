@@ -26,10 +26,12 @@ export interface RestaurantHeaderProps {
   onBack?: () => void;
   onFav?: () => void;
   onShare?: () => void;
+  /** Hide the heart where favourites are not available (default: shown). */
+  hideFav?: boolean;
 }
 
 /** Restaurant page header: cover, back/share/favorite, info card, closed/offer banners. */
-export function RestaurantHeader({ r, onBack, onFav, onShare }: RestaurantHeaderProps) {
+export function RestaurantHeader({ r, onBack, onFav, onShare, hideFav }: RestaurantHeaderProps) {
   const photo = r.cover && 'url' in resolveArt(r.cover) ? r.cover : null;
   const closed = r.isOpen === false;
   return (
@@ -44,15 +46,17 @@ export function RestaurantHeader({ r, onBack, onFav, onShare }: RestaurantHeader
             <button type="button" aria-label="اشتراک‌گذاری" onClick={onShare}>
               <Icon name="share" />
             </button>
-            <button
-              type="button"
-              className={r.fav ? s.on : undefined}
-              aria-label={r.fav ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'}
-              aria-pressed={!!r.fav}
-              onClick={onFav}
-            >
-              <Icon name="heart" />
-            </button>
+            {hideFav ? null : (
+              <button
+                type="button"
+                className={r.fav ? s.on : undefined}
+                aria-label={r.fav ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'}
+                aria-pressed={!!r.fav}
+                onClick={onFav}
+              >
+                <Icon name="heart" />
+              </button>
+            )}
           </div>
         </div>
       </div>

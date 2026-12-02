@@ -108,3 +108,6 @@ Decisions: **reuse** (as it is) · **prop** (shared component plus an optional p
 - `RestaurantCard` names its button with the restaurant name only, so axe reports
   `label-content-name-mismatch`; `e2e-site/home.spec.ts` switches that one rule off. Fix with the links above
   (KAN-148).
+- `FoodCard` is a `role="button"` that contains the add button (axe `nested-interactive`) and shows its
+  description in `--mu` at 12px (axe `color-contrast`). The customer app has the same; `e2e-site/restaurant.spec.ts`
+  switches both rules off. A fix belongs to the shared component and the customer app (follow-up, not KAN-148).
