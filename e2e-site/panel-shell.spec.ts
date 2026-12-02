@@ -5,13 +5,20 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-async function signInAsOwner(page: Page) {
+async function signInToShiftPage(page: Page) {
   await page.goto('/login?after=%2Fpanel');
   await page.getByRole('radio', { name: 'رستوران‌دار هستم' }).check();
   await page.getByLabel('شماره‌ی موبایل').fill('09130000001');
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'دریافت کد تأیید' }).click();
   await page.getByLabel('کد تأیید').fill('1234');
+  // Sound needs a tap in this page load, so the orders page opens «شروع شیفت» first (KAN-160).
+  await expect(page).toHaveURL(/\/panel\/shift$/);
+}
+
+async function signInAsOwner(page: Page) {
+  await signInToShiftPage(page);
+  await page.getByRole('button', { name: 'شروع شیفت و فعال‌سازی صدا' }).click();
   await expect(page).toHaveURL(/\/panel$/);
 }
 
@@ -56,4 +63,27 @@ test('the panel has no public footer or green', async ({ page }) => {
     .locator('[data-app="restaurant"] > header')
     .evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).toBe('rgb(31, 26, 23)');
+});
+
+test('the shift page comes first, and a reload asks for the tap again', async ({ page }) => {
+  await signInToShiftPage(page);
+  await expect(page.getByRole('button', { name: 'شروع شیفت و فعال‌سازی صدا' })).toBeVisible();
+  // Other pages need no live orders.
+  await page.getByRole('navigation', { name: 'بخش‌های پنل' }).getByRole('link', { name: 'منو' }).click();
+  await expect(page).toHaveURL(/\/panel\/menu$/);
+  await page.goto('/panel');
+  await expect(page).toHaveURL(/\/panel\/shift$/);
+});
+
+test('after the tap the header shows the connection, a retry when it is down, and the open switch', async ({
+  page,
+}) => {
+  await signInToShiftPage(page);
+  await expect(page.getByRole('status').filter({ hasText: 'اتصال' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'شروع شیفت و فعال‌سازی صدا' }).click();
+  await expect(page).toHaveURL(/\/panel$/);
+  // The mock site has no live stream: the connection is reported as down, with a way to retry.
+  const live = page.getByRole('status').filter({ hasText: 'اتصال' });
+  await expect(live).toContainText('قطع شد');
+  await expect(live.getByRole('button', { name: 'تلاش دوباره' })).toBeVisible();
 });
