@@ -143,8 +143,9 @@ describe('ESLint app boundaries (site)', () => {
       "import { useAuth } from '@/auth/session';",
       "import { toRestaurantCardVM } from '@/features/viewmodels';",
       "import { OrdersBoard } from '@/panel/public';",
+      "import { panelHandlers } from '@/panel/publicMock';",
       "import { SiteApp } from './SiteApp';",
-      'export { Button, toFaDigits, createStackNav, client, useCart, useAuth, toRestaurantCardVM, OrdersBoard, SiteApp };',
+      'export { Button, toFaDigits, createStackNav, client, useCart, useAuth, toRestaurantCardVM, OrdersBoard, panelHandlers, SiteApp };',
       'export type { ErrorKind };',
     ].join('\n');
     expect(await errors('src/site/main.tsx', code)).toEqual([]);

@@ -75,15 +75,26 @@ test('the shift page comes first, and a reload asks for the tap again', async ({
   await expect(page).toHaveURL(/\/panel\/shift$/);
 });
 
-test('after the tap the header shows the connection, a retry when it is down, and the open switch', async ({
+test('after the tap the header shows the connection; a lost one offers a retry that reconnects', async ({
   page,
 }) => {
   await signInToShiftPage(page);
   await expect(page.getByRole('status').filter({ hasText: 'اتصال' })).toHaveCount(0);
   await page.getByRole('button', { name: 'شروع شیفت و فعال‌سازی صدا' }).click();
   await expect(page).toHaveURL(/\/panel$/);
-  // The mock site has no live stream: the connection is reported as down, with a way to retry.
-  const live = page.getByRole('status').filter({ hasText: 'اتصال' });
+  const live = page.getByRole('status').filter({ hasText: /متصل|اتصال/ });
+  await expect(live).toContainText('متصل');
+  await expect(page.getByRole('switch', { name: 'باز یا بسته بودن رستوران' })).toBeVisible();
+
+  const outage = (on: boolean) =>
+    page.evaluate((v) => {
+      (
+        window as unknown as { __dkSiteMocks: { stream: { outage: (on: boolean) => void } } }
+      ).__dkSiteMocks.stream.outage(v);
+    }, on);
+  await outage(true);
   await expect(live).toContainText('قطع شد');
-  await expect(live.getByRole('button', { name: 'تلاش دوباره' })).toBeVisible();
+  await outage(false);
+  await live.getByRole('button', { name: 'تلاش دوباره' }).click();
+  await expect(live).toContainText('متصل');
 });

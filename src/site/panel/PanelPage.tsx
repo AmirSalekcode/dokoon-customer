@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { ToastHost } from '@/components/base/Toast';
 import { toast } from '@/ui/toast';
 import {
   PanelOverlayHost,
@@ -130,7 +129,6 @@ export default function PanelPage() {
         <PanelScreens />
       </div>
       <PanelOverlayHost onLogout={() => void logout()} />
-      <ToastHost />
     </div>
   );
 }
