@@ -63,3 +63,16 @@ for (const width of [390, 1280]) {
     expect(violations).toEqual([]);
   });
 }
+
+test('food sheet: choose options, add, and the header cart shows one item', async ({ page }) => {
+  await page.goto('/r/naghsh?food=n1');
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toBeVisible();
+  for (const group of await sheet.getByRole('radiogroup').all()) {
+    await group.getByRole('radio').first().click();
+  }
+  await sheet.getByRole('button', { name: /افزودن به سبد/ }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page).not.toHaveURL(/food=/);
+  await expect(page.getByRole('link', { name: /سبد خرید، ۱ مورد/ })).toBeVisible();
+});
