@@ -7,10 +7,20 @@ export interface CouponCardProps {
   code: string;
   cta?: string;
   onUse?: () => void;
+  /** Expired or unusable: the button is disabled (pass a matching `cta`, e.g. «منقضی شده»). Default false. */
+  disabled?: boolean;
 }
 
 /** Promo code card: badge, title, code, use/copy button. */
-export function CouponCard({ badge, title, sub, code, cta = 'استفاده', onUse }: CouponCardProps) {
+export function CouponCard({
+  badge,
+  title,
+  sub,
+  code,
+  cta = 'استفاده',
+  onUse,
+  disabled = false,
+}: CouponCardProps) {
   return (
     <div className={s.c}>
       <span className={s.pc}>{badge}</span>
@@ -22,7 +32,13 @@ export function CouponCard({ badge, title, sub, code, cta = 'استفاده', on
           {code}
         </span>
       </span>
-      <button type="button" className={s.b} onClick={onUse} aria-label={`${cta} کد ${code}`}>
+      <button
+        type="button"
+        className={s.b}
+        onClick={onUse}
+        disabled={disabled}
+        aria-label={`${cta} کد ${code}`}
+      >
         {cta}
       </button>
     </div>

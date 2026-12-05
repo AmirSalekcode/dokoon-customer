@@ -64,3 +64,8 @@
 .b:hover {
   background: var(--primary-strong);
 }
+.b:disabled {
+  background: var(--ln);
+  color: var(--mu);
+  cursor: not-allowed;
+}
