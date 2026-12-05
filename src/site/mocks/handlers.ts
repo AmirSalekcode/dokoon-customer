@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { CSRF_COOKIE, CSRF_HEADER, readCookie } from '@/api/sessionAdapter';
 import { handlers as customerHandlers } from '@/mocks/handlers';
+import { panelHandlers, panelMockProfile } from '@/panel/publicMock';
 import { loadSiteDemo } from '../config/demo';
 
 /**
@@ -69,9 +70,10 @@ export const siteMockHandlers = [
   }),
   http.post(p('/r/auth/refresh'), refresh('owner')),
   http.post(p('/r/auth/logout'), endSession),
+  // Every other owner page comes from the panel's mock API (`panelHandlers`, mock builds).
   http.get(p('/r/me'), () =>
-    readCookie(SID) === 'owner' ? HttpResponse.json({ status: 'approved' }) : denied(),
+    readCookie(SID) === 'owner' ? HttpResponse.json({ ...panelMockProfile(), status: 'approved' }) : denied(),
   ),
 ];
 
-export const handlers = [...siteMockHandlers, ...customerHandlers];
+export const handlers = [...siteMockHandlers, ...panelHandlers, ...customerHandlers];

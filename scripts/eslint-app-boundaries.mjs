@@ -46,8 +46,8 @@ const SITE_CUSTOMER = [
   'features/discovery/search',
   'features/promos',
 ];
-/** The panel's explicit public surface for the site's restaurant-owner panel (src/panel/public[.ts|/]). */
-const PANEL_PUBLIC = ['panel/public', 'panel/public/'];
+/** The panel's explicit public surface for the site's owner panel (src/panel/public[.ts|/]) and its mock API (publicMock, mock builds only). */
+const PANEL_PUBLIC = ['panel/public', 'panel/public/', 'panel/publicMock'];
 const EXEMPT = /(?:\.test|\.stories)\.tsx?$|^test\/|^components\/stories\//;
 
 const toSrc = (abs) => path.relative(SRC, abs).split(path.sep).join('/');
