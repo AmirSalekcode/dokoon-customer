@@ -289,3 +289,8 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     enforce them with rate limiting on the server. KAN-173 mirrors and tests them.
 
 46. **Owner sign-in on the web (KAN-143).** The site signs a restaurant owner in with `/r/auth/otp/request` and `/r/auth/otp/verify`; the panel opens only when `RestaurantAuth.status` is `active`. Any other status, or `403`/`404` from `verify` for a number with no restaurant, sends the visitor to «no restaurant registered». Proposal: state in the restaurant OpenAPI that `verify` answers `403` (not `400`) for a number without a restaurant, add `429` to both `verify` endpoints (too many wrong codes) and declare `/r/auth/otp/*` rate limits. The customer `User` has no flag saying that the number also owns a restaurant; KAN-144 needs `hasRestaurant: boolean` on `User` (optional) for the «this number has a restaurant» page.
+
+47. **Menu category order (KAN-163).** `MenuCategory.sort` is read-only today: `PATCH /r/categories/{id}`
+    accepts only `label`, so neither the restaurant app nor the site offers reordering (not rendered). Proposal:
+    `PUT /r/categories/order {ids: string[]}` (whole order in one call, `409` if the set of ids changed); the
+    panel will then add move up/down buttons on the category screen.

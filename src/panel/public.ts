@@ -5,6 +5,7 @@ export { setPanelApi, type PanelApi } from './api/client';
 export { PANEL_TABS, usePanelNav, type PanelScreen } from './nav/nav';
 export { panelScreenFor } from './screens/registry';
 export type { PanelScreenProps } from './screens/StackScreens';
+export { MenuScreen } from './screens/menu/MenuScreen';
 export { useRestaurant } from './state/restaurant';
 export type { LiveStatus } from './realtime/client';
 export { reconnectLive, useLive } from './realtime/live';
