@@ -104,7 +104,9 @@ Decisions: **reuse** (as it is) · **prop** (shared component plus an optional p
 
 - `RestaurantCard` and `FoodCard` are `role="button"`. A website wants real links (open in a new tab,
   crawling): decide in KAN-148 whether they take an optional `href`.
-- `ContactRow` labels every link «تماس با …», also for e-mail addresses.
+- `ContactRow` labels every link «تماس با …», also for e-mail addresses. The site passes `nameFromContent`
+  (KAN-177): no aria-label, a hidden «تماس با» before the visible text, so axe `label-content-name-mismatch`
+  passes. The customer app keeps the old label (same axe finding there: follow-up for the app).
 - `RestaurantCard` names its button with the restaurant name only, so axe reports
   `label-content-name-mismatch`; `e2e-site/home.spec.ts` switches that one rule off. Fix with the links above
   (KAN-148).
@@ -123,3 +125,15 @@ Decisions: **reuse** (as it is) · **prop** (shared component plus an optional p
 - `SelectCard` without `radio` (the chosen address on checkout, KAN-153) names its button with the title only
   while it also shows the address line, so axe reports `label-content-name-mismatch`; `e2e-site/checkout.spec.ts`
   switches that rule off. Same in the customer app; a fix belongs to the shared component (follow-up).
+
+## E2E structure (KAN-177)
+
+- `playwright.site.config.ts` runs every spec at 390×844, 768×1024 and 1280×800. `SITE_E2E_PORT` moves the
+  preview server (default 5180), so parallel local runs do not share one. The cookie notice is pre-closed
+  through `storageState`; `e2e-site/cookie-support.spec.ts` starts without it.
+- `e2e-site/lib/fixtures.ts`: `test` (reduced motion on), `axe(page, disabled)` (serious/critical only),
+  `sideScroll(page)`, `SHARED_LIMITS` (the axe rules of the shared-component limits above).
+- `e2e-site/lib/pages.ts`: page objects (`LoginPage`, `Header`, `FoodSheet`, `CheckoutPage`, `PanelPage`).
+  New specs use them instead of copying the sign-in or checkout steps.
+- `e2e-site/journeys.spec.ts`: one end-to-end journey per flow; CI runs it three times in a row
+  (`--repeat-each=3`).
