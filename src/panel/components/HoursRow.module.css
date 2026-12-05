@@ -85,6 +85,28 @@
 .sl[aria-invalid='true'] {
   border-color: var(--danger);
 }
+.rm,
+.add {
+  min-height: 48px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.rm {
+  flex: none;
+  color: var(--danger);
+}
+.rm:focus-visible,
+.add:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
 .err {
   width: 100%;
   margin: 0;

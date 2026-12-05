@@ -6,7 +6,8 @@ import { siteScreenFor } from './siteScreens';
 describe('siteScreenFor', () => {
   it('uses the site menu page and the shared screens for everything else', () => {
     expect(siteScreenFor('menu')).not.toBe(panelScreenFor('menu'));
-    for (const id of ['orders', 'dish', 'cats', 'hours', 'account'] as const)
+    expect(siteScreenFor('hours')).not.toBe(panelScreenFor('hours'));
+    for (const id of ['orders', 'dish', 'cats', 'delivery', 'info'] as const)
       expect(siteScreenFor(id)).toBe(panelScreenFor(id));
   });
 });

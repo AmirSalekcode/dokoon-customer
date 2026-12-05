@@ -3,18 +3,13 @@ import { api } from '@/api/client';
 import { Button } from '@/components/base/Button';
 import { SelectCard } from '@/components/library/SelectCard';
 import { TopBar } from '@/components/library/TopBar';
+import { CANCEL_REASONS } from '@/features/orderForms';
 import { useNav } from '@/nav/nav';
 import { toast } from '@/ui/toast';
 import type { ScreenProps } from '../registry';
 import s from './order.module.css';
 
-/** Contract has `reasonId` but no list endpoint: ids are agreed client-side (contract-notes #8). */
-export const CANCEL_REASONS = [
-  { id: 'mistake', title: 'اشتباه سفارش دادم' },
-  { id: 'too_slow', title: 'زمان تحویل طولانی است' },
-  { id: 'change', title: 'می‌خواهم سفارش را تغییر دهم' },
-  { id: 'other', title: 'سایر' },
-];
+export { CANCEL_REASONS };
 
 /** Cancel an order (screen-specs §4 cancel): only while the restaurant has not accepted it. */
 export function CancelOrderScreen({ route }: ScreenProps) {

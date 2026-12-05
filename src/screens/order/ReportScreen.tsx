@@ -4,25 +4,14 @@ import { Button } from '@/components/base/Button';
 import { SelectCard } from '@/components/library/SelectCard';
 import { TopBar } from '@/components/library/TopBar';
 import { Icon } from '@/components/primitives/Icon';
+import { PHOTO_MAX_BYTES, PHOTO_MAX_COUNT, PHOTO_TYPES, REPORT_TYPES } from '@/features/orderForms';
 import { toFaDigits } from '@/lib/format';
 import { useNav } from '@/nav/nav';
 import { toast } from '@/ui/toast';
 import type { ScreenProps } from '../registry';
 import s from './order.module.css';
 
-/** Contract has `typeId` but no list endpoint: ids are agreed client-side (contract-notes #8). */
-export const REPORT_TYPES = [
-  { id: 'missing', title: 'غذا کامل نبود' },
-  { id: 'wrong', title: 'غذای اشتباه رسید' },
-  { id: 'late', title: 'تأخیر در تحویل' },
-  { id: 'quality', title: 'کیفیت غذا مناسب نبود' },
-  { id: 'other', title: 'سایر' },
-];
-
-/** Upload limits from the contract (`POST /uploads`: jpeg/png/webp, max 5MB). */
-export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
-export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-export const PHOTO_MAX_COUNT = 3;
+export { REPORT_TYPES, PHOTO_MAX_BYTES, PHOTO_TYPES, PHOTO_MAX_COUNT };
 
 interface Photo {
   id: string;
