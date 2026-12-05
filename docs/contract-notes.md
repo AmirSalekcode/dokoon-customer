@@ -337,3 +337,9 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     parameterised queries only; rate limiting with `429` on `/auth/otp/*`, `/r/auth/otp/*`,
     `/partner-requests` and `POST /orders`; error answers carry a generic Persian `message` and a machine
     `code`, never stack traces, SQL or which field of a credential was wrong.
+
+53. **Support message limits (KAN-177, D-186).** The site now has the customer app's «ارسال پیام» form on
+    `/support`. `POST /support/messages` `text` is now `minLength: 1`, `maxLength: 1000`, `pattern: '\S'` (not
+    blank), the limit the customer app already used; `contract.test.ts` checks it. **Backend:** enforce the same
+    limits after trimming, rate-limit the endpoint per user (`429` with a generic Persian message), and keep
+    the `401` for guests (the site sends guests to sign in before it posts).

@@ -5,6 +5,7 @@ import { completeFaqs, FaqList } from '../../components/FaqList/FaqList';
 import { useSupportInfo } from '../../lib/publicData';
 import { safeUrl } from '../../lib/safeUrl';
 import { StaticPage } from './StaticPage';
+import { SupportMessage } from './SupportMessage';
 import s from './static.module.css';
 
 /** The contract leaves a contact untyped; this is the shape the apps use. */
@@ -16,7 +17,7 @@ interface Contact {
 
 const EMPTY = { art: 'dk-cafe', title: 'به‌زودی', text: 'راه‌های ارتباط با ما به‌زودی اینجا می‌آید.' };
 
-/** «ارتباط با ما»: the server's contacts and questions, nothing made up (D-154). */
+/** «ارتباط با ما»: the server's contacts and questions, nothing made up (D-154), and a message (KAN-177). */
 export default function SupportPage() {
   const info = useSupportInfo();
   return (
@@ -44,6 +45,7 @@ export default function SupportPage() {
           );
         }}
       </AsyncView>
+      <SupportMessage />
     </StaticPage>
   );
 }

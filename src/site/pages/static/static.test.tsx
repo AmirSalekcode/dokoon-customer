@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useToast } from '@/ui/toast';
 import { initRouter } from '../../router/router';
 import { axeViolations } from '../../test/axe';
 import AboutPage from './AboutPage';
@@ -16,6 +17,9 @@ const state = vi.hoisted(() => ({
   info: {} as unknown,
   content: {} as Record<string, unknown>,
   fail: false,
+  customer: 'out' as 'in' | 'out',
+  sent: [] as unknown[],
+  postError: undefined as unknown,
 }));
 vi.mock('../../config/demo', () => ({ loadSiteDemo: async () => (state.demo ? {} : null) }));
 vi.mock('../../auth/session', () => ({
@@ -24,7 +28,12 @@ vi.mock('../../auth/session', () => ({
       if (state.fail) return { error: { code: 'X', message: 'خطا' } };
       return { data: path === '/support/info' ? state.info : state.content[opts!.params!.path!.key!] };
     },
+    POST: async (_path: string, opts: { body: unknown }) => {
+      state.sent.push(opts.body);
+      return state.postError === undefined ? { data: undefined } : { error: state.postError };
+    },
   }),
+  useSiteSession: <T,>(pick: (st: { customer: string }) => T) => pick({ customer: state.customer }),
 }));
 
 let stop: () => void;
@@ -33,6 +42,10 @@ beforeEach(() => {
   state.fail = false;
   state.info = {};
   state.content = {};
+  state.customer = 'out';
+  state.sent = [];
+  state.postError = undefined;
+  useToast.setState({ toasts: [] });
   window.history.replaceState(null, '', '/support');
   stop = initRouter();
 });
@@ -58,7 +71,10 @@ describe('support', () => {
       faqs: [{ q: 'پرسش؟', a: 'پاسخ.' }],
     };
     const { container } = render(<SupportPage />);
-    expect(await screen.findByRole('link', { name: 'تماس با تلفن' })).toHaveAttribute('href', 'tel:+98310');
+    expect(await screen.findByRole('link', { name: 'تماس با تلفن هر روز' })).toHaveAttribute(
+      'href',
+      'tel:+98310',
+    );
     expect(screen.queryByText('بد')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'پرسش؟' }));
     expect(screen.getByText('پاسخ.')).toBeInTheDocument();
@@ -72,6 +88,47 @@ describe('support', () => {
     state.fail = false;
     await userEvent.click(retry);
     expect(await screen.findByRole('heading', { name: 'به‌زودی' })).toBeInTheDocument();
+  });
+});
+
+describe('support message (KAN-177)', () => {
+  const box = () => screen.findByLabelText('پیام شما');
+  const send = () => screen.getByRole('button', { name: 'ارسال پیام' });
+
+  it('sends the trimmed message of a signed-in customer and empties the box', async () => {
+    state.customer = 'in';
+    render(<SupportPage />);
+    await userEvent.type(await box(), '  سفارشم دیر رسید  ');
+    await userEvent.click(send());
+    expect(state.sent).toEqual([{ text: 'سفارشم دیر رسید' }]);
+    expect(await box()).toHaveValue('');
+    expect(useToast.getState().toasts[0]?.text).toBe('پیام شما ارسال شد');
+  });
+
+  it('keeps the button off while the box is blank', async () => {
+    state.customer = 'in';
+    render(<SupportPage />);
+    await userEvent.type(await box(), '   ');
+    expect(send()).toBeDisabled();
+  });
+
+  it('asks a guest to sign in first and comes back here after it', async () => {
+    render(<SupportPage />);
+    await userEvent.type(await box(), 'سلام');
+    await userEvent.click(send());
+    expect(state.sent).toEqual([]);
+    expect(window.location.pathname + window.location.search).toBe('/login?after=%2Fsupport');
+  });
+
+  it("shows the server's message when sending fails, and keeps the text", async () => {
+    state.customer = 'in';
+    state.postError = { code: 'RATE_LIMITED', message: 'تعداد درخواست‌ها زیاد است.' };
+    const { container } = render(<SupportPage />);
+    await userEvent.type(await box(), 'سلام');
+    await userEvent.click(send());
+    expect(await screen.findByRole('alert')).toHaveTextContent('تعداد درخواست‌ها زیاد است.');
+    expect(await box()).toHaveValue('سلام');
+    expect(await axeViolations(container)).toEqual([]);
   });
 });
 
