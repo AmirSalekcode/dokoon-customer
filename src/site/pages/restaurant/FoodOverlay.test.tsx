@@ -27,6 +27,8 @@ const food = {
   ],
 };
 vi.mock('../../auth/session', () => ({
+  // A guest: the favourite heart sends to sign-in (KAN-158).
+  useSiteSession: (pick: (st: { customer: string }) => unknown) => pick({ customer: 'out' }),
   siteApi: () => ({
     GET: async (path: string) => {
       if (path === '/foods/{id}') return { data: food };
