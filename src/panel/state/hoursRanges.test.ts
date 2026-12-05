@@ -6,7 +6,7 @@ import { db } from '../mocks/db';
 import { panelHandlers, resetPanelMockDb } from '../mocks/handlers';
 import { dayError, dayRanges, nextRange, normalizeWeek, useHours, withRanges, type WeekDay } from './hours';
 
-// KAN-165: several ranges per day (site panel; contract note 48), overlap check, crossing midnight.
+// KAN-165: several ranges per day (site panel; contract note 50), overlap check, crossing midnight.
 const BASE = 'http://panel.test/v1';
 const api = () => createPanelApi(BASE, { retries: 0 });
 const day = (ranges: { from: string; to: string }[]): WeekDay => withRanges({ day: 0, on: true }, ranges);

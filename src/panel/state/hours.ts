@@ -51,7 +51,7 @@ export interface TimeRange {
 
 /**
  * A day of the week as the panel edits it: the contract's `DayHours` plus `ranges` when the day has more
- * than one opening range (site panel, KAN-165; not in the contract yet, contract note 48). `from`/`to`
+ * than one opening range (site panel, KAN-165; not in the contract yet, contract note 50). `from`/`to`
  * always mirror the first range, so a server that only knows one range still gets a valid day.
  */
 export type WeekDay = DayHours & { ranges?: TimeRange[] };
