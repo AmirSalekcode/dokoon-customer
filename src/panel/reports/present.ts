@@ -1,5 +1,6 @@
 import { formatDecimal, formatMoney, formatNumber, toFaDigits } from '@/lib/format';
 import type { Report, Settlement } from '../api/types';
+import { reportDisplay } from './display';
 
 /*
  * View mapping of reports and settlements. Pure formatting: amounts, counts, percentages and comparison
@@ -92,11 +93,16 @@ export const SETTLE_STATUS: Record<NonNullable<Settlement['status']>, string> = 
   paid: 'واریز شد',
 };
 
+/** The commission rate stored in this settlement (read-only, D-95), for the list. */
+const rateText = (s: Settlement) =>
+  typeof s.commissionPercent === 'number' ? ` · کمیسیون ${formatDecimal(s.commissionPercent)}٪` : '';
+
 export function settlementRow(s: Settlement) {
   const paid = s.status === 'paid';
+  const status = paid && s.paidAt ? `واریز شد · ${dateText(s.paidAt)}` : SETTLE_STATUS[s.status ?? 'pending'];
   return {
     title: toFaDigits(s.title ?? ''),
-    sub: paid && s.paidAt ? `واریز شد · ${dateText(s.paidAt)}` : SETTLE_STATUS[s.status ?? 'pending'],
+    sub: status + rateText(s),
     meta: formatMoney(s.netPayable ?? 0),
     dot: !paid,
   };
@@ -106,7 +112,10 @@ export function settlementRow(s: Settlement) {
 export function settlementRows(s: Settlement) {
   const rows = [
     { label: 'فروش آنلاین', value: formatMoney(s.onlineSales ?? 0) },
-    { label: 'فروش نقدی (پیک دریافت کرده)', value: formatMoney(s.cashSales ?? 0) },
+    {
+      label: `فروش نقدی (پیک دریافت کرده)${reportDisplay().sampleNumbers ? ' · نمونه' : ''}`,
+      value: formatMoney(s.cashSales ?? 0),
+    },
     {
       label: `کمیسیون دکون (${formatDecimal(s.commissionPercent ?? 0)}٪)`,
       value: `− ${formatMoney(s.commissionAmount ?? 0)}`,

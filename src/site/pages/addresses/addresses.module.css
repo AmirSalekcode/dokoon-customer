@@ -1,0 +1,136 @@
+/* Addresses (KAN-152): list and add form; the form is map + fields side by side from 1200px. */
+.page {
+  padding-block: var(--sp-5) calc(var(--sp-8) + env(safe-area-inset-bottom));
+}
+.title {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-22);
+  font-weight: var(--fw-xbold);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.del {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  flex: none;
+  border: 0;
+  border-radius: var(--r-circle);
+  background: var(--sf);
+  color: var(--pr2);
+  box-shadow: var(--sh-card);
+  cursor: pointer;
+}
+.dock {
+  position: sticky;
+  inset-block-end: 0;
+  margin-block-start: var(--sp-4);
+  padding-block: var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+.form,
+.mapCol,
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.maps {
+  display: flex;
+  gap: var(--sp-2);
+  padding: var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.map {
+  flex: 1;
+  min-height: var(--touch);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--mu);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.on {
+  background: var(--soft);
+  color: var(--pr2);
+}
+.mapHost {
+  position: relative;
+}
+.mapNote {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--mu);
+  font-size: var(--fs-13);
+}
+.err {
+  margin: 0;
+  color: var(--pr2);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+}
+.titles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+.alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--soft);
+  color: var(--pr2);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+}
+.alert button {
+  min-height: var(--touch);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (min-width: 1200px) {
+  .form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--sp-6);
+    align-items: start;
+  }
+  .dock {
+    position: static;
+    padding: 0;
+  }
+}

@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TextField } from '../base/TextField';
@@ -127,6 +127,29 @@ describe('BarChart', () => {
   it('copes with no data', () => {
     render(<BarChart title="x" bars={[]} empty="داده‌ای نیست" />);
     expect(screen.getByRole('img')).toHaveAccessibleName('x: داده‌ای نیست');
+  });
+
+  // KAN-167: screen readers get an equivalent table instead of the picture.
+  it('with `table`, screen readers read an equivalent table instead of the picture', () => {
+    render(<BarChart title="سفارش‌های این هفته" bars={bars} table />);
+    expect(screen.queryByRole('img')).toBeNull();
+    const table = screen.getByRole('table', { name: 'سفارش‌های این هفته' });
+    const rows = within(table).getAllByRole('row');
+    expect(rows.map((r) => r.textContent)).toEqual(['بازهتعداد', 'ش۱۴', 'ی۲۸', 'د۰']);
+  });
+
+  it('with `table`, all-zero data keeps the minimum bar and a table of zeros', () => {
+    const zeros = bars.map((b) => ({ ...b, value: 0, valueText: '۰' }));
+    const { container } = render(<BarChart title="x" bars={zeros} table />);
+    const rects = [...container.querySelectorAll<HTMLElement>('[data-bar]')];
+    expect(rects.map((r) => r.style.height)).toEqual(['3%', '3%', '3%']);
+    expect(within(screen.getByRole('table', { name: 'x' })).getAllByText('۰')).toHaveLength(3);
+  });
+
+  it('with `table` and no bars, the empty text is read', () => {
+    render(<BarChart title="x" bars={[]} empty="داده‌ای نیست" table />);
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.getByText('x: داده‌ای نیست')).toBeInTheDocument();
   });
 });
 
