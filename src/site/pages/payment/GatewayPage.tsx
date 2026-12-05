@@ -24,7 +24,7 @@ type State =
 /**
  * `/pay/gateway?order=:id` (KAN-154): leaves for the bank with a full redirect. The URL is the one the server
  * returned with the order (kept in memory) or, after a reload, a fresh attempt from the server. A URL that
- * is not https on a `VITE_PAYMENT_HOSTS` host is refused: no redirect.
+ * is not https on an allowed payment host (`siteConfig.paymentHosts`) is refused: no redirect.
  */
 export default function GatewayPage() {
   const orderId = useRouter((st) => st.match?.query.order ?? '');
