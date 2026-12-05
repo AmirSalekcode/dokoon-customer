@@ -28,7 +28,7 @@ import s from './account.module.css';
  * and public holidays come later (D-101). The header's open/closed switch never changes these hours.
  */
 export interface HoursScreenProps extends Partial<PanelScreenProps> {
-  /** Up to three ranges a day (the site's panel, KAN-165; contract note 48); off in the restaurant app. */
+  /** Up to three ranges a day (the site's panel, KAN-165; contract note 50); off in the restaurant app. */
   multiRange?: boolean;
 }
 

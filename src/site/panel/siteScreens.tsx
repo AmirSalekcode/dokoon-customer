@@ -15,7 +15,7 @@ function SiteMenuScreen(props: PanelScreenProps) {
 
 /**
  * Weekly hours (KAN-165): several ranges a day only in dev/mock builds, because the contract has one range
- * per day (contract note 49); production keeps one range, like the restaurant app.
+ * per day (contract note 50); production keeps one range, like the restaurant app.
  */
 function SiteHoursScreen(props: PanelScreenProps) {
   return <HoursScreen {...props} multiRange={isDemo()} />;
