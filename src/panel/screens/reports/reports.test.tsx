@@ -46,7 +46,7 @@ describe('reports tab', () => {
     expect(screen.getByText('۲۸۵٬۰۰۰ تومان')).toBeInTheDocument();
     expect(screen.getByText('۲۲ دقیقه')).toBeInTheDocument();
     expect(screen.getByText('۱۲٪ بیشتر از دیروز')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /سفارش‌ها در ساعت‌های امروز/ })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'سفارش‌ها در ساعت‌های امروز' })).toBeInTheDocument();
     expect(screen.getByText('۱. چلوکباب کوبیده')).toBeInTheDocument();
   });
 
@@ -54,7 +54,7 @@ describe('reports tab', () => {
     const user = await openReports();
     await user.click(screen.getByRole('tab', { name: 'این ماه' }));
     expect(await screen.findByText('۱۲۸٬۴۰۰٬۰۰۰ تومان')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /سفارش‌ها در هفته‌های این ماه/ })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'سفارش‌ها در هفته‌های این ماه' })).toBeInTheDocument();
     expect(screen.queryByText('۴٬۸۵۰٬۰۰۰ تومان')).not.toBeInTheDocument();
   });
 

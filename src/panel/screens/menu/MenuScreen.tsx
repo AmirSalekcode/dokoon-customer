@@ -3,31 +3,41 @@ import { Button } from '@/components/base/Button';
 import { EmptyState } from '@/components/library/EmptyState';
 import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
+import { SearchBar } from '@/components/library/SearchBar';
 import { SegTabs } from '@/components/library/SegTabs';
 import { toFaDigits } from '@/lib/format';
 import { MenuItemRow } from '../../components/MenuItemRow';
 import { usePanelNav } from '../../nav/nav';
 import { menuPriceTexts as priceTexts } from '../../state/dish';
-import { foodArt, foodsIn, useMenu } from '../../state/menu';
+import { foodArt, foodMatches, foodsIn, useMenu } from '../../state/menu';
+import type { PanelScreenProps } from '../StackScreens';
 import s from './menu.module.css';
 
 /**
  * Menu tab (KAN-66): category tabs (+ «همه»), «افزودن غذا», «مدیریت دسته‌ها» and the dishes with an
  * instant availability switch (optimistic, rolled back with a toast on failure).
  */
-export function MenuScreen() {
+export interface MenuScreenProps extends Partial<PanelScreenProps> {
+  /** Name search above the list (the site's panel, KAN-163); off in the restaurant app. */
+  search?: boolean;
+  /** Three columns from 1200px (the site's full-width desktop page); off in the restaurant app. */
+  wide?: boolean;
+}
+
+export function MenuScreen({ search = false, wide = false }: MenuScreenProps = {}) {
   const categories = useMenu((st) => st.categories);
   const foods = useMenu((st) => st.foods);
   const status = useMenu((st) => st.status);
   const busy = useMenu((st) => st.busy);
   const [cat, setCat] = useState('all');
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     if (useMenu.getState().status !== 'loading') void useMenu.getState().load();
   }, []);
   // A deleted category falls back to «همه».
   const active = cat === 'all' || categories.some((c) => c.id === cat) ? cat : 'all';
-  const list = foodsIn(foods, active);
+  const list = foodsIn(foods, active).filter((f) => foodMatches(f, query));
   const { push } = usePanelNav.getState();
 
   const tabs = [
@@ -45,23 +55,28 @@ export function MenuScreen() {
   else if (!hasData && status === 'error')
     content = <ErrorState text="منو دریافت نشد." onRetry={() => void useMenu.getState().load()} />;
   else if (!list.length)
-    content =
-      active === 'all' ? (
-        <EmptyState
-          art="dk-all"
-          title="منو هنوز خالی است"
-          text="با دکمه‌ی «افزودن غذا» اولین غذا را اضافه کنید."
-        />
-      ) : (
-        <EmptyState
-          art="dk-all"
-          title="غذایی در این دسته نیست"
-          text="با دکمه‌ی بالا اولین غذا را اضافه کنید."
-        />
-      );
+    content = query.trim() ? (
+      <EmptyState art="dk-all" title="غذایی با این نام پیدا نشد" text="نام دیگری را جست‌وجو کنید." />
+    ) : active === 'all' ? (
+      <EmptyState
+        art="dk-all"
+        title="منو هنوز خالی است"
+        text="با دکمه‌ی «افزودن غذا» اولین غذا را اضافه کنید."
+      />
+    ) : (
+      <EmptyState
+        art="dk-all"
+        title="غذایی در این دسته نیست"
+        text="با دکمه‌ی بالا اولین غذا را اضافه کنید."
+      />
+    );
   else
     content = (
-      <ul className={s.list} aria-label="غذاهای منو">
+      <ul
+        className={wide ? `${s.list} ${s.wide}` : s.list}
+        aria-label="غذاهای منو"
+        data-layout={wide ? 'wide' : undefined}
+      >
         {list.map((f) => (
           <li key={f.id}>
             <MenuItemRow
@@ -87,6 +102,9 @@ export function MenuScreen() {
         <div className={s.tabs}>
           <SegTabs label="دسته‌های منو" items={tabs} active={active} onPick={setCat} />
         </div>
+      ) : null}
+      {search ? (
+        <SearchBar placeholder="جست‌وجو در غذاهای منو" editable value={query} onInput={setQuery} />
       ) : null}
       <div className={s.actions}>
         <Button
