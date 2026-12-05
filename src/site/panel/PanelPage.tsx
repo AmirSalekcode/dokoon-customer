@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from '@/ui/toast';
 import {
   PanelOverlayHost,
+  PrintHost,
   panelScreenFor,
   reconnectLive,
   setPanelApi,
@@ -17,7 +18,7 @@ import { signOutAll, siteRestaurantApi } from '../auth/session';
 import { goUrl, replaceUrl, useRouter } from '../router/router';
 import { PanelHeader } from './PanelHeader';
 import { isPanelRoute, sectionOf, targetForRoute, urlForScreen } from './panelUrls';
-import { needsShift } from './shiftGate';
+import { needsShift, rememberShiftTarget, takeShiftTarget } from './shiftGate';
 import './panel.css';
 import s from './PanelPage.module.css';
 
@@ -37,6 +38,7 @@ function useUrlSync() {
     if (!match || !isPanelRoute(match.name)) return;
     // Sound needs the tap of «شروع شیفت» in this page load.
     if (needsShift(match.name, useShift.getState().started)) {
+      rememberShiftTarget(here());
       replaceUrl(urlForScreen('shift') ?? '/panel/shift');
       return;
     }
@@ -48,6 +50,14 @@ function useUrlSync() {
     nav.resetTo(screen, params);
     settled.current = usePanelNav.getState().stack[0].key;
   }, [match, url]);
+
+  // The shift has started: go on to the live page that was asked for (e.g. a deep link to one order).
+  const started = useShift((st) => st.started);
+  useEffect(() => {
+    if (!started) return;
+    const next = takeShiftTarget();
+    if (next && next !== here()) replaceUrl(next);
+  }, [started]);
 
   useEffect(
     () =>
@@ -128,6 +138,7 @@ export default function PanelPage() {
       <div className={s.stage} id="panel-stage">
         <PanelScreens />
       </div>
+      <PrintHost />
       <PanelOverlayHost onLogout={() => void logout()} />
     </div>
   );
