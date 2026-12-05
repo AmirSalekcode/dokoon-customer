@@ -301,3 +301,9 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     accepts only `label`, so neither the restaurant app nor the site offers reordering (not rendered). Proposal:
     `PUT /r/categories/order {ids: string[]}` (whole order in one call, `409` if the set of ids changed); the
     panel will then add move up/down buttons on the category screen.
+
+49. **Several opening ranges a day (KAN-165).** `DayHours` has one `from`/`to`, so a restaurant open at noon
+    and again in the evening cannot say so. The site's panel builds it in dev/mock builds only (production
+    keeps one range a day): proposal `DayHours.ranges: [{from, to}]` (1–3 items, sorted, no overlap, `to` may
+    be after midnight up to 02:00), with `from`/`to` kept equal to the first range for old clients; `PUT
+    /r/hours` answers `422` with a Persian message for overlapping ranges. Holidays stay out (D-101).
