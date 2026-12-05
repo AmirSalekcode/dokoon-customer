@@ -5,6 +5,24 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 import dokoon from './scripts/eslint-app-boundaries.mjs';
 
+const NO_HEX_STYLE = {
+  selector: "JSXAttribute[name.name='style'] Literal[value=/#[0-9a-fA-F]{3,8}\\b/]",
+  message: 'Use design tokens (var(--…)) instead of hard-coded colors.',
+};
+const RAW_HTML = 'No raw HTML in the site (KAN-171): render text, never HTML strings.';
+const NO_RAW_HTML = [
+  { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: RAW_HTML },
+  {
+    selector: 'AssignmentExpression > MemberExpression.left[property.name=/^(innerHTML|outerHTML)$/]',
+    message: RAW_HTML,
+  },
+  { selector: "CallExpression[callee.property.name='insertAdjacentHTML']", message: RAW_HTML },
+  {
+    selector: "CallExpression[callee.object.name='document'][callee.property.name=/^(write|writeln)$/]",
+    message: RAW_HTML,
+  },
+];
+
 export default tseslint.config(
   {
     ignores: [
@@ -45,14 +63,14 @@ export default tseslint.config(
       'dokoon/app-boundaries': 'error',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       // Design rule: no hard-coded colors in components (tokens only). Inline style hex is flagged.
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: "JSXAttribute[name.name='style'] Literal[value=/#[0-9a-fA-F]{3,8}\\b/]",
-          message: 'Use design tokens (var(--…)) instead of hard-coded colors.',
-        },
-      ],
+      'no-restricted-syntax': ['error', NO_HEX_STYLE],
     },
+  },
+  {
+    // KAN-171: the public site never renders raw HTML (ROADMAP-SITE §2); server text is plain text.
+    // A later `no-restricted-syntax` replaces the earlier one, so the design rule is repeated here.
+    files: ['src/site/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', NO_HEX_STYLE, ...NO_RAW_HTML] },
   },
   {
     // Story render functions use hooks for interactive demos.
