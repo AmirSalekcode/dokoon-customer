@@ -9,28 +9,18 @@ import { PriceSummary } from '@/components/library/PriceSummary';
 import { StepBar } from '@/components/library/StepBar';
 import { TopBar } from '@/components/library/TopBar';
 import { summaryRows } from '@/features/checkout';
-import { STEP_LABELS, statusText, useOrder } from '@/features/orders';
+import {
+  ACTIVE_STATUSES as ACTIVE,
+  payText,
+  STEP_LABELS,
+  statusText,
+  type OrderLineVM,
+} from '@/features/orderStatus';
+import { useOrder } from '@/features/orders';
 import { formatMoney, formatPhone, toFaDigits } from '@/lib/format';
 import { useNav } from '@/nav/nav';
 import type { ScreenProps } from '../registry';
 import s from './order.module.css';
-
-/** Contract gap (docs/contract-notes.md #2): Order.lines items are untyped. */
-interface OrderLineVM {
-  foodId?: string;
-  title?: string;
-  qty?: number;
-  unitPrice?: number;
-  total?: number;
-}
-
-const ACTIVE = new Set(['PLACED', 'ACCEPTED', 'PREPARING', 'READY', 'ON_THE_WAY', 'DELIVERED']);
-
-function payText(method?: string, status?: string) {
-  if (method === 'cash') return status === 'cash_collected' ? 'نقدی (پرداخت شد)' : 'نقدی هنگام تحویل';
-  if (status === 'refunded') return 'آنلاین (بازگشت وجه)';
-  return status === 'paid' ? 'آنلاین (پرداخت شده)' : 'آنلاین';
-}
 
 /** Order tracking (screen-specs §4 track). Live status by polling; live courier map is out of scope. */
 export function TrackScreen({ route }: ScreenProps) {
