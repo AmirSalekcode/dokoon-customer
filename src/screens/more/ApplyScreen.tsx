@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { api } from '@/api/client';
+import type { PartnerRequestBody } from '@/api/types';
 import { unwrap, useApi } from '@/api/useApi';
 import { useLaunch } from '@/auth/flow';
 import { Button } from '@/components/base/Button';
@@ -47,6 +48,18 @@ const FORMS: Record<Kind, { title: string; intro: string; fields: Field[] }> = {
 };
 
 const PHONE_RE = /^09\d{9}$/;
+/** Trimmed length limits per field, as in the contract and the site form (KAN-173, contract note 45). */
+const LIMITS: Record<string, [number, number]> = {
+  name: [2, 60],
+  business: [2, 60],
+  address: [5, 300],
+  area: [2, 120],
+};
+const lengthOk = (id: string, v = '') => {
+  const [min, max] = LIMITS[id] ?? [1, Infinity];
+  const n = v.trim().length;
+  return n >= min && n <= max;
+};
 
 /**
  * Restaurant / courier application (screen-specs §6 apply). POST /partner-requests (auth optional);
@@ -74,7 +87,7 @@ export function ApplyScreen({ route }: ScreenProps) {
   const city = cityList.some((c) => c.id === cityId) ? cityId : (cityList[0]?.id ?? '');
 
   const phoneError = phone.length === 11 && !PHONE_RE.test(phone) ? 'شماره نامعتبر است' : undefined;
-  const filled = form.fields.every((f) => values[f.id]?.trim());
+  const filled = form.fields.every((f) => lengthOk(f.id, values[f.id]));
   const ok = filled && PHONE_RE.test(phone) && !!city && !busy;
 
   const submit = async () => {
@@ -89,8 +102,8 @@ export function ApplyScreen({ route }: ScreenProps) {
     }
     try {
       const { error: err } = await api.POST('/partner-requests', {
-        // The contract types `extra` as a bare object (generated as Record<string, never>), see contract-notes.
-        body: { kind, name, phone, cityId: city, extra: extra as Record<string, never> },
+        // `extra` is built from the field list; its shape per kind is in the contract (KAN-173).
+        body: { kind, name, phone, cityId: city, extra } as PartnerRequestBody,
       });
       if (err !== undefined) {
         setError((err as { message?: string }).message || 'ثبت درخواست انجام نشد.');
@@ -158,7 +171,7 @@ export function ApplyScreen({ route }: ScreenProps) {
                 label={f.label}
                 value={values[f.id] ?? ''}
                 onChange={set(f.id)}
-                maxLength={f.id === 'address' ? 300 : 80}
+                maxLength={LIMITS[f.id]?.[1]}
                 autoComplete={i === 0 && f.to === 'name' ? 'name' : undefined}
               />
             ),

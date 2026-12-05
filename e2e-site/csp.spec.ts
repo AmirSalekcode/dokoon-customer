@@ -50,6 +50,9 @@ const OWNER = [
   '/panel/settlements',
 ];
 
+// Each walk opens many pages; 30 s is too short on a loaded CI runner.
+test.describe.configure({ timeout: 120_000 });
+
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/*', async (route) => {
