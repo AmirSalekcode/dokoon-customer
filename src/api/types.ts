@@ -1,4 +1,4 @@
-import type { components } from './schema';
+import type { components, paths } from './schema';
 
 type S = components['schemas'];
 
@@ -10,6 +10,10 @@ export type AuthResult = S['AuthResult'];
 export type User = S['User'];
 export type Settings = S['Settings'];
 export type AddressInput = S['AddressInput'];
+/** Body of `POST /partner-requests`: `extra` has one shape per kind (KAN-173). */
+export type PartnerRequestBody = NonNullable<
+  paths['/partner-requests']['post']['requestBody']
+>['content']['application/json'];
 export type Address = S['Address'];
 export type Home = S['Home'];
 export type RestaurantCard = S['RestaurantCard'];

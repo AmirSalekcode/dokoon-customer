@@ -286,7 +286,7 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     required; `extra` for restaurants `{business: 2–60, address: 5–300}`, for couriers
     `{vehicle: موتورسیکلت|خودرو|دوچرخه, area: 2–120}` (all trimmed). Proposal: declare these
     (`minLength`, `maxLength`, `pattern`, the two `extra` shapes) and a `429` answer in the contract, and
-    enforce them with rate limiting on the server. KAN-173 mirrors and tests them.
+    enforce them with rate limiting on the server. Mirrored in the contract and tested by KAN-173 (note 51).
 
 46. **Owner sign-in on the web (KAN-143).** The site signs a restaurant owner in with `/r/auth/otp/request` and `/r/auth/otp/verify`; the panel opens only when `RestaurantAuth.status` is `active`. Any other status, or `403`/`404` from `verify` for a number with no restaurant, sends the visitor to «no restaurant registered». Proposal: state in the restaurant OpenAPI that `verify` answers `403` (not `400`) for a number without a restaurant, add `429` to both `verify` endpoints (too many wrong codes) and declare `/r/auth/otp/*` rate limits. The customer `User` has no flag saying that the number also owns a restaurant; KAN-144 needs `hasRestaurant: boolean` on `User` (optional) for the «this number has a restaurant» page.
 
@@ -314,3 +314,18 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     keeps one range a day): proposal `DayHours.ranges: [{from, to}]` (1–3 items, sorted, no overlap, `to` may
     be after midnight up to 02:00), with `from`/`to` kept equal to the first range for old clients; `PUT
     /r/hours` answers `422` with a Persian message for overlapping ranges. Holidays stay out (D-101).
+
+51. **Validation rules in the contract; the server enforces them (KAN-173).** The site's form rules
+    (`src/site/validation/*`) are now written in both OpenAPI files, and `src/site/validation/contract.test.ts`
+    checks boundary values with zod and with the contract (ajv): any difference fails CI. Added:
+    `/auth/otp/verify` and `/r/auth/otp/verify` `phone` pattern, `code` digits only (≤ 8), `deviceId` ≤ 100;
+    `PATCH /me` `name` 2–60, `referralCode` `^DOKOON-[A-Z0-9]+$`; `AddressInput` `title` 1–30, `fullText`
+    5–200, `plaque` 1–5 digits, `unit` 1–4 digits, `recipientName` 2–60, `recipientPhone` `^09\d{9}$`;
+    cancel `reasonId` enum (`mistake|too_slow|change|other`), `text` ≤ 300; report `typeId` enum
+    (`missing|wrong|late|quality|other`), `text` 3–500, ≤ 3 photos; rating stars 1–5, `text` ≤ 500;
+    `/partner-requests` limits and the two `extra` shapes of note 45 (`oneOf` on `kind`). The customer app's
+    apply form uses the same lengths. **Backend (its own repository, not done here):** validate every body
+    against these schemas server-side (the browser is never the only check); trim text before length checks;
+    parameterised queries only; rate limiting with `429` on `/auth/otp/*`, `/r/auth/otp/*`,
+    `/partner-requests` and `POST /orders`; error answers carry a generic Persian `message` and a machine
+    `code`, never stack traces, SQL or which field of a credential was wrong.

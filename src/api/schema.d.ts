@@ -1406,7 +1406,8 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        reasonId: string;
+                        /** @enum {unknown} */
+                        reasonId: "mistake" | "too_slow" | "change" | "other";
                         text?: string;
                     };
                 };
@@ -1451,7 +1452,8 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        typeId: string;
+                        /** @enum {unknown} */
+                        typeId: "missing" | "wrong" | "late" | "quality" | "other";
                         text: string;
                         photoUploadIds?: string[];
                     };
@@ -1852,7 +1854,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Restaurant / courier application (auth optional; rate-limited per IP+phone) */
+        /**
+         * Restaurant / courier application (auth optional; rate-limited per IP+phone)
+         * @description Limits mirror the site form (KAN-142, KAN-173, contract note 45); the server enforces them and rate-limits per IP+phone (429).
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1869,7 +1874,22 @@ export interface paths {
                         phone: string;
                         cityId: string;
                         extra?: Record<string, never>;
-                    };
+                    } & ({
+                        /** @constant */
+                        kind?: "restaurant";
+                        extra?: {
+                            business: string;
+                            address: string;
+                        };
+                    } | {
+                        /** @constant */
+                        kind?: "courier";
+                        extra?: {
+                            /** @enum {unknown} */
+                            vehicle: "موتورسیکلت" | "خودرو" | "دوچرخه";
+                            area: string;
+                        };
+                    });
                 };
             };
             responses: {

@@ -8,6 +8,7 @@ import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { back, useRouter } from '../../router/router';
 import { serverMessage } from './CancelPage';
 import s from './orders.module.css';
+import { RATING_TEXT_MAX } from '../../validation/order';
 
 const LABELS = ['خیلی بد', 'بد', 'معمولی', 'خوب', 'عالی'];
 
@@ -75,7 +76,7 @@ export default function RateOrderPage() {
       <textarea
         id={textId}
         className={s.text}
-        maxLength={500}
+        maxLength={RATING_TEXT_MAX}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
