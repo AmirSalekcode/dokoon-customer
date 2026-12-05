@@ -152,4 +152,13 @@ describe('CheckoutPage', () => {
     });
     expect(useCart.getState().lines).toHaveLength(1);
   });
+
+  it('comes back from a failed payment with cash already chosen', async () => {
+    stop();
+    window.history.replaceState(null, '', '/checkout?pay=cash');
+    stop = initRouter();
+    render(<CheckoutPage />);
+    await screen.findByText(/ارسال حدود/);
+    expect(screen.getByRole('radio', { name: /نقدی هنگام تحویل/ }).getAttribute('aria-checked')).toBe('true');
+  });
 });
