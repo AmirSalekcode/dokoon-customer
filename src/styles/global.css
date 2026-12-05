@@ -239,3 +239,16 @@ select {
     scroll-behavior: auto !important;
   }
 }
+
+/* Art sprite (src/assets/art-sprite.svg, KAN-171): classes instead of inline style attributes, which the
+   site's CSP (`style-src 'self'`) blocks. The sprite stays 0×0 and out of flow but NOT display:none
+   (Chrome drops gradients referenced from hidden SVG defs); the logo gradient follows the theme tokens. */
+.dk-sprite {
+  position: absolute;
+}
+.dk-logo1 {
+  stop-color: var(--logo1);
+}
+.dk-logo2 {
+  stop-color: var(--logo2);
+}
