@@ -209,3 +209,22 @@ input:focus-visible + .addPhoto {
   font-weight: var(--fw-bold);
   cursor: pointer;
 }
+/* Orders list (KAN-156): one column on a phone, two from 768px, three from 1200px. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-4);
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
