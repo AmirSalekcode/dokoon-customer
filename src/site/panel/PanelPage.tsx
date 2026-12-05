@@ -18,6 +18,7 @@ import { signOutAll, siteRestaurantApi } from '../auth/session';
 import { goUrl, replaceUrl, useRouter } from '../router/router';
 import { PanelHeader } from './PanelHeader';
 import { isPanelRoute, sectionOf, targetForRoute, urlForScreen } from './panelUrls';
+import { samePanelUrl, useReportsPeriodUrl } from './reportsUrl';
 import { needsShift, rememberShiftTarget, takeShiftTarget } from './shiftGate';
 import './panel.css';
 import s from './PanelPage.module.css';
@@ -45,8 +46,8 @@ function useUrlSync() {
     const { screen, params } = targetForRoute(match.name, match.params, match.query);
     const nav = usePanelNav.getState();
     const top = nav.stack[nav.stack.length - 1];
-    // Already showing it (the stack moved the URL itself): nothing to do.
-    if (top && urlForScreen(top.screen, top.params) === here()) return;
+    // Already showing it (the stack moved the URL itself, or only the view changed): nothing to do.
+    if (top && samePanelUrl(urlForScreen(top.screen, top.params), here())) return;
     nav.resetTo(screen, params);
     settled.current = usePanelNav.getState().stack[0].key;
   }, [match, url]);
@@ -65,7 +66,7 @@ function useUrlSync() {
         const top = st.stack[st.stack.length - 1];
         if (!top || top.key === settled.current) return;
         const next = urlForScreen(top.screen, top.params);
-        if (next && next !== here()) goUrl(next);
+        if (next && !samePanelUrl(next, here())) goUrl(next);
       }),
     [],
   );
@@ -118,6 +119,7 @@ export default function PanelPage() {
     void useRestaurant.getState().load();
   }, []);
   useUrlSync();
+  useReportsPeriodUrl();
   // Live orders, alert sound and Dokoon's messages while the shift runs (web: no native notifications).
   useShiftLive({ native: false });
   const shiftOn = useShift((st) => st.started);

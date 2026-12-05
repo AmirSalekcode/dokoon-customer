@@ -12,5 +12,6 @@ export { PanelOverlayHost } from './shell/PanelOverlayHost';
 export { toggleOpen } from './shell/openSwitch';
 export { useShiftLive } from './shell/useShiftLive';
 export { useShift } from './state/shift';
+export { PERIODS, useReports, type Period } from './state/reports';
 export { PrintHost, Receipt } from './orders/print';
 export type { Order } from './api/types';
