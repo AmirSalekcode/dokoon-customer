@@ -42,7 +42,7 @@ paths:
     post:
       tags: [auth]
       security: []
-      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [phone, code], properties: {phone: {type: string}, code: {type: string}, deviceId: {type: string}}}}}}
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [phone, code], properties: {phone: {type: string, pattern: '^09\d{9}$'}, code: {type: string, pattern: '^[0-9]+$', maxLength: 8}, deviceId: {type: string, maxLength: 100}}}}}}
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RestaurantAuth'}}}}
         '400': {$ref: '#/components/responses/Error'}

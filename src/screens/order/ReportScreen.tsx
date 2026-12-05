@@ -4,7 +4,13 @@ import { Button } from '@/components/base/Button';
 import { SelectCard } from '@/components/library/SelectCard';
 import { TopBar } from '@/components/library/TopBar';
 import { Icon } from '@/components/primitives/Icon';
-import { PHOTO_MAX_BYTES, PHOTO_MAX_COUNT, PHOTO_TYPES, REPORT_TYPES } from '@/features/orderForms';
+import {
+  PHOTO_MAX_BYTES,
+  PHOTO_MAX_COUNT,
+  PHOTO_TYPES,
+  REPORT_TYPES,
+  type ReportTypeId,
+} from '@/features/orderForms';
 import { toFaDigits } from '@/lib/format';
 import { useNav } from '@/nav/nav';
 import { toast } from '@/ui/toast';
@@ -92,7 +98,7 @@ export function ReportScreen({ route }: ScreenProps) {
       const { error: err } = await api.POST('/orders/{id}/report', {
         params: { path: { id: orderId } },
         body: {
-          typeId: type,
+          typeId: type as ReportTypeId,
           text: text.trim(),
           ...(photos.length ? { photoUploadIds: photos.map((p) => p.id) } : {}),
         },
