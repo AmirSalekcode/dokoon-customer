@@ -97,4 +97,5 @@ export const siteEnv = {
   VITE_SITE_BAZAAR_URL: import.meta.env.VITE_SITE_BAZAAR_URL,
   VITE_SITE_MYKET_URL: import.meta.env.VITE_SITE_MYKET_URL,
   VITE_SITE_ENAMAD_CODE: import.meta.env.VITE_SITE_ENAMAD_CODE,
+  VITE_PAYMENT_HOSTS: import.meta.env.VITE_PAYMENT_HOSTS,
 };
