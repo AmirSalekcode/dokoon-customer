@@ -41,6 +41,25 @@ describe('cookieSession', () => {
     expect(seen[0].headers.get('X-CSRF-Token')).toBe('a=b');
   });
 
+  // KAN-174: cookies and the CSRF value go to the API only, never to another origin.
+  it.each(['GET', 'POST'])('%s to another origin carries no cookie and no CSRF header', async (method) => {
+    document.cookie = 'dk_csrf=abc';
+    const { http, seen } = cookieHttp(ok);
+    await http('https://elsewhere.test/v1/x', { method });
+    await http('https://api.test.evil.test/v1/x', { method });
+    for (const req of seen) {
+      expect(req.credentials).toBe('omit');
+      expect(req.headers.has('X-CSRF-Token')).toBe(false);
+    }
+  });
+
+  it('a write without the CSRF cookie is sent without a made-up header (the server answers 403)', async () => {
+    const { http, seen } = cookieHttp(ok);
+    await http(`${BASE}/me`, { method: 'PATCH' });
+    expect(seen[0].headers.has('X-CSRF-Token')).toBe(false);
+    expect(seen[0].credentials).toBe('include');
+  });
+
   it('refreshes once on 401 (CSRF-protected, no body token) and retries', async () => {
     document.cookie = 'dk_csrf=abc';
     let expired = true;
