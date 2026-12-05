@@ -28,6 +28,22 @@ const withoutViewKeys = (url: string) => {
 export const samePanelUrl = (screenUrl: string | null, url: string): boolean =>
   screenUrl !== null && withoutViewKeys(screenUrl) === withoutViewKeys(url);
 
+/**
+ * `/panel/settlements` shows the same reports page as `/panel/reports`; it brings the settlements section
+ * into view once the list is there (KAN-168).
+ */
+export function useSettlementsAnchor() {
+  const name = useRouter((st) => st.match?.name);
+  const ready = useReports((st) => st.settlements.status !== 'idle' && st.settlements.status !== 'loading');
+  useEffect(() => {
+    if (name !== 'panelSettlements' || !ready) return;
+    const id = requestAnimationFrame(() =>
+      document.getElementById('rep-settle')?.scrollIntoView({ block: 'start' }),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [name, ready]);
+}
+
 /** Keeps the reports store's period and the URL in step, both ways. */
 export function useReportsPeriodUrl() {
   const match = useRouter((st) => st.match);
