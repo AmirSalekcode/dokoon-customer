@@ -14,6 +14,8 @@ export interface SiteConfig {
   myketUrl: string | undefined;
   /** eNamad seal, from `VITE_SITE_ENAMAD_CODE` written as `id:Code`. */
   enamad?: { id: string; code: string };
+  /** Hosts the payment gateway may be on (`VITE_PAYMENT_HOSTS`, comma list); empty = no online payment opens. */
+  paymentHosts?: string[];
 }
 
 type Env = Record<string, unknown>;
@@ -31,6 +33,10 @@ export function readSiteConfig(env: Env): SiteConfig {
     bazaarUrl: url(env, 'VITE_SITE_BAZAAR_URL'),
     myketUrl: url(env, 'VITE_SITE_MYKET_URL'),
     enamad: seal ? { id: seal[1], code: seal[2] } : undefined,
+    paymentHosts: text(env, 'VITE_PAYMENT_HOSTS')
+      .split(',')
+      .map((h) => h.trim().toLowerCase())
+      .filter((h) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h)),
   };
 }
 
