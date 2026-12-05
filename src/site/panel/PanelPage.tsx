@@ -17,7 +17,7 @@ import {
 import { signOutAll, siteRestaurantApi } from '../auth/session';
 import { goUrl, replaceUrl, useRouter } from '../router/router';
 import { PanelHeader } from './PanelHeader';
-import { isPanelRoute, sectionOf, targetForRoute, urlForScreen } from './panelUrls';
+import { isPanelRoute, sectionOf, stackForRoute, urlForScreen } from './panelUrls';
 import { needsShift, rememberShiftTarget, takeShiftTarget } from './shiftGate';
 import './panel.css';
 import s from './PanelPage.module.css';
@@ -33,6 +33,7 @@ function useUrlSync() {
   const match = useRouter((st) => st.match);
   const url = useRouter((st) => st.url);
   const settled = useRef<string | null>(null);
+  const syncing = useRef(false);
 
   useEffect(() => {
     if (!match || !isPanelRoute(match.name)) return;
@@ -42,13 +43,18 @@ function useUrlSync() {
       replaceUrl(urlForScreen('shift') ?? '/panel/shift');
       return;
     }
-    const { screen, params } = targetForRoute(match.name, match.params, match.query);
     const nav = usePanelNav.getState();
     const top = nav.stack[nav.stack.length - 1];
     // Already showing it (the stack moved the URL itself): nothing to do.
     if (top && urlForScreen(top.screen, top.params) === here()) return;
-    nav.resetTo(screen, params);
-    settled.current = usePanelNav.getState().stack[0].key;
+    // The screen with its logical parent under it, so its back returns to that page (KAN-164).
+    const [first, ...rest] = stackForRoute(match.name, match.params, match.query);
+    syncing.current = true;
+    nav.resetTo(first.screen, first.params);
+    for (const r of rest) nav.push(r.screen, r.params);
+    syncing.current = false;
+    const after = usePanelNav.getState().stack;
+    settled.current = after[after.length - 1].key;
   }, [match, url]);
 
   // The shift has started: go on to the live page that was asked for (e.g. a deep link to one order).
@@ -63,7 +69,7 @@ function useUrlSync() {
     () =>
       usePanelNav.subscribe((st) => {
         const top = st.stack[st.stack.length - 1];
-        if (!top || top.key === settled.current) return;
+        if (syncing.current || !top || top.key === settled.current) return;
         const next = urlForScreen(top.screen, top.params);
         if (next && next !== here()) goUrl(next);
       }),
