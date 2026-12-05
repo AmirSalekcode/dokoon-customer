@@ -297,7 +297,12 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     `chart` labels are chosen by the server. The panel shows «دلخواه» with a Jalali date picker only once
     the contract has it.
 
-48. **Orders of a report period (KAN-169, D-158, D-180).** The site's Excel report (four sheets: خلاصه، تفکیک،
+48. **Menu category order (KAN-163).** `MenuCategory.sort` is read-only today: `PATCH /r/categories/{id}`
+    accepts only `label`, so neither the restaurant app nor the site offers reordering (not rendered). Proposal:
+    `PUT /r/categories/order {ids: string[]}` (whole order in one call, `409` if the set of ids changed); the
+    panel will then add move up/down buttons on the category screen.
+
+49. **Orders of a report period (KAN-169, D-158, D-181).** The site's Excel report (four sheets: خلاصه، تفکیک،
     پرفروش‌ها، سفارش‌ها) is built in the browser from `GET /r/reports?period=`. That answer has no order list,
     so the «سفارش‌ها» sheet is header-only (شماره‌ی سفارش، تاریخ، تاریخ میلادی، مبلغ، روش پرداخت، وضعیت).
     Proposal: `GET /r/reports/orders?period=today|week|month` (later also `from`/`to`, note 47), paged
