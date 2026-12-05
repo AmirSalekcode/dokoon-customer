@@ -221,10 +221,18 @@ Visual reference `prototype-site/`. **Light only:** the site never loads the the
 
 - **Security headers (KAN-127):** `docker/nginx.site.conf` sends `nosniff`, `X-Frame-Options DENY`,
   `Referrer-Policy strict-origin-when-cross-origin`, `Permissions-Policy`, HSTS (1 year, no `includeSubDomains`)
-  and a strict CSP on every response: `script-src 'self'` (no inline/eval), `font-src 'self'`, `object-src 'none'`,
-  `frame-ancestors 'none'`, and `connect-src 'self'` + the origin of `VITE_API_BASE_URL`, rendered into the image
-  by `scripts/site-nginx.mjs` from the same build value the bundle uses. Indexable (no `X-Robots-Tag`).
-  `e2e-site/csp.spec.ts` boots the site under that exact policy; CI's `docker-perf` job checks the headers with curl.
+  and a strict CSP on every response: `script-src 'self'`, `style-src 'self'` (no `unsafe-inline`/`unsafe-eval`
+  anywhere — React styles go through the CSSOM, which CSP does not block; markup never carries `style=`),
+  `font-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`. Indexable (no `X-Robots-Tag`).
+- **CSP hosts at container start (KAN-171):** `docker/nginx.site.conf` is an envsubst template. The nginx
+  entrypoint sources `docker/15-site-csp.envsh`, which reads `SITE_API_ORIGIN` (→ `connect-src` + its `wss://`
+  form, `img-src`), `SITE_IMG_HOSTS` (→ `img-src`), `SITE_MAP_HOSTS` (→ `connect-src`, `img-src`) and
+  `SITE_PAYMENT_HOSTS` (→ `form-action`), space-separated origins; anything else stops the container. Unset
+  `SITE_API_ORIGIN` = the origin of `VITE_API_BASE_URL` recorded at build by `scripts/site-nginx.mjs`.
+  `e2e-site/csp.spec.ts` walks every public, customer and owner-panel page under that policy and fails on any
+  `securitypolicyviolation`; CI's `docker-perf` job checks the rendered headers with curl, with and without env.
+- **No raw HTML / unsafe links (KAN-171):** ESLint errors on `dangerouslySetInnerHTML`, `innerHTML`/`outerHTML`
+  writes, `insertAdjacentHTML` and `document.write` in `src/site`; every link from data passes `safeUrl()`.
 - **CD:** GHCR image `…/site`; on main, `deploy-site-staging` POSTs the image tag to the
   `SITE_STAGING_DEPLOY_HOOK` secret (environment `staging`). Without that secret the job passes and writes
   "skipped" to the run summary.
