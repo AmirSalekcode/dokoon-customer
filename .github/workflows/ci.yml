@@ -237,8 +237,22 @@ jobs:
           csp=$(curl -fsSI http://127.0.0.1:8083/ | grep -i '^content-security-policy:')
           echo "$csp"
           echo "$csp" | grep -q "script-src 'self';" || { echo "script-src must be 'self' only"; exit 1; }
-          echo "$csp" | grep -q "connect-src 'self' https://api.example.test;" || { echo "connect-src must be the API origin"; exit 1; }
+          echo "$csp" | grep -q "connect-src 'self' https://api.example.test wss://api.example.test;" || { echo "connect-src must default to the build's API origin"; exit 1; }
           echo "$csp" | grep -q "frame-ancestors 'none'" || exit 1
+          if echo "$csp" | grep -q "unsafe-"; then echo "CSP must not allow unsafe-*"; exit 1; fi
+          if echo "$csp" | grep -q 'SITE_CSP_'; then echo "CSP placeholder not rendered"; exit 1; fi
+          # KAN-171: CSP hosts come from env at container start (envsubst), not from the image.
+          docker run -d --name site-env -p 8084:8080 --read-only --tmpfs /tmp             -e SITE_API_ORIGIN=https://api2.example.test -e SITE_IMG_HOSTS=https://cdn.example.test             -e SITE_MAP_HOSTS=https://map.example.test -e SITE_PAYMENT_HOSTS=https://pay.example.test dokoon-site:ci
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8084/healthz && break; sleep 1; done
+          csp=$(curl -fsSI http://127.0.0.1:8084/r/1 | grep -i '^content-security-policy:')
+          echo "$csp"
+          echo "$csp" | grep -q "img-src 'self' data: blob: https://api2.example.test https://cdn.example.test https://map.example.test;" || { echo "img-src not from env"; exit 1; }
+          echo "$csp" | grep -q "connect-src 'self' https://api2.example.test wss://api2.example.test https://map.example.test;" || { echo "connect-src not from env"; exit 1; }
+          echo "$csp" | grep -q "form-action 'self' https://pay.example.test" || { echo "form-action not from env"; exit 1; }
+          # A host that is not a plain origin must stop the container instead of serving a broken policy.
+          if docker run --rm --read-only --tmpfs /tmp -e "SITE_IMG_HOSTS=https://*.example.test" dokoon-site:ci nginx -t; then
+            echo "container started with an invalid CSP host"; exit 1
+          fi
           curl -fsS http://127.0.0.1:8083/manifest.webmanifest | grep -q '"name":"دکون"'
       - uses: grafana/setup-k6-action@v1
       - name: k6 static load test
@@ -278,7 +292,7 @@ jobs:
           path: k6-*.json
           retention-days: 30
       - if: always()
-        run: docker logs web || true; docker logs site || true
+        run: docker logs web || true; docker logs site || true; docker logs site-env || true
 
   # Lighthouse mobile (simulated slow 4G + 4× CPU) on the URL entry points of the mock build.
   # Release budget: Performance ≥ 90 and Accessibility ≥ 90 (KAN-45). Reports are kept 30 days.
