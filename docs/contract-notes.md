@@ -308,3 +308,9 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     Proposal: `GET /r/reports/orders?period=today|week|month` (later also `from`/`to`, note 47), paged
     `{items: [{id, createdAt, total, payMethod: online|cash, status}], nextCursor}`, amounts integer toman,
     server-filtered to delivered/cancelled orders of the period. No export endpoint and no server-built file.
+
+50. **Several opening ranges a day (KAN-165).** `DayHours` has one `from`/`to`, so a restaurant open at noon
+    and again in the evening cannot say so. The site's panel builds it in dev/mock builds only (production
+    keeps one range a day): proposal `DayHours.ranges: [{from, to}]` (1–3 items, sorted, no overlap, `to` may
+    be after midnight up to 02:00), with `from`/`to` kept equal to the first range for old clients; `PUT
+    /r/hours` answers `422` with a Persian message for overlapping ranges. Holidays stay out (D-101).
