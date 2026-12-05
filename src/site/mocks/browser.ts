@@ -2,6 +2,7 @@ import { setupWorker } from 'msw/browser';
 import { installMockFetch } from '@/lib/mockFetch';
 import { addIncomingOrder, createMockStream, setSocketFactory } from '@/panel/publicMock';
 import { handlers } from './handlers';
+import { installXssScenario, xssScenarioOn } from './xssScenario';
 
 /** Mock builds only: MSW service worker, or in-page mocks when it cannot register. */
 export async function startSiteMocks(): Promise<void> {
@@ -19,4 +20,6 @@ export async function startSiteMocks(): Promise<void> {
     console.warn('[mocks] service worker unavailable, using in-page mocks', err);
     installMockFetch(handlers);
   }
+  // KAN-172: malicious server data for the XSS tests, only when asked for.
+  if (xssScenarioOn()) installXssScenario();
 }
