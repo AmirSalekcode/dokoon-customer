@@ -19,6 +19,7 @@ describe('readSiteConfig', () => {
       apkSha256: sha,
       bazaarUrl: 'https://bazaar.example.test/x',
       myketUrl: undefined,
+      paymentHosts: [],
     });
   });
 
