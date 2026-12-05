@@ -20,6 +20,7 @@ const PAGES: Partial<Record<RouteName, { Page: ComponentType }>> = {
   restinfo: { Page: lazy(() => import('../pages/restaurant/RestaurantInfoPage')) },
   offers: { Page: lazy(() => import('../pages/offers/OffersPage')) },
   campaign: { Page: lazy(() => import('../pages/offers/CampaignPage')) },
+  cart: { Page: lazy(() => import('../pages/cart/CartPage')) },
   about: { Page: lazy(() => import('../pages/static/AboutPage')) },
   support: { Page: lazy(() => import('../pages/static/SupportPage')) },
   terms: { Page: lazy(() => import('../pages/static/LegalPage')) },
