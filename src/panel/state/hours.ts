@@ -43,31 +43,84 @@ export const TO_TIMES: TimeOption[] = Array.from(
   (_, i) => option(DAY_START_MIN + (i + 1) * STEP),
 );
 
-/** A day that is open needs a closing time after its opening time (at most 02:00 the next night). */
-export function dayError(d: DayHours): string | undefined {
-  if (!d.on) return undefined;
-  const a = lineMinutes(d.from ?? '');
-  const b = lineMinutes(d.to ?? '');
+/** One opening range of a day (HH:mm; `to` may be after midnight, up to 02:00). */
+export interface TimeRange {
+  from: string;
+  to: string;
+}
+
+/**
+ * A day of the week as the panel edits it: the contract's `DayHours` plus `ranges` when the day has more
+ * than one opening range (site panel, KAN-165; not in the contract yet, contract note 50). `from`/`to`
+ * always mirror the first range, so a server that only knows one range still gets a valid day.
+ */
+export type WeekDay = DayHours & { ranges?: TimeRange[] };
+
+/** Most ranges one day may have. */
+export const MAX_RANGES = 3;
+
+/** The opening ranges of a day (one unless `ranges` holds more). */
+export const dayRanges = (d: WeekDay): TimeRange[] =>
+  d.ranges && d.ranges.length > 1 ? d.ranges : [{ from: d.from ?? '', to: d.to ?? '' }];
+
+/** The day with these ranges: `from`/`to` = the first; `ranges` only when there are several. */
+export function withRanges(d: WeekDay, ranges: TimeRange[]): WeekDay {
+  const { ranges: _old, ...rest } = d;
+  const [first] = ranges;
+  return ranges.length > 1
+    ? { ...rest, from: first.from, to: first.to, ranges }
+    : { ...rest, from: first?.from ?? d.from, to: first?.to ?? d.to };
+}
+
+/** A new range after `last`: it opens when `last` closes (if that is a valid opening time), one hour long. */
+export function nextRange(last: TimeRange): TimeRange {
+  const from = FROM_TIMES.some((o) => o.value === last.to) ? last.to : FROM_TIMES[0].value;
+  const start = lineMinutes(from);
+  const to = TO_TIMES.find((o) => lineMinutes(o.value) >= start + 60) ?? TO_TIMES[TO_TIMES.length - 1];
+  return { from, to: to.value };
+}
+
+function rangeError(r: TimeRange): string | undefined {
+  const a = lineMinutes(r.from);
+  const b = lineMinutes(r.to);
   if (Number.isNaN(a) || Number.isNaN(b)) return 'ساعت شروع و پایان را انتخاب کنید';
   if (b <= a) return 'ساعت پایان باید بعد از ساعت شروع باشد';
   if (b > LAST_CLOSE_MIN) return 'ساعت پایان حداکثر ۰۲:۰۰ بامداد است';
   return undefined;
 }
 
+/**
+ * An open day needs every range to close after it opens (at most 02:00 the next night, so 22:00–02:00 is
+ * valid) and no two ranges may overlap; back to back (15:00 then 15:00) is fine.
+ */
+export function dayError(d: WeekDay): string | undefined {
+  if (!d.on) return undefined;
+  const ranges = dayRanges(d);
+  for (const r of ranges) {
+    const e = rangeError(r);
+    if (e) return e;
+  }
+  const sorted = ranges.map((r) => [lineMinutes(r.from), lineMinutes(r.to)]).sort((x, y) => x[0] - y[0]);
+  for (let i = 1; i < sorted.length; i++)
+    if (sorted[i][0] < sorted[i - 1][1]) return 'بازه‌های این روز هم‌پوشانی دارند';
+  return undefined;
+}
+
 /** Always 7 days in order 0..6; missing days are closed with a default range. */
-export function normalizeWeek(list: DayHours[]): DayHours[] {
+export function normalizeWeek(list: WeekDay[]): WeekDay[] {
   return Array.from({ length: 7 }, (_, day) => {
     const d = list.find((x) => x.day === day);
-    return { day, on: !!d?.on, from: d?.from ?? '11:00', to: d?.to ?? '23:00' };
+    const base: WeekDay = { day, on: !!d?.on, from: d?.from ?? '11:00', to: d?.to ?? '23:00' };
+    return d?.ranges && d.ranges.length > 1 ? withRanges(base, d.ranges) : base;
   });
 }
 
 interface HoursState {
-  days: DayHours[] | null;
+  days: WeekDay[] | null;
   status: 'idle' | 'loading' | 'ready' | 'error';
   load: (api?: PanelApi) => Promise<void>;
   /** Resolves null when saved, else the message to show. */
-  save: (days: DayHours[], api?: PanelApi) => Promise<string | null>;
+  save: (days: WeekDay[], api?: PanelApi) => Promise<string | null>;
   reset: () => void;
 }
 
