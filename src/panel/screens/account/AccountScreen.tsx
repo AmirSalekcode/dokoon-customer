@@ -10,6 +10,7 @@ import { ERROR_KINDS } from '../../errors/panelErrors';
 import { usePanelNav, type PanelScreen } from '../../nav/nav';
 import { unreadCount, useNotifs } from '../../state/notifs';
 import { useRestaurant } from '../../state/restaurant';
+import type { PanelScreenProps } from '../StackScreens';
 import s from './account.module.css';
 
 interface Row {
@@ -60,7 +61,12 @@ export const ACCOUNT_ROWS: Row[] = [
 ];
 
 /** Account tab (KAN-69): restaurant card, sub-screens, dark mode, sign out (confirm), app version. */
-export function AccountScreen() {
+export interface AccountScreenProps extends Partial<PanelScreenProps> {
+  /** Dark-mode switch; the site turns it off because the site is light only (KAN-166). */
+  themeSwitch?: boolean;
+}
+
+export function AccountScreen({ themeSwitch = true }: AccountScreenProps = {}) {
   const theme = useTheme((st) => st.theme);
   const setMode = useTheme((st) => st.setMode);
   const profile = useRestaurant((st) => st.profile);
@@ -102,12 +108,14 @@ export function AccountScreen() {
           />
         ))}
       </div>
-      <ToggleRow
-        title="حالت تیره"
-        sub="مناسب کار در شب"
-        on={theme === 'dark'}
-        onFlip={() => setMode(theme === 'dark' ? 'light' : 'dark')}
-      />
+      {themeSwitch ? (
+        <ToggleRow
+          title="حالت تیره"
+          sub="مناسب کار در شب"
+          on={theme === 'dark'}
+          onFlip={() => setMode(theme === 'dark' ? 'light' : 'dark')}
+        />
+      ) : null}
       <button
         type="button"
         className={s.logout}
