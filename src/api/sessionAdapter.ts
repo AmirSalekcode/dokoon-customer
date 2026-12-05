@@ -43,14 +43,19 @@ export function cookieSession(opts: {
   onSignedOut?: () => void;
   fetchImpl?: typeof fetch;
 }): SessionAdapter {
+  // Cookies and the CSRF value belong to the API only (KAN-174): any other origin gets neither.
+  const here = typeof location === 'undefined' ? 'http://localhost/' : location.href;
+  const apiOrigin = new URL(opts.baseUrl, here).origin;
   const send: typeof fetch = (input, init) => {
     const request = new Request(input, init);
+    const base = opts.fetchImpl ?? globalThis.fetch.bind(globalThis);
+    if (new URL(request.url, here).origin !== apiOrigin)
+      return base(new Request(request, { credentials: 'omit' }));
     const headers = new Headers(request.headers);
     if (!SAFE.includes(request.method)) {
       const csrf = readCookie(CSRF_COOKIE);
       if (csrf) headers.set(CSRF_HEADER, csrf);
     }
-    const base = opts.fetchImpl ?? globalThis.fetch.bind(globalThis);
     return base(new Request(request, { headers, credentials: 'include' }));
   };
 
