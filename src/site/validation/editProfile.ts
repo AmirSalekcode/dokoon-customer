@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /**
  * The account's profile form (`PATCH /me`, KAN-158): the name only — the contract has no e-mail and the
- * phone changes only through support (docs/contract-notes.md 50). The server validates again.
+ * phone changes only through support (docs/contract-notes.md 51). The server validates again.
  */
 z.config({ jitless: true });
 
@@ -24,7 +24,7 @@ export function validateEditProfile(v: { name: string }): EditProfileResult {
 }
 
 /**
- * Field messages of a `422 VALIDATION` answer: `details.fields` (customer `Error`, note 50) or the
+ * Field messages of a `422 VALIDATION` answer: `details.fields` (customer `Error`, note 51) or the
  * restaurant-style `fields`. Only string values are kept.
  */
 export function fieldErrorsOf(err: unknown): Record<string, string> {

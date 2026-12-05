@@ -58,7 +58,7 @@ export const siteMockHandlers = [
   http.post(p('/auth/refresh'), refresh('customer')),
   http.post(p('/auth/logout'), endSession),
   http.get(p('/me'), () => (readCookie(SID) === 'customer' ? undefined : denied())),
-  // A field error the way the site reads it (`422 VALIDATION`, `details.fields`, docs/contract-notes.md 50).
+  // A field error the way the site reads it (`422 VALIDATION`, `details.fields`, docs/contract-notes.md 51).
   http.patch(p('/me'), async ({ request }) => {
     const { name } = (await request.clone().json()) as { name?: string };
     if (!name || !/[0-9۰-۹٠-٩]/.test(name)) return undefined;
