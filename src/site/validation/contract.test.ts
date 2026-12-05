@@ -8,6 +8,7 @@ import { validateAddress, type AddressForm } from './address';
 import { validateApply, VEHICLES, type PartnerKind } from './apply';
 import { loginSchema, parseCode } from './login';
 import { NOTE_MAX, ratingSchema, RATING_TEXT_MAX } from './order';
+import { validateEditProfile } from './editProfile';
 import { profileSchema } from './profile';
 import { validateCancel, validateReport } from './report';
 
@@ -65,6 +66,10 @@ describe('profile (PATCH /me)', () => {
   const me = bodyValidator(customer, '/me', 'patch');
   it.each([s(1), s(2), s(60), s(61)])('name of %#', (name) => {
     expect(me({ name })).toBe(profileSchema.safeParse({ name, referral: '' }).success);
+  });
+  it.each([s(1), s(2), s(60), s(61)])('account edit name of %#', (name) => {
+    const z = validateEditProfile({ name });
+    expect(me(z.ok ? z.body : { name })).toBe(z.ok);
   });
   it.each(['DOKOON-AB12', 'DOKOON-', 'dokoon-ab', 'X-1', 'DOKOON-A B'])('referral %s', (referralCode) => {
     // The form upper-cases; the server receives what the form sends.

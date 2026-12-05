@@ -322,7 +322,10 @@ export const handlers = [
   ),
   http.get(p('/restaurants/:id'), ({ params }) => {
     const r = D.restaurants.find((x) => x.id === params.id);
-    return r ? HttpResponse.json(r) : err(404, 'NOT_FOUND', 'رستوران پیدا نشد');
+    // The heart reflects the user's favourites (PUT/DELETE /favorites/restaurants/{id}).
+    return r
+      ? HttpResponse.json({ ...r, isFavorite: favIds().includes(r.id!) })
+      : err(404, 'NOT_FOUND', 'رستوران پیدا نشد');
   }),
   http.get(p('/restaurants/:id/menu'), ({ params }) =>
     HttpResponse.json(

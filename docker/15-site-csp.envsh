@@ -1,0 +1,66 @@
+#!/bin/sh
+# KAN-171: Content-Security-Policy hosts of the public site, decided at CONTAINER START (not at image build).
+# The nginx image's entrypoint sources this file (*.envsh) from /docker-entrypoint.d before it renders
+# /etc/nginx/templates/*.template with envsubst, so the variables exported here end up in the CSP header.
+#
+# Input (all optional; each is a space-separated list of origins, scheme://host[:port], http or https only):
+#   SITE_API_ORIGIN     the API origin; default: the origin of VITE_API_BASE_URL the bundle was built with,
+#                       read from $SITE_CSP_DEFAULTS (written at image build by scripts/site-nginx.mjs).
+#                       Allowed in connect-src (plus its ws/wss form for the panel's live orders) and img-src.
+#   SITE_IMG_HOSTS      image / CDN hosts (restaurant photos, eNamad seal)     → img-src
+#   SITE_MAP_HOSTS      map tile / API hosts (Neshan, Balad)                  → connect-src and img-src
+#   SITE_PAYMENT_HOSTS  payment gateway hosts the checkout form posts to      → form-action
+# Output: SITE_CSP_IMG, SITE_CSP_CONNECT, SITE_CSP_FORM (each "" or " host host…").
+# Anything that is not a plain origin (a path, a quote, a ';', '*', another scheme) stops the container:
+# a broken policy must never be served.
+
+site_csp_fail() {
+  echo "site CSP: $1" >&2
+  exit 1
+}
+
+# Prints the list back if every item is an http(s) origin; fails otherwise.
+site_csp_origins() {
+  _name=$1
+  shift
+  _out=""
+  case "$*" in
+    *[\*\?\[]*) site_csp_fail "$_name: wildcards are not allowed" ;;
+  esac
+  for _o in $*; do
+    case "$_o" in
+      http://* | https://*) ;;
+      *) site_csp_fail "$_name: '$_o' is not an http(s) origin" ;;
+    esac
+    _rest=${_o#*://}
+    case "$_rest" in
+      "" | *[!A-Za-z0-9.:-]* | :* | *: | *::*) site_csp_fail "$_name: '$_o' is not a plain origin (scheme://host[:port])" ;;
+    esac
+    _out="$_out $_o"
+  done
+  printf '%s' "$_out"
+}
+
+if [ -z "${SITE_API_ORIGIN+x}" ] && [ -n "${SITE_CSP_DEFAULTS:-}" ] && [ -r "$SITE_CSP_DEFAULTS" ]; then
+  SITE_API_ORIGIN=$(cat "$SITE_CSP_DEFAULTS")
+fi
+
+_api=$(site_csp_origins SITE_API_ORIGIN "${SITE_API_ORIGIN:-}") || exit 1
+_img=$(site_csp_origins SITE_IMG_HOSTS "${SITE_IMG_HOSTS:-}") || exit 1
+_map=$(site_csp_origins SITE_MAP_HOSTS "${SITE_MAP_HOSTS:-}") || exit 1
+_pay=$(site_csp_origins SITE_PAYMENT_HOSTS "${SITE_PAYMENT_HOSTS:-}") || exit 1
+
+_ws=""
+for _o in $_api; do
+  case "$_o" in
+    https://*) _ws="$_ws wss://${_o#https://}" ;;
+    http://*) _ws="$_ws ws://${_o#http://}" ;;
+  esac
+done
+
+SITE_CSP_CONNECT="$_api$_ws$_map"
+SITE_CSP_IMG="$_api$_img$_map"
+SITE_CSP_FORM="$_pay"
+export SITE_CSP_CONNECT SITE_CSP_IMG SITE_CSP_FORM
+echo "site CSP: connect-src 'self'$SITE_CSP_CONNECT; img-src 'self' data: blob:$SITE_CSP_IMG; form-action 'self'$SITE_CSP_FORM"
+unset _api _img _map _pay _ws _o _rest _out _name

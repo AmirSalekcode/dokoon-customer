@@ -286,7 +286,7 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     required; `extra` for restaurants `{business: 2–60, address: 5–300}`, for couriers
     `{vehicle: موتورسیکلت|خودرو|دوچرخه, area: 2–120}` (all trimmed). Proposal: declare these
     (`minLength`, `maxLength`, `pattern`, the two `extra` shapes) and a `429` answer in the contract, and
-    enforce them with rate limiting on the server. Mirrored in the contract and tested by KAN-173 (note 51).
+    enforce them with rate limiting on the server. Mirrored in the contract and tested by KAN-173 (note 52).
 
 46. **Owner sign-in on the web (KAN-143).** The site signs a restaurant owner in with `/r/auth/otp/request` and `/r/auth/otp/verify`; the panel opens only when `RestaurantAuth.status` is `active`. Any other status, or `403`/`404` from `verify` for a number with no restaurant, sends the visitor to «no restaurant registered». Proposal: state in the restaurant OpenAPI that `verify` answers `403` (not `400`) for a number without a restaurant, add `429` to both `verify` endpoints (too many wrong codes) and declare `/r/auth/otp/*` rate limits. The customer `User` has no flag saying that the number also owns a restaurant; KAN-144 needs `hasRestaurant: boolean` on `User` (optional) for the «this number has a restaurant» page.
 
@@ -315,7 +315,15 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     be after midnight up to 02:00), with `from`/`to` kept equal to the first range for old clients; `PUT
     /r/hours` answers `422` with a Persian message for overlapping ranges. Holidays stay out (D-101).
 
-51. **Validation rules in the contract; the server enforces them (KAN-173).** The site's form rules
+51. **Customer profile on the web (KAN-158).** `PATCH /me` accepts `name`, `referralCode`, `cityId`; the site
+    edits the name only. The task asked for e-mail too, but `User` has no `email`, so it is not rendered.
+    Proposal: optional `email` on `User` and `PATCH /me` (format checked by the server). Changing the mobile
+    number has no flow in the contract (it would need an OTP to the new number); the site, like the app, shows
+    it read-only and points to support. `PATCH /me` declares no error answer: the site reads a
+    `422 VALIDATION` with field messages in `Error.details.fields` (`{name: "…"}`) and shows them beside the
+    field; please declare it. The site's mock answers that way for a name with digits.
+
+52. **Validation rules in the contract; the server enforces them (KAN-173).** The site's form rules
     (`src/site/validation/*`) are now written in both OpenAPI files, and `src/site/validation/contract.test.ts`
     checks boundary values with zod and with the contract (ajv): any difference fails CI. Added:
     `/auth/otp/verify` and `/r/auth/otp/verify` `phone` pattern, `code` digits only (≤ 8), `deviceId` ≤ 100;

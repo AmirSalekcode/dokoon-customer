@@ -48,7 +48,8 @@ describe('nginx config of the site (docker/nginx.site.conf)', () => {
     expect(csp()).toMatch(/script-src 'self';/);
     expect(csp()).not.toMatch(/unsafe-eval/);
     expect(csp()).toMatch(/font-src 'self';/);
-    expect(csp()).toContain("connect-src 'self'__API_ORIGIN__;");
+    expect(csp()).toContain("connect-src 'self'${SITE_CSP_CONNECT};");
+    expect(csp()).not.toMatch(/unsafe-inline/);
     expect(csp()).toContain("object-src 'none'");
     expect(csp()).toContain("frame-ancestors 'none'");
     expect(csp()).toContain("base-uri 'self'");
@@ -66,10 +67,15 @@ describe('nginx config of the site (docker/nginx.site.conf)', () => {
 });
 
 describe('site Docker image', () => {
-  it('Dockerfile builds the site from APP=site and renders its CSP from the build env', () => {
+  it('Dockerfile builds the site from APP=site and renders its CSP at container start (KAN-171)', () => {
     const df = read('Dockerfile');
     expect(df).toMatch(/site\) cfg=vite\.site\.config\.ts; conf=docker\/nginx\.site\.conf/);
-    expect(df).toMatch(/node scripts\/site-nginx\.mjs "\$conf" nginx\.out\.conf/);
+    // Build only records the default API origin; envsubst renders the template when the container starts.
+    expect(df).toMatch(/node scripts\/site-nginx\.mjs site-api-origin/);
+    expect(df).toMatch(/\/etc\/nginx\/templates\/site\.conf\.template/);
+    expect(df).toMatch(/\/docker-entrypoint\.d\/15-site-csp\.envsh/);
+    expect(df).toMatch(/NGINX_ENVSUBST_FILTER=\^SITE_CSP_/);
+    expect(df).toMatch(/NGINX_ENVSUBST_OUTPUT_DIR=\/tmp/);
     expect(df).toMatch(/\*\) echo "APP must be customer, panel, courier or site/);
   });
 
@@ -127,7 +133,11 @@ describe('site CI', () => {
     expect(r).toMatch(/--build-arg APP=site/);
     expect(r).toMatch(/data-app="site"/);
     expect(r).toContain('Strict-Transport-Security');
-    expect(r).toContain("connect-src 'self' https://api.example.test;");
+    expect(r).toContain("connect-src 'self' https://api.example.test wss://api.example.test;");
+    // KAN-171: hosts from env at container start, and a bad host stops the container.
+    expect(r).toMatch(/-e SITE_API_ORIGIN=.*-e SITE_PAYMENT_HOSTS=/s);
+    expect(r).toContain("form-action 'self' https://pay.example.test");
+    expect(r).toMatch(/SITE_IMG_HOSTS=https:\/\/\*\.example\.test.*nginx -t/);
     expect(r).toMatch(/<script>/);
     expect(r).toMatch(/id -u/);
   });
