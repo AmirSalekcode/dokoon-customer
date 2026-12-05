@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { toFaDigits } from '@/lib/format';
 import s from './HoursRow.module.css';
 
 export interface HoursRowProps {
@@ -13,6 +14,13 @@ export interface HoursRowProps {
   onFlip: () => void;
   onFrom: (v: string) => void;
   onTo: (v: string) => void;
+  /** Ranges after the first one (site panel, KAN-165); omitted in the restaurant app. */
+  more?: { from: string; to: string }[];
+  onMoreFrom?: (i: number, v: string) => void;
+  onMoreTo?: (i: number, v: string) => void;
+  onRemove?: (i: number) => void;
+  /** Shows «بازه‌ی دیگر» while the day may take one more range. */
+  onAdd?: () => void;
 }
 
 /** One day of the weekly hours: open switch + from/to (restaurant component library, 358×120). */
@@ -27,8 +35,34 @@ export function HoursRow({
   onFlip,
   onFrom,
   onTo,
+  more = [],
+  onMoreFrom,
+  onMoreTo,
+  onRemove,
+  onAdd,
 }: HoursRowProps) {
   const errId = useId();
+  const select = (
+    label: string,
+    value: string,
+    times: HoursRowProps['fromTimes'],
+    on: (v: string) => void,
+  ) => (
+    <select
+      className={s.sl}
+      aria-label={label}
+      value={value}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? errId : undefined}
+      onChange={(e) => on(e.target.value)}
+    >
+      {times.map((t) => (
+        <option key={t.value} value={t.value}>
+          {t.label}
+        </option>
+      ))}
+    </select>
+  );
   return (
     <div className={[s.r, !on && s.off].filter(Boolean).join(' ')}>
       <div className={s.d}>
@@ -46,36 +80,36 @@ export function HoursRow({
       {on ? (
         <div className={s.t}>
           <span aria-hidden="true">از</span>
-          <select
-            className={s.sl}
-            aria-label={`ساعت شروع ${day}`}
-            value={from}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? errId : undefined}
-            onChange={(e) => onFrom(e.target.value)}
-          >
-            {fromTimes.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
+          {select(`ساعت شروع ${day}`, from, fromTimes, onFrom)}
           <span aria-hidden="true">تا</span>
-          <select
-            className={s.sl}
-            aria-label={`ساعت پایان ${day}`}
-            value={to}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? errId : undefined}
-            onChange={(e) => onTo(e.target.value)}
-          >
-            {toTimes.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
+          {select(`ساعت پایان ${day}`, to, toTimes, onTo)}
         </div>
+      ) : null}
+      {on
+        ? more.map((r, i) => {
+            const n = toFaDigits(i + 2);
+            return (
+              <div key={i} className={s.t}>
+                <span aria-hidden="true">از</span>
+                {select(`ساعت شروع بازه‌ی ${n} ${day}`, r.from, fromTimes, (v) => onMoreFrom?.(i, v))}
+                <span aria-hidden="true">تا</span>
+                {select(`ساعت پایان بازه‌ی ${n} ${day}`, r.to, toTimes, (v) => onMoreTo?.(i, v))}
+                <button
+                  type="button"
+                  className={s.rm}
+                  aria-label={`حذف بازه‌ی ${n} ${day}`}
+                  onClick={() => onRemove?.(i)}
+                >
+                  حذف
+                </button>
+              </div>
+            );
+          })
+        : null}
+      {on && onAdd ? (
+        <button type="button" className={s.add} aria-label={`افزودن بازه به ${day}`} onClick={onAdd}>
+          + بازه‌ی دیگر
+        </button>
       ) : null}
       {on && error ? (
         <p id={errId} className={s.err} role="alert">
