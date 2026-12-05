@@ -26,6 +26,12 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+/* The site's full-width desktop page (KAN-163): three columns from 1200px. */
+@media (min-width: 1200px) {
+  .wide {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
 
 /* Sub-screens (cats, dish, group): scrolling body + docked save bar. */
 .wrap {

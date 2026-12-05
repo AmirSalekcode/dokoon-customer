@@ -296,3 +296,8 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     at most 92 days) on `GET /r/reports`, with `period=custom`; the answer keeps the `Report` shape and its
     `chart` labels are chosen by the server. The panel shows «دلخواه» with a Jalali date picker only once
     the contract has it.
+
+48. **Menu category order (KAN-163).** `MenuCategory.sort` is read-only today: `PATCH /r/categories/{id}`
+    accepts only `label`, so neither the restaurant app nor the site offers reordering (not rendered). Proposal:
+    `PUT /r/categories/order {ids: string[]}` (whole order in one call, `409` if the set of ids changed); the
+    panel will then add move up/down buttons on the category screen.
