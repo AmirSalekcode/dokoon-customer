@@ -1,5 +1,6 @@
 // Tiny stand-in backend for the k6 backend scenarios' CI smoke run (KAN-74, D-104). NOT the real API:
-// it only answers the endpoints perf/backend/restaurant.js and courier.js (KAN-106) use, with contract-shaped
+// it only answers the endpoints perf/backend/restaurant.js, courier.js (KAN-106) and perf/site/*.js (KAN-176)
+// use, with contract-shaped
 // JSON, plus a minimal RFC 6455 WebSocket at /v1/r/stream (`order.created` frames) and /v1/c/stream
 // (`offer.created` frames). Real capacity numbers come only
 // from running the same script against the backend's staging (BASE_URL / WS_URL).
@@ -102,6 +103,87 @@ const courierRoutes = [
   ['POST', /^\/c\/orders\/([\w-]+)\/withdraw$/, (req, res) => empty(res)],
 ];
 
+// ---- public site (KAN-176): the endpoints perf/site/*.js use, with the web cookie session (D-150) ----
+/** session id → csrf token. verify sets an HttpOnly session cookie and a readable dk_csrf (contract note 43). */
+const sessions = new Map();
+const cookiesOf = (req) =>
+  Object.fromEntries(
+    (req.headers.cookie ?? '')
+      .split(';')
+      .map((c) => c.trim().split('='))
+      .filter(([k]) => k),
+  );
+/** The cookie session of a request, or null. */
+const sessionOf = (req) => {
+  const c = cookiesOf(req);
+  return sessions.has(c.dk_session) ? { id: c.dk_session, csrf: sessions.get(c.dk_session) } : null;
+};
+const card = (i) => ({
+  id: `r${i}`,
+  name: `رستوران ${i}`,
+  rating: 4.5,
+  etaMin: 25,
+  etaMax: 40,
+  deliveryFee: 15000,
+  open: true,
+});
+const food = (i) => ({ id: `f${i}`, restaurantId: 'r1', title: `غذای ${i}`, price: 185000, available: true });
+const otpRequest = (req, res) => json(res, 200, { resendAfterSec: 60, codeLength: 4 });
+const otpVerify = (req, res) => {
+  const sid = randomUUID();
+  const csrf = randomUUID();
+  sessions.set(sid, csrf);
+  if (sessions.size > 50_000) sessions.clear();
+  res.setHeader('Set-Cookie', [
+    `dk_session=${sid}; HttpOnly; SameSite=Lax; Path=/`,
+    `dk_csrf=${csrf}; SameSite=Lax; Path=/`,
+  ]);
+  json(res, 200, { user: { id: 'u1', name: 'کاربر آزمایشی' }, isNew: false });
+};
+
+const siteRoutes = [
+  ['POST', /^\/auth\/otp\/request$/, otpRequest],
+  ['POST', /^\/auth\/otp\/verify$/, otpVerify],
+  ['POST', /^\/r\/auth\/otp\/request$/, otpRequest],
+  ['POST', /^\/r\/auth\/otp\/verify$/, otpVerify],
+  ['GET', /^\/me$/, (req, res) => json(res, 200, { id: 'u1', name: 'کاربر آزمایشی' })],
+  ['GET', /^\/home$/, (req, res) => json(res, 200, { banners: [], categories: [], sections: [] })],
+  [
+    'GET',
+    /^\/restaurants$/,
+    (req, res) =>
+      json(res, 200, { items: Array.from({ length: 20 }, (_, i) => card(i + 1)), nextCursor: null }),
+  ],
+  ['GET', /^\/restaurants\/([\w-]+)$/, (req, res, m) => json(res, 200, card(m[1].replace(/^r/, '')))],
+  [
+    'GET',
+    /^\/restaurants\/([\w-]+)\/menu$/,
+    (req, res) => json(res, 200, [{ id: 'c1', title: 'غذای اصلی', foods: [food(1), food(2)] }]),
+  ],
+  [
+    'GET',
+    /^\/search\/suggestions$/,
+    (req, res) => json(res, 200, { recent: [], popular: ['کباب', 'پیتزا'] }),
+  ],
+  ['GET', /^\/search$/, (req, res) => json(res, 200, { restaurants: [card(1)], foods: [] })],
+  ['GET', /^\/addresses$/, (req, res) => json(res, 200, [{ id: 'a1', title: 'خانه', inZone: true }])],
+  [
+    'POST',
+    /^\/checkout\/quote$/,
+    (req, res) =>
+      json(res, 200, {
+        lines: [],
+        itemsTotal: 185000,
+        deliveryFee: 15000,
+        total: 200000,
+        payMethods: ['cash'],
+      }),
+  ],
+  ['GET', /^\/r\/orders\/([\w-]+)$/, (req, res, m) => json(res, 200, order(m[1]))],
+];
+/** Paths that need a signed-in customer (bearer token from the apps, or the site's cookie session). */
+const CUSTOMER_ONLY = /^\/(me|addresses|checkout\/quote)$/;
+
 const routes = [
   [
     'POST',
@@ -157,13 +239,20 @@ const server = createServer((req, res) => {
   if (url.pathname === '/healthz') return json(res, 200, { ok: true });
   if (!url.pathname.startsWith(PREFIX)) return json(res, 404, { code: 'NOT_FOUND' });
   const path = url.pathname.slice(PREFIX.length);
+  const bearer = req.headers.authorization?.startsWith('Bearer ');
+  const session = bearer ? null : sessionOf(req);
+  const open = /^\/(r\/)?auth\/otp\//.test(path);
   if (
-    path !== '/orders' &&
-    (path.startsWith('/r/') || path.startsWith('/c/')) &&
-    !req.headers.authorization?.startsWith('Bearer ')
+    !open &&
+    !bearer &&
+    !session &&
+    (CUSTOMER_ONLY.test(path) || (path !== '/orders' && (path.startsWith('/r/') || path.startsWith('/c/'))))
   )
     return json(res, 401, { code: 'UNAUTHORIZED' });
-  for (const [method, re, fn] of [...routes, ...courierRoutes]) {
+  // Cookie session: every write must echo dk_csrf in X-CSRF-Token (D-150).
+  if (session && req.method !== 'GET' && req.headers['x-csrf-token'] !== session.csrf)
+    return json(res, 403, { code: 'CSRF_FAILED' });
+  for (const [method, re, fn] of [...siteRoutes, ...routes, ...courierRoutes]) {
     const m = path.match(re);
     if (m && req.method === method) {
       req.resume();
