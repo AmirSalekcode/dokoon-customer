@@ -1,0 +1,124 @@
+/* Cart (KAN-151): one column on a phone and tablet, lines + a sticky summary column from 1200px. */
+.page {
+  padding-block: var(--sp-5) calc(var(--sp-8) + env(safe-area-inset-bottom));
+}
+.title {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-22);
+  font-weight: var(--fw-xbold);
+}
+.layout,
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.rest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.rest small {
+  color: var(--mu);
+  font-size: var(--fs-12);
+}
+.rest h2 {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-bold);
+}
+.more {
+  min-height: var(--touch);
+  padding: 0 var(--sp-4);
+  border: 1.5px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  color: var(--pr2);
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.label {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+}
+.note {
+  width: 100%;
+  min-height: 80px;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1.5px solid var(--ln);
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(var(--fs-14), var(--field-min));
+  resize: vertical;
+}
+.quoting {
+  height: 140px;
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  opacity: 0.6;
+}
+.hint {
+  margin: 0;
+  color: var(--mu);
+  font-size: var(--fs-13);
+  line-height: 1.8;
+}
+.alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--soft);
+  color: var(--pr2);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+}
+.alert button {
+  min-height: var(--touch);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* Phone and tablet: the button stays reachable at the bottom of the screen. */
+.dock {
+  position: sticky;
+  inset-block-end: 0;
+  padding-block: var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+@media (min-width: 1200px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: var(--sp-6);
+    align-items: start;
+  }
+  .side {
+    position: sticky;
+    inset-block-start: calc(var(--touch) + var(--sp-6));
+  }
+  .dock {
+    position: static;
+    padding: 0;
+  }
+}
