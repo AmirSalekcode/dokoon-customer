@@ -186,6 +186,21 @@ describe('<ApplyScreen /> — spec §6 apply', () => {
     expect(top().screen).toBe('home');
   });
 
+  it('uses the contract limits (KAN-173): too-short text keeps «ثبت درخواست» off; inputs stop at the max', async () => {
+    render(<ApplyScreen route={open('apply', { kind: 'restaurant' })} />);
+    const send = screen.getByRole('button', { name: 'ثبت درخواست' });
+    await userEvent.type(screen.getByLabelText('نام رستوران'), 'ک');
+    await userEvent.type(screen.getByLabelText('نام مالک'), 'سارا احمدی');
+    await userEvent.type(screen.getByLabelText('شماره‌ی تماس'), '09121234567');
+    await userEvent.type(screen.getByLabelText('آدرس رستوران'), 'شهرضا، خیابان امام');
+    expect(send).toBeDisabled();
+    await userEvent.type(screen.getByLabelText('نام رستوران'), 'افه');
+    expect(send).toBeEnabled();
+    expect(screen.getByLabelText('نام مالک')).toHaveAttribute('maxLength', '60');
+    expect(screen.getByLabelText('نام رستوران')).toHaveAttribute('maxLength', '60');
+    expect(screen.getByLabelText('آدرس رستوران')).toHaveAttribute('maxLength', '300');
+  });
+
   it('courier form has its own fields', () => {
     render(<ApplyScreen route={open('apply', { kind: 'courier' })} />);
     expect(screen.getByRole('heading', { level: 1, name: 'همکاری با پیک' })).toBeInTheDocument();

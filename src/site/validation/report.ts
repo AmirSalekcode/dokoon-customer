@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import {
   CANCEL_REASONS,
+  type CancelReasonId,
   PHOTO_MAX_BYTES,
   PHOTO_MAX_COUNT,
   PHOTO_TYPES,
   REPORT_TYPES,
+  type ReportTypeId,
 } from '@/features/orderForms';
 import { toFaDigits } from '@/lib/format';
 
@@ -15,7 +17,7 @@ import { toFaDigits } from '@/lib/format';
 // zod would probe `new Function`, which the site's Content-Security-Policy forbids and reports.
 z.config({ jitless: true });
 
-const ids = (list: { id: string }[]) => list.map((x) => x.id) as [string, ...string[]];
+const ids = <T extends string>(list: { id: T }[]) => list.map((x) => x.id) as [T, ...T[]];
 
 const TEXT_MSG = `توضیح را بنویسید (${toFaDigits(3)} تا ${toFaDigits(500)} نویسه)`;
 const reportSchema = z.object({
@@ -25,7 +27,7 @@ const reportSchema = z.object({
 });
 
 export interface ReportBody {
-  typeId: string;
+  typeId: ReportTypeId;
   text: string;
   photoUploadIds?: string[];
 }
@@ -62,7 +64,7 @@ const cancelSchema = z
   });
 
 export interface CancelBody {
-  reasonId: string;
+  reasonId: CancelReasonId;
   text?: string;
 }
 

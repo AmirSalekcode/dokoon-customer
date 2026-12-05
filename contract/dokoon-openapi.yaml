@@ -49,7 +49,7 @@ paths:
       security: []
       requestBody:
         required: true
-        content: {application/json: {schema: {type: object, required: [phone, code], properties: {phone: {type: string}, code: {type: string}, deviceId: {type: string}}}}}
+        content: {application/json: {schema: {type: object, required: [phone, code], properties: {phone: {type: string, pattern: '^09\d{9}$'}, code: {type: string, pattern: '^[0-9]+$', maxLength: 8}, deviceId: {type: string, maxLength: 100}}}}}
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AuthResult'}}}}
         '400': {$ref: '#/components/responses/Error'}
@@ -67,7 +67,7 @@ paths:
     get: {tags: [profile], responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}}}
     patch:
       tags: [profile]
-      requestBody: {content: {application/json: {schema: {type: object, properties: {name: {type: string}, referralCode: {type: string}, cityId: {type: string}}}}}}
+      requestBody: {content: {application/json: {schema: {type: object, properties: {name: {type: string, minLength: 2, maxLength: 60}, referralCode: {type: string, pattern: '^DOKOON-[A-Z0-9]+$', maxLength: 40}, cityId: {type: string}}}}}}
       responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}}
     delete: {tags: [profile], summary: Delete account (soft-delete, anonymize after retention period), responses: {'204': {description: done}}}
   /me/settings:
@@ -193,20 +193,20 @@ paths:
     post:
       tags: [orders]
       summary: Only allowed while status = PLACED
-      requestBody: {content: {application/json: {schema: {type: object, required: [reasonId], properties: {reasonId: {type: string}, text: {type: string}}}}}}
+      requestBody: {content: {application/json: {schema: {type: object, required: [reasonId], properties: {reasonId: {enum: [mistake, too_slow, change, other]}, text: {type: string, maxLength: 300}}}}}}
       responses: {'200': {description: ok}, '409': {$ref: '#/components/responses/Error'}}
   /orders/{id}/report:
     parameters: [{name: id, in: path, required: true, schema: {type: string}}]
     post:
       tags: [orders]
-      requestBody: {content: {application/json: {schema: {type: object, required: [typeId, text], properties: {typeId: {type: string}, text: {type: string}, photoUploadIds: {type: array, items: {type: string}}}}}}}
+      requestBody: {content: {application/json: {schema: {type: object, required: [typeId, text], properties: {typeId: {enum: [missing, wrong, late, quality, other]}, text: {type: string, minLength: 3, maxLength: 500}, photoUploadIds: {type: array, maxItems: 3, items: {type: string}}}}}}}
       responses: {'201': {description: created}}
   /orders/{id}/rating:
     parameters: [{name: id, in: path, required: true, schema: {type: string}}]
     post:
       tags: [orders]
       summary: One rating per order, only after DELIVERED
-      requestBody: {content: {application/json: {schema: {type: object, required: [restaurantStars], properties: {restaurantStars: {type: integer}, courierStars: {type: integer}, text: {type: string}}}}}}
+      requestBody: {content: {application/json: {schema: {type: object, required: [restaurantStars], properties: {restaurantStars: {type: integer, minimum: 1, maximum: 5}, courierStars: {type: integer, minimum: 1, maximum: 5}, text: {type: string, maxLength: 500}}}}}}
       responses: {'201': {description: created}, '409': {$ref: '#/components/responses/Error'}}
   /orders/{id}/reorder:
     parameters: [{name: id, in: path, required: true, schema: {type: string}}]
@@ -237,7 +237,34 @@ paths:
       tags: [content]
       security: []
       summary: Restaurant / courier application (auth optional; rate-limited per IP+phone)
-      requestBody: {content: {application/json: {schema: {type: object, required: [kind, name, phone, cityId], properties: {kind: {enum: [restaurant, courier]}, name: {type: string}, phone: {type: string}, cityId: {type: string}, extra: {type: object}}}}}}
+      description: 'Limits mirror the site form (KAN-142, KAN-173, contract note 45); the server enforces them and rate-limits per IP+phone (429).'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, name, phone, cityId]
+              properties:
+                kind: {enum: [restaurant, courier]}
+                name: {type: string, minLength: 2, maxLength: 60}
+                phone: {type: string, pattern: '^09\d{9}$'}
+                cityId: {type: string, minLength: 1}
+                extra: {type: object}
+              oneOf:
+                - properties:
+                    kind: {const: restaurant}
+                    extra:
+                      type: object
+                      required: [business, address]
+                      additionalProperties: false
+                      properties: {business: {type: string, minLength: 2, maxLength: 60}, address: {type: string, minLength: 5, maxLength: 300}}
+                - properties:
+                    kind: {const: courier}
+                    extra:
+                      type: object
+                      required: [vehicle, area]
+                      additionalProperties: false
+                      properties: {vehicle: {enum: [موتورسیکلت, خودرو, دوچرخه]}, area: {type: string, minLength: 2, maxLength: 120}}
       responses: {'201': {description: created}}
   /uploads:
     post: {tags: [content], summary: image upload (multipart; jpeg/png/webp, max 5MB; server re-encodes + strips EXIF), responses: {'201': {description: ok, content: {application/json: {schema: {type: object, properties: {id: {type: string}, url: {type: string}}}}}}}}
@@ -277,7 +304,7 @@ components:
     AddressInput:
       type: object
       required: [title, fullText, location, recipientName, recipientPhone]
-      properties: {title: {type: string}, fullText: {type: string}, plaque: {type: string}, unit: {type: string}, location: {$ref: '#/components/schemas/LatLng'}, recipientName: {type: string}, recipientPhone: {type: string}}
+      properties: {title: {type: string, minLength: 1, maxLength: 30}, fullText: {type: string, minLength: 5, maxLength: 200}, plaque: {type: string, pattern: '^[0-9]{1,5}$'}, unit: {type: string, pattern: '^[0-9]{1,4}$'}, location: {$ref: '#/components/schemas/LatLng'}, recipientName: {type: string, minLength: 2, maxLength: 60}, recipientPhone: {type: string, pattern: '^09\d{9}$'}}
     Address: {allOf: [{$ref: '#/components/schemas/AddressInput'}, {type: object, properties: {id: {type: string}, inZone: {type: boolean}}}]}
     Home:
       type: object

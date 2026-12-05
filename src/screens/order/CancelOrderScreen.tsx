@@ -3,7 +3,7 @@ import { api } from '@/api/client';
 import { Button } from '@/components/base/Button';
 import { SelectCard } from '@/components/library/SelectCard';
 import { TopBar } from '@/components/library/TopBar';
-import { CANCEL_REASONS } from '@/features/orderForms';
+import { CANCEL_REASONS, type CancelReasonId } from '@/features/orderForms';
 import { useNav } from '@/nav/nav';
 import { toast } from '@/ui/toast';
 import type { ScreenProps } from '../registry';
@@ -28,7 +28,7 @@ export function CancelOrderScreen({ route }: ScreenProps) {
     try {
       const { error: err } = await api.POST('/orders/{id}/cancel', {
         params: { path: { id: orderId } },
-        body: { reasonId: reason, ...(text.trim() ? { text: text.trim() } : {}) },
+        body: { reasonId: reason as CancelReasonId, ...(text.trim() ? { text: text.trim() } : {}) },
       });
       if (err !== undefined) {
         setError((err as { message?: string }).message || 'لغو سفارش انجام نشد.');

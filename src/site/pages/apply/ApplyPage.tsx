@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import type { PartnerRequestBody } from '@/api/types';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
 import { Icon } from '@/components/primitives/Icon';
@@ -144,8 +145,8 @@ function ApplyForm({ kind }: { kind: PartnerKind }) {
     try {
       // The contract lists no error answers, so the status is read from the response itself.
       const { response } = await siteApi().POST('/partner-requests', {
-        // The contract types `extra` as a bare object (generated as Record<string, never>), note 12.
-        body: { ...result.body, extra: result.body.extra as Record<string, never> },
+        // validateApply built `extra` for this kind; its shape per kind is in the contract (KAN-173).
+        body: result.body as PartnerRequestBody,
       });
       // Server messages are not shown: only what the status says.
       if (response.ok) setDone(true);

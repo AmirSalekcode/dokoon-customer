@@ -8,6 +8,7 @@ import { PromoCodeInput } from '@/components/library/PromoCodeInput';
 import { summaryRows, unavailableFoods } from '@/features/checkoutModel';
 import { formatMoney, toFaDigits } from '@/lib/format';
 import { loadSession, useSiteSession } from '../../auth/session';
+import { NOTE_MAX } from '../../validation/order';
 import { cartBlock, cartTotal } from '../../cart/cartModel';
 import { useSiteQuote } from '../../cart/useSiteQuote';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
@@ -99,7 +100,7 @@ export default function CartPage() {
           <textarea
             id="cart-note"
             className={s.note}
-            maxLength={300}
+            maxLength={NOTE_MAX}
             placeholder="مثلاً: بدون پیاز (اختیاری)"
             value={cart.note}
             onChange={(e) => cart.setNote(e.target.value)}
