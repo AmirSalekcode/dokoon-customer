@@ -3,7 +3,6 @@ import { toast } from '@/ui/toast';
 import {
   PanelOverlayHost,
   PrintHost,
-  panelScreenFor,
   reconnectLive,
   setPanelApi,
   setReportDisplay,
@@ -18,6 +17,7 @@ import {
 import { signOutAll, siteRestaurantApi } from '../auth/session';
 import { goUrl, replaceUrl, useRouter } from '../router/router';
 import { PanelHeader } from './PanelHeader';
+import { siteScreenFor } from './siteScreens';
 import { isPanelRoute, sectionOf, targetForRoute, urlForScreen } from './panelUrls';
 import { isDemo } from '../config/demo';
 import { samePanelUrl, useReportsPeriodUrl, useSettlementsAnchor } from './reportsUrl';
@@ -91,7 +91,7 @@ function PanelScreens() {
   return (
     <>
       {stack.map((r) => {
-        const Screen = panelScreenFor(r.screen);
+        const Screen = siteScreenFor(r.screen);
         const isTop = r.key === topKey;
         return (
           <section

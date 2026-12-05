@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { normalizeDigits } from '@/lib/format';
 import { toast } from '@/ui/toast';
 import { panelApi, type PanelApi } from '../api/client';
 import { businessError } from '../api/errors';
@@ -41,6 +42,22 @@ const bySort = (a: MenuCategory, b: MenuCategory) => (a.sort ?? 0) - (b.sort ?? 
 /** Foods of one category tab (`all` = every food), in server order. */
 export const foodsIn = (foods: Food[], cat: string) =>
   cat === 'all' ? foods : foods.filter((f) => f.categoryId === cat);
+
+/** Search text as compared: ASCII digits, Persian ی/ک, no half-space, single spaces, lower case. */
+const searchText = (v: string) =>
+  normalizeDigits(v)
+    .replace(/ي/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/‌/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+/** Whether a food's name contains the search text (the site's menu search, KAN-163); empty = all. */
+export const foodMatches = (f: Pick<Food, 'name'>, q: string) => {
+  const needle = searchText(q);
+  return !needle || searchText(f.name ?? '').includes(needle);
+};
 
 /** Inline errors of the category drafts, keyed by draft key (empty object = can save). */
 export function catDraftErrors(drafts: CatDraft[]): Record<string, string> {

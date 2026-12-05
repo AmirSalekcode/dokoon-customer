@@ -7,7 +7,7 @@ import { buildXlsx, XLSX_MIME, type XlsxCell, type XlsxSheet } from '@/lib/xlsx'
  * library, no export endpoint), like the settlement statements of `src/panel/reports/export.ts`.
  * Every number is copied as a numeric cell (integer toman, counts, minutes); nothing is calculated here.
  * Dates are Persian (Jalali) text plus the ISO date. The orders sheet stays header-only until the contract
- * has the orders of a period (contract note 48).
+ * has the orders of a period (contract note 49).
  */
 
 /** Report fields this file reads (checked against the OpenAPI by a contract test). */
