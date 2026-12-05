@@ -58,6 +58,19 @@ export const siteMockHandlers = [
   http.post(p('/auth/refresh'), refresh('customer')),
   http.post(p('/auth/logout'), endSession),
   http.get(p('/me'), () => (readCookie(SID) === 'customer' ? undefined : denied())),
+  // A field error the way the site reads it (`422 VALIDATION`, `details.fields`, docs/contract-notes.md 51).
+  http.patch(p('/me'), async ({ request }) => {
+    const { name } = (await request.clone().json()) as { name?: string };
+    if (!name || !/[0-9۰-۹٠-٩]/.test(name)) return undefined;
+    return HttpResponse.json(
+      {
+        code: 'VALIDATION',
+        message: 'اطلاعات درست نیست',
+        details: { fields: { name: 'نام نباید عدد داشته باشد' } },
+      },
+      { status: 422 },
+    );
+  }),
   // The owner's pages arrive with the panel epics; only the sample owner account has a restaurant.
   http.post(p('/r/auth/otp/request'), () => HttpResponse.json({ resendAfterSec: 120, codeLength: 4 })),
   http.post(p('/r/auth/otp/verify'), async ({ request }) => {

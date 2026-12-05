@@ -9,6 +9,8 @@ import RestaurantPage from './RestaurantPage';
 // KAN-148 (S5.3): closed restaurant cannot be ordered from; unknown restaurant is a 404.
 const state = vi.hoisted(() => ({ open: true, missing: false }));
 vi.mock('../../auth/session', () => ({
+  // A guest: the favourite heart sends to sign-in (KAN-158).
+  useSiteSession: (pick: (st: { customer: string }) => unknown) => pick({ customer: 'out' }),
   siteApi: () => ({
     GET: async (path: string) => {
       if (state.missing) return { error: new ApiError({ status: 404, kind: 'e404' }) };

@@ -116,6 +116,10 @@ Decisions: **reuse** (as it is) · **prop** (shared component plus an optional p
   `aria-label` does not start with its visible text (`label-content-name-mismatch`), and the shared green `Badge`
   («تحویل شد») fails `color-contrast`. The customer app has the same; `e2e-site/orders.spec.ts` switches these three
   rules off on the list only. A fix belongs to the shared components and the customer app (follow-up).
+- `RestaurantHeader` shows the favourite heart on the site again (KAN-158, D-155); `hideFav` stays for other
+  callers. `CouponCard` has an optional `disabled` (default false) for an expired code on `/promos` (KAN-157).
+  `/account/favorites` lists `RestaurantCard`s: `e2e-site/account.spec.ts` switches off `color-contrast` and
+  `label-content-name-mismatch` there, as `restaurants.spec.ts` and `offers.spec.ts` do.
 - `SelectCard` without `radio` (the chosen address on checkout, KAN-153) names its button with the title only
   while it also shows the address line, so axe reports `label-content-name-mismatch`; `e2e-site/checkout.spec.ts`
   switches that rule off. Same in the customer app; a fix belongs to the shared component (follow-up).
