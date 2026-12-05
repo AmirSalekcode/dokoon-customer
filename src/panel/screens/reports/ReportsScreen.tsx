@@ -12,6 +12,7 @@ import { saveFile } from '@/lib/saveFile';
 import { toast } from '@/ui/toast';
 import type { Settlement } from '../../api/types';
 import { usePanelNav } from '../../nav/nav';
+import { reportDisplay, SAMPLE_NOTE } from '../../reports/display';
 import { SAVED_TEXT, settlementsFileName, XLSX_FAILED } from '../../reports/names';
 import { PANEL_TOAST_MS } from '../../shell/openSwitch';
 import {
@@ -46,7 +47,7 @@ function PeriodReport({ period }: { period: Period }) {
           <StatCard key={c.key} label={c.label} value={c.value} sub={c.sub} d={c.d} />
         ))}
       </div>
-      <BarChart title={CHART_TITLE[period]} bars={chartBars(r)} empty="در این بازه سفارشی نبود" />
+      <BarChart title={CHART_TITLE[period]} bars={chartBars(r)} empty="در این بازه سفارشی نبود" table />
       <section className={s.section} aria-labelledby="rep-top">
         <h2 id="rep-top" className={s.sh}>
           پرفروش‌ترین غذاها
@@ -143,6 +144,7 @@ function Settlements() {
         سهم رستوران از سفارش‌های آنلاین و نقدی هر هفته به حساب شبا واریز می‌شود. پول نقد را پیک از مشتری
         می‌گیرد و دکون در تسویه به شما می‌پردازد.
       </p>
+      {reportDisplay().sampleNumbers ? <p className={s.note}>{SAMPLE_NOTE}</p> : null}
       {body}
     </section>
   );
