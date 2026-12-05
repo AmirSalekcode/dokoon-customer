@@ -46,7 +46,7 @@ function PeriodReport({ period }: { period: Period }) {
           <StatCard key={c.key} label={c.label} value={c.value} sub={c.sub} d={c.d} />
         ))}
       </div>
-      <BarChart title={CHART_TITLE[period]} bars={chartBars(r)} empty="در این بازه سفارشی نبود" />
+      <BarChart title={CHART_TITLE[period]} bars={chartBars(r)} empty="در این بازه سفارشی نبود" table />
       <section className={s.section} aria-labelledby="rep-top">
         <h2 id="rep-top" className={s.sh}>
           پرفروش‌ترین غذاها
