@@ -52,6 +52,7 @@
     "secrets:scan:dist-site": "node scripts/secret-scan.mjs dist-site",
     "check:no-demo:site": "node scripts/check-no-demo.mjs dist-site",
     "check:demo:site-mock": "vite build --config vite.site.config.ts --mode mock --outDir dist-site-mock && node scripts/check-no-demo.mjs dist-site-mock --expect-demo",
+    "check:budget:site": "node scripts/check-bundle-budget.mjs dist-site --html site.html --budget-kb 170 --forbid assets/Panel",
     "preview:perf": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "preview:panel:perf": "vite preview --config vite.panel.config.ts --host 127.0.0.1 --port 4175 --strictPort",
     "preview:courier:perf": "vite preview --config vite.courier.config.ts --host 127.0.0.1 --port 4177 --strictPort",

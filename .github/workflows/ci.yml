@@ -42,6 +42,8 @@ jobs:
       # Public site (KAN-126/127): its own bundle and scan.
       - run: npm run build:site
       - run: npm run secrets:scan:dist-site
+      # KAN-175 (D-159): initial JS ≤ 170 KB gzip, no panel chunk in the first load.
+      - run: npm run check:budget:site
       # KAN-128: no design sample data in the production site build; the mock build must still carry it.
       - run: npm run check:no-demo:site
       - run: npm run check:demo:site-mock
