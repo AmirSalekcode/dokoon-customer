@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Report, Settlement } from '../api/types';
+import { setReportDisplay } from './display';
 import { chartBars, settlementRow, settlementRows, statCards, topFoodRows } from './present';
 
 // KAN-68: reports and settlements show the server's numbers only (D-94, D-95).
@@ -54,10 +55,29 @@ describe('no local calculation', () => {
 
   it('unpaid settlements have a dot and their status text', () => {
     expect(settlementRow({ ...settlement, status: 'open' })).toMatchObject({
-      sub: 'دوره‌ی جاری · هنوز بسته نشده',
+      sub: 'دوره‌ی جاری · هنوز بسته نشده · کمیسیون ۱۲٫۵٪',
       dot: true,
     });
-    expect(settlementRow({ ...settlement, status: 'pending' }).sub).toBe('در انتظار واریز');
+    expect(settlementRow({ ...settlement, status: 'pending' }).sub).toBe('در انتظار واریز · کمیسیون ۱۲٫۵٪');
+  });
+
+  // KAN-168: the list shows the rate stored in each settlement; sample numbers say so.
+  it('list rows show the stored commission rate', () => {
+    expect(settlementRow(settlement).sub).toMatch(/^واریز شد · .*آبان.* · کمیسیون ۱۲٫۵٪$/);
+    expect(settlementRow({ ...settlement, status: 'pending', commissionPercent: undefined }).sub).toBe(
+      'در انتظار واریز',
+    );
+  });
+
+  it('the cash row is labelled «نمونه» only when the host shows sample numbers', () => {
+    const cash = () => settlementRows(settlement).find((r) => r.label.startsWith('فروش نقدی'))!.label;
+    expect(cash()).toBe('فروش نقدی (پیک دریافت کرده)');
+    setReportDisplay({ sampleNumbers: true });
+    try {
+      expect(cash()).toBe('فروش نقدی (پیک دریافت کرده) · نمونه');
+    } finally {
+      setReportDisplay({ sampleNumbers: false });
+    }
   });
 
   it('chart and best sellers are mapped, the last bar highlighted', () => {

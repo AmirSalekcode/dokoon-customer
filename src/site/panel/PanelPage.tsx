@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from '@/ui/toast';
 import {
   PanelOverlayHost,
+  PrintHost,
   panelScreenFor,
   reconnectLive,
   setPanelApi,
+  setReportDisplay,
   toggleOpen,
   useLive,
   usePanelNav,
@@ -17,11 +19,24 @@ import { signOutAll, siteRestaurantApi } from '../auth/session';
 import { goUrl, replaceUrl, useRouter } from '../router/router';
 import { PanelHeader } from './PanelHeader';
 import { isPanelRoute, sectionOf, targetForRoute, urlForScreen } from './panelUrls';
-import { needsShift } from './shiftGate';
+import { isDemo } from '../config/demo';
+import { samePanelUrl, useReportsPeriodUrl, useSettlementsAnchor } from './reportsUrl';
+import { needsShift, rememberShiftTarget, takeShiftTarget } from './shiftGate';
 import './panel.css';
 import s from './PanelPage.module.css';
 
 const here = () => window.location.pathname + window.location.search;
+
+/**
+ * True when the stack's top already is the screen of the current URL. Needed where two URLs show one screen
+ * (`/panel/settlements` is the reports page, KAN-168): its own URL differs, but the page is the right one.
+ */
+function topShowsRoute(top: { screen: string; params: Record<string, string> } | undefined) {
+  const m = useRouter.getState().match;
+  if (!top || !m || !isPanelRoute(m.name)) return false;
+  const t = targetForRoute(m.name, m.params, m.query);
+  return t.screen === top.screen && JSON.stringify(t.params) === JSON.stringify(top.params);
+}
 
 /**
  * The panel's screens run on the site's cookie-session client; the stack the screens navigate with is kept
@@ -37,25 +52,34 @@ function useUrlSync() {
     if (!match || !isPanelRoute(match.name)) return;
     // Sound needs the tap of «شروع شیفت» in this page load.
     if (needsShift(match.name, useShift.getState().started)) {
+      rememberShiftTarget(here());
       replaceUrl(urlForScreen('shift') ?? '/panel/shift');
       return;
     }
     const { screen, params } = targetForRoute(match.name, match.params, match.query);
     const nav = usePanelNav.getState();
     const top = nav.stack[nav.stack.length - 1];
-    // Already showing it (the stack moved the URL itself): nothing to do.
-    if (top && urlForScreen(top.screen, top.params) === here()) return;
+    // Already showing it (the stack moved the URL itself, or only the view changed): nothing to do.
+    if (top && (samePanelUrl(urlForScreen(top.screen, top.params), here()) || topShowsRoute(top))) return;
     nav.resetTo(screen, params);
     settled.current = usePanelNav.getState().stack[0].key;
   }, [match, url]);
+
+  // The shift has started: go on to the live page that was asked for (e.g. a deep link to one order).
+  const started = useShift((st) => st.started);
+  useEffect(() => {
+    if (!started) return;
+    const next = takeShiftTarget();
+    if (next && next !== here()) replaceUrl(next);
+  }, [started]);
 
   useEffect(
     () =>
       usePanelNav.subscribe((st) => {
         const top = st.stack[st.stack.length - 1];
-        if (!top || top.key === settled.current) return;
+        if (!top || top.key === settled.current || topShowsRoute(top)) return;
         const next = urlForScreen(top.screen, top.params);
-        if (next && next !== here()) goUrl(next);
+        if (next && !samePanelUrl(next, here())) goUrl(next);
       }),
     [],
   );
@@ -102,12 +126,18 @@ export default function PanelPage() {
   const name = useRoute();
   const profile = useRestaurant((st) => st.profile);
   // Before the first screen renders: the screens fetch with the cookie-session client (idempotent).
-  useState(() => setPanelApi(siteRestaurantApi() as unknown as PanelApi));
+  useState(() => {
+    setPanelApi(siteRestaurantApi() as unknown as PanelApi);
+    // Mock settlement figures of demo builds are labelled «نمونه»; production shows server numbers (D-157).
+    setReportDisplay({ sampleNumbers: isDemo() });
+  });
 
   useEffect(() => {
     void useRestaurant.getState().load();
   }, []);
   useUrlSync();
+  useReportsPeriodUrl();
+  useSettlementsAnchor();
   // Live orders, alert sound and Dokoon's messages while the shift runs (web: no native notifications).
   useShiftLive({ native: false });
   const shiftOn = useShift((st) => st.started);
@@ -128,6 +158,7 @@ export default function PanelPage() {
       <div className={s.stage} id="panel-stage">
         <PanelScreens />
       </div>
+      <PrintHost />
       <PanelOverlayHost onLogout={() => void logout()} />
     </div>
   );
