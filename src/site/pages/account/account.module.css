@@ -1,0 +1,46 @@
+/* Account pages (KAN-157, KAN-158): one narrow column; card lists in a grid from 768px. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: 960px;
+  padding-block: var(--sp-5) calc(var(--sp-8) + env(safe-area-inset-bottom));
+}
+.title {
+  margin: 0;
+  font-size: var(--fs-22);
+  font-weight: var(--fw-xbold);
+}
+.note {
+  margin: 0;
+  color: var(--mu);
+  font-size: var(--fs-14);
+  line-height: 1.8;
+}
+.list,
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.link {
+  align-self: flex-start;
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pr2);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+  cursor: pointer;
+}
