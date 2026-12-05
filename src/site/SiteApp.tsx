@@ -2,6 +2,7 @@ import { useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
 import { ToastHost } from '@/components/base/Toast';
 import { ArtSprite } from '@/components/primitives/ArtSprite';
 import { bindSession } from './auth/session';
+import { CookieBanner } from './components/CookieBanner/CookieBanner';
 import { CursorGlow } from './components/CursorGlow/CursorGlow';
 import { IntroSplash } from './components/IntroSplash/IntroSplash';
 import { OfflineBanner } from './components/OfflineBanner/OfflineBanner';
@@ -52,6 +53,14 @@ export function SiteApp({ extra }: { extra?: ReactNode }) {
         </Reveal>
       </main>
       {panel ? null : <SiteFooter />}
+      {panel ? null : (
+        <CookieBanner
+          title="درباره‌ی کوکی‌ها"
+          text="دکون فقط کوکی‌های ضروری ورود را به کار می‌برد و هیچ ابزار ردیابی ندارد."
+          action="متوجه شدم"
+          more={{ label: 'توضیح بیشتر', href: '/privacy' }}
+        />
+      )}
       <ToastHost placement="page" />
       {extra}
       <IntroSplash />
