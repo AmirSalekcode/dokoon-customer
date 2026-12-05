@@ -5,6 +5,7 @@ import {
   PANEL_ROUTE_NAMES,
   isPanelRoute,
   sectionOf,
+  stackForRoute,
   targetForRoute,
   urlForScreen,
 } from './panelUrls';
@@ -44,5 +45,18 @@ describe('panel URL table (KAN-159)', () => {
     expect(sectionOf('panelSettlement')).toBe('reports');
     expect(sectionOf('panelHours')).toBe('account');
     expect(new Set(PANEL_MENU.map((m) => m.section)).size).toBe(4);
+  });
+
+  it('a direct URL to a sub-page puts its logical parent under it, so back and save return there (KAN-164)', () => {
+    const screens = (name: Parameters<typeof stackForRoute>[0], params = {}) =>
+      stackForRoute(name, params).map((t) => t.screen);
+    expect(screens('panelFood', { foodId: 'f9' })).toEqual(['menu', 'dish']);
+    expect(screens('panelOrder', { id: 'o1' })).toEqual(['orders', 'order']);
+    expect(screens('panelHours')).toEqual(['account', 'hours']);
+    expect(screens('panelSettings')).toEqual(['account', 'info']);
+    expect(screens('panelSettlement', { id: 's1' })).toEqual(['reports', 'settle']);
+    expect(screens('panelMenu')).toEqual(['menu']);
+    expect(screens('panelShift')).toEqual(['shift']);
+    expect(stackForRoute('panelFood', { foodId: 'f9' })[1]).toEqual({ screen: 'dish', params: { id: 'f9' } });
   });
 });

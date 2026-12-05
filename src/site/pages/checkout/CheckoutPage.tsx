@@ -23,7 +23,7 @@ import { usePendingPayment } from '../../checkout/pendingPayment';
 import { useSiteQuote } from '../../cart/useSiteQuote';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { useOverlay } from '../../overlay/useOverlay';
-import { closeOverlay, go, openOverlay, replace } from '../../router/router';
+import { closeOverlay, go, openOverlay, replace, useRouter } from '../../router/router';
 import s from './CheckoutPage.module.css';
 
 const newKey = () =>
@@ -45,7 +45,10 @@ export default function CheckoutPage() {
   const [mode, setMode] = useState<'self' | 'other'>('self');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [method, setMethod] = useState<PayMethod>('online');
+  // «انتخاب پرداخت نقدی» on the payfail page comes back with `?pay=cash`.
+  const [method, setMethod] = useState<PayMethod>(() =>
+    useRouter.getState().match?.query.pay === 'cash' ? 'cash' : 'online',
+  );
   const [code, setCode] = useState(cart.promoCode);
   const [busy, setBusy] = useState(false);
   /** Set synchronously, so a second click in the same frame cannot send a second order. */

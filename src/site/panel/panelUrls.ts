@@ -59,6 +59,25 @@ export function targetForRoute(name: PanelRouteName, params: Params, query: Quer
   }
 }
 
+/** The page a sub-page sits on (roadmap §3 back rule): a direct URL puts it under the sub-page. */
+const PARENT: Partial<Record<PanelScreen, PanelScreen>> = {
+  dish: 'menu',
+  order: 'orders',
+  hours: 'account',
+  info: 'account',
+  settle: 'reports',
+};
+
+/**
+ * The panel stack for a URL entered directly: the screen, with its logical parent under it, so the
+ * screen's own back and its «save → back» return to the parent page instead of doing nothing (KAN-164).
+ */
+export function stackForRoute(name: PanelRouteName, params: Params, query: Query = {}): PanelTarget[] {
+  const target = targetForRoute(name, params, query);
+  const parent = PARENT[target.screen];
+  return parent ? [{ screen: parent, params: {} }, target] : [target];
+}
+
 /** URL of a panel screen; null for sub-screens that live inside their parent's URL (they stay on it). */
 export function urlForScreen(screen: PanelScreen, params: Record<string, string> = {}): string | null {
   switch (screen) {

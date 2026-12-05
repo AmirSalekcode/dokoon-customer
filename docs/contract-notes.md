@@ -302,7 +302,7 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     `PUT /r/categories/order {ids: string[]}` (whole order in one call, `409` if the set of ids changed); the
     panel will then add move up/down buttons on the category screen.
 
-49. **Orders of a report period (KAN-169, D-158, D-181).** The site's Excel report (four sheets: خلاصه، تفکیک،
+49. **Orders of a report period (KAN-169, D-158, D-182).** The site's Excel report (four sheets: خلاصه، تفکیک،
     پرفروش‌ها، سفارش‌ها) is built in the browser from `GET /r/reports?period=`. That answer has no order list,
     so the «سفارش‌ها» sheet is header-only (شماره‌ی سفارش، تاریخ، تاریخ میلادی، مبلغ، روش پرداخت، وضعیت).
     Proposal: `GET /r/reports/orders?period=today|week|month` (later also `from`/`to`, note 47), paged
