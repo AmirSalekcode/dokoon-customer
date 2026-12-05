@@ -12,6 +12,7 @@ import { saveFile } from '@/lib/saveFile';
 import { toast } from '@/ui/toast';
 import type { Settlement } from '../../api/types';
 import { usePanelNav } from '../../nav/nav';
+import { reportDisplay, SAMPLE_NOTE } from '../../reports/display';
 import { SAVED_TEXT, settlementsFileName, XLSX_FAILED } from '../../reports/names';
 import { PANEL_TOAST_MS } from '../../shell/openSwitch';
 import {
@@ -143,6 +144,7 @@ function Settlements() {
         سهم رستوران از سفارش‌های آنلاین و نقدی هر هفته به حساب شبا واریز می‌شود. پول نقد را پیک از مشتری
         می‌گیرد و دکون در تسویه به شما می‌پردازد.
       </p>
+      {reportDisplay().sampleNumbers ? <p className={s.note}>{SAMPLE_NOTE}</p> : null}
       {body}
     </section>
   );
