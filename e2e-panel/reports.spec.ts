@@ -23,7 +23,7 @@ test('periods switch the report; a settlement opens its detail and the statement
   await openReports(page);
   await visible(page).getByRole('tab', { name: 'این هفته' }).click();
   await expect(visible(page).getByText('۳۱٬۲۰۰٬۰۰۰ تومان')).toBeVisible();
-  await expect(visible(page).getByRole('img', { name: /سفارش‌ها در روزهای این هفته/ })).toBeVisible();
+  await expect(visible(page).getByRole('table', { name: 'سفارش‌ها در روزهای این هفته' })).toBeAttached();
 
   await visible(page)
     .getByRole('button', { name: /هفته‌ی ۴ آبان/ })
