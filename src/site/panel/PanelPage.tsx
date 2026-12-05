@@ -20,6 +20,7 @@ import { PanelHeader } from './PanelHeader';
 import { siteScreenFor } from './siteScreens';
 import { isPanelRoute, sectionOf, stackForRoute, targetForRoute, urlForScreen } from './panelUrls';
 import { isDemo } from '../config/demo';
+import { ReportExport } from './reports/ReportExport';
 import { samePanelUrl, useReportsPeriodUrl, useSettlementsAnchor } from './reportsUrl';
 import { needsShift, rememberShiftTarget, takeShiftTarget } from './shiftGate';
 import './panel.css';
@@ -162,12 +163,19 @@ export default function PanelPage() {
         onRetry={reconnectLive}
       />
       <div className={s.stage} id="panel-stage">
+        <ReportsExtras />
         <PanelScreens />
       </div>
       <PrintHost />
       <PanelOverlayHost onLogout={() => void logout()} />
     </div>
   );
+}
+
+/** Site-only parts of the reports page (KAN-170): shown while its screen is the one on top. */
+function ReportsExtras() {
+  const top = usePanelNav((st) => st.stack[st.stack.length - 1]?.screen);
+  return top === 'reports' ? <ReportExport /> : null;
 }
 
 function useRoute() {
