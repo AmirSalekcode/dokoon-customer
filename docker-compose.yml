@@ -60,6 +60,12 @@ services:
         <<: *public-args
         APP: site
     image: dokoon-site:local
+    # CSP hosts are read at container start (KAN-171); unset = the build's API origin only. See .env.example.
+    environment:
+      - SITE_API_ORIGIN
+      - SITE_IMG_HOSTS
+      - SITE_MAP_HOSTS
+      - SITE_PAYMENT_HOSTS
     ports:
       - '8083:8080'
     read_only: true
