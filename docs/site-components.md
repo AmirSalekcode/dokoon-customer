@@ -112,3 +112,6 @@ Decisions: **reuse** (as it is) · **prop** (shared component plus an optional p
   description in `--mu` at 12px (axe `color-contrast`). The customer app has the same; `e2e-site/restaurant.spec.ts`
   switches both rules off. `RestaurantCard`'s «ارسال رایگان» is `--success` on white at 12px, so
   `e2e-site/offers.spec.ts` switches `color-contrast` off too. A fix belongs to the shared component and the customer app (follow-up, not KAN-148).
+- `SelectCard` without `radio` (the chosen address on checkout, KAN-153) names its button with the title only
+  while it also shows the address line, so axe reports `label-content-name-mismatch`; `e2e-site/checkout.spec.ts`
+  switches that rule off. Same in the customer app; a fix belongs to the shared component (follow-up).
