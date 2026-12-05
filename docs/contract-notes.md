@@ -296,3 +296,10 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     at most 92 days) on `GET /r/reports`, with `period=custom`; the answer keeps the `Report` shape and its
     `chart` labels are chosen by the server. The panel shows «دلخواه» with a Jalali date picker only once
     the contract has it.
+
+48. **Orders of a report period (KAN-169, D-158, D-180).** The site's Excel report (four sheets: خلاصه، تفکیک،
+    پرفروش‌ها، سفارش‌ها) is built in the browser from `GET /r/reports?period=`. That answer has no order list,
+    so the «سفارش‌ها» sheet is header-only (شماره‌ی سفارش، تاریخ، تاریخ میلادی، مبلغ، روش پرداخت، وضعیت).
+    Proposal: `GET /r/reports/orders?period=today|week|month` (later also `from`/`to`, note 47), paged
+    `{items: [{id, createdAt, total, payMethod: online|cash, status}], nextCursor}`, amounts integer toman,
+    server-filtered to delivered/cancelled orders of the period. No export endpoint and no server-built file.
