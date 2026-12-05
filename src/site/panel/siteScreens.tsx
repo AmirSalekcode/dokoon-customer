@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import {
+  AccountScreen,
   HoursScreen,
   MenuScreen,
   panelScreenFor,
@@ -21,9 +22,15 @@ function SiteHoursScreen(props: PanelScreenProps) {
   return <HoursScreen {...props} multiRange={isDemo()} />;
 }
 
+/** Account (KAN-166): no dark-mode switch, because the site is light only. */
+function SiteAccountScreen(props: PanelScreenProps) {
+  return <AccountScreen {...props} themeSwitch={false} />;
+}
+
 const SITE_SCREENS: Partial<Record<PanelScreen, ComponentType<PanelScreenProps>>> = {
   menu: SiteMenuScreen,
   hours: SiteHoursScreen,
+  account: SiteAccountScreen,
 };
 
 /** The restaurant app's screen for a panel stack entry, or the site's variant where it has one. */

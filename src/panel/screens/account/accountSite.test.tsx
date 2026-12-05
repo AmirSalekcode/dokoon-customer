@@ -37,7 +37,7 @@ describe('Sheba display', () => {
   it('shows only the masked Sheba from the server, never a full one', async () => {
     await useRestaurant.getState().load();
     usePanelNav.getState().push('info');
-    const { container } = render(<InfoScreen route={route()} />);
+    const { container } = render(<InfoScreen />);
     expect(await screen.findByText(/\*\*\*\*/)).toBeInTheDocument();
     expect(container.textContent ?? '').not.toMatch(FULL_SHEBA);
   });
