@@ -7,6 +7,7 @@ export { panelScreenFor } from './screens/registry';
 export type { PanelScreenProps } from './screens/StackScreens';
 export { MenuScreen } from './screens/menu/MenuScreen';
 export { HoursScreen } from './screens/account/HoursScreen';
+export { AccountScreen } from './screens/account/AccountScreen';
 export { useRestaurant } from './state/restaurant';
 export type { LiveStatus } from './realtime/client';
 export { reconnectLive, useLive } from './realtime/live';

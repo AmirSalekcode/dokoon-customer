@@ -11,12 +11,13 @@ import { Icon } from '@/components/primitives/Icon';
 import { oldUnitPriceWith, toFoodCardVM, toRestaurantHeaderVM, visibleGroups } from '@/features/viewmodels';
 import { formatNumber, normalizeDigits, toFaDigits } from '@/lib/format';
 import { toast } from '@/ui/toast';
-import { siteApi } from '../../auth/session';
+import { siteApi, useSiteSession } from '../../auth/session';
 import { AsyncView } from '../../components/AsyncView/AsyncView';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { useSiteQuery } from '../../lib/useSiteQuery';
 import { useOverlay } from '../../overlay/useOverlay';
-import { back, go, openOverlay, useRouter } from '../../router/router';
+import { back, go, goUrl, openOverlay, useRouter } from '../../router/router';
+import { buildPath } from '../../router/routes';
 import { CartReplaceDialog } from './CartReplaceDialog';
 import { FoodOverlay } from './FoodOverlay';
 import s from './RestaurantPage.module.css';
@@ -40,6 +41,35 @@ async function share(name: string) {
   } catch {
     /* the visitor closed the share sheet */
   }
+}
+
+/**
+ * The heart (KAN-158, D-155: favourite restaurants only): a guest is sent to sign in and comes back; a
+ * failed change is rolled back.
+ */
+function useFavorite(id: string, initial: boolean) {
+  const signedIn = useSiteSession((st) => st.customer === 'in');
+  const [fav, setFav] = useState(initial);
+  const toggle = async () => {
+    if (!signedIn) {
+      goUrl(buildPath('login', {}, { after: window.location.pathname }));
+      return;
+    }
+    const next = !fav;
+    setFav(next);
+    try {
+      const init = { params: { path: { id } } };
+      const { error } = next
+        ? await siteApi().PUT('/favorites/restaurants/{id}', init)
+        : await siteApi().DELETE('/favorites/restaurants/{id}', init);
+      if (error !== undefined) throw error;
+      toast(next ? 'به علاقه‌مندی‌ها اضافه شد' : 'از علاقه‌مندی‌ها حذف شد');
+    } catch {
+      setFav(!next);
+      toast('انجام نشد. دوباره تلاش کنید.', 'error');
+    }
+  };
+  return { fav, toggle };
 }
 
 const loadRestaurant = async (id: string) => {
@@ -105,6 +135,7 @@ function Menu({ r, menu }: Loaded) {
     if (hash) document.getElementById(`cat-${hash}`)?.scrollIntoView({ block: 'start' });
   }, []);
 
+  const favorite = useFavorite(r.id ?? '', !!r.isFavorite);
   const orderable = r.open !== false;
   const allowExtras = r.allowExtras !== false;
   const inThisCart = cart.restaurant?.id === r.id && cart.lines.length > 0;
@@ -125,8 +156,8 @@ function Menu({ r, menu }: Loaded) {
   return (
     <div className={s.page}>
       <RestaurantHeader
-        r={toRestaurantHeaderVM(r)}
-        hideFav
+        r={{ ...toRestaurantHeaderVM(r), fav: favorite.fav }}
+        onFav={() => void favorite.toggle()}
         onBack={() => back()}
         onShare={() => void share(r.name ?? '')}
       />

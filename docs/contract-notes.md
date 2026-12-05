@@ -314,3 +314,11 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     keeps one range a day): proposal `DayHours.ranges: [{from, to}]` (1–3 items, sorted, no overlap, `to` may
     be after midnight up to 02:00), with `from`/`to` kept equal to the first range for old clients; `PUT
     /r/hours` answers `422` with a Persian message for overlapping ranges. Holidays stay out (D-101).
+
+51. **Customer profile on the web (KAN-158).** `PATCH /me` accepts `name`, `referralCode`, `cityId`; the site
+    edits the name only. The task asked for e-mail too, but `User` has no `email`, so it is not rendered.
+    Proposal: optional `email` on `User` and `PATCH /me` (format checked by the server). Changing the mobile
+    number has no flow in the contract (it would need an OTP to the new number); the site, like the app, shows
+    it read-only and points to support. `PATCH /me` declares no error answer: the site reads a
+    `422 VALIDATION` with field messages in `Error.details.fields` (`{name: "…"}`) and shows them beside the
+    field; please declare it. The site's mock answers that way for a name with digits.
