@@ -13,6 +13,7 @@ import { SiteErrorBoundary } from './errors/SiteErrorBoundary';
 import { Reveal } from './motion/Reveal';
 import { followInternalLink } from './router/links';
 import { initRouter, useRouter } from './router/router';
+import { scrollToInitialHash } from './router/section';
 import { RouterView } from './router/RouterView';
 import { usePageMeta } from './seo/usePageMeta';
 import { useSiteTheme } from './theme/useSiteTheme';
@@ -31,6 +32,7 @@ export function SiteApp({ extra }: { extra?: ReactNode }) {
     // The guard must be in place before the router reads the first URL.
     const unbind = bindSession();
     const stop = initRouter();
+    scrollToInitialHash();
     return () => {
       stop();
       unbind();

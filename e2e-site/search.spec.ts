@@ -9,7 +9,7 @@ test('typing searches, a food result opens the restaurant with the food in the U
   page,
 }) => {
   await page.goto('/search');
-  await page.getByRole('searchbox').fill('کباب');
+  await page.getByRole('main').getByRole('searchbox').fill('کباب');
   await expect(page).toHaveURL(/\/search\?q=/);
   await expect(page.getByRole('heading', { name: 'غذاها' })).toBeVisible();
 
@@ -19,7 +19,7 @@ test('typing searches, a food result opens the restaurant with the food in the U
 
   await page.goBack();
   await expect(page).toHaveURL(/\/search\?q=/);
-  await expect(page.getByRole('searchbox')).toHaveValue('کباب');
+  await expect(page.getByRole('main').getByRole('searchbox')).toHaveValue('کباب');
   await expect(page.getByRole('heading', { name: 'غذاها' })).toBeVisible();
 });
 
@@ -29,8 +29,15 @@ test('a hostile query is shown as text', async ({ page }) => {
   await expect(page.locator('img[src="x"]')).toHaveCount(0);
 });
 
-test('the header search icon opens the search page', async ({ page }) => {
+test('the header search opens the search page with the query', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'جست‌وجو' }).first().click();
-  await expect(page).toHaveURL(/\/search$/);
+  const banner = page.getByRole('banner');
+  // Below 961px the field is in the menu panel (design, D-190).
+  const menu = banner.getByRole('button', { name: 'منو', exact: true });
+  await expect(banner.getByRole('link', { name: 'سبد خرید' })).toBeVisible();
+  if ((await banner.getByRole('searchbox').count()) === 0) await menu.click();
+  await banner.getByRole('searchbox', { name: 'جست‌وجو' }).fill('کباب');
+  await banner.getByRole('button', { name: 'جست‌وجو', exact: true }).click();
+  await expect(page).toHaveURL(/\/search\?q=/);
+  await expect(page.getByRole('main').getByRole('searchbox')).toHaveValue('کباب');
 });

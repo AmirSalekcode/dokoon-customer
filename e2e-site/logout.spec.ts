@@ -14,12 +14,19 @@ async function signIn(page: Page, phone = '09131234567') {
   await expect(page).toHaveURL(/\/$/);
 }
 
-async function logOut(page: Page) {
+/** «خروج از حساب» lives on the account page (design: the header name button opens it, D-190). */
+async function openLogout(page: Page) {
   await page
     .getByRole('banner')
-    .getByRole('button', { name: /منوی حساب/ })
+    .getByRole('link', { name: 'حساب کاربری' })
+    .or(page.getByRole('banner').getByRole('link', { name: 'امیر', exact: true }))
     .click();
-  await page.getByRole('button', { name: 'خروج از حساب' }).click();
+  await expect(page).toHaveURL(/\/account$/);
+  await page.getByRole('main').getByRole('button', { name: 'خروج از حساب' }).click();
+}
+
+async function logOut(page: Page) {
+  await openLogout(page);
   await expect(page.getByRole('alertdialog', { name: 'از حساب خارج می‌شوید؟' })).toBeVisible();
   await page.getByRole('alertdialog').getByRole('button', { name: 'خروج از حساب' }).click();
 }
@@ -32,21 +39,18 @@ test('signing out asks first, empties the session and «back» shows the login, 
   await expect(page.locator('[data-route="orders"]')).toBeVisible();
   await page.getByRole('banner').getByRole('link', { name: 'سبد خرید' }).click();
 
-  await page
-    .getByRole('banner')
-    .getByRole('button', { name: /منوی حساب/ })
-    .click();
-  await page.getByRole('button', { name: 'خروج از حساب' }).click();
+  await openLogout(page);
   await page.getByRole('alertdialog').getByRole('button', { name: 'انصراف' }).click();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  await expect(page.getByRole('banner').getByRole('button', { name: /منوی حساب/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/account$/);
 
   await logOut(page);
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('banner').getByRole('link', { name: 'ورود' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'ورود / ثبت‌نام' })).toBeVisible();
   const keys = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]);
   expect(keys.filter((k) => /session|token|auth/i.test(k))).toEqual([]);
 
+  await page.goBack(); // the account page (protected: the guard sends it to the login)
   await page.goBack(); // the cart
   await page.goBack(); // /orders
   await expect(page).toHaveURL(/\/login\?after=%2Forders$/);
