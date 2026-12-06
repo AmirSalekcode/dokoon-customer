@@ -28,6 +28,25 @@ export type PanelRouteName = (typeof PANEL_ROUTE_NAMES)[number];
 export const isPanelRoute = (name: string): name is PanelRouteName =>
   (PANEL_ROUTE_NAMES as readonly string[]).includes(name);
 
+const PANEL_TITLES: Record<Exclude<PanelRouteName, 'panelFood'>, string> = {
+  panel: 'سفارش‌ها',
+  panelShift: 'شروع شیفت',
+  panelOrder: 'جزئیات سفارش',
+  panelMenu: 'منو',
+  panelHours: 'ساعت کاری',
+  panelSettings: 'تنظیمات',
+  panelAccount: 'حساب و تنظیمات',
+  panelReports: 'گزارش‌ها',
+  panelSettlements: 'تسویه‌ها',
+  panelSettlement: 'جزئیات تسویه',
+};
+
+/** The page heading of a panel URL (KAN-178): the panel screens have bars, the website page needs an h1. */
+export function panelTitle(name: PanelRouteName, params: Params = {}): string {
+  if (name === 'panelFood') return params.foodId === NEW_FOOD ? 'غذای جدید' : 'ویرایش غذا';
+  return PANEL_TITLES[name];
+}
+
 /** The «new food» pseudo id of `/panel/menu/:foodId`; the category goes in `?cat=`. */
 export const NEW_FOOD = 'new';
 

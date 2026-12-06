@@ -33,6 +33,8 @@
   display: inline-flex;
   align-items: center;
   min-block-size: var(--touch);
+  /* short words («نصب اپ») are still a 48px target on phones (KAN-178) */
+  min-inline-size: var(--touch);
   color: var(--ink);
   font-size: var(--fs-14);
   text-decoration: none;

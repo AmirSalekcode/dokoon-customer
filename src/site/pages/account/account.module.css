@@ -84,6 +84,8 @@
 }
 .unfav {
   position: absolute;
+  /* above the card's stretched title link (KAN-178) */
+  z-index: calc(var(--z-base) + 1);
   inset-block-start: var(--sp-2);
   inset-inline-start: var(--sp-2);
   display: grid;

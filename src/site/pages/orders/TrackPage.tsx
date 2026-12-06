@@ -70,6 +70,7 @@ export default function TrackPage() {
                 <section aria-label="تماس" className={s.stack}>
                   {phone ? (
                     <ContactRow
+                      nameFromContent
                       title={o.restaurant?.name ?? ''}
                       sub={toFaDigits(phone)}
                       href={`tel:${phone}`}
@@ -77,6 +78,7 @@ export default function TrackPage() {
                   ) : null}
                   {o.courier?.phone && step >= 3 ? (
                     <ContactRow
+                      nameFromContent
                       title={`پیک: ${o.courier.name ?? ''}`}
                       sub={formatPhone(o.courier.phone)}
                       art="dk-mix"
