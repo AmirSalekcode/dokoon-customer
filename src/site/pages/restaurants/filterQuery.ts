@@ -4,7 +4,12 @@ import { DEFAULT_FILTERS, type Filters, type SortKey } from '@/features/discover
 export interface ListState {
   category: string;
   filters: Filters;
+  /** Text search (D-191, `GET /restaurants?q=`); absent when empty. */
+  q?: string;
 }
+
+/** The contract's limit for `q` (note 55). */
+export const Q_MAX = 80;
 
 const SORTS: SortKey[] = ['recommended', 'rating', 'eta', 'fee', 'distance'];
 
@@ -12,7 +17,9 @@ const SORTS: SortKey[] = ['recommended', 'rating', 'eta', 'fee', 'distance'];
 export function parseListQuery(query: Record<string, string> | undefined): ListState {
   const q = query ?? {};
   const rating = Number(q.rating);
+  const text = (q.q ?? '').trim().slice(0, Q_MAX);
   return {
+    ...(text ? { q: text } : {}),
     category: q.cat || 'all',
     filters: {
       sort: SORTS.includes(q.sort as SortKey) ? (q.sort as SortKey) : DEFAULT_FILTERS.sort,
@@ -25,8 +32,9 @@ export function parseListQuery(query: Record<string, string> | undefined): ListS
 }
 
 /** List state → URL query; defaults are left out. */
-export function serializeListQuery({ category, filters: f }: ListState): Record<string, string> {
+export function serializeListQuery({ category, filters: f, q }: ListState): Record<string, string> {
   return {
+    ...(q ? { q } : {}),
     ...(category !== 'all' ? { cat: category } : {}),
     ...(f.sort !== DEFAULT_FILTERS.sort ? { sort: f.sort } : {}),
     ...(f.openNow ? { open: '1' } : {}),

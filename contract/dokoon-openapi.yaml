@@ -114,6 +114,7 @@ paths:
         - {name: lat, in: query, schema: {type: number}}
         - {name: lng, in: query, schema: {type: number}}
         - {name: category, in: query, schema: {type: string}}
+        - {name: q, in: query, description: 'text search in restaurant name, subtitle and dish names (note 55)', schema: {type: string, maxLength: 80}}
         - {name: sort, in: query, schema: {enum: [recommended, rating, eta, fee, distance]}}
         - {name: openNow, in: query, schema: {type: boolean}}
         - {name: hasDiscount, in: query, schema: {type: boolean}}

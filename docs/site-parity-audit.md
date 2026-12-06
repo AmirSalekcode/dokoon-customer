@@ -96,7 +96,7 @@ search move into the hamburger panel; ≤420 px tighter paddings.
 ### Restaurant (`isRestaurant`)
 | # | Item | Type | Note |
 |---|------|------|------|
-| 5 | Desktop right column «سبد خرید» with restaurant row, cart rows, PriceSummary and checkout button; empty state «سبد خرید شما خالی است / غذای دلخواه را اضافه کنید.» | D | Site aside «خلاصه‌ی سبد» shows a summary only. |
+| 5 | Desktop right column «سبد خرید» with restaurant row, cart rows, PriceSummary and checkout button; empty state «سبد خرید شما خالی است / غذای دلخواه را اضافه کنید.» | D | Site aside «خلاصه‌ی سبد» shows a summary only. Moved to KAN-186: it reuses the cart rows that task rebuilds. |
 | 6 | Mobile dock `CartSummary` | – | Matches. |
 | 7 | «اطلاعات رستوران و ساعت کاری» button | – | Matches. |
 

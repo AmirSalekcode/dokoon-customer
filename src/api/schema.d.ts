@@ -683,6 +683,8 @@ export interface paths {
                     lat?: number;
                     lng?: number;
                     category?: string;
+                    /** @description text search in restaurant name, subtitle and dish names (note 55) */
+                    q?: string;
                     sort?: "recommended" | "rating" | "eta" | "fee" | "distance";
                     openNow?: boolean;
                     hasDiscount?: boolean;

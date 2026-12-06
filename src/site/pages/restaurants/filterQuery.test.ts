@@ -8,6 +8,20 @@ describe('restaurant list URL query', () => {
     expect(parseListQuery({})).toEqual({ category: 'all', filters: DEFAULT_FILTERS });
   });
 
+  // KAN-185 (D-191, contract note 55): the text search of the design lives in the URL too.
+  it('keeps a trimmed text search as q, and drops an empty one', () => {
+    expect(parseListQuery({ q: '  کباب ' })).toEqual({
+      category: 'all',
+      filters: DEFAULT_FILTERS,
+      q: 'کباب',
+    });
+    expect(parseListQuery({ q: '   ' })).toEqual({ category: 'all', filters: DEFAULT_FILTERS });
+    expect(serializeListQuery({ category: 'all', filters: DEFAULT_FILTERS, q: 'کباب' })).toEqual({
+      q: 'کباب',
+    });
+    expect(parseListQuery({ q: 'x'.repeat(200) }).q).toHaveLength(80);
+  });
+
   it('round-trips every filter', () => {
     const state = {
       category: 'kebab',

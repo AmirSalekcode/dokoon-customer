@@ -29,7 +29,8 @@ test('a hostile query is shown as text', async ({ page }) => {
   await expect(page.locator('img[src="x"]')).toHaveCount(0);
 });
 
-test('the header search opens the search page with the query', async ({ page }) => {
+// D-191 (KAN-185): as in the design, the header search filters the restaurant list (GET /restaurants?q=).
+test('the header search opens the restaurant list filtered by the query', async ({ page }) => {
   await page.goto('/');
   const banner = page.getByRole('banner');
   // Below 961px the field is in the menu panel (design, D-190).
@@ -38,6 +39,11 @@ test('the header search opens the search page with the query', async ({ page }) 
   if ((await banner.getByRole('searchbox').count()) === 0) await menu.click();
   await banner.getByRole('searchbox', { name: 'جست‌وجو' }).fill('کباب');
   await banner.getByRole('button', { name: 'جست‌وجو', exact: true }).click();
-  await expect(page).toHaveURL(/\/search\?q=/);
-  await expect(page.getByRole('main').getByRole('searchbox')).toHaveValue('کباب');
+  await expect(page).toHaveURL(/\/restaurants\?q=/);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('searchbox', { name: 'دنبال چه رستوران یا غذایی؟' })).toHaveValue('کباب');
+  // The mock matches name, subtitle and dishes: the burger place drops out.
+  const list = main.getByRole('list', { name: 'لیست رستوران‌ها' });
+  await expect(list.getByText('کباب‌سرای نقش‌جهان')).toBeVisible();
+  await expect(list.getByText('برگر لاین')).toHaveCount(0);
 });

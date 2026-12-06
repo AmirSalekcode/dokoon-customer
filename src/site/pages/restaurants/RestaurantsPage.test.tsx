@@ -57,6 +57,41 @@ describe('RestaurantsPage', () => {
     expect(window.location.pathname).toBe('/restaurants');
   });
 
+  // KAN-185 (D-191): the design's search bar with the filter button; the text goes to GET /restaurants?q=.
+  it('searches by text from the URL and sends q to the server', async () => {
+    start('/restaurants?q=%DA%A9%D8%A8%D8%A7%D8%A8');
+    const box = await screen.findByRole('searchbox', { name: 'دنبال چه رستوران یا غذایی؟' });
+    expect(box).toHaveValue('کباب');
+    await screen.findByText('کبابی نمونه');
+    expect(state.restaurantQueries[0]).toEqual({ sort: 'recommended', q: 'کباب' });
+  });
+
+  it('writes typed text to the URL after a pause', async () => {
+    start('/restaurants?cat=kebab');
+    await userEvent.type(
+      await screen.findByRole('searchbox', { name: 'دنبال چه رستوران یا غذایی؟' }),
+      'پیتزا',
+    );
+    await waitFor(() => expect(new URLSearchParams(window.location.search).get('q')).toBe('پیتزا'));
+    expect(new URLSearchParams(window.location.search).get('cat')).toBe('kebab');
+    await waitFor(() =>
+      expect(state.restaurantQueries.at(-1)).toEqual({ category: 'kebab', sort: 'recommended', q: 'پیتزا' }),
+    );
+  });
+
+  it('opens the filters from the button in the search bar, with the count', async () => {
+    start('/restaurants?open=1');
+    await userEvent.click(await screen.findByRole('button', { name: 'فیلتر و مرتب‌سازی، ۱ فیلتر فعال' }));
+    expect(new URLSearchParams(window.location.search).get('filter')).toBe('1');
+  });
+
+  it('offers to clear the search when nothing matches', async () => {
+    state.empty = true;
+    start('/restaurants?q=zzz');
+    await userEvent.click(await screen.findByRole('button', { name: 'حذف فیلترها' }));
+    await waitFor(() => expect(window.location.search).toBe(''));
+  });
+
   it('shows the empty state with a reset that clears the URL', async () => {
     state.empty = true;
     start('/restaurants?cat=kebab');

@@ -26,3 +26,27 @@
   font-size: var(--fs-14);
   font-weight: var(--fw-bold);
 }
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.logo {
+  flex: none;
+  inline-size: calc(var(--touch) + var(--sp-4));
+  block-size: calc(var(--touch) + var(--sp-4));
+  border-radius: var(--r-lg);
+  background: var(--soft);
+  overflow: hidden;
+}
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+}
+.sub {
+  margin: 0;
+  color: var(--mu);
+  font-size: var(--fs-14);
+}
