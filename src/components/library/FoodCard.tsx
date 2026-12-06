@@ -4,6 +4,8 @@ import { Icon } from '../primitives/Icon';
 import { Badge } from './Badge';
 import { Price } from './Price';
 import { QuantityStepper } from './QuantityStepper';
+import { openInPlace } from './cardLink';
+import cl from './cardLink.module.css';
 import s from './FoodCard.module.css';
 
 export interface FoodCardData {
@@ -30,10 +32,15 @@ export interface FoodCardProps {
   onAdd?: () => void;
   onInc?: () => void;
   onDec?: () => void;
+  /**
+   * The card's address (KAN-178). With it the title is a real link stretched over the card (no role=button
+   * around the inner buttons); a plain click still calls `onOpen`. Without it the card is unchanged.
+   */
+  href?: string;
 }
 
 /** Menu item card: art, price/discount, add button or stepper. */
-export function FoodCard({ f, qtyText = '', onOpen, onAdd, onInc, onDec }: FoodCardProps) {
+export function FoodCard({ f, qtyText = '', onOpen, onAdd, onInc, onDec, href }: FoodCardProps) {
   const unavailable = f.available === false;
   const orderable = f.orderable !== false;
   const hasQ = !!qtyText;
@@ -46,12 +53,10 @@ export function FoodCard({ f, qtyText = '', onOpen, onAdd, onInc, onDec }: FoodC
   };
   return (
     <div
-      className={[s.fd, unavailable && s.off].filter(Boolean).join(' ')}
-      role="button"
-      tabIndex={0}
-      aria-label={f.name}
-      onClick={onOpen}
-      onKeyDown={onKey}
+      className={[s.fd, unavailable && s.off, href && cl.card].filter(Boolean).join(' ')}
+      {...(href
+        ? {}
+        : { role: 'button', tabIndex: 0, 'aria-label': f.name, onClick: onOpen, onKeyDown: onKey })}
     >
       <div className={s.fm}>
         <div className={s.ft}>
@@ -61,7 +66,15 @@ export function FoodCard({ f, qtyText = '', onOpen, onAdd, onInc, onDec }: FoodC
               {f.badge ? <Badge text={f.badge} /> : null}
             </span>
           ) : null}
-          <h3 className={s.fn}>{f.name}</h3>
+          <h3 className={s.fn}>
+            {href ? (
+              <a className={cl.link} href={href} onClick={openInPlace(onOpen)}>
+                {f.name}
+              </a>
+            ) : (
+              f.name
+            )}
+          </h3>
           {f.desc ? <p className={s.fx}>{f.desc}</p> : null}
           <Price price={f.price} old={f.oldPrice} percent={f.discount?.percent} />
           {hasQ && f.hasGroups ? (

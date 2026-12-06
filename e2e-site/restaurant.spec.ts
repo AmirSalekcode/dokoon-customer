@@ -12,7 +12,7 @@ test('opening a restaurant from the list shows its menu; a category chip scrolls
   page,
 }) => {
   await page.goto('/restaurants');
-  await page.getByRole('list', { name: 'لیست رستوران‌ها' }).getByRole('button').first().click();
+  await page.getByRole('list', { name: 'لیست رستوران‌ها' }).getByRole('link').first().click();
   await expect(page).toHaveURL(/\/r\//);
   const chips = page.getByRole('navigation', { name: 'دسته‌بندی منو' });
   await expect(chips.getByRole('button').first()).toBeVisible();

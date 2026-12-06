@@ -9,7 +9,7 @@ export interface RatingProps {
 /** Star + rating + review count. */
 export function Rating({ value, count }: RatingProps) {
   return (
-    <span className={s.rt} aria-label={`امتیاز ${value}${count ? ` از ${count} نظر` : ''}`}>
+    <span className={s.rt} role="img" aria-label={`امتیاز ${value}${count ? ` از ${count} نظر` : ''}`}>
       <b className={s.rs} aria-hidden="true">
         ★
       </b>

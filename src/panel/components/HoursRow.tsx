@@ -107,7 +107,7 @@ export function HoursRow({
           })
         : null}
       {on && onAdd ? (
-        <button type="button" className={s.add} aria-label={`افزودن بازه به ${day}`} onClick={onAdd}>
+        <button type="button" className={s.add} aria-label={`افزودن بازه‌ی دیگر به ${day}`} onClick={onAdd}>
           + بازه‌ی دیگر
         </button>
       ) : null}

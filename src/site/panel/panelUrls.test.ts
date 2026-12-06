@@ -4,6 +4,7 @@ import {
   PANEL_MENU,
   PANEL_ROUTE_NAMES,
   isPanelRoute,
+  panelTitle,
   sectionOf,
   stackForRoute,
   targetForRoute,
@@ -58,5 +59,16 @@ describe('panel URL table (KAN-159)', () => {
     expect(screens('panelMenu')).toEqual(['menu']);
     expect(screens('panelShift')).toEqual(['shift']);
     expect(stackForRoute('panelFood', { foodId: 'f9' })[1]).toEqual({ screen: 'dish', params: { id: 'f9' } });
+  });
+});
+
+// KAN-178: every panel page has an h1 (axe page-has-heading-one; screen-reader page navigation).
+describe('panelTitle', () => {
+  it.each(PANEL_ROUTE_NAMES)('%s has a Persian title', (name) => {
+    expect(panelTitle(name, { id: 'o1', foodId: 'm2' })).toMatch(/^[؀-ۿ‌ ]+$/);
+  });
+  it('names a new dish apart from an edited one', () => {
+    expect(panelTitle('panelFood', { foodId: 'new' })).toBe('غذای جدید');
+    expect(panelTitle('panelFood', { foodId: 'm2' })).toBe('ویرایش غذا');
   });
 });

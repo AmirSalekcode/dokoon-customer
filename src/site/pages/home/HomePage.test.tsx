@@ -68,8 +68,10 @@ describe('HomePage', () => {
   it('suggests four open restaurants and opens one', async () => {
     render(<HomePage />);
     const list = await suggested();
-    const cards = within(list).getAllByRole('button');
-    expect(cards.map((c) => c.getAttribute('aria-label'))).toEqual(['rest-a', 'rest-c', 'rest-d', 'rest-e']);
+    // Real links to each restaurant (KAN-178), named by the visible title.
+    const cards = within(list).getAllByRole('link');
+    expect(cards.map((c) => c.textContent)).toEqual(['rest-a', 'rest-c', 'rest-d', 'rest-e']);
+    expect(cards[0]).toHaveAttribute('href', '/r/a');
     await userEvent.click(cards[0]);
     expect(useRouter.getState().url).toBe('/r/a');
   });

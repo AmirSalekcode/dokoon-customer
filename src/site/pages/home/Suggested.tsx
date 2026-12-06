@@ -7,6 +7,7 @@ import { CardGrid } from '../../components/CardGrid/CardGrid';
 import { HOME } from '../../content/home';
 import { useHomeSections } from '../../lib/publicData';
 import { go } from '../../router/router';
+import { buildPath } from '../../router/routes';
 
 const SHOWN = 4;
 
@@ -24,7 +25,12 @@ export function Suggested({ cityId }: { cityId?: string }) {
     <CardGrid label={HOME.restaurants.title}>
       {open.map((r) => (
         // No favourite button here: it needs a signed-in customer (KAN-158).
-        <RestaurantCard key={r.id} r={toRestaurantCardVM(r)} onOpen={() => go('restaurant', { id: r.id! })} />
+        <RestaurantCard
+          key={r.id}
+          r={toRestaurantCardVM(r)}
+          onOpen={() => go('restaurant', { id: r.id! })}
+          href={buildPath('restaurant', { id: r.id! })}
+        />
       ))}
     </CardGrid>
   );

@@ -229,6 +229,7 @@ function Menu({ r, menu }: Loaded) {
                           f={toFoodCardVM(f, { orderable, allowExtras })}
                           qtyText={inThisCart && q ? toFaDigits(q) : ''}
                           onOpen={openSheet}
+                          href={buildPath('restaurant', { id: r.id! }, { food: f.id })}
                           onAdd={add}
                           onInc={() => lines[0] && cart.inc(lines[0].lineId)}
                           onDec={() => lines[0] && cart.dec(lines[0].lineId)}

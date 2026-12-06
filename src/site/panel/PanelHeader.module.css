@@ -71,7 +71,8 @@
   color: var(--hd-ink);
 }
 .link[aria-current='page'] {
-  background: var(--primary);
+  /* white on --primary is 3.8:1; --primary-strong passes 4.5:1 (KAN-178) */
+  background: var(--primary-strong);
   color: var(--white);
 }
 .link:focus-visible {

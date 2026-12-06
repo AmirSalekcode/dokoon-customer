@@ -61,7 +61,7 @@ export default function RestaurantInfoPage() {
                 <h2 id="ri-contact" className={s.head}>
                   تماس
                 </h2>
-                <ContactRow title={r.name ?? ''} sub={toFaDigits(r.phone)} href={`tel:${r.phone}`} />
+                <ContactRow nameFromContent title={r.name ?? ''} sub={toFaDigits(r.phone)} href={`tel:${r.phone}`} />
               </section>
             ) : null}
           </div>

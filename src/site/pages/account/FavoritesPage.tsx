@@ -10,6 +10,7 @@ import { AsyncView } from '../../components/AsyncView/AsyncView';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { useSiteQuery } from '../../lib/useSiteQuery';
 import { go } from '../../router/router';
+import { buildPath } from '../../router/routes';
 import s from './account.module.css';
 
 /**
@@ -56,6 +57,7 @@ export default function FavoritesPage() {
                     <RestaurantCard
                       r={toRestaurantCardVM(r)}
                       onOpen={() => go('restaurant', { id: r.id! })}
+                      href={buildPath('restaurant', { id: r.id! })}
                     />
                     <button
                       type="button"
