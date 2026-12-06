@@ -47,3 +47,15 @@ test('calls to action navigate inside the app and back returns', async ({ page }
   await page.getByRole('link', { name: 'دیدن همه‌ی رستوران‌ها' }).click();
   await expect(page).toHaveURL(/\/restaurants$/);
 });
+
+// KAN-184: design parity — «راهنمای نصب» opens the home install section; the route line sits above the steps.
+test('«راهنمای نصب» scrolls to the install section and the route line is drawn', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'راهنمای نصب' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('region', { name: 'راهنمای نصب اپ' })).toBeInViewport();
+  const route = page.getByRole('region', { name: 'سه قدم تا غذا' }).locator('[data-route-line]');
+  await expect(route).toBeAttached();
+  expect(await route.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(0);
+});

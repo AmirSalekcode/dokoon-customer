@@ -3,6 +3,7 @@
   padding-block: var(--sp-6) var(--sp-8);
 }
 .heroHead {
+  position: relative;
   max-inline-size: var(--site-text-max);
   margin-inline: auto;
   margin-block-end: var(--sp-6);
@@ -24,7 +25,88 @@
   line-height: 1.5;
 }
 .accent {
+  position: relative;
+  display: inline-block;
   color: var(--pr2);
+}
+/* Drawn once after the title rises (design: 1.2s from 0.8s). */
+.squiggle {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -10px;
+  inline-size: 100%;
+  block-size: 14px;
+}
+.squiggle path {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: draw 1.2s 0.8s ease-out forwards;
+}
+/* Dishes floating around the title; wide screens only, as in the design. */
+.dish {
+  position: absolute;
+  display: none;
+  inline-size: 96px;
+  block-size: 96px;
+  filter: drop-shadow(0 12px 10px color-mix(in srgb, var(--brand-dark) 30%, transparent));
+  animation: float 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.dish[data-at='1'] {
+  right: -80px;
+  top: 10px;
+}
+.dish[data-at='2'] {
+  left: -80px;
+  top: 40px;
+  animation-delay: 1.2s;
+}
+.dish[data-at='3'] {
+  right: -30px;
+  /* the design's 150px assumes a two-line title; ours is one line, so the small dishes sit higher */
+  top: 96px;
+  inline-size: 72px;
+  block-size: 72px;
+  animation-delay: 0.6s;
+}
+.dish[data-at='4'] {
+  left: -40px;
+  top: 112px;
+  inline-size: 72px;
+  block-size: 72px;
+  animation-delay: 1.8s;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(-2deg);
+  }
+}
+@media (min-width: 961px) {
+  .dish {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .squiggle path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .dish {
+    animation: none;
+  }
 }
 .sub,
 .hint {

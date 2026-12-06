@@ -65,6 +65,48 @@ describe('HomePage', () => {
     expect(await screen.findByRole('region', { name: HOME.faq.title })).toHaveTextContent('پرسش نمونه؟');
   });
 
+  // KAN-184: parity with prototype-site/HomePage.dc.html.
+  it('follows the design hero: text, underline squiggle and floating dishes', () => {
+    const { container } = render(<HomePage />);
+    expect(screen.getByText('یکی را انتخاب کن: همین‌جا سفارش بده، یا اپ را نصب کن.')).toBeInTheDocument();
+    const accent = screen.getByText(HOME.hero.title[1]);
+    expect(accent.querySelector('svg[aria-hidden="true"] path')).not.toBeNull();
+    const dishes = container.querySelectorAll('[data-hero-art] use');
+    expect([...dishes].map((u) => u.getAttribute('href'))).toEqual([
+      '#dk-kebab',
+      '#dk-pizza',
+      '#dk-burger',
+      '#dk-cafe',
+    ]);
+  });
+
+  it('sends «راهنمای نصب» to the home install section', () => {
+    render(<HomePage />);
+    expect(screen.getByRole('link', { name: HOME.app.more })).toHaveAttribute('href', '/#install');
+  });
+
+  it('has no dish marquee, as in the design', () => {
+    const { container } = render(<HomePage />);
+    expect(container.querySelector('[data-marquee]')).toBeNull();
+    expect(screen.queryByRole('list', { name: 'غذاهای پرطرفدار' })).toBeNull();
+  });
+
+  it('draws the courier route above the three steps', () => {
+    render(<HomePage />);
+    const how = screen.getByRole('region', { name: HOME.steps.title });
+    const route = how.querySelector('[data-route-line]');
+    expect(route).toHaveAttribute('aria-hidden', 'true');
+    expect(route?.compareDocumentPosition(within(how).getAllByRole('heading', { level: 3 })[0])).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('uses the design text for the partners section', () => {
+    render(<HomePage />);
+    const partners = screen.getByRole('region', { name: HOME.partners.title });
+    expect(partners).toHaveTextContent('درآمد بیشتر برای رستوران و پیک');
+  });
+
   it('suggests four open restaurants and opens one', async () => {
     render(<HomePage />);
     const list = await suggested();
