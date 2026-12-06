@@ -33,7 +33,7 @@
 }
 .cta[data-tone='primary'] {
   /* the darker orange: white text on --primary is below 4.5:1 */
-  background: var(--pr2);
+  background: var(--site-fill);
   color: var(--white);
   box-shadow: var(--sh-cta);
 }

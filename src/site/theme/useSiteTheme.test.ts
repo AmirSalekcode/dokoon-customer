@@ -1,24 +1,31 @@
-import { renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { THEME_KEY, useTheme } from '@/theme/theme';
 import { useSiteTheme } from './useSiteTheme';
 
-// KAN-129: the site is light only, whatever the apps saved or the device prefers.
+// KAN-182 (D-188, overrides KAN-129): the site has the apps' light/dark switch, stored in `dk-theme`.
 describe('useSiteTheme', () => {
   afterEach(() => {
+    act(() => useTheme.getState().setMode('system'));
     localStorage.clear();
-    document.documentElement.removeAttribute('data-theme');
-    vi.restoreAllMocks();
   });
 
-  it('is light even with a saved dark choice, without reading it', () => {
-    localStorage.setItem('dk-theme', 'dark');
-    const read = vi.spyOn(Storage.prototype, 'getItem');
-    document.documentElement.setAttribute('data-theme', 'dark');
-
+  it('is light by default', () => {
     const { result } = renderHook(() => useSiteTheme());
-
-    expect(result.current).toBe('light');
+    expect(result.current.theme).toBe('light');
     expect(document.documentElement).not.toHaveAttribute('data-theme');
-    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('switches to dark and back, remembering the choice', () => {
+    const { result } = renderHook(() => useSiteTheme());
+    act(() => result.current.toggle());
+    expect(result.current.theme).toBe('dark');
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    expect(localStorage.getItem(THEME_KEY)).toBe('dark');
+
+    act(() => result.current.toggle());
+    expect(result.current.theme).toBe('light');
+    expect(document.documentElement).not.toHaveAttribute('data-theme');
+    expect(localStorage.getItem(THEME_KEY)).toBe('light');
   });
 });

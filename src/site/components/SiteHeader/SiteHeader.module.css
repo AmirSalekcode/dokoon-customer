@@ -151,7 +151,7 @@
   border: 0;
   border-radius: var(--r-pill);
   /* the darker orange: white text on --primary is below 4.5:1 */
-  background: var(--pr2);
+  background: var(--site-fill);
   color: var(--white);
   font: inherit;
   font-size: var(--fs-13);
@@ -350,7 +350,7 @@
   cursor: pointer;
 }
 .chip[aria-pressed='true'] {
-  background: var(--pr2);
+  background: var(--site-fill);
   color: var(--white);
 }
 .menuLinks {

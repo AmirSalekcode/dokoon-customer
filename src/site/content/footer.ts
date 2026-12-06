@@ -5,17 +5,22 @@ export interface FooterLink {
   to: RouteName;
   params?: Params;
   query?: Query;
+  /** A section of the target page (home #install, #faq), as in the design. */
+  section?: string;
 }
+
+/** Second half of the bottom row (prototype-site/SiteFooter.dc.html, KAN-182). */
+export const FOOTER_TAGLINE = 'ساخته‌شده برای شهرهای ما';
 
 export const FOOTER_ABOUT = 'سفارش غذا از رستوران‌های شهر شما، با پیک موتوری دکون.';
 
+/** The design's three columns (prototype-site/Site.dc.html, KAN-182). */
 export const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: 'دکون',
     links: [
       { label: 'درباره‌ی ما', to: 'about' },
       { label: 'ارتباط با ما', to: 'support' },
-      { label: 'شبکه‌های اجتماعی', to: 'social' },
       { label: 'سفارش‌ها', to: 'orders' },
     ],
   },
@@ -25,8 +30,8 @@ export const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: 'ثبت‌نام رستوران', to: 'apply', query: { kind: 'restaurant' } },
       { label: 'همکاری با پیک', to: 'apply', query: { kind: 'courier' } },
       { label: 'ورود رستوران‌داران', to: 'login', query: { after: '/panel' } },
-      { label: 'نصب اپ', to: 'install' },
-      { label: 'سؤالات پرتکرار', to: 'faq' },
+      { label: 'نصب اپ', to: 'home', section: 'install' },
+      { label: 'سؤالات پرتکرار', to: 'home', section: 'faq' },
     ],
   },
   {

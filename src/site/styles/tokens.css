@@ -17,6 +17,13 @@
   --site-fs-title: 28px;
   /* easing of the staggered entrance (design system §8, spring) */
   --site-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* filled orange under white text: --pr2 is light in the dark theme, so dark uses the strong orange (D-188) */
+  --site-fill: var(--pr2);
+}
+/* D-188: the site follows the shared dark tokens too. */
+:root[data-app='site'][data-theme='dark'] {
+  color-scheme: dark;
+  --site-fill: var(--primary-strong);
 }
 
 @media (min-width: 768px) {

@@ -1,12 +1,11 @@
-import { useLayoutEffect } from 'react';
+import { useTheme, type Theme } from '@/theme/theme';
 
 /**
- * The public site has no dark theme (KAN-129): always light. The apps' saved choice (`dk-theme`) is never
- * read; a `data-theme` left on <html> is removed, so the shared dark token block cannot apply.
+ * Light/dark theme of the public site (D-188, overrides the KAN-129 "light only" rule): the apps' shared
+ * store, so the choice is the same `dk-theme` key and "system" follows the device (D-60).
  */
-export function useSiteTheme(): 'light' {
-  useLayoutEffect(() => {
-    document.documentElement.removeAttribute('data-theme');
-  }, []);
-  return 'light';
+export function useSiteTheme(): { theme: Theme; toggle: () => void } {
+  const theme = useTheme((st) => st.theme);
+  const setMode = useTheme((st) => st.setMode);
+  return { theme, toggle: () => setMode(theme === 'dark' ? 'light' : 'dark') };
 }

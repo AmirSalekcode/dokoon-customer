@@ -1,17 +1,17 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useTheme } from '@/theme/theme';
 import type { SiteConfig } from '../../config/site';
 import { readSiteConfig } from '../../config/site';
 import { axeViolations } from '../../test/axe';
 import { SiteFooter } from './SiteFooter';
 
-// KAN-139 (S3.2): footer links, social networks and downloads from config/server; no sample data in production.
-const state = vi.hoisted(() => ({ demo: false, socials: [] as unknown[] }));
+// KAN-139 (S3.2) + KAN-182 (design parity, D-188): the design's columns, the seal, the bottom row and the
+// light/dark switch; no sample data in production.
+const state = vi.hoisted(() => ({ demo: false }));
 vi.mock('../../config/demo', () => ({
   loadSiteDemo: async () => (state.demo ? { eNamadPlaceholder: 'seal-placeholder' } : null),
-}));
-vi.mock('../../auth/session', () => ({
-  siteApi: () => ({ GET: async () => ({ data: { socials: state.socials } }) }),
 }));
 
 const empty: SiteConfig = readSiteConfig({});
@@ -25,35 +25,61 @@ const full = readSiteConfig({
 
 beforeEach(() => {
   state.demo = false;
-  state.socials = [];
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  act(() => useTheme.getState().setMode('system'));
+  localStorage.clear();
+});
 
 describe('SiteFooter', () => {
-  it('links to the public pages', () => {
+  it('has the design columns in order', () => {
     render(<SiteFooter config={empty} />);
-    const links: [string, string][] = [
-      ['درباره‌ی ما', '/about'],
-      ['ارتباط با ما', '/support'],
-      ['ثبت‌نام رستوران', '/apply?kind=restaurant'],
-      ['همکاری با پیک', '/apply?kind=courier'],
-      ['ورود رستوران‌داران', '/login?after=%2Fpanel'],
-      ['نصب اپ', '/install'],
-      ['سؤالات پرتکرار', '/faq'],
-      ['قوانین و مقررات', '/terms'],
-      ['حریم خصوصی', '/privacy'],
-      ['شبکه‌های اجتماعی', '/socials'],
-    ];
-    for (const [name, href] of links)
-      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+    const columns = screen.getAllByRole('heading', { level: 2 }).map((h) => ({
+      title: h.textContent,
+      links: [...(h.nextElementSibling?.querySelectorAll('a') ?? [])].map((a) => [
+        a.textContent,
+        a.getAttribute('href'),
+      ]),
+    }));
+    expect(columns).toEqual([
+      {
+        title: 'دکون',
+        links: [
+          ['درباره‌ی ما', '/about'],
+          ['ارتباط با ما', '/support'],
+          ['سفارش‌ها', '/orders'],
+        ],
+      },
+      {
+        title: 'همکاری',
+        links: [
+          ['ثبت‌نام رستوران', '/apply?kind=restaurant'],
+          ['همکاری با پیک', '/apply?kind=courier'],
+          ['ورود رستوران‌داران', '/login?after=%2Fpanel'],
+          ['نصب اپ', '/#install'],
+          ['سؤالات پرتکرار', '/#faq'],
+        ],
+      },
+      {
+        title: 'قوانین',
+        links: [
+          ['قوانین و مقررات', '/terms'],
+          ['حریم خصوصی', '/privacy'],
+        ],
+      },
+    ]);
   });
 
-  it('writes the copyright year in the Persian calendar', () => {
+  it('writes the copyright year in the Persian calendar and the design tagline', () => {
     render(<SiteFooter config={empty} />);
-    expect(screen.getByText(/©/)).toHaveTextContent(/© ۱۴[۰-۹]{2} دکون/);
+    expect(screen.getByText(/©/)).toHaveTextContent(/^© ۱۴[۰-۹]{2} دکون\. همه‌ی حقوق محفوظ است\.$/);
+    expect(screen.getByText('ساخته‌شده برای شهرهای ما')).toBeInTheDocument();
   });
 
-  it('renders no download, social or eNamad item for an empty config', async () => {
+  it('has no download column, social pills or eNamad item for an empty config', async () => {
+    render(<SiteFooter config={full} />);
+    cleanup();
     render(<SiteFooter config={empty} />);
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.queryByText('دریافت اپ')).toBeNull();
@@ -63,36 +89,28 @@ describe('SiteFooter', () => {
     for (const link of screen.getAllByRole('link')) expect(link.getAttribute('href')).toMatch(/^\//);
   });
 
-  it('renders the configured downloads and the seal, opening them safely', () => {
+  it('shows the configured seal with the referrer eNamad checks', () => {
     render(<SiteFooter config={full} />);
-    const downloads: [string, string][] = [
-      ['نسخه‌ی وب', 'https://app.example.test/'],
-      ['دانلود مستقیم APK', 'https://dl.example.test/d.apk'],
-      ['کافه‌بازار', 'https://bazaar.example.test/x'],
-      ['مایکت', 'https://myket.example.test/x'],
-    ];
-    for (const [name, href] of downloads) {
-      const link = screen.getByRole('link', { name });
-      expect(link).toHaveAttribute('href', href);
-      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    }
+    expect(screen.queryByRole('link', { name: 'کافه‌بازار' })).toBeNull();
     const seal = screen.getByRole('img', { name: 'نماد اعتماد الکترونیکی' });
     expect(seal.getAttribute('src')).toBe('https://trustseal.enamad.ir/logo.aspx?id=12345&Code=AbC9');
     expect(seal.closest('a')).toHaveAttribute('href', 'https://trustseal.enamad.ir/?id=12345&Code=AbC9');
   });
 
-  it('shows the social networks of the server, only with a safe web address', async () => {
-    state.socials = [
-      { title: 'تلگرام', handle: '@x', url: 'https://t.example.test/x' },
-      { title: 'بد', handle: '@y', url: 'javascript:alert(1)' },
-    ];
+  it('switches between the light and the dark theme', async () => {
     render(<SiteFooter config={empty} />);
-    const list = await screen.findByRole('list', { name: 'ما را دنبال کنید' });
-    const links = within(list).getAllByRole('link');
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveAttribute('href', 'https://t.example.test/x');
-    expect(links[0]).toHaveAttribute('target', '_blank');
-    expect(links[0]).toHaveAttribute('rel', 'noopener noreferrer');
+    await userEvent.click(screen.getByRole('button', { name: 'حالت تیره' }));
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    expect(localStorage.getItem('dk-theme')).toBe('dark');
+    await userEvent.click(screen.getByRole('button', { name: 'حالت روشن' }));
+    expect(document.documentElement).not.toHaveAttribute('data-theme');
+    expect(screen.getByRole('button', { name: 'حالت تیره' })).toHaveFocus();
+  });
+
+  it('draws the big logo as decoration only', () => {
+    const { container } = render(<SiteFooter config={empty} />);
+    expect(screen.getAllByRole('img', { name: 'دکون' })).toHaveLength(1);
+    expect(container.querySelector('svg[aria-hidden="true"] use')).toHaveAttribute('href', '#dk-logo');
   });
 
   it('shows the seal placeholder only in a demo build without a real code', async () => {

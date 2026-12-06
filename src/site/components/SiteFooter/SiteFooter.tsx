@@ -1,21 +1,17 @@
+import { Icon } from '@/components/primitives/Icon';
 import { Logo } from '@/components/primitives/Logo';
 import { siteConfig, type SiteConfig } from '../../config/site';
 import { useSiteDemo } from '../../config/useSiteDemo';
-import { FOOTER_ABOUT, FOOTER_COLUMNS } from '../../content/footer';
-import { useSupportInfo } from '../../lib/publicData';
-import { safeUrl } from '../../lib/safeUrl';
+import { FOOTER_ABOUT, FOOTER_COLUMNS, FOOTER_TAGLINE } from '../../content/footer';
 import { SiteLink } from '../../router/SiteLink';
-import { PageContainer } from '../PageContainer/PageContainer';
+import { useSiteTheme } from '../../theme/useSiteTheme';
 import s from './SiteFooter.module.css';
 
 const year = () => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric' }).format(new Date());
 /** Only the year: some engines append the era. */
 const persianYear = () => year().replace(/[^۰-۹]/g, '');
 
-/** Outgoing links open apart from the site. */
-const external = { target: '_blank', rel: 'noopener noreferrer' };
-
-/** The real seal when its code is configured; a placeholder in demo builds; otherwise nothing. */
+/** The real seal when its code is configured; the design's placeholder box in demo builds; otherwise nothing. */
 function Seal({ enamad }: { enamad: SiteConfig['enamad'] }) {
   const demo = useSiteDemo();
   if (enamad) {
@@ -42,45 +38,29 @@ function Seal({ enamad }: { enamad: SiteConfig['enamad'] }) {
   return demo ? <div className={`${s.seal} ${s.placeholder}`}>{demo.eNamadPlaceholder}</div> : null;
 }
 
-/** Social networks of `/support/info`; the footer stays quiet while loading or on error. */
-function Socials() {
-  const info = useSupportInfo();
-  const links = (info.data?.socials ?? []).flatMap((social) => {
-    const href = safeUrl(social.url);
-    return href?.startsWith('http') && social.title ? [{ title: social.title, href }] : [];
-  });
-  if (!links.length) return null;
+/** «حالت تیره» / «حالت روشن» (D-188). The label names what a press does, so it needs no pressed state. */
+function ThemeSwitch() {
+  const { theme, toggle } = useSiteTheme();
+  const dark = theme === 'dark';
   return (
-    <ul className={s.socials} aria-label="ما را دنبال کنید">
-      {links.map((link) => (
-        <li key={link.href}>
-          <a className={s.pill} href={link.href} {...external}>
-            {link.title}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <button type="button" className={s.theme} onClick={toggle}>
+      <Icon name={dark ? 'sun' : 'moon'} size={18} />
+      {dark ? 'حالت روشن' : 'حالت تیره'}
+    </button>
   );
 }
 
-/** Footer of the public site (KAN-139). */
+/** Footer of the public site (KAN-139; design parity KAN-182, prototype-site/SiteFooter.dc.html). */
 export function SiteFooter({ config = siteConfig }: { config?: SiteConfig }) {
-  const downloads = [
-    { label: 'نسخه‌ی وب', href: config.pwaUrl },
-    { label: 'دانلود مستقیم APK', href: config.apkUrl },
-    { label: 'کافه‌بازار', href: config.bazaarUrl },
-    { label: 'مایکت', href: config.myketUrl },
-  ].flatMap((d) => (d.href ? [{ label: d.label, href: d.href }] : []));
-
   return (
     <footer className={s.footer}>
-      <PageContainer>
+      <div className={s.wrap}>
         <div className={s.grid}>
           <div className={s.brand}>
-            <Logo height={36} />
+            <Logo className={s.logo} height={44} />
             <p>{FOOTER_ABOUT}</p>
-            <Socials />
             <Seal enamad={config.enamad} />
+            <ThemeSwitch />
           </div>
           {FOOTER_COLUMNS.map((column) => (
             <div key={column.title}>
@@ -88,7 +68,13 @@ export function SiteFooter({ config = siteConfig }: { config?: SiteConfig }) {
               <ul className={s.list}>
                 {column.links.map((l) => (
                   <li key={l.label}>
-                    <SiteLink className={s.link} to={l.to} params={l.params} query={l.query}>
+                    <SiteLink
+                      className={s.link}
+                      to={l.to}
+                      params={l.params}
+                      query={l.query}
+                      section={l.section}
+                    >
                       {l.label}
                     </SiteLink>
                   </li>
@@ -96,23 +82,15 @@ export function SiteFooter({ config = siteConfig }: { config?: SiteConfig }) {
               </ul>
             </div>
           ))}
-          {downloads.length ? (
-            <div>
-              <h2 className={s.title}>دریافت اپ</h2>
-              <ul className={s.list}>
-                {downloads.map((d) => (
-                  <li key={d.label}>
-                    <a className={s.link} href={d.href} {...external}>
-                      {d.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
         </div>
-        <p className={s.bottom}>© {persianYear()} دکون. همه‌ی حقوق محفوظ است.</p>
-      </PageContainer>
+        <div className={s.bottom}>
+          <span>© {persianYear()} دکون. همه‌ی حقوق محفوظ است.</span>
+          <span>{FOOTER_TAGLINE}</span>
+        </div>
+      </div>
+      <svg className={s.big} viewBox="330 70 580 110" aria-hidden="true" focusable="false">
+        <use href="#dk-logo" width="902.92" height="251.16" />
+      </svg>
     </footer>
   );
 }

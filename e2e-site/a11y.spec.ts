@@ -31,6 +31,16 @@ for (const name of Object.keys(PROBES) as RouteName[]) {
   });
 }
 
+/** D-188: the site has a dark theme, so every page is checked in it too. */
+for (const name of Object.keys(PROBES) as RouteName[]) {
+  test(`${name} in the dark theme: no serious or critical axe violation`, async ({ page, baseURL }) => {
+    await page.addInitScript(() => localStorage.setItem('dk-theme', 'dark'));
+    await openRoute(page, baseURL!, name);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await axe(page, [], CONTRAST_OWNER_DECISION)).toEqual([]);
+  });
+}
+
 for (const { name, at } of STATES) {
   test(`${name} at ${at}: no serious or critical axe violation`, async ({ page, baseURL }) => {
     await openRoute(page, baseURL!, name, at);
