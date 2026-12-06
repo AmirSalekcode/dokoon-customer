@@ -343,3 +343,9 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     blank), the limit the customer app already used; `contract.test.ts` checks it. **Backend:** enforce the same
     limits after trimming, rate-limit the endpoint per user (`429` with a generic Persian message), and keep
     the `401` for guests (the site sends guests to sign in before it posts).
+
+54. **Cookie policy content key (KAN-183, D-189).** The design has a «سیاست کوکی» page (`/cookies` on the
+    site, linked from the cookie banner and the footer). `GET /content/{key}` now also accepts `cookies`, with
+    the same `{title, body, version}` answer as `terms` and `privacy`; the mock serves the design's draft text.
+    **Backend:** add the `cookies` key; the final text is the owner's (release checklist). The visitor's
+    cookie choice (`all` / `necessary`) stays in the browser only and is never sent to the server.

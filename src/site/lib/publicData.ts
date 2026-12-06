@@ -7,5 +7,5 @@ export const useSupportInfo = () => useSiteQuery(() => unwrap(siteApi().GET('/su
 export const useCities = () => useSiteQuery(() => unwrap(siteApi().GET('/cities')), []);
 export const useHomeSections = (cityId?: string) =>
   useSiteQuery(() => unwrap(siteApi().GET('/home', { params: { query: { cityId } } })), [cityId]);
-export const useContent = (key: 'about' | 'terms' | 'privacy') =>
+export const useContent = (key: 'about' | 'terms' | 'privacy' | 'cookies') =>
   useSiteQuery(() => unwrap(siteApi().GET('/content/{key}', { params: { path: { key } } })), [key]);

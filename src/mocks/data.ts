@@ -511,6 +511,21 @@ export const content: Record<string, { title: string; body: string; version: str
     ].join('\n'),
     version: 'draft-1',
   },
+  // KAN-183 (contract note 54): the design's cookie policy (prototype-site/Site.dc.html, legal «cookies»).
+  cookies: {
+    title: 'سیاست کوکی',
+    body: [
+      '## کوکی چیست؟',
+      'فایل‌های کوچکی که مرورگر شما نگه می‌دارد تا سایت درست کار کند.',
+      '## کوکی‌های ضروری',
+      'برای سبد خرید، ورود به حساب و امنیت لازم‌اند و همیشه فعال‌اند.',
+      '## کوکی‌های تحلیلی',
+      'فقط با اجازه‌ی شما فعال می‌شوند و نشان می‌دهند کدام بخش‌ها بیشتر استفاده می‌شوند.',
+      '## تغییر انتخاب',
+      'هر زمان از لینک «تنظیمات کوکی» در پایین صفحه انتخاب خود را عوض کنید.',
+    ].join('\n'),
+    version: 'draft-1',
+  },
 };
 
 export const invite = {

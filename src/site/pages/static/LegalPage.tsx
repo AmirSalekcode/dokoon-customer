@@ -6,13 +6,16 @@ import { ContentBody } from './ContentBody';
 import { StaticPage } from './StaticPage';
 import s from './static.module.css';
 
-const TITLES = { terms: 'قوانین و مقررات', privacy: 'حریم خصوصی' };
+const TITLES = { terms: 'قوانین و مقررات', privacy: 'حریم خصوصی', cookies: 'سیاست کوکی' };
 const EMPTY = { art: 'dk-cafe', title: 'به‌زودی', text: 'متن این صفحه به‌زودی منتشر می‌شود.' };
 
-/** Terms and privacy (`GET /content/{key}`). The final legal text is an owner item (D-161). */
+/**
+ * Terms, privacy and the cookie policy (`GET /content/{key}`; `cookies` is contract note 54, KAN-183). The
+ * final legal text is an owner item (D-161).
+ */
 export default function LegalPage({ kind }: { kind?: keyof typeof TITLES }) {
   const route = useRouter((st) => st.match?.name);
-  const key = kind ?? (route === 'privacy' ? 'privacy' : 'terms');
+  const key = kind ?? (route === 'privacy' || route === 'cookies' ? route : 'terms');
   const content = useContent(key);
   // Dev and mock builds only: reminds that the sample text is not the legal text.
   const demo = useSiteDemo();

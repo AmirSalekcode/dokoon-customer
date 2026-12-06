@@ -58,6 +58,7 @@ const TABLE = {
   about: def('/about', 'home'),
   terms: def('/terms', 'home'),
   privacy: def('/privacy', 'home'),
+  cookies: def('/cookies', 'home'),
   social: def('/socials', 'home'),
   install: def('/install', 'home'),
   faq: def('/faq', 'home'),

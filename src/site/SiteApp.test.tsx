@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { SITE_CONSENT_KEY } from './components/CookieBanner/CookieBanner';
+import { SITE_CONSENT_KEY, useConsent } from './consent/consent';
 import { SiteApp } from './SiteApp';
 import { goUrl, useRouter } from './router/router';
 import { resetSiteSession, useSiteSession } from './auth/session';
@@ -9,7 +9,7 @@ import { resetSiteSession, useSiteSession } from './auth/session';
 // KAN-126: the empty public-site shell (pages arrive in later site epics).
 describe('SiteApp', () => {
   beforeEach(() => {
-    localStorage.setItem(SITE_CONSENT_KEY, '1');
+    useConsent.getState().choose('necessary');
     window.history.replaceState(null, '', '/');
   });
   afterEach(() => {
@@ -24,25 +24,25 @@ describe('SiteApp', () => {
   });
 });
 
-// KAN-177 (D-160): the cookie notice is shown on the public pages until it is closed once.
+// KAN-177 → KAN-183 (D-189): the cookie banner is shown on the public pages until a choice is made.
 describe('cookie notice', () => {
   const notice = () => screen.queryByRole('dialog', { name: 'درباره‌ی کوکی‌ها' });
 
-  beforeEach(() => localStorage.removeItem(SITE_CONSENT_KEY));
+  beforeEach(() => useConsent.getState().reset());
   afterEach(() => {
     cleanup();
     localStorage.clear();
     resetSiteSession();
   });
 
-  it('is shown on a first visit, links to the privacy page and stays closed after «متوجه شدم»', async () => {
+  it('is shown on a first visit, links to the cookie policy and stays closed after a choice', async () => {
     window.history.replaceState(null, '', '/');
     render(<SiteApp />);
     expect(notice()).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'توضیح بیشتر' })).toHaveAttribute('href', '/privacy');
-    await userEvent.click(screen.getByRole('button', { name: 'متوجه شدم' }));
+    expect(screen.getByRole('link', { name: 'توضیح بیشتر' })).toHaveAttribute('href', '/cookies');
+    await userEvent.click(screen.getByRole('button', { name: 'فقط ضروری' }));
     expect(notice()).toBeNull();
-    expect(localStorage.getItem(SITE_CONSENT_KEY)).toBe('1');
+    expect(localStorage.getItem(SITE_CONSENT_KEY)).toBe('necessary');
     cleanup();
     render(<SiteApp />);
     expect(notice()).toBeNull();
@@ -65,7 +65,7 @@ describe('page meta', () => {
   });
 
   it('names the page and keeps private pages out of search engines', () => {
-    localStorage.setItem(SITE_CONSENT_KEY, '1');
+    useConsent.getState().choose('necessary');
     window.history.replaceState(null, '', '/about');
     render(<SiteApp />);
     expect(document.title).toBe('درباره‌ی ما | دکون');

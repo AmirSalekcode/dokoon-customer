@@ -1720,7 +1720,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                key: "about" | "terms" | "privacy";
+                key: "about" | "terms" | "privacy" | "cookies";
             };
             cookie?: never;
         };
@@ -1729,7 +1729,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    key: "about" | "terms" | "privacy";
+                    key: "about" | "terms" | "privacy" | "cookies";
                 };
                 cookie?: never;
             };

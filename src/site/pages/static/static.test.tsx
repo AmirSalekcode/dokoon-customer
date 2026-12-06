@@ -151,6 +151,13 @@ describe('content pages', () => {
     expect(await screen.findByText(/پیش‌نویس/)).toBeInTheDocument();
   });
 
+  it('shows the cookie policy from /content/cookies (KAN-183)', async () => {
+    state.content.cookies = { title: 'سیاست کوکی', body: '## کوکی چیست؟\nفایل‌های کوچک' };
+    render(<LegalPage kind="cookies" />);
+    expect(await screen.findByRole('heading', { level: 1, name: 'سیاست کوکی' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'کوکی چیست؟' })).toBeInTheDocument();
+  });
+
   it('says so when there is no text yet', async () => {
     state.content.terms = { body: '' };
     render(<LegalPage kind="terms" />);

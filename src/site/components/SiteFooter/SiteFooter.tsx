@@ -4,6 +4,7 @@ import { siteConfig, type SiteConfig } from '../../config/site';
 import { useSiteDemo } from '../../config/useSiteDemo';
 import { FOOTER_ABOUT, FOOTER_COLUMNS, FOOTER_TAGLINE } from '../../content/footer';
 import { SiteLink } from '../../router/SiteLink';
+import { openCookieSettings } from '../CookieBanner/CookieBanner';
 import { useSiteTheme } from '../../theme/useSiteTheme';
 import s from './SiteFooter.module.css';
 
@@ -68,15 +69,21 @@ export function SiteFooter({ config = siteConfig }: { config?: SiteConfig }) {
               <ul className={s.list}>
                 {column.links.map((l) => (
                   <li key={l.label}>
-                    <SiteLink
-                      className={s.link}
-                      to={l.to}
-                      params={l.params}
-                      query={l.query}
-                      section={l.section}
-                    >
-                      {l.label}
-                    </SiteLink>
+                    {'action' in l ? (
+                      <button type="button" className={`${s.link} ${s.action}`} onClick={openCookieSettings}>
+                        {l.label}
+                      </button>
+                    ) : (
+                      <SiteLink
+                        className={s.link}
+                        to={l.to}
+                        params={l.params}
+                        query={l.query}
+                        section={l.section}
+                      >
+                        {l.label}
+                      </SiteLink>
+                    )}
                   </li>
                 ))}
               </ul>
