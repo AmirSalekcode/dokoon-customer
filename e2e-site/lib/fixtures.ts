@@ -24,18 +24,33 @@ const axeSource = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
  */
 export const SHARED_LIMITS = ['label-content-name-mismatch', 'nested-interactive', 'color-contrast'];
 
+/** A node axe may report under one rule, for a documented reason (an owner decision, see the caller). */
+export interface AxeException {
+  rule: string;
+  /** Matches the node's HTML. */
+  node: RegExp;
+}
+
 /** serious/critical axe violations of the whole page, as readable lines. */
-export async function axe(page: Page, disabled: string[] = []): Promise<string[]> {
+export async function axe(
+  page: Page,
+  disabled: string[] = [],
+  exceptions: AxeException[] = [],
+): Promise<string[]> {
   await page.evaluate(axeSource);
-  return page.evaluate(async (off) => {
+  const found = await page.evaluate(async (off) => {
     type Result = { violations: { id: string; impact: string; nodes: { html: string }[] }[] };
     type Axe = { run: (el: Document, o: object) => Promise<Result> };
     const rules = Object.fromEntries(off.map((id) => [id, { enabled: false }]));
     const result = await (window as unknown as { axe: Axe }).axe.run(document, { rules });
     return result.violations
       .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 160)).join(' | ')}`);
+      .map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.html) }));
   }, disabled);
+  return found.flatMap((v) => {
+    const left = v.nodes.filter((html) => !exceptions.some((e) => e.rule === v.id && e.node.test(html)));
+    return left.length ? [`${v.id}: ${left.map((h) => h.slice(0, 160)).join(' | ')}`] : [];
+  });
 }
 
 /** Pixels the page scrolls sideways (0 = none). */
