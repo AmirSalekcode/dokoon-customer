@@ -37,7 +37,7 @@ describe('hours with several ranges (site)', () => {
   it('adds a second range, refuses an overlap, then saves both', async () => {
     const user = await open();
     await user.selectOptions(screen.getByRole('combobox', { name: 'ساعت پایان شنبه' }), '15:00');
-    await user.click(screen.getByRole('button', { name: 'افزودن بازه به شنبه' }));
+    await user.click(screen.getByRole('button', { name: 'افزودن بازه‌ی دیگر به شنبه' }));
     const from2 = screen.getByRole('combobox', { name: 'ساعت شروع بازه‌ی ۲ شنبه' });
     const to2 = screen.getByRole('combobox', { name: 'ساعت پایان بازه‌ی ۲ شنبه' });
     await user.selectOptions(from2, '14:00');
@@ -59,10 +59,10 @@ describe('hours with several ranges (site)', () => {
 
   it('a removed range is gone; at most three ranges', async () => {
     const user = await open();
-    const add = () => screen.getByRole('button', { name: 'افزودن بازه به شنبه' });
+    const add = () => screen.getByRole('button', { name: 'افزودن بازه‌ی دیگر به شنبه' });
     await user.click(add());
     await user.click(add());
-    expect(screen.queryByRole('button', { name: 'افزودن بازه به شنبه' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'افزودن بازه‌ی دیگر به شنبه' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'حذف بازه‌ی ۳ شنبه' }));
     await user.click(screen.getByRole('button', { name: 'حذف بازه‌ی ۲ شنبه' }));
     expect(screen.queryByRole('combobox', { name: 'ساعت شروع بازه‌ی ۲ شنبه' })).toBeNull();
@@ -83,6 +83,6 @@ describe('hours with several ranges (site)', () => {
 
   it('the restaurant app has no extra ranges', async () => {
     await open(false);
-    expect(screen.queryByRole('button', { name: 'افزودن بازه به شنبه' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'افزودن بازه‌ی دیگر به شنبه' })).toBeNull();
   });
 });

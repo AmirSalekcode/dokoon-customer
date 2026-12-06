@@ -18,7 +18,14 @@ import { signOutAll, siteRestaurantApi } from '../auth/session';
 import { goUrl, replaceUrl, useRouter } from '../router/router';
 import { PanelHeader } from './PanelHeader';
 import { siteScreenFor } from './siteScreens';
-import { isPanelRoute, sectionOf, stackForRoute, targetForRoute, urlForScreen } from './panelUrls';
+import {
+  isPanelRoute,
+  panelTitle,
+  sectionOf,
+  stackForRoute,
+  targetForRoute,
+  urlForScreen,
+} from './panelUrls';
 import { isDemo } from '../config/demo';
 import { ReportExport } from './reports/ReportExport';
 import { samePanelUrl, useReportsPeriodUrl, useSettlementsAnchor } from './reportsUrl';
@@ -131,6 +138,7 @@ async function logout() {
 /** Website shell of the restaurant owner's panel: dark sticky header, full-width page, normal scroll. */
 export default function PanelPage() {
   const name = useRoute();
+  const params = useRouter((st) => st.match?.params);
   const profile = useRestaurant((st) => st.profile);
   // Before the first screen renders: the screens fetch with the cookie-session client (idempotent).
   useState(() => {
@@ -163,6 +171,7 @@ export default function PanelPage() {
         onRetry={reconnectLive}
       />
       <div className={s.stage} id="panel-stage">
+        {name ? <h1 className="visually-hidden">{panelTitle(name, params)}</h1> : null}
         <ReportsExtras />
         <PanelScreens />
       </div>

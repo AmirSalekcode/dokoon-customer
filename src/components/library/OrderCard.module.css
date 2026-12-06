@@ -70,6 +70,9 @@
   color: var(--ink);
 }
 .ac {
+  /* above the stretched title link of a linked card (KAN-178) */
+  position: relative;
+  z-index: calc(var(--z-base) + 1);
   width: 100%;
   height: var(--touch);
   margin-top: var(--sp-3);

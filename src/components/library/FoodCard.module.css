@@ -52,6 +52,7 @@
   animation: bob 3.2s ease-in-out infinite;
 }
 .fb {
+  z-index: calc(var(--z-base) + 1);
   position: absolute;
   bottom: -8px;
   inset-inline-end: -8px;
@@ -90,6 +91,9 @@
   color: var(--mu);
 }
 .fq {
+  /* above the stretched title link of a linked card (KAN-178) */
+  position: relative;
+  z-index: calc(var(--z-base) + 1);
   display: flex;
   justify-content: space-between;
   align-items: center;

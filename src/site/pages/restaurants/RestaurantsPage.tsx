@@ -11,6 +11,7 @@ import { useSiteCity } from '../../lib/city';
 import { useHomeSections } from '../../lib/publicData';
 import { useOverlay } from '../../overlay/useOverlay';
 import { go, replace, useRouter } from '../../router/router';
+import { buildPath } from '../../router/routes';
 import { FilterPanel } from './FilterPanel';
 import { parseListQuery, serializeListQuery, type ListState } from './filterQuery';
 import s from './RestaurantsPage.module.css';
@@ -79,6 +80,7 @@ export default function RestaurantsPage() {
                     key={r.id}
                     r={toRestaurantCardVM(r)}
                     onOpen={() => go('restaurant', { id: r.id! })}
+                    href={buildPath('restaurant', { id: r.id! })}
                   />
                 ))}
               </CardGrid>

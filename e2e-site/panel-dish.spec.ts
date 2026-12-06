@@ -21,7 +21,7 @@ test('a dish opens by its own URL and back returns to the menu page', async ({ p
   await signIn(page, '/panel/menu');
   await page.getByRole('button', { name: 'ویرایش جوجه‌کباب با استخوان' }).click();
   await expect(page).toHaveURL(/\/panel\/menu\/m2$/);
-  await expect(page.getByRole('heading', { name: 'ویرایش غذا' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ویرایش غذا', level: 2 })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/panel\/menu$/);
   await page.goto('/panel/menu/m2');

@@ -92,7 +92,8 @@
   border: 0;
   border-radius: var(--r-md);
   background: none;
-  color: var(--primary);
+  /* --pr2 is the design system's emphasis text colour; --primary as text is 3.8:1 (KAN-178) */
+  color: var(--pr2);
   font: inherit;
   font-size: var(--fs-13);
   font-weight: var(--fw-bold);

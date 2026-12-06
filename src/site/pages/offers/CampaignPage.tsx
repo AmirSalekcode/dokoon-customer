@@ -11,6 +11,7 @@ import { CardGrid } from '../../components/CardGrid/CardGrid';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { useSiteQuery } from '../../lib/useSiteQuery';
 import { go, useRouter } from '../../router/router';
+import { buildPath } from '../../router/routes';
 import { usePageTitle } from '../../seo/usePageMeta';
 import s from './OffersPage.module.css';
 
@@ -69,6 +70,7 @@ export default function CampaignPage() {
                         key={r.id}
                         r={toRestaurantCardVM(r)}
                         onOpen={() => go('restaurant', { id: r.id! })}
+                        href={buildPath('restaurant', { id: r.id! })}
                       />
                     ))}
                   </CardGrid>

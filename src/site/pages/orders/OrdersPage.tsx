@@ -13,6 +13,7 @@ import { AsyncView } from '../../components/AsyncView/AsyncView';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { useSiteQuery } from '../../lib/useSiteQuery';
 import { go, replace, useRouter } from '../../router/router';
+import { buildPath } from '../../router/routes';
 import s from './orders.module.css';
 
 type Tab = 'active' | 'past';
@@ -99,6 +100,7 @@ function OrderList({ tab }: { tab: Tab }) {
                         primary: active || rate,
                       }}
                       onOpen={() => go('track', { id })}
+                      href={buildPath('track', { id })}
                       onAction={() => (rate ? go('rateorder', { id }) : go('track', { id }))}
                     />
                   </li>

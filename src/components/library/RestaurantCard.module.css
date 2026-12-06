@@ -39,6 +39,7 @@
   inset-inline-start: var(--sp-2);
 }
 .rh {
+  z-index: calc(var(--z-base) + 1);
   position: absolute;
   top: var(--sp-1);
   inset-inline-end: var(--sp-1);

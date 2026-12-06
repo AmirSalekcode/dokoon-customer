@@ -102,22 +102,20 @@ Decisions: **reuse** (as it is) · **prop** (shared component plus an optional p
 
 ## Open for later epics
 
-- `RestaurantCard` and `FoodCard` are `role="button"`. A website wants real links (open in a new tab,
-  crawling): decide in KAN-148 whether they take an optional `href`.
+- `RestaurantCard`, `FoodCard` and `OrderCard` take an optional `href` (KAN-178). With it the title is a real
+  link stretched over the card (`cardLink.module.css`), the inner buttons sit above it, a plain click still calls
+  `onOpen` and Ctrl/Cmd-click opens the real address in a new tab. That removes axe `nested-interactive` and
+  `label-content-name-mismatch`. The site passes `href` everywhere; the customer app does not (unchanged; same axe
+  findings there: follow-up for the app).
 - `ContactRow` labels every link «تماس با …», also for e-mail addresses. The site passes `nameFromContent`
   (KAN-177): no aria-label, a hidden «تماس با» before the visible text, so axe `label-content-name-mismatch`
   passes. The customer app keeps the old label (same axe finding there: follow-up for the app).
-- `RestaurantCard` names its button with the restaurant name only, so axe reports
-  `label-content-name-mismatch`; `e2e-site/home.spec.ts` switches that one rule off. Fix with the links above
-  (KAN-148).
-- `FoodCard` is a `role="button"` that contains the add button (axe `nested-interactive`) and shows its
-  description in `--mu` at 12px (axe `color-contrast`). The customer app has the same; `e2e-site/restaurant.spec.ts`
-  switches both rules off. `RestaurantCard`'s «ارسال رایگان» is `--success` on white at 12px, so
-  `e2e-site/offers.spec.ts` switches `color-contrast` off too. A fix belongs to the shared component and the customer app (follow-up, not KAN-148).
-- `OrderCard` (KAN-156, `/orders`) is a `role="button"` holding its action button (axe `nested-interactive`), its
-  `aria-label` does not start with its visible text (`label-content-name-mismatch`), and the shared green `Badge`
-  («تحویل شد») fails `color-contrast`. The customer app has the same; `e2e-site/orders.spec.ts` switches these three
-  rules off on the list only. A fix belongs to the shared components and the customer app (follow-up).
+- Contrast at 12px on white, an **owner decision** (D-187, design system, release checklist): `FoodCard`'s
+  description (`--mu`), `RestaurantCard`'s «ارسال رایگان» (`--success`) and the green `Badge` (white on
+  `--success`). `e2e-site/a11y.spec.ts` lets exactly these nodes through; any other contrast failure fails.
+- `Rating` has `role="img"` (its `aria-label` was not allowed on a plain span); `HoursRow`'s «+ بازه‌ی دیگر» is
+  `--pr2` text and is named «افزودن بازه‌ی دیگر به …»; the site panel header's current link is white on
+  `--primary-strong` (KAN-178).
 - `RestaurantHeader` shows the favourite heart on the site again (KAN-158, D-155); `hideFav` stays for other
   callers. `CouponCard` has an optional `disabled` (default false) for an expired code on `/promos` (KAN-157).
   `/account/favorites` lists `RestaurantCard`s: `e2e-site/account.spec.ts` switches off `color-contrast` and
@@ -137,3 +135,7 @@ Decisions: **reuse** (as it is) · **prop** (shared component plus an optional p
   New specs use them instead of copying the sign-in or checkout steps.
 - `e2e-site/journeys.spec.ts`: one end-to-end journey per flow; CI runs it three times in a row
   (`--repeat-each=3`).
+- `e2e-site/lib/routes.ts` (KAN-178): how each route is opened (`PROBES`, typed by `RouteName`, so a new route
+  without a probe does not compile). `a11y.spec.ts` runs axe on all of them (serious/critical = 0);
+  `responsive.spec.ts` checks no sideways scroll, phone touch targets ≥ 48px (a `::before`/`::after` hit area
+  counts) and keyboard use of the header, the food sheet and the sign-in form.

@@ -33,6 +33,8 @@
   display: inline-flex;
   align-items: center;
   min-block-size: var(--touch);
+  /* short words («نصب اپ») are still a 48px target on phones (KAN-178) */
+  min-inline-size: var(--touch);
   color: var(--ink);
   font-size: var(--fs-14);
   text-decoration: none;
@@ -49,7 +51,10 @@
 .pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-block-size: var(--touch);
+  /* a short name («ایتا») is narrower than 48px with some fonts (Linux CI) */
+  min-inline-size: var(--touch);
   padding-inline: var(--sp-4);
   border-radius: var(--r-pill);
   background: var(--soft);
