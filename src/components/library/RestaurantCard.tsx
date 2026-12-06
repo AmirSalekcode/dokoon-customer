@@ -2,6 +2,8 @@ import type { KeyboardEvent } from 'react';
 import { Art } from '../primitives/Art';
 import { Icon } from '../primitives/Icon';
 import { Badge, type BadgeTone } from './Badge';
+import { openInPlace } from './cardLink';
+import cl from './cardLink.module.css';
 import { Rating } from './Rating';
 import s from './RestaurantCard.module.css';
 
@@ -27,10 +29,15 @@ export interface RestaurantCardProps {
   r: RestaurantCardData;
   onOpen?: () => void;
   onFav?: () => void;
+  /**
+   * The card's address (KAN-178). With it the title is a real link stretched over the card (no role=button
+   * around the inner buttons); a plain click still calls `onOpen`. Without it the card is unchanged.
+   */
+  href?: string;
 }
 
 /** Restaurant card: cover art, badge, rating, ETA, delivery fee, favorite. */
-export function RestaurantCard({ r, onOpen, onFav }: RestaurantCardProps) {
+export function RestaurantCard({ r, onOpen, onFav, href }: RestaurantCardProps) {
   const onKey = (e: KeyboardEvent) => {
     if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
@@ -38,7 +45,12 @@ export function RestaurantCard({ r, onOpen, onFav }: RestaurantCardProps) {
     }
   };
   return (
-    <div className={s.rc} role="button" tabIndex={0} aria-label={r.name} onClick={onOpen} onKeyDown={onKey}>
+    <div
+      className={href ? `${s.rc} ${cl.card}` : s.rc}
+      {...(href
+        ? {}
+        : { role: 'button', tabIndex: 0, 'aria-label': r.name, onClick: onOpen, onKeyDown: onKey })}
+    >
       <div className={s.rp}>
         <Art src={r.art} className={s.rf} />
         {r.badge ? (
@@ -64,7 +76,15 @@ export function RestaurantCard({ r, onOpen, onFav }: RestaurantCardProps) {
         ) : null}
         {r.isOpen === false ? <span className={s.rx}>بسته است</span> : null}
       </div>
-      <h3 className={s.rn}>{r.name}</h3>
+      <h3 className={s.rn}>
+        {href ? (
+          <a className={cl.link} href={href} onClick={openInPlace(onOpen)}>
+            {r.name}
+          </a>
+        ) : (
+          r.name
+        )}
+      </h3>
       <p className={s.rs}>
         {r.sub}
         {r.km ? ` · ${r.km} کیلومتر` : ''}

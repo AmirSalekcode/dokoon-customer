@@ -1,0 +1,27 @@
+/*
+ * A card whose title is a link stretched over the whole card (KAN-178). The card's own buttons sit above the
+ * stretched area (each card module gives them a z-index); the focus ring is drawn on the card.
+ */
+.card {
+  position: relative;
+}
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-base);
+  border-radius: inherit;
+}
+@supports selector(:has(*)) {
+  .link:focus-visible {
+    outline: none;
+  }
+  .card:has(.link:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
