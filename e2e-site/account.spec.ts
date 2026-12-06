@@ -52,7 +52,7 @@ test('editing the name changes the header greeting', async ({ page }) => {
   expect(await axe(page)).toEqual([]);
   await page.getByRole('button', { name: 'ذخیره' }).click();
   await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByRole('button', { name: /سلام سارا احمدی عزیز/ })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'سارا احمدی', exact: true })).toBeVisible();
 });
 
 // The site's theme switch is in the footer (D-188, KAN-182); the settings' «نمایش» row comes with KAN-187.

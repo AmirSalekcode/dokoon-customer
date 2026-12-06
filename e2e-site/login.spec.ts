@@ -29,7 +29,7 @@ async function sendCode(page: Page, phone: string) {
 
 test('a customer signs in with Persian digits and is greeted on the home page', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('banner').getByRole('link', { name: 'ورود' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'ورود / ثبت‌نام' }).click();
   expect(await violations(page)).toEqual([]);
   await sendCode(page, '۰۹۱۳۱۲۳۴۵۶۷');
   expect(await violations(page)).toEqual([]);
@@ -39,7 +39,7 @@ test('a customer signs in with Persian digits and is greeted on the home page', 
   await page.getByLabel('کد تأیید').fill('۱۲۳۴');
 
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('banner').getByRole('button', { name: /سلام امیر عزیز/ })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'امیر', exact: true })).toBeVisible();
   const keys = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]);
   expect(keys.filter((k) => /session|token|auth|phone/i.test(k))).toEqual([]);
 

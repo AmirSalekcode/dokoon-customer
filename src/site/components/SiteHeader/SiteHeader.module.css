@@ -1,22 +1,38 @@
-/* Public-site header (KAN-138). No backdrop-filter here: it would trap the fixed phone menu. */
+/*
+ * Public-site header (KAN-138; design parity KAN-181, prototype-site/SiteHeader.dc.html): a floating pill
+ * that turns opaque with a shadow after scrolling. The glass blur sits on the pill only, so the fixed scrim
+ * and dialogs outside it are not trapped by it. Controls stay at the 48px touch size (rule 12), the design
+ * draws some at 44px.
+ */
 .header {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--z-nav);
-  background: var(--bg);
+  padding: var(--sp-3) var(--sp-6) 0;
+}
+.frame {
+  position: relative;
+  max-inline-size: var(--site-max);
+  margin-inline: auto;
+}
+.bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid color-mix(in srgb, var(--white) 70%, transparent);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
   transition:
     background var(--t-med),
     box-shadow var(--t-med);
 }
-.header[data-scrolled] {
-  background: var(--sf);
+.header[data-scrolled] .bar {
+  background: color-mix(in srgb, var(--sf) 90%, transparent);
   box-shadow: var(--sh-card-hi);
-}
-.bar {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  padding-block: var(--sp-2);
 }
 .spacer {
   flex: 1;
@@ -24,16 +40,151 @@
 .brand {
   display: inline-flex;
   align-items: center;
+  flex: none;
   min-block-size: var(--touch);
+  padding-inline: var(--sp-2);
+}
+
+/* City pill and its list */
+.city {
+  position: relative;
   flex: none;
 }
-.nav {
-  display: flex;
+.cityButton {
+  display: inline-flex;
+  align-items: center;
   gap: var(--sp-1);
-  margin-inline-start: var(--sp-4);
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-3);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--soft);
+  color: var(--brand-dark);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-xbold);
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+.cityButton:hover {
+  background: color-mix(in srgb, var(--primary) 18%, var(--soft));
+}
+.cityList {
+  position: absolute;
+  inset-block-start: calc(100% + var(--sp-2));
+  inset-inline-start: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-inline-size: calc(var(--touch) * 3.4);
+  margin: 0;
+  padding: var(--sp-2);
+  list-style: none;
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  box-shadow: var(--sh-sheet);
+  animation: drop var(--t-med) var(--site-ease);
+}
+.cityOption {
+  inline-size: 100%;
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-bold);
+  text-align: start;
+  cursor: pointer;
+}
+.cityOption:hover,
+.cityOption[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--brand-dark);
+}
+
+/* Inline search */
+.search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-3) var(--sp-1);
+  border: 2px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  color: var(--primary);
+  transition:
+    border-color var(--t-fast),
+    box-shadow var(--t-fast);
+}
+.search:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 15%, transparent);
+}
+.search > svg {
+  flex: none;
+}
+.search input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: calc(var(--touch) - var(--sp-2));
+  padding-inline: var(--sp-2);
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-14);
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.searchButton {
+  flex: none;
+  min-block-size: var(--sp-8);
+  padding-inline: var(--sp-3);
+  border: 0;
+  border-radius: var(--r-pill);
+  /* the darker orange: white text on --primary is below 4.5:1 */
+  background: var(--site-fill);
+  color: var(--white);
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-xbold);
+  cursor: pointer;
+}
+
+/* Inline navigation with the sliding highlight */
+.nav {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.navPill {
+  position: absolute;
+  inset-block: 0;
+  border-radius: var(--r-pill);
+  background: linear-gradient(135deg, var(--soft), color-mix(in srgb, var(--primary) 18%, var(--soft)));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    left var(--t-med) var(--site-ease),
+    width var(--t-med) var(--site-ease),
+    opacity var(--t-fast);
+}
+.navPill[data-on] {
+  opacity: 1;
 }
 .navLink,
 .menuLink {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   min-block-size: var(--touch);
@@ -44,26 +195,31 @@
   font-weight: var(--fw-bold);
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    color var(--t-fast),
+    transform var(--t-fast);
 }
-.navLink:hover,
-.menuLink:hover {
-  background: var(--soft);
+.navLink:hover {
   color: var(--pr2);
+  transform: translateY(-1px);
 }
 
-.iconButton {
+/* Cart, sign-in, owner panel, menu toggle */
+.cart {
   position: relative;
   display: grid;
   place-items: center;
   flex: none;
   inline-size: var(--touch);
   block-size: var(--touch);
-  border: 0;
   border-radius: var(--r-circle);
   background: var(--sf);
   color: var(--brand-dark);
   box-shadow: var(--sh-card);
-  cursor: pointer;
+  transition: transform var(--t-fast);
+}
+.cart:hover {
+  transform: translateY(-2px);
 }
 .badge {
   position: absolute;
@@ -74,15 +230,35 @@
   min-inline-size: var(--sp-5);
   block-size: var(--sp-5);
   padding-inline: var(--sp-1);
+  border: 2px solid var(--bg);
   border-radius: var(--r-pill);
-  background: var(--site-fill);
+  background: var(--primary);
   color: var(--white);
   font-size: var(--fs-12);
   font-weight: var(--fw-xbold);
+  animation: pop var(--t-med) var(--site-ease);
 }
-
-.login,
-.panel {
+.cta {
+  display: inline-flex;
+  flex: none;
+  min-inline-size: 0;
+}
+/* The shared CtaButton is drawn smaller in the bar (design: 44px tall, 15/14/13px text by width). */
+.cta > * {
+  /* A long name is cut with an ellipsis instead of pushing the bar wider. */
+  display: block;
+  max-inline-size: min(40vw, calc(var(--touch) * 4.5));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  line-height: var(--touch);
+  min-inline-size: var(--touch);
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-5);
+  font-size: var(--fs-15);
+  white-space: nowrap;
+}
+.owner {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -91,108 +267,164 @@
   min-block-size: var(--touch);
   padding-inline: var(--sp-4);
   border-radius: var(--r-pill);
+  background: var(--soft);
+  color: var(--brand-dark);
   font-size: var(--fs-15);
   font-weight: var(--fw-xbold);
   text-decoration: none;
 }
-.login {
-  background: var(--site-fill);
-  color: var(--white);
-  box-shadow: var(--sh-card-hi);
-}
-.panel {
-  background: var(--soft);
-  color: var(--brand-dark);
-}
-
-.account {
-  position: relative;
-  flex: none;
-}
-.accountButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-2);
-  min-inline-size: var(--touch);
-  min-block-size: var(--touch);
-  padding: 0 var(--sp-1);
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--soft);
-  color: var(--brand-dark);
-  font: inherit;
-  font-size: var(--fs-14);
-  font-weight: var(--fw-xbold);
-  cursor: pointer;
-}
-.avatar {
+.menuButton {
   display: grid;
   place-items: center;
-  inline-size: var(--sp-8);
-  block-size: var(--sp-8);
+  flex: none;
+  inline-size: var(--touch);
+  block-size: var(--touch);
+  border: 0;
   border-radius: var(--r-circle);
-  background: var(--sf);
-}
-/* A phone has room for the initial only; the greeting is in the label and the menu. */
-.greeting,
-.accountButton > svg {
-  display: none;
-}
-.dropdown {
-  position: absolute;
-  inset-block-start: calc(100% + var(--sp-2));
-  inset-inline-end: 0;
-  min-inline-size: calc(var(--touch) * 4);
-  padding: var(--sp-2);
-  border-radius: var(--r-lg);
-  background: var(--sf);
-  box-shadow: var(--sh-card-hi);
-}
-.dropdownTitle {
-  margin: 0;
-  padding: var(--sp-2) var(--sp-3);
-  color: var(--mu);
-  font-size: var(--fs-13);
+  background: var(--soft);
+  color: var(--brand-dark);
+  cursor: pointer;
 }
 
+.navLink:focus-visible,
+.menuLink:focus-visible,
+.searchButton:focus-visible,
+.cityOption:focus-visible,
+.chip:focus-visible,
+.cart:focus-visible,
+.cityButton:focus-visible,
+.menuButton:focus-visible,
+.owner:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Phone panel under the pill */
 .scrim {
   position: fixed;
   inset: 0;
   z-index: 1;
-  background: var(--dock);
-  opacity: 0.4;
 }
-.menu {
-  position: fixed;
-  inset-block: 0;
-  inset-inline-start: 0;
+.panel {
+  position: absolute;
+  inset-block-start: calc(100% + var(--sp-2));
+  inset-inline: 0;
   z-index: 2;
-  inline-size: min(calc(var(--touch) * 6), 85vw);
-  padding: var(--sp-3) var(--sp-4);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-block-size: calc(100vh - var(--touch) * 2);
+  padding: var(--sp-3);
+  overflow: auto;
+  border-radius: var(--r-xl);
   background: var(--sf);
   box-shadow: var(--sh-sheet);
+  animation: drop var(--t-med) var(--site-ease);
+}
+.panel .search {
+  flex: none;
+  min-block-size: calc(var(--touch) + var(--sp-2));
+}
+.panel .searchButton {
+  min-block-size: var(--touch);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  min-inline-size: var(--touch);
+  min-block-size: var(--touch);
+  padding-inline: var(--sp-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] {
+  background: var(--site-fill);
+  color: var(--white);
 }
 .menuLinks {
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
-  margin-block-start: var(--sp-3);
+}
+.menuLink {
+  padding-inline: var(--sp-4);
+  border-radius: var(--r-md);
+}
+.menuLink:hover {
+  background: var(--soft);
 }
 
-@media (min-width: 768px) {
-  .greeting,
-  .accountButton > svg {
-    display: inline;
+@media (max-width: 960px) {
+  .header {
+    padding: var(--sp-2) var(--sp-2) 0;
   }
-  .accountButton {
-    padding-inline-end: var(--sp-3);
+  .cta > * {
+    padding-inline: var(--sp-4);
+    font-size: var(--fs-14);
+  }
+}
+@media (max-width: 420px) {
+  .header {
+    padding: var(--sp-1) var(--sp-2) 0;
+  }
+  .bar {
+    gap: var(--sp-1);
+    padding: var(--sp-1) var(--sp-2);
+  }
+  .brand {
+    padding-inline: var(--sp-1);
+  }
+  .brand svg {
+    block-size: 26px;
+    inline-size: auto;
+  }
+  .cta > * {
+    padding-inline: var(--sp-3);
+    font-size: var(--fs-13);
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+  to {
+    transform: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header {
+  .bar,
+  .navPill,
+  .navLink,
+  .cart {
     transition: none;
+  }
+  .cityList,
+  .panel,
+  .badge {
+    animation: none;
   }
 }

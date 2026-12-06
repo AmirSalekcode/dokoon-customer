@@ -68,7 +68,13 @@ export function SiteFooter({ config = siteConfig }: { config?: SiteConfig }) {
               <ul className={s.list}>
                 {column.links.map((l) => (
                   <li key={l.label}>
-                    <SiteLink className={s.link} to={l.to} params={l.params} query={l.query}>
+                    <SiteLink
+                      className={s.link}
+                      to={l.to}
+                      params={l.params}
+                      query={l.query}
+                      section={l.section}
+                    >
                       {l.label}
                     </SiteLink>
                   </li>

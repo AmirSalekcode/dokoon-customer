@@ -84,7 +84,8 @@ const focusRing = (page: Page) =>
     const el = document.activeElement as HTMLElement | null;
     if (!el || el === document.body) return 'none';
     const st = getComputedStyle(el);
-    const card = el.closest<HTMLElement>('[class*="_card_"]');
+    // A search field draws its ring on the whole field (focus-within), not on the bare input.
+    const card = el.closest<HTMLElement>('[class*="_card_"], [role="search"]');
     const cardSt = card ? getComputedStyle(card) : null;
     const ring = (s: CSSStyleDeclaration | null) =>
       s && ((s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none');
@@ -105,7 +106,7 @@ test.describe('keyboard', () => {
     await expect(page.getByRole('link', { name: 'پرش به محتوا' })).toBeFocused();
     expect(await focusRing(page)).toBe('visible');
     // Tab moves on through the header until «ورود», every stop showing where it is.
-    const login = page.getByRole('banner').getByRole('link', { name: 'ورود' });
+    const login = page.getByRole('banner').getByRole('link', { name: 'ورود / ثبت‌نام' });
     for (let i = 0; i < 20 && !(await login.evaluate((el) => el === document.activeElement)); i++) {
       await page.keyboard.press('Tab');
       expect(await focusRing(page)).toBe('visible');

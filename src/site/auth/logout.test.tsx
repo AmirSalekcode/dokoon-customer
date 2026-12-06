@@ -8,7 +8,7 @@ import { server } from '@/mocks/node';
 import { useToast } from '@/ui/toast';
 import { SiteHeader } from '../components/SiteHeader/SiteHeader';
 import { siteMockHandlers } from '../mocks/handlers';
-import { go, initRouter } from '../router/router';
+import { go, initRouter, openOverlay } from '../router/router';
 import { bindSession, resetSiteSession, siteApi, useSiteSession } from './session';
 
 // KAN-145 (S4.3): sign-out with a confirmation, and what happens when the session ends by itself.
@@ -65,8 +65,8 @@ async function openLogoutDialog() {
   useSiteSession.setState({ customer: 'in', user });
   act(() => useCart.getState().add({ id: 'r1', name: 'r' }, line));
   render(<SiteHeader />);
-  await userEvent.click(screen.getByRole('button', { name: /سلام سارا عزیز/ }));
-  await userEvent.click(screen.getByRole('button', { name: 'خروج از حساب' }));
+  // «خروج از حساب» of the account page opens this dialog (the header has no account menu since KAN-181).
+  act(() => openOverlay('dlg', 'logout'));
   return screen.findByRole('alertdialog', { name: 'از حساب خارج می‌شوید؟' });
 }
 
@@ -95,7 +95,7 @@ describe('sign-out', () => {
     expect(seen).toHaveBeenCalledOnce();
     expect(useCart.getState().lines).toEqual([]);
     expect(here()).toBe('/');
-    expect(await screen.findByRole('link', { name: 'ورود' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'ورود / ثبت‌نام' })).toBeInTheDocument();
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 

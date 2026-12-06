@@ -15,7 +15,7 @@ test.describe('cookie notice', () => {
     await expect(notice).toBeVisible();
     expect(await axe(page)).toEqual([]);
     // Non-blocking: the page under it still works.
-    await page.getByRole('banner').getByRole('link', { name: 'ورود' }).click();
+    await page.getByRole('banner').getByRole('link', { name: 'ورود / ثبت‌نام' }).click();
     await expect(page).toHaveURL(/\/login$/);
     await notice.getByRole('button', { name: 'متوجه شدم' }).click();
     await expect(notice).toHaveCount(0);

@@ -57,8 +57,8 @@ describe('SiteFooter', () => {
           ['ثبت‌نام رستوران', '/apply?kind=restaurant'],
           ['همکاری با پیک', '/apply?kind=courier'],
           ['ورود رستوران‌داران', '/login?after=%2Fpanel'],
-          ['نصب اپ', '/install'],
-          ['سؤالات پرتکرار', '/faq'],
+          ['نصب اپ', '/#install'],
+          ['سؤالات پرتکرار', '/#faq'],
         ],
       },
       {
