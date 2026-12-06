@@ -1,31 +1,55 @@
-/* Public-site footer (KAN-139). */
+/*
+ * Public-site footer (KAN-139; design parity KAN-182, prototype-site/SiteFooter.dc.html): rounded white sheet
+ * with the brand gradient on top, about + seal + theme switch, three link columns, the bottom row and a faint
+ * giant logo. Links stay 48px targets (rule 12); the design draws them smaller.
+ */
 .footer {
+  position: relative;
+  overflow: hidden;
   margin-block-start: var(--site-section);
-  padding-block: var(--sp-8) var(--sp-6);
-  border-block-start: var(--sp-1) solid var(--primary);
-  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  border-radius: calc(var(--r-xl) + var(--r-lg)) calc(var(--r-xl) + var(--r-lg)) 0 0;
   background: var(--sf);
+  box-shadow: 0 -12px 40px color-mix(in srgb, var(--brand-dark) 8%, transparent);
+}
+.footer::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 6px;
+  background: linear-gradient(270deg, var(--primary-strong), var(--primary), var(--warning));
+}
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-inline-size: var(--site-max);
+  margin-inline: auto;
+  padding: calc(var(--sp-8) + var(--sp-6)) var(--sp-6) calc(var(--sp-6) + var(--sp-1));
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-6) var(--sp-4);
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: calc(var(--sp-6) + var(--sp-1));
 }
 .brand {
-  grid-column: 1 / -1;
   color: var(--mu);
 }
 .brand p {
-  max-width: calc(var(--touch) * 7);
+  max-inline-size: calc(var(--touch) * 7);
+  margin: var(--sp-3) 0;
+}
+.logo {
+  display: block;
 }
 .title {
-  margin: 0 0 var(--sp-1);
+  margin: 0;
+  color: var(--ink);
   font-size: var(--fs-16);
   font-weight: var(--fw-xbold);
 }
-.list,
-.socials {
-  margin: 0;
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: var(--sp-2) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -35,67 +59,165 @@
   min-block-size: var(--touch);
   /* short words («نصب اپ») are still a 48px target on phones (KAN-178) */
   min-inline-size: var(--touch);
+  /* the design's underline grows from the right on hover */
+  background: linear-gradient(var(--primary), var(--primary)) right bottom / 0 2px no-repeat;
   color: var(--ink);
   font-size: var(--fs-14);
   text-decoration: none;
+  transition:
+    background-size var(--t-med),
+    color var(--t-fast);
 }
 .link:hover {
+  background-size: 100% 2px;
   color: var(--pr2);
-  text-decoration: underline;
 }
-.socials {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-}
-.pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: var(--touch);
-  /* a short name («ایتا») is narrower than 48px with some fonts (Linux CI) */
-  min-inline-size: var(--touch);
-  padding-inline: var(--sp-4);
-  border-radius: var(--r-pill);
-  background: var(--soft);
-  color: var(--brand-dark);
-  font-size: var(--fs-14);
-  font-weight: var(--fw-bold);
-  text-decoration: none;
+.link:focus-visible,
+.theme:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 .seal {
-  display: inline-grid;
+  display: grid;
   place-items: center;
-  inline-size: calc(var(--touch) * 2);
-  min-block-size: calc(var(--touch) * 2);
-  margin-block-start: var(--sp-4);
+  inline-size: calc(var(--touch) * 1.75);
+  block-size: calc(var(--touch) * 1.75);
+  margin-block-start: var(--sp-3);
 }
 .seal img {
   max-inline-size: 100%;
 }
 .placeholder {
   border: 2px dashed var(--ln);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   font-size: var(--fs-12);
+  line-height: 1.5;
   text-align: center;
 }
+.theme {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: var(--touch);
+  margin-block-start: var(--sp-3);
+  padding-inline: var(--sp-4);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--brand-dark);
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+.theme:hover {
+  background: var(--soft);
+}
 .bottom {
-  margin: var(--sp-6) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-block-start: var(--sp-8);
   padding-block-start: var(--sp-4);
   border-block-start: 1px solid var(--ln);
   color: var(--mu);
   font-size: var(--fs-13);
-  text-align: center;
+}
+/* The giant wordmark behind the bottom row. */
+.big {
+  position: absolute;
+  inset-block-end: -28px;
+  left: 50%;
+  inline-size: min(60%, 640px);
+  block-size: auto;
+  opacity: 0.08;
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
 }
 
-@media (min-width: 768px) {
-  /* One row: the wide brand column, then one column per link list (their number depends on config). */
+@media (max-width: 960px) {
+  .footer {
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+  }
   .grid {
-    grid-template-columns: minmax(0, 2fr);
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .brand {
-    grid-column: auto;
+    grid-column: 1 / -1;
+  }
+  .big {
+    inline-size: 80%;
+    inset-block-end: calc(-1 * var(--sp-2));
+  }
+}
+@media (max-width: 600px) {
+  .footer {
+    margin-block-start: var(--sp-6);
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+  .wrap {
+    padding: var(--sp-6) var(--sp-4) var(--sp-3);
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-3) var(--sp-2);
+  }
+  .brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+  .logo {
+    block-size: 30px;
+    inline-size: auto;
+  }
+  .brand p {
+    flex: 1 1 140px;
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--fs-12);
+    line-height: 1.7;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .seal {
+    inline-size: calc(var(--touch) + var(--sp-1));
+    block-size: calc(var(--touch) + var(--sp-1));
+    margin: 0;
+    font-size: var(--fs-12);
+  }
+  .theme {
+    margin: 0;
+  }
+  .title {
+    font-size: var(--fs-13);
+  }
+  .list {
+    margin-block-start: var(--sp-1);
+  }
+  .link {
+    font-size: var(--fs-12);
+  }
+  .bottom {
+    justify-content: center;
+    gap: var(--sp-1) var(--sp-3);
+    margin-block-start: var(--sp-3);
+    padding-block-start: var(--sp-3);
+    font-size: var(--fs-12);
+    text-align: center;
+  }
+  .big {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .link,
+  .theme {
+    transition: none;
   }
 }

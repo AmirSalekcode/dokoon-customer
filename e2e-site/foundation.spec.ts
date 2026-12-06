@@ -25,20 +25,34 @@ test('boots Persian RTL with Yekan Bakh, marked as the site', async ({ page }) =
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test('has no dark theme, even with a saved dark choice or a dark device', async ({ page }) => {
+// D-188 (KAN-182): the apps' light/dark theme — the device's choice until the footer switch is used.
+test('follows a dark device and the footer switch, remembering the choice', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.addInitScript(() => {
-    try {
-      localStorage.setItem('dk-theme', 'dark');
-    } catch {
-      /* storage blocked: nothing to set */
-    }
-  });
+  await page.goto('/');
+  await expect(page.getByRole('main')).toBeVisible();
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(23, 18, 15)');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('dark');
+
+  await page.getByRole('contentinfo').getByRole('button', { name: 'حالت روشن' }).click();
+  await expect(html).not.toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
+    'rgb(251, 240, 230)',
+  );
+  await page.reload();
+  await expect(page.getByRole('main')).toBeVisible();
+  await expect(html).not.toHaveAttribute('data-theme', 'dark');
+});
+
+test('is light on a light device until dark is chosen', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   await expect(page.getByRole('main')).toBeVisible();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
-  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bg).toBe('rgb(251, 240, 230)');
+  await page.getByRole('contentinfo').getByRole('button', { name: 'حالت تیره' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => localStorage.getItem('dk-theme'))).toBe('dark');
 });
 
 test('deep links get the site shell (SPA fallback)', async ({ page }) => {

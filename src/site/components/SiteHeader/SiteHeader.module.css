@@ -75,7 +75,7 @@
   block-size: var(--sp-5);
   padding-inline: var(--sp-1);
   border-radius: var(--r-pill);
-  background: var(--pr2);
+  background: var(--site-fill);
   color: var(--white);
   font-size: var(--fs-12);
   font-weight: var(--fw-xbold);
@@ -96,7 +96,7 @@
   text-decoration: none;
 }
 .login {
-  background: var(--pr2);
+  background: var(--site-fill);
   color: var(--white);
   box-shadow: var(--sh-card-hi);
 }

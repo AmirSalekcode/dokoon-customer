@@ -9,3 +9,76 @@
   background: linear-gradient(270deg, var(--primary-strong), var(--primary), var(--warning));
   pointer-events: none;
 }
+
+/* Back-to-top button with the progress ring (KAN-182): bottom-left, the side away from the reading start. */
+.top {
+  position: fixed;
+  left: var(--sp-6);
+  bottom: var(--sp-6);
+  z-index: var(--z-sticky);
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--touch) + var(--sp-3));
+  block-size: calc(var(--touch) + var(--sp-3));
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-circle);
+  background: var(--sf);
+  color: var(--pr2);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 20%, transparent);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.8);
+  transition:
+    opacity 0.3s ease-out,
+    transform 0.3s var(--site-ease),
+    visibility 0.3s;
+}
+.top[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.top:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  transform: rotate(-90deg);
+}
+.ring circle {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.track {
+  stroke: var(--ln);
+}
+.progress {
+  stroke: var(--primary);
+}
+.arrow {
+  inline-size: var(--sp-6);
+  block-size: var(--sp-6);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 600px) {
+  .top {
+    left: var(--sp-4);
+    bottom: var(--sp-4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .top {
+    transition: none;
+  }
+}

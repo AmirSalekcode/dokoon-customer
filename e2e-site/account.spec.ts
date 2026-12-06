@@ -55,11 +55,13 @@ test('editing the name changes the header greeting', async ({ page }) => {
   await expect(page.getByRole('button', { name: /سلام سارا احمدی عزیز/ })).toBeVisible();
 });
 
+// The site's theme switch is in the footer (D-188, KAN-182); the settings' «نمایش» row comes with KAN-187.
 test('settings have no theme switch', async ({ page }) => {
   await signIn(page, '/account/settings');
-  await expect(page.getByRole('switch', { name: 'وضعیت سفارش' })).toBeVisible();
-  await expect(page.getByText(/تیره|حالت شب/)).toHaveCount(0);
-  expect(await page.locator('[data-theme-switch], [aria-label*="تم"]').count()).toBe(0);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('switch', { name: 'وضعیت سفارش' })).toBeVisible();
+  await expect(main.getByText(/تیره|حالت شب/)).toHaveCount(0);
+  expect(await main.locator('[data-theme-switch], [aria-label*="تم"]').count()).toBe(0);
   expect(await axe(page)).toEqual([]);
 });
 

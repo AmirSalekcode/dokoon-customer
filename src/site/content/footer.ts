@@ -7,15 +7,18 @@ export interface FooterLink {
   query?: Query;
 }
 
+/** Second half of the bottom row (prototype-site/SiteFooter.dc.html, KAN-182). */
+export const FOOTER_TAGLINE = 'ساخته‌شده برای شهرهای ما';
+
 export const FOOTER_ABOUT = 'سفارش غذا از رستوران‌های شهر شما، با پیک موتوری دکون.';
 
+/** The design's three columns (prototype-site/Site.dc.html, KAN-182). */
 export const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: 'دکون',
     links: [
       { label: 'درباره‌ی ما', to: 'about' },
       { label: 'ارتباط با ما', to: 'support' },
-      { label: 'شبکه‌های اجتماعی', to: 'social' },
       { label: 'سفارش‌ها', to: 'orders' },
     ],
   },

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// KAN-139 (S3.2): footer links, mock-server socials and the demo-only seal placeholder.
+// KAN-139 (S3.2) + KAN-182: footer links, the demo-only seal placeholder, the design layout and back-to-top.
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 test('footer links navigate and back returns', async ({ page }) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
-  await expect(footer.getByRole('list', { name: 'ما را دنبال کنید' })).toBeVisible();
+  await expect(footer.getByText('ساخته‌شده برای شهرهای ما')).toBeVisible();
   await expect(footer.getByText('جای نماد')).toBeVisible();
   await footer.getByRole('link', { name: 'قوانین و مقررات' }).click();
   await expect(page).toHaveURL(/\/terms$/);
@@ -20,8 +20,8 @@ test('footer links navigate and back returns', async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test('the footer columns sit side by side from 768px', async ({ page }) => {
-  await page.setViewportSize({ width: 768, height: 844 });
+test('the footer columns sit side by side above 960px', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 844 });
   await page.goto('/');
   const headings = page.getByRole('contentinfo').getByRole('heading');
   await expect(headings.first()).toBeVisible();
@@ -29,4 +29,32 @@ test('the footer columns sit side by side from 768px', async ({ page }) => {
     els.map((el) => Math.round(el.getBoundingClientRect().top)),
   );
   expect(new Set(tops).size).toBe(1);
+});
+
+test('phones get the three link columns in one row under the brand', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const headings = page.getByRole('contentinfo').getByRole('heading');
+  await expect(headings).toHaveCount(3);
+  const tops = await headings.evaluateAll((els) =>
+    els.map((el) => Math.round(el.getBoundingClientRect().top)),
+  );
+  expect(new Set(tops).size).toBe(1);
+});
+
+test('the back-to-top button appears after scrolling and returns to the top', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('main')).toBeVisible();
+  const top = page.getByRole('button', { name: 'رفتن به بالای صفحه' });
+  await expect(top).toHaveCount(0);
+  // Under load the home data may still be loading; scroll once the page is long enough to scroll.
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollHeight / innerHeight))
+    .toBeGreaterThan(2);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(top).toBeVisible();
+  await top.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.locator('#site-main')).toBeFocused();
+  await expect(top).toHaveCount(0);
 });
