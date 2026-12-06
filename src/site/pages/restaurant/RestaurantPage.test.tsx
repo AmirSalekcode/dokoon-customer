@@ -55,6 +55,8 @@ describe('RestaurantPage', () => {
     expect(await screen.findByRole('button', { name: 'نوشیدنی' })).toBeTruthy();
     await userEvent.click(await screen.findByRole('button', { name: 'افزودن کوبیده به سبد' }));
     expect(useCart.getState().lines.map((l) => l.foodId)).toEqual(['f1']);
+    // KAN-179: the tab and search results carry the restaurant's own name.
+    expect(document.title).toBe('کبابی نمونه | دکون');
   });
 
   it('closed restaurant: says so and offers no add buttons', async () => {

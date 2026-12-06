@@ -14,6 +14,7 @@ import { Reveal } from './motion/Reveal';
 import { followInternalLink } from './router/links';
 import { initRouter, useRouter } from './router/router';
 import { RouterView } from './router/RouterView';
+import { usePageMeta } from './seo/usePageMeta';
 import { useSiteTheme } from './theme/useSiteTheme';
 
 /** A plain hash link would be read by the router as a history step, so focus is moved instead. */
@@ -25,6 +26,7 @@ function skipToContent(e: MouseEvent) {
 /** Public-site shell (KAN-126) with URL routing (KAN-134) header (KAN-138) and footer (KAN-139). */
 export function SiteApp({ extra }: { extra?: ReactNode }) {
   useSiteTheme();
+  usePageMeta();
   useLayoutEffect(() => {
     // The guard must be in place before the router reads the first URL.
     const unbind = bindSession();

@@ -12,6 +12,7 @@ import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { useSiteQuery } from '../../lib/useSiteQuery';
 import { go, useRouter } from '../../router/router';
 import { buildPath } from '../../router/routes';
+import { usePageTitle } from '../../seo/usePageMeta';
 import s from './OffersPage.module.css';
 
 /**
@@ -34,6 +35,7 @@ async function loadCampaign(id: string) {
 export default function CampaignPage() {
   const id = useRouter((st) => st.match?.params.id ?? '');
   const data = useSiteQuery(() => loadCampaign(id), [id]);
+  usePageTitle(data.status === 'success' ? data.data.campaign.title : undefined);
   return (
     <PageContainer>
       <div className={s.page}>

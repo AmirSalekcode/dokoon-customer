@@ -1,16 +1,56 @@
-# Public site — release checklist (D-161)
+# چک‌لیست انتشار سایت عمومی دکون
 
-Owner items. They never block coding; none may stay open at release.
+> KAN-179 (Epic KAN-124، `ROADMAP-SITE.md` §5 و D-161). هر ردیف یک شرط انتشار است. وضعیت: ✅ انجام و بررسی‌شده · 🟡 آماده در کد، منتظر کار دستی/مالک/بک‌اند · ⛔ مانع انتشار.
+> هیچ ردیفی بدون اجرای واقعی ✅ نمی‌شود (CLAUDE.md قاعده‌ی ۱۳). ردیف‌های مالک هیچ‌وقت جلوی کدنویسی را نگرفتند، ولی هیچ‌کدام نباید هنگام انتشار باز بماند. آخرین به‌روزرسانی: 2026-12-06.
+> اپ مشتری و پنل رستوران چک‌لیست خودشان را دارند (`docs/release-checklist.md`، `docs/release-checklist-restaurant.md`)؛ ردیف‌های مشترک مثل فونت و دامنه آن‌جا هم هست.
 
-| Item | Status |
-|---|---|
-| Font licence (Yekan Bakh) | open |
-| Payment gateway (D-49) | open |
-| Map keys (D-51) | open |
-| Final legal text on the server (`/content/terms`, `/content/privacy`) | open |
-| Real contacts and social links (`/support/info`) | open |
-| eNamad: set `VITE_SITE_ENAMAD_CODE=id:Code` and check that the real seal shows (D-167) | open |
-| Install links `VITE_SITE_*` (PWA, APK + SHA-256, Bazaar, Myket) | open |
-| Backend cookie session (D-150) | open |
-| Staging for K6: set repo secrets `K6_BASE_URL`, `K6_CUSTOMER_PHONE` (comma list), `K6_RESTAURANT_PHONE`, `K6_OTP_CODE` (fixed staging code, those numbers not rate-limited; optional `K6_RESTAURANT_ID`/`K6_FOOD_ID`/`K6_ADDRESS_ID`), run the "k6 site load (staging)" workflow and record p95 / error rate (KAN-176) | open |
-| DNS and TLS for the D-153 domains | open |
+## ۱. شرط‌های D-161 (کار مالک یا بک‌اند)
+
+| # | مورد | وضعیت | مسئول | توضیح / چطور بررسی شود |
+|---|---|---|---|---|
+| 1 | مجوز تجاری فونت یکان‌بخ | ⛔ | مالک | تا مجوز تأیید نشده هیچ نسخه‌ی عمومی منتشر نشود. در `cd.yml` هنوز کار deploy تولید وجود ندارد (فقط `deploy-site-staging`)؛ پس الان چیزی خودکار عمومی نمی‌شود. مخزن عمومی است و فایل فونت در آن دیده می‌شود. |
+| 2 | درگاه پرداخت (D-49: زیبال یا زرین‌پال) | ⛔ | مالک + بک‌اند | سایت پشت `PaymentProvider` فقط درگاه نمایشی دارد. بک‌اند باید آدرس بازگشت درگاه را `https://dokoonapp.ir/pay/return?order=<id>` بگذارد (KAN-117). میزبان درگاه را در `SITE_PAYMENT_HOSTS` (CSP) بنویسید. |
+| 3 | کلید نقشه (D-51: نشان و بلد) | ⛔ | مالک | نقشه‌ی واقعی ساخته نشده؛ انتخاب نقطه الان نمایشی است. بعد از گرفتن کلید و بررسی شرایط استفاده، میزبان‌ها در `SITE_MAP_HOSTS`. |
+| 4 | متن نهایی قوانین و حریم خصوصی روی سرور (`/content/terms`، `/content/privacy`) | ⛔ | مالک | سایت متن را از سرور می‌خواند و به‌صورت متن ساده (نه HTML) نشان می‌دهد. |
+| 5 | شماره‌ها و شبکه‌های اجتماعی واقعی (`/support/info`) | ⛔ | مالک | داده‌ی نمونه فقط در بیلد mock است (قاعده‌ی ۲ سایت). |
+| 6 | اینماد: `VITE_SITE_ENAMAD_CODE=id:Code` و دیدن نشان واقعی (D-167) | ⛔ | مالک | نشان واقعی هنوز آزمایش نشده. میزبان تصویر اینماد باید در `SITE_IMG_HOSTS` باشد. |
+| 7 | لینک‌های نصب `VITE_SITE_*` (PWA، APK + SHA-256، بازار، مایکت) | 🟡 | مالک | بدون مقدار، دکمه‌ی همان راه نصب نشان داده نمی‌شود. |
+| 8 | نشست کوکی در بک‌اند (D-150، یادداشت قرارداد ۴۳) | ⛔ | بک‌اند | سایت هیچ توکنی در storage نگه نمی‌دارد و فقط با کوکی HttpOnly + `X-CSRF-Token` کار می‌کند. تا بک‌اند این را نداشته باشد سایت فقط با mock کار می‌کند. |
+| 9 | اعتبارسنجی و محدودیت نرخ در سرور (یادداشت‌های ۴۵، ۵۲، ۵۳) | ⛔ | بک‌اند | قواعد فرم‌ها در OpenAPI نوشته شده و `contract.test.ts` آن‌ها را با zod مقایسه می‌کند؛ ولی سرور باید خودش بررسی کند، `429` بدهد و پیام خطای عمومی برگرداند. |
+| 10 | Staging برای K6 | ⛔ | مالک + بک‌اند | secretها: `K6_BASE_URL`، `K6_CUSTOMER_PHONE` (فهرست با ویرگول)، `K6_RESTAURANT_PHONE`، `K6_OTP_CODE` (کد ثابت staging، این شماره‌ها بدون محدودیت نرخ؛ اختیاری `K6_RESTAURANT_ID`/`K6_FOOD_ID`/`K6_ADDRESS_ID`). سپس workflow «k6 site load (staging)» را اجرا کنید و p95 و نرخ خطا را بخش ۵ بنویسید (KAN-176). هیچ عدد باری هنوز وجود ندارد. وب‌هوک `SITE_STAGING_DEPLOY_HOOK` هم تنظیم نشده. |
+| 11 | DNS و TLS برای `dokoonapp.ir` و `app.dokoonapp.ir` (D-153) | ⛔ | مالک | `robots.txt` و `sitemap.xml` به `https://dokoonapp.ir` اشاره می‌کنند. |
+| 12 | متغیرهای CSP هنگام اجرای container | ⛔ | مالک (deploy) | `SITE_API_ORIGIN`، `SITE_IMG_HOSTS` (CDN عکس‌ها و اینماد؛ `img-src https:` حذف شده، پس بدون آن عکس‌ها نمی‌آیند)، `SITE_MAP_HOSTS`، `SITE_PAYMENT_HOSTS` (KAN-122، `docker/15-site-csp.envsh`). |
+| 13 | کنتراست سه رنگ مشترک (D-187) | 🟡 | مالک (دیزاین‌سیستم) | در ۱۲px روی سفید کم است: توضیح FoodCard (`--mu`)، «ارسال رایگان» (`--success`) و Badge سبز (سفید روی `--success`). اپ مشتری هم همین را دارد. تغییر رنگ توکن‌ها تصمیم مالک است؛ `e2e-site/a11y.spec.ts` فقط همین سه گره را استثنا کرده و هر خطای کنتراست دیگری CI را می‌شکند. |
+
+## ۲. انجام‌شده و بررسی‌شده در کد (خودکار)
+
+| مورد | وضعیت | بررسی |
+|---|---|---|
+| سفرهای کامل در ۳۹۰ / ۷۶۸ / ۱۲۸۰ (مهمان، ورود، سبد، پرداخت نقدی و آنلاین نمایشی، پیگیری، پنل) | ✅ | `e2e-site/journeys.spec.ts` (KAN-177) در CI با `--repeat-each=3`. |
+| دسترس‌پذیری: صفر خطای serious/critical axe در همه‌ی ۵۲ مسیر × ۳ اندازه (جز D-187) | ✅ | `e2e-site/a11y.spec.ts` (KAN-178). |
+| بدون اسکرول افقی، هدف لمسی ≥ ۴۸px در موبایل، کار با صفحه‌کلید | ✅ | `e2e-site/responsive.spec.ts` (KAN-178). |
+| بودجه‌ی JS اولیه ≤ ۱۷۰ KB gzip (D-159)، بدون chunk پنل در بار اول | ✅ | `npm run check:budget:site` در CI (KAN-175). |
+| بدون داده‌ی نمونه در بیلد تولید (قاعده‌ی ۲ سایت) | ✅ | `npm run check:no-demo:site` بعد از `build:site` بدون mock. |
+| CSP زمان اجرا، بدون `unsafe-inline` در style، فقط لینک http/https، بدون innerHTML با داده‌ی کاربر | ✅ | KAN-122؛ سناریوی XSS در `e2e-site/xss.spec.ts`. |
+| هم‌خوانی قواعد فرم‌ها با OpenAPI | ✅ | `src/site/validation/contract.test.ts`. |
+| SEO: عنوان و توضیح هر صفحه، `noindex` برای پنل/حساب/سبد/ورود/پرداخت/جست‌وجو، عنوان رستوران و کمپین از داده‌ی خودشان، OpenGraph در `site.html` | ✅ | `src/site/seo/pageMeta.ts` و تست‌هایش (KAN-179)، `e2e-site/offers.spec.ts`. |
+| `robots.txt` با `Disallow: /panel` و `sitemap.xml` فقط صفحه‌های عمومی بدون پارامتر | ✅ | `public-site/`؛ تست `pageMeta.test.ts` sitemap را با جدول مسیرها یکی نگه می‌دارد. |
+| بنر کوکی ضروری در صفحه‌های عمومی و فرم «ارسال پیام» پشتیبانی (D-186) | ✅ | KAN-177. |
+
+## ۳. ساخته نشده (عمداً بیرون از این نسخه)
+
+- نقشه‌ی واقعی نشان/بلد و درگاه واقعی زیبال/زرین‌پال (ردیف ۲ و ۳).
+- ویرایش آدرس (قرارداد PATCH ندارد؛ اپ هم ندارد)، سفارش دوباره، نقشه‌ی زنده‌ی پیک.
+- تصویر OpenGraph (`og:image`): طرح تصویر اشتراک‌گذاری لازم است؛ تا آن موقع پیش‌نمایش فقط متن دارد.
+- sitemap پویا برای صفحه‌های تک‌رستوران و کمپین (`/restaurant/:id`): نیاز به خروجی سرور دارد؛ این صفحه‌ها index می‌شوند ولی در sitemap ثابت نیستند.
+- پیشنهادهای قرارداد ۴۴، ۴۶ تا ۵۱ (آمار صفحه‌ی اول، چند بازه‌ی ساعت کاری، بازه‌ی دلخواه گزارش و …): مانع انتشار نیستند.
+
+## ۴. کارهای بعدی برای اپ مشتری (بیرون از سایت)
+
+- لینک واقعی روی کارت‌ها (`href` اختیاری RestaurantCard/FoodCard/OrderCard) و `nameFromContent` در ContactRow در اپ مشتری هم استفاده شود.
+- همان سه رنگ D-187 در اپ مشتری.
+
+## ۵. نکته‌های CI و نتیجه‌ی بار
+
+- Lighthouse صفحه‌ی اول اپ مشتری گاهی در شروع سرد ۸۸–۸۹ می‌گیرد: `gh run rerun <id> --failed`.
+- نتیجه‌ی K6 روی staging: **اجرا نشده** (ردیف ۱۰). عددی ادعا نشود تا اجرا شود.
