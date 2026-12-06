@@ -78,7 +78,10 @@ describe('vite.site.config.ts', () => {
   it('runs its E2E on 127.0.0.1 only', () => {
     const pw = read('playwright.site.config.ts');
     expect(pw).toContain("testDir: './e2e-site'");
-    expect(pw).toContain("baseURL: 'http://127.0.0.1:5180'");
+    // The port can move (SITE_E2E_PORT, KAN-177); the host is always the loopback address.
+    expect(pw).toContain('const baseURL = `http://127.0.0.1:${port}`;');
+    expect(pw).toContain('process.env.SITE_E2E_PORT ?? 5180');
+    expect(pw).toContain('--host 127.0.0.1');
     expect(pw).not.toContain('localhost');
   });
 

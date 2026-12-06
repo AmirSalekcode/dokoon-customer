@@ -135,9 +135,9 @@ jobs:
           retention-days: 7
 
   e2e-site:
-    name: E2E public site (Playwright, 390×844 + desktop)
+    name: E2E public site (Playwright, 390 / 768 / 1280)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -147,6 +147,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e:site
+      # KAN-177: the end-to-end journeys three times in a row, to catch flaky steps.
+      - run: npm run e2e:site -- journeys cookie-support --repeat-each=3
       - uses: actions/upload-artifact@v5
         if: failure()
         with:

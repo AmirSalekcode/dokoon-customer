@@ -231,7 +231,7 @@ paths:
   /support/info:
     get: {tags: [content], security: [], summary: contacts + FAQs + social links, responses: {'200': {description: ok, content: {application/json: {schema: {type: object, properties: {contacts: {type: array, items: {type: object}}, faqs: {type: array, items: {type: object, properties: {q: {type: string}, a: {type: string}}}}, socials: {type: array, items: {type: object, properties: {title: {type: string}, handle: {type: string}, url: {type: string}}}}}}}}}}}
   /support/messages:
-    post: {tags: [content], requestBody: {content: {application/json: {schema: {type: object, required: [text], properties: {text: {type: string}, orderId: {type: string}}}}}}, responses: {'201': {description: created}}}
+    post: {tags: [content], requestBody: {content: {application/json: {schema: {type: object, required: [text], properties: {text: {type: string, minLength: 1, maxLength: 1000, pattern: '\S'}, orderId: {type: string}}}}}}, responses: {'201': {description: created}}}
   /partner-requests:
     post:
       tags: [content]
