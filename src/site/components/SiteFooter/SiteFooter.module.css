@@ -51,7 +51,10 @@
 .pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-block-size: var(--touch);
+  /* a short name («ایتا») is narrower than 48px with some fonts (Linux CI) */
+  min-inline-size: var(--touch);
   padding-inline: var(--sp-4);
   border-radius: var(--r-pill);
   background: var(--soft);
