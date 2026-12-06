@@ -1,9 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SITE_CONSENT_KEY } from './components/CookieBanner/CookieBanner';
 import { SiteApp } from './SiteApp';
-import { useRouter } from './router/router';
+import { goUrl, useRouter } from './router/router';
 import { resetSiteSession, useSiteSession } from './auth/session';
 
 // KAN-126: the empty public-site shell (pages arrive in later site epics).
@@ -54,5 +54,24 @@ describe('cookie notice', () => {
     render(<SiteApp />);
     expect(useRouter.getState().match?.name).toMatch(/^panel/);
     expect(notice()).toBeNull();
+  });
+});
+
+// KAN-179: the shell writes each page's title and robots rule as the route changes.
+describe('page meta', () => {
+  afterEach(() => {
+    cleanup();
+    resetSiteSession();
+  });
+
+  it('names the page and keeps private pages out of search engines', () => {
+    localStorage.setItem(SITE_CONSENT_KEY, '1');
+    window.history.replaceState(null, '', '/about');
+    render(<SiteApp />);
+    expect(document.title).toBe('درباره‌ی ما | دکون');
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+    act(() => goUrl('/cart'));
+    expect(document.title).toBe('سبد خرید | دکون');
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   });
 });

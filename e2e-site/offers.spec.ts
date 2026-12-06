@@ -17,6 +17,9 @@ test('offers lists codes, discounted restaurants and campaigns; a campaign opens
   await page.getByRole('region', { name: 'کمپین‌ها' }).getByRole('button').first().click();
   await expect(page).toHaveURL(/\/campaign\//);
   await expect(page.getByRole('heading', { name: 'رستوران‌های این کمپین' })).toBeVisible();
+  // KAN-179: the tab carries the campaign's own title.
+  const title = await page.getByRole('heading', { level: 1 }).innerText();
+  await expect(page).toHaveTitle(`${title} | دکون`);
   await page.goBack();
   await expect(page).toHaveURL(/\/offers$/);
 });

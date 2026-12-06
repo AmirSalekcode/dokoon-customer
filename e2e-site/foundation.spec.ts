@@ -8,7 +8,7 @@ test('boots Persian RTL with Yekan Bakh, marked as the site', async ({ page }) =
   await expect(html).toHaveAttribute('dir', 'rtl');
   await expect(html).toHaveAttribute('lang', 'fa');
   await expect(html).toHaveAttribute('data-app', 'site');
-  await expect(page).toHaveTitle('دکون');
+  await expect(page).toHaveTitle('سفارش آنلاین غذا | دکون'); // KAN-179: every page names itself
 
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Yekan Bakh');
   // Load faces explicitly: the browser fetches a weight only when text uses it.
