@@ -52,7 +52,7 @@ test('editing the name changes the header greeting', async ({ page }) => {
   expect(await axe(page)).toEqual([]);
   await page.getByRole('button', { name: 'ذخیره' }).click();
   await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByRole('button', { name: /سلام سارا احمدی عزیز/ })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'سارا احمدی', exact: true })).toBeVisible();
 });
 
 test('settings have no theme switch', async ({ page }) => {

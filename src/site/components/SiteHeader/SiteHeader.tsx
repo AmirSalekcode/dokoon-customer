@@ -1,31 +1,38 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent } from 'react';
 import { useDialogFocus } from '@/components/base/useDialogFocus';
 import { Icon } from '@/components/primitives/Icon';
 import { Logo } from '@/components/primitives/Logo';
 import { toast } from '@/ui/toast';
 import { useCart } from '@/cart/cart';
-import { formatNumber, greeting } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 import { loadSession, signOutAll, useSiteSession } from '../../auth/session';
-import { ACCOUNT_NAV, MAIN_NAV, type NavItem } from '../../content/nav';
+import { MAIN_NAV, type NavItem } from '../../content/nav';
+import { useSiteCity } from '../../lib/city';
+import { useCities } from '../../lib/publicData';
 import { useMediaQuery } from '../../motion/useMediaQuery';
 import { SiteConfirm } from '../../overlay/SiteConfirm';
 import { useOverlay } from '../../overlay/useOverlay';
-import { openOverlay, replaceUrl, useRouter } from '../../router/router';
+import { go, replaceUrl, useRouter } from '../../router/router';
 import { buildPath, safeAfter } from '../../router/routes';
+import { goSection } from '../../router/section';
 import { SiteLink } from '../../router/SiteLink';
+import { CtaButton } from '../CtaButton/CtaButton';
 import { OfflineBanner } from '../OfflineBanner/OfflineBanner';
-import { PageContainer } from '../PageContainer/PageContainer';
 import s from './SiteHeader.module.css';
+
+/** Design breakpoints (prototype-site/SiteHeader.dc.html): full nav from 1121px, search and city from 961px. */
+const NAV_QUERY = '(min-width: 1121px)';
+const BAR_QUERY = '(min-width: 961px)';
 
 const onScroll = (notify: () => void) => {
   window.addEventListener('scroll', notify, { passive: true });
   return () => window.removeEventListener('scroll', notify);
 };
-/** The header gets its shadow once the page has moved under it. */
-const useScrolled = () => useSyncExternalStore(onScroll, () => window.scrollY > 8);
+/** The pill turns opaque with a shadow once the page has moved under it (design: after 24px). */
+const useScrolled = () => useSyncExternalStore(onScroll, () => window.scrollY > 24);
 
 /**
- * Reads who is signed in, on public pages too, so the header can greet them. Without the session cookie
+ * Reads who is signed in, on public pages too, so the header can name them. Without the session cookie
  * this makes no request (auth/session).
  */
 function useWhoIsIn() {
@@ -40,60 +47,30 @@ function useWhoIsIn() {
   return { customer, owner };
 }
 
-/** A link inside the phone menu: the destination replaces the menu's history entry. */
-function MenuLink({ item, close }: { item: NavItem; close: () => void }) {
-  const follow = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    const url = buildPath(item.to);
-    if (url === window.location.pathname) return close();
-    replaceUrl(url);
-    window.scrollTo?.(0, 0);
-  };
-  return (
-    <SiteLink to={item.to} className={s.menuLink} onClick={follow}>
-      {item.label}
-    </SiteLink>
-  );
+/** Cities of `GET /cities` and the visitor's choice; the first city until one is picked. */
+function useCityChoice() {
+  const cities = useCities();
+  const { cityId, setCity } = useSiteCity();
+  const list = (cities.data ?? []).flatMap((c) => (c.id && c.name ? [{ id: c.id, name: c.name }] : []));
+  const current = list.find((c) => c.id === cityId) ?? list[0];
+  return { list, current, setCity };
 }
 
-function PhoneMenu({ close }: { close: () => void }) {
-  const ref = useDialogFocus<HTMLDivElement>(close);
-  return (
-    <>
-      <div className={s.scrim} aria-hidden="true" onClick={close} />
-      <div ref={ref} className={s.menu} role="dialog" aria-modal="true" aria-label="منوی سایت" tabIndex={-1}>
-        <button type="button" className={s.iconButton} aria-label="بستن منو" onClick={close}>
-          <Icon name="close" />
-        </button>
-        <nav aria-label="منوی اصلی" className={s.menuLinks}>
-          {MAIN_NAV.map((item) => (
-            <MenuLink key={item.to} item={item} close={close} />
-          ))}
-        </nav>
-      </div>
-    </>
-  );
-}
-
-/** Greeting button with the account links (a disclosure, closed by Escape or a click elsewhere). */
-function AccountMenu({ name }: { name: string }) {
-  const url = useRouter((st) => st.url);
-  // Remembering the page it was opened on closes it after any navigation.
-  const [openOn, setOpenOn] = useState<string | null>(null);
-  const open = openOn === url;
+/** «شهرضا ▾»: the city pill with its list (a disclosure, closed by Escape or a click elsewhere). */
+function CityPicker() {
+  const { list, current, setCity } = useCityChoice();
+  const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const label = name ? greeting(name) : 'حساب من';
 
   useEffect(() => {
     if (!open) return;
     const outside = (e: PointerEvent) => {
-      if (!box.current?.contains(e.target as Node)) setOpenOn(null);
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
     };
     const escape = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      setOpenOn(null);
+      setOpen(false);
       button.current?.focus();
     };
     document.addEventListener('pointerdown', outside);
@@ -104,65 +81,193 @@ function AccountMenu({ name }: { name: string }) {
     };
   }, [open]);
 
+  if (!current) return null;
   return (
-    <div className={s.account} ref={box}>
+    <div className={s.city} ref={box}>
       <button
         ref={button}
         type="button"
-        className={s.accountButton}
+        className={s.cityButton}
         aria-expanded={open}
-        aria-label={name ? `${label}، منوی حساب` : label}
-        onClick={() => setOpenOn(open ? null : url)}
+        aria-label={`انتخاب شهر، ${current.name}`}
+        onClick={() => setOpen(!open)}
       >
-        <span className={s.avatar} aria-hidden="true">
-          {name ? name.trim().charAt(0) : <Icon name="user" size={20} />}
-        </span>
-        <span className={s.greeting}>{label}</span>
+        <Icon name="pin" size={18} />
+        {current.name}
         <Icon name="chevronDown" size={16} />
       </button>
       {open ? (
-        <div className={s.dropdown}>
-          <p className={s.dropdownTitle}>{label}</p>
-          {ACCOUNT_NAV.map((item) => (
-            <SiteLink key={item.to} to={item.to} className={s.menuLink}>
-              {item.label}
-            </SiteLink>
+        <ul className={s.cityList} aria-label="شهرها">
+          {list.map((c) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                className={s.cityOption}
+                aria-pressed={c.id === current.id}
+                onClick={() => {
+                  setCity(c.id);
+                  setOpen(false);
+                  button.current?.focus();
+                }}
+              >
+                {c.name}
+              </button>
+            </li>
           ))}
-          <button
-            type="button"
-            className={s.menuLink}
-            onClick={() => {
-              setOpenOn(null);
-              openOverlay('dlg', 'logout');
-            }}
-          >
-            خروج از حساب
-          </button>
-        </div>
+        </ul>
       ) : null}
     </div>
   );
 }
 
-/** Sign-in, account or panel: always outside the phone menu (KAN-138). */
+/** City chips inside the phone panel. */
+function CityChips() {
+  const { list, current, setCity } = useCityChoice();
+  if (!current) return null;
+  return (
+    <ul className={s.chips} aria-label="شهرها">
+      {list.map((c) => (
+        <li key={c.id}>
+          <button
+            type="button"
+            className={s.chip}
+            aria-pressed={c.id === current.id}
+            onClick={() => setCity(c.id)}
+          >
+            {c.name}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * «جست‌وجوی رستوران یا غذا» + «جست‌وجو». The restaurant list has no text filter in the contract, so the
+ * query opens the search page (restaurants and foods).
+ */
+function HeaderSearch({ inMenu }: { inMenu?: boolean }) {
+  const [text, setText] = useState('');
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const q = text.trim();
+    if (!q) return;
+    if (inMenu) {
+      replaceUrl(buildPath('search', {}, { q }));
+      window.scrollTo?.(0, 0);
+    } else go('search', {}, { q });
+    setText('');
+  };
+  return (
+    <form role="search" className={s.search} onSubmit={submit}>
+      <Icon name="search" size={20} />
+      <input
+        type="search"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="جست‌وجوی رستوران یا غذا"
+        aria-label="جست‌وجو"
+        enterKeyHint="search"
+      />
+      <button type="submit" className={s.searchButton}>
+        جست‌وجو
+      </button>
+    </form>
+  );
+}
+
+/** A link inside the phone panel: the destination replaces the menu's history entry. */
+function MenuLink({ item, close }: { item: NavItem; close: () => void }) {
+  const follow = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const url = buildPath(item.to);
+    if (url === window.location.pathname) close();
+    else {
+      replaceUrl(url);
+      window.scrollTo?.(0, 0);
+    }
+    if (item.section) goSection(item.section);
+  };
+  return (
+    <SiteLink to={item.to} section={item.section} className={s.menuLink} onClick={follow}>
+      {item.label}
+    </SiteLink>
+  );
+}
+
+/** Panel under the pill on narrow screens: search, city chips and the links (design ≤960px). */
+function PhonePanel({ close }: { close: () => void }) {
+  const ref = useDialogFocus<HTMLDivElement>(close);
+  return (
+    <>
+      <div className={s.scrim} aria-hidden="true" onClick={close} />
+      <div ref={ref} className={s.panel} role="dialog" aria-modal="true" aria-label="منوی سایت" tabIndex={-1}>
+        <HeaderSearch inMenu />
+        <CityChips />
+        <nav aria-label="منوی اصلی" className={s.menuLinks}>
+          {MAIN_NAV.map((item) => (
+            <MenuLink key={item.label} item={item} close={close} />
+          ))}
+        </nav>
+      </div>
+    </>
+  );
+}
+
+/** Inline navigation with the design's sliding highlight under the hovered link. */
+function MainNav() {
+  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
+  const show = (e: { currentTarget: HTMLElement }) =>
+    setPill({ left: e.currentTarget.offsetLeft, width: e.currentTarget.offsetWidth });
+  return (
+    <nav aria-label="منوی اصلی" className={s.nav} onMouseLeave={() => setPill(null)}>
+      <span
+        className={s.navPill}
+        aria-hidden="true"
+        data-on={pill ? '' : undefined}
+        style={pill ? { left: pill.left, width: pill.width } : undefined}
+      />
+      {MAIN_NAV.map((item) => (
+        <SiteLink
+          key={item.label}
+          to={item.to}
+          section={item.section}
+          className={s.navLink}
+          onMouseEnter={show}
+          onFocus={show}
+          onBlur={() => setPill(null)}
+        >
+          {item.label}
+        </SiteLink>
+      ))}
+    </nav>
+  );
+}
+
+/** «ورود / ثبت‌نام», the signed-in customer's name (to the account page) or the owner's panel. */
 function Identity() {
   const { customer, owner } = useWhoIsIn();
-  const name = useSiteSession((st) => st.user?.name ?? '');
+  const name = useSiteSession((st) => st.user?.name?.trim() ?? '');
   const url = useRouter((st) => st.url);
   const after = url.startsWith('/?') || url === '/' ? undefined : (safeAfter(url) ?? undefined);
 
   return (
     <>
       {owner === 'in' ? (
-        <SiteLink to="panel" className={s.panel} aria-label="پنل رستوران">
+        <SiteLink to="panel" className={s.owner} aria-label="پنل رستوران">
           پنل
         </SiteLink>
       ) : null}
-      {customer === 'in' ? <AccountMenu name={name} /> : null}
+      {customer === 'in' ? (
+        <span className={s.cta}>
+          <CtaButton href={buildPath('account')}>{name || 'حساب کاربری'}</CtaButton>
+        </span>
+      ) : null}
       {customer !== 'in' && owner !== 'in' ? (
-        <SiteLink to="login" query={{ after }} className={s.login}>
-          ورود
-        </SiteLink>
+        <span className={s.cta}>
+          <CtaButton href={buildPath('login', {}, { after })}>ورود / ثبت‌نام</CtaButton>
+        </span>
       ) : null}
     </>
   );
@@ -172,7 +277,7 @@ function CartLink() {
   const count = useCart((st) => st.lines.reduce((sum, line) => sum + line.qty, 0));
   const label = count ? `سبد خرید، ${formatNumber(count)} مورد` : 'سبد خرید';
   return (
-    <SiteLink to="cart" className={s.iconButton} aria-label={label}>
+    <SiteLink to="cart" className={s.cart} aria-label={label}>
       <Icon name="bag" />
       {count ? (
         <span className={s.badge} aria-hidden="true">
@@ -213,9 +318,13 @@ function LogoutDialog({ close }: { close: () => void }) {
   );
 }
 
-/** Sticky header of the public site (KAN-138). The restaurant panel has its own (KAN-119). */
+/**
+ * Floating header of the public site (KAN-138, design parity KAN-181 / D-190): logo, city, search, nav,
+ * cart and sign-in in one pill. The restaurant panel has its own (KAN-119).
+ */
 export function SiteHeader() {
-  const wide = useMediaQuery('(min-width: 1200px)');
+  const wide = useMediaQuery(NAV_QUERY);
+  const roomy = useMediaQuery(BAR_QUERY);
   const scrolled = useScrolled();
   const { overlay, open, close } = useOverlay();
   const menuOpen = !wide && overlay?.kind === 'menu';
@@ -225,38 +334,30 @@ export function SiteHeader() {
     <header className={s.header} data-scrolled={scrolled || undefined}>
       {/* Inside the sticky header, so scrolling never hides it. */}
       <OfflineBanner />
-      <PageContainer className={s.bar}>
-        <SiteLink to="home" className={s.brand} aria-label="دکون، صفحه‌ی اصلی">
-          <Logo height={28} />
-        </SiteLink>
-        {wide ? (
-          <nav aria-label="منوی اصلی" className={s.nav}>
-            {MAIN_NAV.map((item) => (
-              <SiteLink key={item.to} to={item.to} className={s.navLink}>
-                {item.label}
-              </SiteLink>
-            ))}
-          </nav>
-        ) : null}
-        <span className={s.spacer} />
-        <SiteLink to="search" className={s.iconButton} aria-label="جست‌وجو">
-          <Icon name="search" />
-        </SiteLink>
-        <CartLink />
-        <Identity />
-        {wide ? null : (
-          <button
-            type="button"
-            className={s.iconButton}
-            aria-label="منو"
-            aria-expanded={menuOpen}
-            onClick={() => open('menu')}
-          >
-            <Icon name="menu" />
-          </button>
-        )}
-      </PageContainer>
-      {menuOpen ? <PhoneMenu close={close} /> : null}
+      <div className={s.frame}>
+        <div className={s.bar}>
+          <SiteLink to="home" className={s.brand} aria-label="دکون، صفحه‌ی اصلی">
+            <Logo height={32} />
+          </SiteLink>
+          {roomy ? <CityPicker /> : null}
+          {roomy ? <HeaderSearch /> : <span className={s.spacer} />}
+          {wide ? <MainNav /> : null}
+          <CartLink />
+          <Identity />
+          {wide ? null : (
+            <button
+              type="button"
+              className={s.menuButton}
+              aria-label="منو"
+              aria-expanded={menuOpen}
+              onClick={() => (menuOpen ? close() : open('menu'))}
+            >
+              <Icon name="menu" />
+            </button>
+          )}
+        </div>
+        {menuOpen ? <PhonePanel close={close} /> : null}
+      </div>
       {overlay?.kind === 'dlg' && overlay.value === 'logout' && customer === 'in' ? (
         <LogoutDialog close={close} />
       ) : null}

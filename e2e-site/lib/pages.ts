@@ -43,16 +43,18 @@ export class Header {
     return this.page.getByRole('banner');
   }
 
+  /** The signed-in customer's name button (design: opens the account page). */
   greeting(name: string) {
-    return this.banner.getByRole('button', { name: new RegExp(`سلام ${name} عزیز`) });
+    return this.banner.getByRole('link', { name, exact: true });
   }
 
   cart(count: string) {
     return this.banner.getByRole('link', { name: new RegExp(`سبد خرید، ${count} مورد`) });
   }
 
-  async openAccountMenu() {
-    await this.banner.getByRole('button', { name: /منوی حساب/ }).click();
+  async openAccount(name: string) {
+    await this.greeting(name).click();
+    await this.page.waitForURL(/\/account$/);
   }
 }
 

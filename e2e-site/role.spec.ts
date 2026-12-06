@@ -34,7 +34,7 @@ test('a new customer completes the profile and is greeted', async ({ page }) => 
   await page.getByLabel('نام و نام خانوادگی').fill('رضا کریمی');
   await page.getByRole('button', { name: 'ادامه' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('banner').getByRole('button', { name: /سلام رضا کریمی عزیز/ })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'رضا کریمی', exact: true })).toBeVisible();
   await page.goBack();
   expect(page.url()).not.toContain('/setup');
 });
@@ -61,16 +61,12 @@ test('a customer opening the panel is told it is closed to them', async ({ page 
   await expect(page).toHaveURL(/\/$/);
 });
 
-test('the role is changed from the account menu, without signing out', async ({ page }) => {
+test('the role page changes the role without signing out', async ({ page }) => {
   await page.goto('/login');
   await signIn(page, '09131234567');
   await expect(page).toHaveURL(/\/$/);
-  await page
-    .getByRole('banner')
-    .getByRole('button', { name: /منوی حساب/ })
-    .click();
-  await page.getByRole('link', { name: 'تغییر نقش' }).click();
-  await expect(page).toHaveURL(/\/setup$/);
+  // The design has no role link in the header (D-190); the page keeps its URL.
+  await page.goto('/setup');
   await expect(page.getByRole('radio', { name: /مشتری/ })).toBeChecked();
   await page.getByRole('button', { name: 'ادامه' }).click();
   await expect(page).toHaveURL(/\/$/);

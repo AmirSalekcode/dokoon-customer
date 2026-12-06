@@ -18,18 +18,18 @@ import {
  */
 
 test.describe('1 · sign-in and role', () => {
-  test('a customer signs in, is greeted, and confirms the role from the account menu', async ({ page }) => {
+  test('a customer signs in, is named in the header, and confirms the role', async ({ page }) => {
     const login = new LoginPage(page);
     await page.goto('/');
-    await page.getByRole('banner').getByRole('link', { name: 'ورود' }).click();
+    await page.getByRole('banner').getByRole('link', { name: 'ورود / ثبت‌نام' }).click();
     await login.signIn('۰۹۱۳۱۲۳۴۵۶۷');
     await expect(page).toHaveURL(/\/$/);
     const header = new Header(page);
     await expect(header.greeting('امیر')).toBeVisible();
 
-    await header.openAccountMenu();
-    await page.getByRole('link', { name: 'تغییر نقش' }).click();
-    await expect(page).toHaveURL(/\/setup$/);
+    await header.openAccount('امیر');
+    // The design has no role link in the header (D-190); the role page is still reachable by its URL.
+    await page.goto('/setup');
     await expect(page.getByRole('radio', { name: /مشتری/ })).toBeChecked();
     expect(await axe(page)).toEqual([]);
     await page.getByRole('button', { name: 'ادامه' }).click();
@@ -56,7 +56,7 @@ test.describe('1 · sign-in and role', () => {
 test('2 · search → restaurant menu → food options → cart', async ({ page }) => {
   await page.goto('/');
   await page.goto('/search');
-  await page.getByRole('searchbox').fill('کباب');
+  await page.getByRole('main').getByRole('searchbox').fill('کباب');
   await expect(page).toHaveURL(/\/search\?q=/);
   await page.getByRole('region', { name: 'غذاها' }).getByRole('button').first().click();
   await expect(page).toHaveURL(/\/r\/[^?]+\?food=/);
