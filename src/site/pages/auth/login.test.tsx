@@ -73,6 +73,8 @@ describe('login page', () => {
       }),
     );
     open();
+    // KAN-189 (design): the logo above the role switch.
+    expect(screen.getByRole('img', { name: 'دکون' })).toBeInTheDocument();
     expect(sendButton()).toBeDisabled();
     await requestCode();
     expect(bodies).toEqual([{ phone: '09121234567' }]);

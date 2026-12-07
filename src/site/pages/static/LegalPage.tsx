@@ -25,7 +25,7 @@ export default function LegalPage({ kind }: { kind?: keyof typeof TITLES }) {
         {(data) => (
           <>
             {demo ? <p className={s.draft}>پیش‌نویس: متن حقوقی هنوز نهایی نشده است.</p> : null}
-            <ContentBody body={data.body ?? ''} />
+            <ContentBody accordion body={data.body ?? ''} />
           </>
         )}
       </AsyncView>

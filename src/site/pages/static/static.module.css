@@ -29,22 +29,6 @@
   color: var(--pr2);
   font-size: var(--fs-14);
 }
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-}
-.link {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--touch);
-  padding-inline: var(--sp-4);
-  border-radius: var(--r-pill);
-  background: var(--sf);
-  color: var(--pr2);
-  font-weight: var(--fw-bold);
-  box-shadow: var(--sh-card);
-}
 /* support message (KAN-177) */
 .form {
   display: flex;
@@ -75,4 +59,126 @@
   color: var(--pr2);
   font-size: var(--fs-14);
   font-weight: var(--fw-bold);
+}
+
+/* Legal sections as the design's FaqItem accordions (KAN-189). */
+.acc {
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.accHead {
+  margin: 0;
+}
+.accHead button {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding: var(--sp-2) var(--sp-4);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-bold);
+  line-height: 1.7;
+  text-align: start;
+  cursor: pointer;
+}
+.accHead button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+.accHead span {
+  flex: 1;
+}
+.accIcon {
+  color: var(--mu);
+  transition: transform var(--t-med);
+}
+.acc[data-open] .accIcon {
+  transform: rotate(-90deg);
+}
+.accBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-4) var(--sp-4);
+  color: var(--mu);
+  line-height: 1.9;
+}
+.accBody[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .accIcon {
+    transition: none;
+  }
+}
+
+/* «درباره ما و قوانین» (KAN-189): logo with the version, then link rows with an icon and a line of text. */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--mu);
+  font-size: var(--fs-12);
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: 64px;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+  color: var(--ink);
+  text-decoration: none;
+}
+.row:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.rowIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--touch);
+  block-size: var(--touch);
+  border-radius: var(--r-md);
+  background: var(--soft);
+  color: var(--brand-dark);
+}
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.rowText b {
+  font-size: var(--fs-15);
+}
+.rowText small {
+  color: var(--mu);
+  font-size: var(--fs-13);
+}
+.rowGo {
+  color: var(--mu);
+}
+.intro {
+  margin: 0;
+  color: var(--mu);
 }

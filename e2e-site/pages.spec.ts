@@ -14,13 +14,13 @@ test('footer → terms → back', async ({ page }) => {
   await page.getByRole('contentinfo').getByRole('link', { name: 'قوانین و مقررات' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'قوانین و مقررات' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'شرایط استفاده' })).toBeVisible();
-  await page.getByRole('button', { name: 'بازگشت' }).click();
+  await page.getByRole('button', { name: 'بازگشت', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
 });
 
 test('a direct entry goes back to the home page', async ({ page }) => {
   await page.goto('/privacy');
-  await page.getByRole('button', { name: 'بازگشت' }).click();
+  await page.getByRole('button', { name: 'بازگشت', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
 });
 

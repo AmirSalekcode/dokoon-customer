@@ -171,13 +171,13 @@ search move into the hamburger panel; ≤420 px tighter paddings.
 ## 8. Info pages
 | # | Item | Type | Note |
 |---|------|------|------|
-| 1 | About = «درباره ما و قوانین»: logo + version, text, rows (قوانین، حریم خصوصی، سیاست کوکی، شبکه‌های اجتماعی، ثبت‌نام رستوران، همکاری با پیک) with icons | D | Site: «درباره‌ی دکون» with three text links. |
-| 2 | Contact = «ارتباط با ما» (design `social`): intro, «راه‌های ارتباطی» ContactRows, «شبکه‌های اجتماعی» SocialCards | D | Site splits it: `/support` (contacts + FAQ + form) and `/socials`. |
-| 3 | Legal pages render items as FaqItem accordions | D | Site renders server content body. Keep server content; render sections as accordions when the body has headings. |
+| 1 | About = «درباره ما و قوانین»: logo + version, text, rows (قوانین، حریم خصوصی، سیاست کوکی، شبکه‌های اجتماعی، ثبت‌نام رستوران، همکاری با پیک) with icons | D | Site: «درباره‌ی دکون» with three text links. KAN-189: built (rows are links). |
+| 2 | Contact = «ارتباط با ما» (design `social`): intro, «راه‌های ارتباطی» ContactRows, «شبکه‌های اجتماعی» SocialCards | D | Site splits it: `/support` (contacts + FAQ + form) and `/socials`. KAN-189: `/support` now has the design's intro, «راه‌های ارتباطی» and «شبکه‌های اجتماعی»; `/socials` stays as the SEO page. |
+| 3 | Legal pages render items as FaqItem accordions | D | Site renders server content body. Keep server content; render sections as accordions when the body has headings. KAN-189: done (the heading holds the toggle). |
 | 4 | Legal «سیاست کوکی» page | M | |
 | 5 | Install and FAQ are home sections, no own pages | X | Keep `/install` and `/faq` as SEO pages; header/footer links go to the home anchors as in the design. |
 | 6 | Apply restaurant/courier: TopBar, intro text, fields, done card | – | Present; wording close. |
-| 7 | Login: logo above role switch; demo box (dev flag only) | D | Logo missing on site. |
+| 7 | Login: logo above role switch; demo box (dev flag only) | D | Logo missing on site. KAN-189: logo added. |
 
 **Info pages: 6 gaps.**
 

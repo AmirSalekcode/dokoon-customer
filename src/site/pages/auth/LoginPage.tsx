@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
 import { Icon } from '@/components/primitives/Icon';
+import { Logo } from '@/components/primitives/Logo';
 import type { LoginRole } from '../../auth/afterLogin';
 import { useLoginFlow } from '../../auth/loginFlow';
 import { requestCode } from '../../auth/session';
@@ -116,6 +117,8 @@ export default function LoginPage() {
 
   return (
     <StaticPage title={COPY[role].title}>
+      {/* The design's logo above the role switch (KAN-189). */}
+      <Logo height={32} className={s.logo} />
       <RoleSwitch role={role} />
       <p className={s.text}>{COPY[role].text}</p>
       {role === 'owner' ? <DemoOwner /> : null}
