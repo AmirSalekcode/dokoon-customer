@@ -1,0 +1,182 @@
+/* RouteLine (KAN-184): colours from tokens; the home end uses the success colour as in the design. */
+.wrap {
+  position: relative;
+  max-inline-size: 900px;
+  margin: 0 auto var(--sp-8);
+  aspect-ratio: 900 / 110;
+}
+.bg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.road {
+  fill: none;
+  stroke: var(--ln);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 2 16;
+}
+.shopRing,
+.homeRing {
+  fill: var(--sf);
+  stroke-width: 4;
+}
+.shopRing {
+  stroke: var(--primary-strong);
+}
+.homeRing {
+  stroke: var(--success);
+}
+.awning,
+.scallop,
+.wall {
+  stroke: var(--brand-dark);
+  stroke-linejoin: round;
+}
+.awning {
+  fill: var(--primary);
+  stroke-width: 2.5;
+}
+.scallop {
+  fill: var(--warning);
+  stroke-width: 2.5;
+}
+.wall {
+  fill: var(--primary-tint);
+  stroke-width: 3;
+}
+.door {
+  fill: var(--primary-strong);
+}
+.windows {
+  stroke: var(--brand-dark);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.roof,
+.chimney {
+  fill: none;
+  stroke: color-mix(in srgb, var(--success) 70%, var(--dock));
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.house {
+  fill: color-mix(in srgb, var(--success) 18%, var(--white));
+  stroke: color-mix(in srgb, var(--success) 70%, var(--dock));
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.homeDoor {
+  fill: var(--success);
+}
+
+/* The courier rides from the restaurant (left end in the SVG) to the home and starts again. */
+.bike {
+  position: absolute;
+  top: 57%;
+  inline-size: 11%;
+  transform: translate(-50%, -70%);
+  animation: ride 5s ease-in-out infinite;
+}
+.bike svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+.shadow {
+  fill: color-mix(in srgb, var(--dock) 15%, transparent);
+}
+.body {
+  animation: bounce 0.35s ease-in-out infinite;
+}
+.box {
+  fill: var(--primary);
+  stroke: var(--brand-dark);
+  stroke-width: 3;
+}
+.boxLine {
+  stroke: var(--primary-tint);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.ink {
+  fill: var(--dock);
+}
+.frame {
+  fill: var(--primary-strong);
+  stroke: var(--brand-dark);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.arm {
+  fill: none;
+  stroke: var(--dock);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.thick {
+  stroke-width: 5;
+}
+.head {
+  fill: var(--warning);
+  stroke: var(--brand-dark);
+  stroke-width: 3;
+}
+.visor {
+  stroke: var(--dock);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 0.5s linear infinite;
+}
+.wheel circle {
+  fill: var(--white);
+  stroke: var(--dock);
+  stroke-width: 4;
+}
+.wheel path {
+  stroke: var(--primary-strong);
+  stroke-width: 2.5;
+}
+
+@keyframes ride {
+  0%,
+  6% {
+    left: 93%;
+  }
+  56%,
+  100% {
+    left: 7%;
+  }
+}
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bike {
+    left: 50%;
+    animation: none;
+  }
+  .body,
+  .wheel {
+    animation: none;
+  }
+}

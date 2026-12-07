@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { followInternalLink } from './links';
 import { initRouter, useRouter } from './router';
 
@@ -27,6 +27,20 @@ const click = (props: Record<string, string>, init: MouseEventInit = {}) => {
 };
 
 describe('followInternalLink', () => {
+  // KAN-184: the design's «راهنمای نصب» goes to the home section, not a page.
+  it('opens a section of the home page from a hash link', () => {
+    window.history.replaceState(null, '', '/offers');
+    stop();
+    stop = initRouter();
+    const section = document.createElement('section');
+    section.id = 'install';
+    section.scrollIntoView = vi.fn();
+    document.body.append(section);
+    expect(click({ href: '/#install' })).toEqual({ prevented: true, url: '/' });
+    expect(section.scrollIntoView).toHaveBeenCalled();
+    section.remove();
+  });
+
   it('routes a link to a page of the site', () => {
     expect(click({ href: '/apply?kind=courier' })).toEqual({ prevented: true, url: '/apply?kind=courier' });
   });

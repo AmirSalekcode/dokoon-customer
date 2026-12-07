@@ -6,7 +6,9 @@ export const HOME = {
     eyebrow: 'سفارش غذا از رستوران‌های شهر خودتان',
     /** The middle part is painted in the accent colour. */
     title: ['غذای دلخواهت،', 'گرم و سریع', 'دم در خانه'],
-    text: 'یکی را انتخاب کن: همین‌جا سفارش بده، یا اپ دکون را نصب کن.',
+    text: 'یکی را انتخاب کن: همین‌جا سفارش بده، یا اپ را نصب کن.',
+    /** Dishes floating around the title on wide screens (design). */
+    art: ['dk-kebab', 'dk-pizza', 'dk-burger', 'dk-cafe'],
     hint: 'نمی‌دانی کدام؟ برای یک‌بار سفارش دادن، همین سایت کافی است. برای سفارش‌های مداوم، اپ راحت‌تر است.',
   },
   order: {
@@ -22,17 +24,6 @@ export const HOME = {
     text: 'سفارش سریع‌تر، پیگیری وضعیت سفارش و دسترسی از صفحه‌ی اصلی گوشی.',
     more: 'راهنمای نصب',
   },
-  marqueeLabel: 'غذاهای پرطرفدار',
-  dishes: [
-    { art: 'dk-kebab', label: 'چلوکباب' },
-    { art: 'dk-pizza', label: 'پیتزا' },
-    { art: 'dk-burger', label: 'برگر' },
-    { art: 'dk-cafe', label: 'کافه' },
-    { art: 'dk-stew', label: 'خورش' },
-    { art: 'dk-salad', label: 'سالاد' },
-    { art: 'dk-cake', label: 'دسر' },
-    { art: 'dk-drink', label: 'نوشیدنی' },
-  ],
   statsLabel: 'دکون در یک نگاه',
   features: {
     eyebrow: 'چرا دکون',
@@ -93,7 +84,7 @@ export const HOME = {
   partners: {
     eyebrow: 'همکاری',
     title: 'با دکون همکاری کنید',
-    text: 'برای رستوران‌ها و پیک‌های موتوری',
+    text: 'درآمد بیشتر برای رستوران و پیک',
     cards: [
       {
         art: 'dk-kebab',

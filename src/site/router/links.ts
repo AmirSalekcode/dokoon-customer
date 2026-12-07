@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
-import { goUrl } from './router';
+import { goUrl, useRouter } from './router';
+import { scrollToSection } from './section';
 import { matchUrl } from './routes';
 
 /**
@@ -14,5 +15,8 @@ export function followInternalLink(e: MouseEvent) {
   // In-site paths only: `//host` is another origin, and unknown paths may be real files.
   if (!href.startsWith('/') || href.startsWith('//') || !matchUrl(href)) return;
   e.preventDefault();
-  goUrl(href);
+  // `/#install`: a section of a page (the router keeps no hashes), opened after the page is shown.
+  const [path, hash] = href.split('#');
+  if (path && path !== useRouter.getState().url) goUrl(path);
+  if (hash) scrollToSection(hash);
 }

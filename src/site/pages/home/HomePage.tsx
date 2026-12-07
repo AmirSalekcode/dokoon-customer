@@ -6,7 +6,6 @@ import { FeatureCard } from '../../components/FeatureCard/FeatureCard';
 import { HeroOrderCard } from '../../components/HeroOrderCard/HeroOrderCard';
 import { InstallGuide } from '../../components/InstallGuide/InstallGuide';
 import { installGuides } from '../../components/InstallGuide/installGuides';
-import { Marquee } from '../../components/Marquee/Marquee';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { PartnerCard } from '../../components/PartnerCard/PartnerCard';
 import { Section } from '../../components/Section/Section';
@@ -20,6 +19,7 @@ import { useSiteCity } from '../../lib/city';
 import { useCities, useSupportInfo } from '../../lib/publicData';
 import { Reveal } from '../../motion/Reveal';
 import { buildPath } from '../../router/routes';
+import { RouteLine } from './RouteLine';
 import { Suggested } from './Suggested';
 import s from './HomePage.module.css';
 
@@ -59,9 +59,36 @@ function Hero({ cityId, onCity }: { cityId?: string; onCity: (id: string) => voi
         <div className={s.heroHead}>
           <span className={s.eyebrow}>{HOME.hero.eyebrow}</span>
           <h1 className={s.title}>
-            {before} <span className={s.accent}>{accent}</span> {after}
+            {before}{' '}
+            <span className={s.accent}>
+              {accent}
+              {/* the design's hand-drawn underline */}
+              <svg
+                className={s.squiggle}
+                viewBox="0 0 300 18"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M2 12 C 30 2, 50 18, 80 8 S 130 16, 160 6 S 215 16, 245 6 S 285 12, 298 8" />
+              </svg>
+            </span>{' '}
+            {after}
           </h1>
           <p className={s.sub}>{HOME.hero.text}</p>
+          {HOME.hero.art.map((art, i) => (
+            <svg
+              key={art}
+              className={s.dish}
+              data-hero-art=""
+              data-at={i + 1}
+              viewBox="0 0 100 100"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href={`#${art}`} />
+            </svg>
+          ))}
         </div>
       </Reveal>
       <Reveal index={1} count={3}>
@@ -81,7 +108,7 @@ function Hero({ cityId, onCity }: { cityId?: string; onCity: (id: string) => voi
             title={HOME.app.title}
             text={HOME.app.text}
             stores={stores()}
-            more={{ label: HOME.app.more, href: buildPath('install') }}
+            more={{ label: HOME.app.more, href: `${buildPath('home')}#install` }}
           />
         </div>
       </Reveal>
@@ -113,7 +140,6 @@ export default function HomePage() {
   return (
     <>
       <Hero cityId={cityId} onCity={setCity} />
-      <Marquee items={[...HOME.dishes]} label={HOME.marqueeLabel} />
       {stats.length ? (
         <PageContainer className={s.stats}>
           <StatsStrip stats={stats} label={HOME.statsLabel} />
@@ -129,6 +155,7 @@ export default function HomePage() {
       </Headed>
 
       <Headed id="how" head={HOME.steps} surface>
+        <RouteLine />
         <div className={s.three}>
           {HOME.steps.cards.map((card, i) => (
             <StepCard key={card.title} step={i + 1} {...card} />
