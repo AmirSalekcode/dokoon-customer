@@ -81,6 +81,30 @@ describe('web session: HttpOnly cookie, nothing in localStorage', () => {
     expect(businessError(res.error)).toEqual({ code: 'OTP_INVALID', message: 'کد واردشده درست نیست' });
     expect(useCourierSession.getState().status).toBeNull();
   });
+
+  // Backend review 2026-12-07: courier web got 403 on every write (D-193: one CSRF scheme, dk_csrf).
+  it('echoes the dk_csrf cookie as X-CSRF-Token on writes; reads and the app send none', async () => {
+    document.cookie = 'dk_csrf=t%3D1';
+    const sent: { method: string; csrf: string | null }[] = [];
+    const fetchImpl: typeof fetch = (input, init) => {
+      const request = new Request(input, init);
+      sent.push({ method: request.method, csrf: request.headers.get('X-CSRF-Token') });
+      return globalThis.fetch(request);
+    };
+    asApp(false);
+    await createCourierApi(BASE, { fetchImpl }).POST('/c/auth/otp', { body: { phone: '09131234567' } });
+    await createCourierApi(BASE, { fetchImpl })
+      .GET('/c/me')
+      .catch(() => undefined);
+    asApp(true);
+    await createCourierApi(BASE, { fetchImpl }).POST('/c/auth/otp', { body: { phone: '09131234567' } });
+    document.cookie = 'dk_csrf=; Max-Age=0; Path=/';
+    expect(sent).toEqual([
+      { method: 'POST', csrf: 't=1' },
+      { method: 'GET', csrf: null },
+      { method: 'POST', csrf: null },
+    ]);
+  });
 });
 
 describe('app session: Keystore token', () => {

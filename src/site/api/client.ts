@@ -14,8 +14,12 @@ type Options = Pick<HttpOptions, 'retries' | 'timeoutMs' | 'isOnline'> & {
   onSignedOut?: () => void;
 };
 
+/** Tells the server a request comes from the site (cookie session), like the courier's header (D-193). */
+export const CLIENT_HEADER = 'X-Dokoon-Client';
+export const SITE_CLIENT = 'site-web';
+
 function cookieHttp(refreshPath: string, { baseUrl = apiBaseUrl(), onSignedOut, ...http }: Options) {
-  const session = cookieSession({ baseUrl, refreshPath, onSignedOut });
+  const session = cookieSession({ baseUrl, refreshPath, onSignedOut, client: [CLIENT_HEADER, SITE_CLIENT] });
   return { baseUrl, credentials: 'include' as const, fetch: createHttp({ ...http, ...session.http }) };
 }
 

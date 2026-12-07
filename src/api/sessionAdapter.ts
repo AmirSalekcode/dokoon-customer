@@ -35,6 +35,13 @@ export function readCookie(name: string): string | null {
   }
 }
 
+/** Writes carry the readable `dk_csrf` cookie back in `X-CSRF-Token` (site and courier web, D-193). */
+export function addCsrf(headers: Headers, method: string): void {
+  if (SAFE.includes(method.toUpperCase())) return;
+  const csrf = readCookie(CSRF_COOKIE);
+  if (csrf) headers.set(CSRF_HEADER, csrf);
+}
+
 export function cookieSession(opts: {
   baseUrl: string;
   /** e.g. `/auth/refresh`; the server reads the refresh cookie. */
@@ -42,6 +49,8 @@ export function cookieSession(opts: {
   /** The server no longer accepts the session. */
   onSignedOut?: () => void;
   fetchImpl?: typeof fetch;
+  /** Sent on every API request, the refresh included: `[X-Dokoon-Client, site-web]` (D-193). */
+  client?: readonly [string, string];
 }): SessionAdapter {
   // Cookies and the CSRF value belong to the API only (KAN-174): any other origin gets neither.
   const here = typeof location === 'undefined' ? 'http://localhost/' : location.href;
@@ -52,10 +61,8 @@ export function cookieSession(opts: {
     if (new URL(request.url, here).origin !== apiOrigin)
       return base(new Request(request, { credentials: 'omit' }));
     const headers = new Headers(request.headers);
-    if (!SAFE.includes(request.method)) {
-      const csrf = readCookie(CSRF_COOKIE);
-      if (csrf) headers.set(CSRF_HEADER, csrf);
-    }
+    if (opts.client) headers.set(opts.client[0], opts.client[1]);
+    addCsrf(headers, request.method);
     return base(new Request(request, { headers, credentials: 'include' }));
   };
 
