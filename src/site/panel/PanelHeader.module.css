@@ -73,6 +73,18 @@
   text-decoration: none;
   white-space: nowrap;
 }
+/* Phones: icon above a smaller label, so the four sections fit side by side without scrolling. */
+@media (max-width: 599px) {
+  .link {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 2px;
+    padding-block: var(--sp-1);
+    padding-inline: var(--sp-1);
+    border-radius: var(--r-lg);
+    font-size: var(--fs-12);
+  }
+}
 .link:hover {
   color: var(--hd-ink);
 }
