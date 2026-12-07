@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { axe, expect, test } from './lib/fixtures';
 
 // KAN-166 (S9.4): the account page of the owner panel — masked Sheba, change with a fresh code, sign out.
 test.beforeEach(async ({ page }) => {
@@ -20,11 +21,18 @@ async function openAccount(page: Page) {
 const fullShebaInPage = (page: Page) =>
   page.evaluate(() => /IR\s?([0-9۰-۹]\s?){24}/.test(document.body.innerText));
 
-test('the account page lists its sections and has no dark-mode switch', async ({ page }) => {
+// KAN-190 (D-188): the panel has the dark switch on the account page and in its header.
+test('the account page lists its sections and switches to dark mode', async ({ page }) => {
   await openAccount(page);
   for (const t of ['ساعت کاری', 'تنظیمات تحویل و پرداخت', 'اطلاعات رستوران', 'اعلان‌ها', 'راهنما و پشتیبانی'])
     await expect(page.getByRole('button', { name: new RegExp(t) })).toBeVisible();
-  await expect(page.getByRole('switch', { name: /حالت تیره/ })).toHaveCount(0);
+  await page.locator('#panel-stage').getByRole('switch', { name: 'حالت تیره' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('header').getByRole('switch', { name: 'حالت تیره' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  expect(await axe(page)).toEqual([]);
 });
 
 test('Sheba is masked and changes only with a fresh SMS code, then waits for review', async ({ page }) => {

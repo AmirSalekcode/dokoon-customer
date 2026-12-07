@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { useTheme } from '@/theme/theme';
 import { PanelHeader } from './PanelHeader';
 
 describe('PanelHeader (KAN-159)', () => {
@@ -47,13 +48,16 @@ describe('PanelHeader shift controls (KAN-160)', () => {
     await userEvent.click(sw);
     expect(onToggle).toHaveBeenCalledTimes(1);
     rerender(<PanelHeader section="orders" open={false} busy onToggle={onToggle} />);
-    expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
-    expect(screen.getByRole('switch')).toBeDisabled();
+    expect(screen.getByRole('switch', { name: 'باز یا بسته بودن رستوران' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+    expect(screen.getByRole('switch', { name: 'باز یا بسته بودن رستوران' })).toBeDisabled();
   });
 
   it('has no switch or connection badge until the shift is running', () => {
     render(<PanelHeader section="orders" />);
-    expect(screen.queryByRole('switch')).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'باز یا بسته بودن رستوران' })).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
   });
 
@@ -67,5 +71,17 @@ describe('PanelHeader shift controls (KAN-160)', () => {
     expect(screen.getByRole('status')).toHaveTextContent('قطع شد');
     await userEvent.click(screen.getByRole('button', { name: 'تلاش دوباره' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  // KAN-190 (audit §10): the design's way back to the customer site and the dark switch (D-188).
+  it('links back to the customer site and switches the dark theme', async () => {
+    useTheme.getState().setMode('light');
+    render(<PanelHeader section="orders" />);
+    expect(screen.getByRole('link', { name: 'سایت دکون' })).toHaveAttribute('href', '/');
+    const dark = screen.getByRole('switch', { name: 'حالت تیره' });
+    expect(dark).toHaveAttribute('aria-checked', 'false');
+    await userEvent.click(dark);
+    expect(useTheme.getState().theme).toBe('dark');
+    expect(dark).toHaveAttribute('aria-checked', 'true');
   });
 });
