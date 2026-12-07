@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>پنل مدیریت دکون</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:300;font-display:swap;src:url(/_blob/ac3c1d616d9c3c5dbd660a93caf9d505) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/b524f77c2d0adddd157fd50d6e85359e) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/29a8b938d186d85129719f23aa652925) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:700;font-display:swap;src:url(/_blob/de3e41b29fe074ddfdbaecd7cda9dca8) format('truetype')}
+@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:800;font-display:swap;src:url(/_blob/6d8c1461b0c88dc394faea5b9e766ac8) format('truetype')}
+body{margin:0}
+.ad{--bg:#F8F1EA;--sf:#fff;--ink:#1F1A17;--mu:#7A6E66;--ln:#F0DFD0;--soft:#FCE3D0;--pr:#E4501E;--pr2:#C2410C;--ok:#1E8A4C;--okb:#E6F6EC;--wn:#8A5A00;--wnb:#FFF3D6;--bad:#C8281E;--badb:#FDE7E4;--inf:#1D5FB8;--infb:#E6F0FC;font-family:'Yekan Bakh',Tahoma,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;font-size:14px;line-height:1.7}
+.ad *{box-sizing:border-box}.ad button,.ad input,.ad textarea{font-family:inherit;font-size:inherit}
+.ad svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ad button{cursor:pointer}.ad button:focus-visible,.ad input:focus-visible,.ad textarea:focus-visible{outline:3px solid #F5B32F;outline-offset:2px}
+.ad .mu{color:var(--mu);margin:0}.ad .mu2{color:#B3A59B;font-size:12px}
+@keyframes adIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes adDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes adFade{from{opacity:0}to{opacity:1}}
+.shell{display:flex;min-height:100vh}
+.sb{width:248px;flex:none;background:#1F1A17;color:#E7DCD2;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:70;animation:adIn .5s both}
+.sbh{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 10px}.sbl{height:26px;width:auto;stroke:none}
+.sb .x{display:none;width:40px;height:40px;border:0;border-radius:50%;background:#3A2E27;color:#fff;place-items:center}.sb .x svg{width:20px;height:20px}
+.sbn{flex:1;overflow-y:auto;padding:8px 10px 16px}
+.mg{margin-top:12px}.mt{display:block;padding:4px 12px;font-size:11px;font-weight:700;color:#8C7E74;letter-spacing:.3px}
+.mi{width:100%;display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:#E7DCD2;text-align:start;font-weight:500;transition:background .2s,color .2s}
+.mi svg{width:19px;height:19px;flex:none}.mi span{flex:1}.mi:hover{background:rgba(255,255,255,.08)}.mi.on{background:#E4501E;color:#fff;font-weight:700}
+.nb{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#F5B32F;color:#1F1A17;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 6px}.nb.pos{position:absolute;top:-4px;inset-inline-start:-4px;background:#E4501E;color:#fff}
+.sbf{padding:14px 18px;border-top:1px solid #3A2E27;display:flex;flex-direction:column;gap:2px}
+.rl{align-self:flex-start;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#E4501E;color:#fff}.rl.c{background:#2E6E5B}
+.scrim{display:none}
+.mn{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:50;height:64px;display:flex;align-items:center;gap:10px;padding:0 24px;background:rgba(248,241,234,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln);animation:adDown .5s both}
+.hb{display:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:var(--pr2);place-items:center}.hb svg{width:22px;height:22px}
+.crumb{display:flex;flex-direction:column;line-height:1.3;min-width:0}.crumb .mu{font-size:12px}.crumb b{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsp{flex:1}
+.dw{position:relative}
+.tb{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border:1px solid var(--ln);border-radius:999px;background:var(--sf);color:var(--ink);font-weight:700;position:relative}
+.tb svg{width:18px;height:18px}.tb.ic{width:42px;padding:0;justify-content:center}.tb.av{padding:0 6px 0 14px}.tb.av i{width:30px;height:30px;border-radius:50%;background:var(--pr);color:#fff;font-style:normal;display:grid;place-items:center;font-size:13px}
+.cl{position:fixed;inset:0;z-index:80}
+.dd{position:absolute;top:50px;inset-inline-end:0;width:240px;background:var(--sf);border-radius:18px;box-shadow:0 20px 50px rgba(31,26,23,.25);padding:8px;z-index:90;animation:adIn .22s both}.dd.wd{width:340px}
+.dh{display:flex;flex-direction:column;padding:8px 12px;font-weight:800}.dh small{font-weight:400;color:var(--mu)}
+.ri{width:100%;display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 12px;border:0;border-radius:12px;background:transparent;color:var(--ink);text-align:start;font-weight:500}.ri:hover,.ri.on{background:var(--soft)}.ri small{color:var(--mu);margin-inline-start:auto}.ri.dn{color:var(--bad)}
+.ri.al{align-items:flex-start}.ri.al span{display:flex;flex-direction:column}.ri.al small{margin:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:7px;background:var(--mu)}.dot.bad{background:var(--bad)}.dot.wn{background:#E8A412}.dot.inf{background:var(--inf)}.dot.ok{background:var(--ok)}
+.pd{padding:12px}
+.pg{padding:20px 24px 56px;max-width:1360px;width:100%;margin:0 auto}
+.pg>*{animation:adIn .5s cubic-bezier(.2,.8,.2,1) both}
+.pg>*:nth-child(1){animation-delay:.05s}.pg>*:nth-child(2){animation-delay:.1s}.pg>*:nth-child(3){animation-delay:.15s}.pg>*:nth-child(4){animation-delay:.2s}.pg>*:nth-child(5){animation-delay:.25s}.pg>*:nth-child(n+6){animation-delay:.3s}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin-bottom:14px}.ph h1{margin:0;font-size:26px;font-weight:800;line-height:1.4}
+.dtt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bk{width:42px;height:42px;border:1px solid var(--ln);border-radius:50%;background:var(--sf);display:grid;place-items:center}.bk svg{width:20px;height:20px}
+.pa{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.bt{height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--pr);color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(228,80,30,.22);transition:transform .2s}.bt:hover{transform:translateY(-1px)}
+.bt.o{background:var(--sf);color:var(--ink);border:2px solid var(--ln);box-shadow:none}.bt.d{background:var(--bad);box-shadow:none}.bt.g{background:var(--ok);box-shadow:none}
+.bt:disabled{background:var(--ln);color:var(--mu);box-shadow:none;cursor:not-allowed;transform:none}
+.lk{border:0;background:none;color:var(--pr2);font-weight:700;height:44px}
+.card{background:var(--sf);border-radius:22px;padding:18px;box-shadow:0 4px 16px rgba(31,26,23,.05);margin-bottom:16px}
+.ch3{margin:0 0 10px;font-size:16px;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.st{display:flex;flex-direction:column;gap:2px;margin:0;position:relative}.st svg{position:absolute;top:16px;inset-inline-end:16px;width:30px;height:30px;color:var(--pr);opacity:.85}.st small{color:var(--mu)}.st b{font-size:26px;font-weight:800;line-height:1.3}.st span{font-size:12px;font-weight:700}.st .up,.up{color:var(--ok)}.st .dn,.dn{color:var(--bad)}.st .nu{color:var(--mu)}
+.alg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.alc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:14px;border:2px solid var(--ln);border-radius:18px;background:var(--bg);color:var(--ink);transition:transform .2s,border-color .2s;position:relative}.alc:hover{transform:translateY(-2px);border-color:var(--pr)}.alc .dot{position:absolute;top:16px;inset-inline-end:14px;margin:0}.alc small{color:var(--mu)}
+.alc.bad{background:var(--badb);border-color:#F6C7C2}.alc.wn{background:var(--wnb);border-color:#F3DCA0}.alc.inf{background:var(--infb);border-color:#C5DAF5}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:190px;padding-top:8px}.bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}.bc i{width:100%;max-width:34px;border-radius:10px 10px 4px 4px;background:var(--soft);transition:height .6s}.bc i.hi{background:var(--pr)}.bc small{color:var(--mu);font-size:11px}.bv{font-size:11px;font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--ln)}.kv:last-child{border-bottom:0}.kv span{color:var(--mu)}.kv b{font-weight:700;text-align:end}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+.tab{flex:none;height:42px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--mu);font-weight:700;display:flex;align-items:center;gap:8px}.tab em{font-style:normal;min-width:22px;height:22px;border-radius:11px;background:var(--ln);color:var(--ink);font-size:12px;display:grid;place-items:center;padding:0 6px}.tab.on{background:var(--ink);color:#fff}.tab.on em{background:var(--pr);color:#fff}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.sr{display:flex;align-items:center;gap:8px;height:44px;flex:1 1 240px;max-width:360px;padding:0 14px;background:var(--sf);border:2px solid var(--ln);border-radius:999px}.sr:focus-within{border-color:var(--pr)}.sr svg{width:20px;height:20px;color:var(--pr)}.sr input{flex:1;min-width:0;border:0;outline:0;background:none;height:38px}
+.ch{height:38px;padding:0 14px;border:2px solid var(--ln);border-radius:999px;background:var(--sf);color:var(--ink);font-weight:700}.ch.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.nt{margin:0 0 12px;padding:12px 16px;border-radius:16px;background:var(--soft);color:var(--pr2);font-weight:700;line-height:1.8}.nt.w{background:var(--wnb);color:var(--wn)}
+.tbl{background:var(--sf);border-radius:22px;box-shadow:0 4px 16px rgba(31,26,23,.05);overflow-x:auto;margin-bottom:16px}
+.row{display:grid;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--ln);min-width:640px;animation:adIn .45s both}.row:last-child{border-bottom:0}
+.row.hd{background:#FBF4EE;font-weight:800;color:var(--mu);font-size:12px;animation:none;position:sticky;top:0}
+.row:not(.hd):hover{background:#FFFAF6}
+.row:nth-child(2){animation-delay:.05s}.row:nth-child(3){animation-delay:.09s}.row:nth-child(4){animation-delay:.13s}.row:nth-child(5){animation-delay:.17s}.row:nth-child(6){animation-delay:.21s}.row:nth-child(n+7){animation-delay:.25s}
+.cell{min-width:0;overflow-wrap:anywhere}.cell.m{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}.cell.b{font-weight:800}.cell.act{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.bd{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--ln);color:var(--ink);white-space:nowrap}.bd.ok{background:var(--okb);color:var(--ok)}.bd.wn{background:var(--wnb);color:var(--wn)}.bd.bad{background:var(--badb);color:var(--bad)}.bd.inf{background:var(--infb);color:var(--inf)}
+.ab{height:34px;padding:0 14px;border:1px solid var(--ln);border-radius:999px;background:var(--sf);color:var(--ink);font-weight:700;font-size:13px}.ab:hover{border-color:var(--pr);color:var(--pr2)}.ab.p{background:var(--pr);border-color:var(--pr);color:#fff}.ab.d{color:var(--bad);border-color:#F6C7C2}.ab.g{background:var(--ok);border-color:var(--ok);color:#fff}
+.emp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px 16px;text-align:center}.emp svg{width:96px;height:96px;stroke:none;fill:none}.emp b{font-size:16px}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.doc{display:flex;flex-direction:column;gap:4px;padding:14px;border:2px dashed var(--ln);border-radius:16px;align-items:flex-start}.doc small{color:var(--mu)}
+.tl{display:flex;gap:12px;padding:6px 0}.tl i{width:10px;height:10px;border-radius:50%;background:var(--pr);margin-top:9px;flex:none}.tl div{display:flex;flex-direction:column}.tl small{color:var(--mu);white-space:pre-line}
+.ff{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.fl{display:flex;flex-direction:column;gap:6px;font-weight:700}.fl>span{font-size:13px}.fl small{font-weight:400}
+.in{width:100%;height:48px;padding:0 14px;border:2px solid var(--ln);border-radius:14px;background:var(--sf);color:var(--ink)}.in.ta{height:auto;padding:12px 14px;resize:vertical}.in:focus{border-color:var(--pr)}.in:disabled{background:var(--bg);color:var(--mu)}.in.cd{letter-spacing:8px;text-align:center;font-size:22px;font-weight:800}
+.inw{position:relative;display:block}.suf{position:absolute;top:0;bottom:0;inset-inline-end:14px;display:flex;align-items:center;font-style:normal;color:var(--mu);font-weight:500;font-size:13px}.inw .in{padding-inline-end:64px}
+.rrow{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:54px;height:30px;border:0;border-radius:15px;background:#D8CCC2;position:relative;padding:0;transition:background .25s}.sw i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .25s}.sw.on{background:var(--ok)}.sw.on i{transform:translateX(-24px)}
+.er{margin:0;padding:10px 14px;border-radius:12px;background:var(--badb);color:var(--bad);font-weight:700}
+.mk{position:fixed;inset:0;background:rgba(31,26,23,.55);z-index:200;animation:adFade .25s both}
+.dlg{position:fixed;z-index:210;top:50%;left:50%;transform:translate(-50%,-50%);width:min(480px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow-y:auto;background:var(--sf);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:adPop .3s both}.dlg h3{margin:0;font-size:19px;font-weight:800}
+@keyframes adPop{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%)}}
+.ts{position:fixed;z-index:300;bottom:24px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);padding:12px 22px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.3);animation:adIn .3s both}.ts.ok{background:var(--ok)}.ts.bad{background:var(--bad)}
+.lgn{display:flex;min-height:100vh}.lgl{flex:1.1;background:linear-gradient(150deg,#1F1A17,#4A1D0E);color:#F6EEE8;display:flex;align-items:center;justify-content:center;padding:40px}
+.lgi{max-width:460px;display:flex;flex-direction:column;gap:16px;animation:adIn .6s both}.lgo{width:200px;height:auto;stroke:none}.lgi h1{margin:0;font-size:30px;font-weight:800;line-height:1.5}.lgi p{margin:0;color:#CDBFB4;line-height:1.9}.tg{align-self:flex-start;padding:2px 14px;border-radius:999px;background:var(--pr);font-weight:800;font-size:13px}.art{width:120px;height:120px;stroke:none;filter:drop-shadow(0 14px 14px rgba(0,0,0,.4));animation:adBob 4.5s ease-in-out infinite}
+@keyframes adBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.lgr{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 20px}.lgb{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px;animation:adIn .6s .1s both}.lgb h2{margin:0;font-size:24px;font-weight:800}
+.sn{margin:0;padding-inline-start:18px;color:var(--mu);font-size:12px;line-height:1.9}
+.demo{padding:12px 14px;border-radius:16px;background:#FFF4D6;border:1px dashed #F5B32F;color:#5A3B00;display:flex;flex-direction:column;gap:6px;font-size:13px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:960px){.sb{position:fixed;top:0;bottom:0;inset-inline-start:0;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);animation:none;box-shadow:0 0 60px rgba(0,0,0,.4)}.sb.open{transform:none}.sb .x,.hb{display:grid}.scrim.open{display:block;position:fixed;inset:0;background:rgba(31,26,23,.5);z-index:60;animation:adFade .25s both}.top{padding:0 12px}.pg{padding:16px 12px 48px}.lgl{display:none}.hm{display:none}.tb.av{padding:0 6px}}
+@media(max-width:720px){.ph h1{font-size:21px}.stats{gap:10px}.st b{font-size:21px}.dg{grid-template-columns:1fr}.row{min-width:0;grid-template-columns:1fr 1fr!important;gap:6px 12px;padding:14px;border-radius:0}.row.hd{display:none}.cell::before{content:attr(data-l);display:block;font-size:11px;color:var(--mu);font-weight:500}.cell.m{text-align:start}.cell.act{grid-column:1/-1;justify-content:flex-start;padding-top:4px}.cell.act::before{display:none}.tbl{overflow:visible}.crumb .mu{display:none}.tb span:not(.hm){font-size:13px}}
+@media(prefers-reduced-motion:reduce){.ad *,.ad *::before{animation:none!important;transition:none!important}}
+/* ===== v2 additions ===== */
+.ddr{display:flex;flex-wrap:wrap;gap:8px}
+.dsel{position:relative;flex:1 1 120px;min-width:0}
+.dsb{width:100%;height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;border:2px solid var(--ln);border-radius:14px;background:var(--sf);color:var(--ink);text-align:start;font-weight:500}
+.dsb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dsb svg{width:18px;height:18px;flex:none;color:var(--mu)}
+.dsb[aria-expanded="true"]{border-color:var(--pr)}
+.dsl{margin-top:6px;max-height:210px;overflow-y:auto;border:2px solid var(--ln);border-radius:14px;background:var(--sf);padding:4px;animation:adFade .2s both}
+.dso{display:block;width:100%;min-height:40px;padding:6px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);text-align:start}
+.dso:hover{background:var(--bg)}.dso.on{background:var(--soft);color:var(--pr2);font-weight:700}
+.upl{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.prv{width:100%;aspect-ratio:3/1;border-radius:14px;border:2px dashed var(--ln);display:grid;place-items:center;color:var(--mu);overflow:hidden}
+.up{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.fin{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.thm{display:block;width:72px;height:36px;border-radius:8px;border:1px solid var(--ln)}
+.hn{display:block;margin-top:2px;line-height:1.6}
+.kv b.m{direction:ltr;font-variant-numeric:tabular-nums;word-break:break-all}
+.kv b.b{color:var(--ink);font-weight:800}
+.kv .ab{flex:none;align-self:center}
+.in:disabled{background:var(--bg);color:var(--mu)}
+@media (max-width:720px){.thm{width:96px;height:48px}}
+@media (max-width:720px){.row{min-width:0!important}}
+
+</style>
+</helmet>
+<div class="ad" dir="rtl" lang="fa">
+<dc-import name="SvgDefs" hint-size="0px,0px"></dc-import>
+
+<sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
+<div class="lgn">
+<div class="lgl"><div class="lgi"><svg class="lgo" viewBox="0 0 902.92 251.16" role="img" aria-label="دکون Dokoon"><use href="#dk-logo-w"></use></svg><span class="tg">پنل مدیریت</span><h1>مدیریت دکون، امن و سریع</h1><p>سفارش‌ها، پرداخت‌ها، رستوران‌ها و پیک‌های همه‌ی شهرها در یک‌جا. ورود با رمز عبور و کد پیامک. بدون برنامه‌ی احراز هویت.</p><svg class="art" viewBox="0 0 100 100" aria-hidden="true"><use href="#dk-chelo"></use></svg></div></div>
+<div class="lgr"><div class="lgb">
+<h2>{{ lgTitle }}</h2><p class="mu">{{ lgSub }}</p>
+<sc-if value="{{ stId }}" hint-placeholder-val="{{ true }}"><label class="fl"><span>موبایل یا ایمیل</span><input class="in" dir="ltr" value="{{ idv }}" onInput="{{ inId }}" placeholder="09xxxxxxxxx یا name@dokoon.app" autocomplete="username"></label></sc-if>
+<sc-if value="{{ stPw }}" hint-placeholder-val="{{ false }}"><label class="fl"><span>رمز عبور</span><input class="in" type="password" dir="ltr" value="{{ pw }}" onInput="{{ inPw }}" placeholder="رمز عبور" autocomplete="current-password"></label></sc-if>
+<sc-if value="{{ stOtp }}" hint-placeholder-val="{{ false }}"><label class="fl"><span>کد پیامک (۶ رقم)</span><input class="in cd" dir="ltr" inputmode="numeric" maxlength="6" value="{{ code }}" onInput="{{ inCode }}" placeholder="------" autocomplete="one-time-code"></label></sc-if>
+<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><p class="er" role="alert">{{ err }}</p></sc-if>
+<button class="bt" disabled="{{ lgOff }}" onClick="{{ lgNext }}">{{ lgCta }}</button>
+<sc-if value="{{ notId }}" hint-placeholder-val="{{ false }}"><button class="lk" onClick="{{ lgBack }}">بازگشت</button></sc-if>
+<ul class="sn"><li>نشست پس از ۱۵ دقیقه بی‌فعالیتی بسته می‌شود.</li><li>رمز حداقل ۱۲ نویسه، شامل حرف و عدد؛ هر ۹۰ روز باید عوض شود.</li><li>پس از ۵ رمز یا کد اشتباه، ورود برای ۱۵ دقیقه قفل می‌شود.</li><li>ورود از دستگاه جدید به شما اطلاع داده می‌شود.</li></ul>
+<div class="demo"><b>نمونه‌ی طراحی (در نسخه‌ی نهایی حذف می‌شود)</b><span>رمز: Dokoon@1405 · کد پیامک: ۱۲۳۴۵۶</span><div class="rrow"><button class="ch {{ rSuper }}" onClick="{{ pickSuper }}">سوپر ادمین</button><button class="ch {{ rCity }}" onClick="{{ pickCity }}">ادمین شهر (شهرضا)</button></div></div>
+</div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMain }}" hint-placeholder-val="{{ true }}">
+<div class="shell">
+<aside class="sb {{ sbCls }}" aria-label="منوی اصلی">
+<div class="sbh"><svg class="sbl" viewBox="0 0 902.92 251.16" role="img" aria-label="دکون Dokoon"><use href="#dk-logo-w"></use></svg><button class="x" aria-label="بستن منو" onClick="{{ closeSb }}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<nav class="sbn"><sc-for list="{{ menu }}" as="g" hint-placeholder-count="5"><div class="mg"><b class="mt">{{ g.title }}</b><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="2"><button class="mi {{ i.cls }}" onClick="{{ i.go }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.d }}"></path></svg><span>{{ i.label }}</span><sc-if value="{{ i.hasBadge }}" hint-placeholder-val="{{ false }}"><em class="nb">{{ i.badge }}</em></sc-if></button></sc-for></div></sc-for></nav>
+<div class="sbf"><span class="rl {{ roleCls }}">{{ roleLabel }}</span><span class="mu2">{{ cityLabel }}</span></div>
+</aside>
+<div class="scrim {{ sbCls }}" onClick="{{ closeSb }}"></div>
+<div class="mn">
+<header class="top">
+<button class="hb" aria-label="باز کردن منو" onClick="{{ openSb }}"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+<div class="crumb"><span class="mu">{{ crumb }}</span><b>{{ title }}</b></div>
+<div class="tsp"></div>
+<sc-if value="{{ isSuper }}" hint-placeholder-val="{{ true }}"><div class="dw"><button class="tb" aria-haspopup="menu" aria-expanded="{{ mCity }}" onClick="{{ toggleCity }}"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10zM12 8.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"></path></svg><span>{{ cityShort }}</span></button>
+<sc-if value="{{ mCity }}" hint-placeholder-val="{{ false }}"><div class="cl" onClick="{{ closeMenus }}"></div><div class="dd" role="menu"><sc-for list="{{ cityOpts }}" as="c" hint-placeholder-count="4"><button class="ri {{ c.cls }}" onClick="{{ c.pick }}"><span>{{ c.label }}</span><small>{{ c.sub }}</small></button></sc-for></div></sc-if></div></sc-if>
+<div class="dw"><button class="tb ic" aria-haspopup="menu" aria-expanded="{{ mBell }}" aria-label="هشدارها" onClick="{{ toggleBell }}"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15zM10 21h4"></path></svg><sc-if value="{{ hasAlerts }}" hint-placeholder-val="{{ true }}"><em class="nb pos">{{ alertCount }}</em></sc-if></button>
+<sc-if value="{{ mBell }}" hint-placeholder-val="{{ false }}"><div class="cl" onClick="{{ closeMenus }}"></div><div class="dd wd" role="menu"><b class="dh">هشدارهای عملیاتی</b><sc-for list="{{ alerts }}" as="a" hint-placeholder-count="4"><button class="ri al" onClick="{{ a.go }}"><i class="dot {{ a.tone }}"></i><span><b>{{ a.title }}</b><small>{{ a.sub }}</small></span></button></sc-for><sc-if value="{{ noAlerts }}" hint-placeholder-val="{{ false }}"><p class="mu pd">هشدار بازی ندارید.</p></sc-if></div></sc-if></div>
+<div class="dw"><button class="tb av" aria-haspopup="menu" aria-expanded="{{ mAcc }}" onClick="{{ toggleAcc }}"><i>{{ adminInit }}</i><span class="hm">{{ adminName }}</span></button>
+<sc-if value="{{ mAcc }}" hint-placeholder-val="{{ false }}"><div class="cl" onClick="{{ closeMenus }}"></div><div class="dd" role="menu"><div class="dh"><b>{{ adminName }}</b><small>{{ roleLabel }} · {{ adminMail }}</small></div><button class="ri" onClick="{{ goLog }}"><span>فعالیت‌های من</span></button><button class="ri" onClick="{{ simIdle }}"><span>نمایش انقضای نشست (نمونه)</span></button><button class="ri" onClick="{{ changePw }}"><span>تغییر رمز عبور</span></button><button class="ri dn" onClick="{{ logout }}"><span>خروج از حساب</span></button></div></sc-if></div>
+</header>
+<main class="pg" id="pg">
+
+<sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+<div class="stats"><sc-for list="{{ stats }}" as="s" hint-placeholder-count="4"><div class="card st"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ s.d }}"></path></svg><small>{{ s.label }}</small><b>{{ s.value }}</b><span class="{{ s.tone }}">{{ s.sub }}</span></div></sc-for></div>
+<section class="card"><h3 class="ch3">هشدارهای عملیاتی</h3><div class="alg"><sc-for list="{{ alerts }}" as="a" hint-placeholder-count="4"><button class="alc {{ a.tone }}" onClick="{{ a.go }}"><i class="dot {{ a.tone }}"></i><b>{{ a.title }}</b><small>{{ a.sub }}</small></button></sc-for><sc-if value="{{ noAlerts }}" hint-placeholder-val="{{ false }}"><p class="mu pd">همه‌چیز عادی است.</p></sc-if></div></section>
+<div class="two"><section class="card"><h3 class="ch3">سفارش‌های امروز به تفکیک ساعت</h3><div class="bars" role="img" aria-label="نمودار سفارش‌ها در ساعت‌های روز"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="10"><div class="bc"><span class="bv">{{ b.v }}</span><i style="height: {{ b.h }}%" class="{{ b.cls }}"></i><small>{{ b.l }}</small></div></sc-for></div></section>
+<section class="card"><h3 class="ch3">برترین رستوران‌های امروز</h3><sc-for list="{{ tops }}" as="t" hint-placeholder-count="4"><div class="kv"><span>{{ t.name }}</span><b>{{ t.val }}</b></div></sc-for></section></div>
+<section class="card"><div class="sh"><h3 class="ch3">در صف بررسی شما</h3></div><div class="alg"><sc-for list="{{ queue }}" as="q" hint-placeholder-count="3"><button class="alc" onClick="{{ q.go }}"><b>{{ q.title }}</b><small>{{ q.sub }}</small></button></sc-for></div></section>
+</sc-if>
+
+<sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+<div class="ph"><div><h1>{{ list.title }}</h1><p class="mu">{{ list.sub }}</p></div><div class="pa"><sc-if value="{{ list.hasExtra }}" hint-placeholder-val="{{ false }}"><button class="bt o" onClick="{{ list.extra }}">{{ list.extraLabel }}</button></sc-if><sc-if value="{{ list.hasExport }}" hint-placeholder-val="{{ false }}"><button class="bt o" onClick="{{ list.doExport }}">خروجی اکسل</button></sc-if><sc-if value="{{ list.hasAdd }}" hint-placeholder-val="{{ false }}"><button class="bt" onClick="{{ list.add }}">{{ list.addLabel }}</button></sc-if></div></div>
+<sc-if value="{{ list.hasTabs }}" hint-placeholder-val="{{ false }}"><div class="tabs" role="tablist"><sc-for list="{{ list.tabs }}" as="t" hint-placeholder-count="3"><button class="tab {{ t.cls }}" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}">{{ t.label }}<em>{{ t.n }}</em></button></sc-for></div></sc-if>
+<div class="fbar"><label class="sr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"></path></svg><input value="{{ q }}" onInput="{{ inQ }}" placeholder="جست‌وجو در این فهرست" aria-label="جست‌وجو"></label><sc-for list="{{ list.chips }}" as="c" hint-placeholder-count="4"><button class="ch {{ c.cls }}" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div>
+<sc-if value="{{ list.hasNote }}" hint-placeholder-val="{{ false }}"><p class="nt">{{ list.note }}</p></sc-if>
+<div class="tbl" role="table" aria-label="{{ list.title }}"><div class="row hd" role="row" style="grid-template-columns: {{ list.gtc }}; min-width: {{ list.minw }}"><sc-for list="{{ list.cols }}" as="h" hint-placeholder-count="5"><div class="cell" role="columnheader">{{ h.h }}</div></sc-for></div>
+<sc-for list="{{ list.rows }}" as="r" hint-placeholder-count="6"><div class="row" role="row" style="grid-template-columns: {{ list.gtc }}; min-width: {{ list.minw }}"><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="5"><div class="cell {{ c.cls }}" role="cell" data-l="{{ c.l }}"><sc-if value="{{ c.isBadge }}" hint-placeholder-val="{{ false }}"><span class="bd {{ c.tone }}">{{ c.t }}</span></sc-if><sc-if value="{{ c.isThumb }}" hint-placeholder-val="{{ false }}"><i class="thm" style="background: {{ c.bg }}"></i></sc-if><sc-if value="{{ c.isText }}" hint-placeholder-val="{{ true }}">{{ c.t }}</sc-if></div></sc-for><div class="cell act" role="cell"><sc-for list="{{ r.acts }}" as="a" hint-placeholder-count="2"><button class="ab {{ a.cls }}" onClick="{{ a.go }}">{{ a.label }}</button></sc-for></div></div></sc-for></div>
+<sc-if value="{{ list.empty }}" hint-placeholder-val="{{ false }}"><div class="emp"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#dk-all"></use></svg><b>{{ list.emptyTitle }}</b><p class="mu">{{ list.emptyText }}</p></div></sc-if>
+</sc-if>
+
+<sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+<div class="ph"><div class="dtt"><button class="bk" aria-label="بازگشت" onClick="{{ back }}"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></button><div><h1>{{ dt.title }}</h1><p class="mu">{{ dt.sub }}</p></div><span class="bd {{ dt.tone }}">{{ dt.badge }}</span></div><div class="pa"><sc-for list="{{ dt.actions }}" as="a" hint-placeholder-count="3"><button class="bt {{ a.cls }}" disabled="{{ a.off }}" onClick="{{ a.go }}">{{ a.label }}</button></sc-for></div></div>
+<sc-if value="{{ dt.hasNote }}" hint-placeholder-val="{{ false }}"><p class="nt {{ dt.noteTone }}">{{ dt.note }}</p></sc-if>
+<div class="dg"><sc-for list="{{ dt.sections }}" as="s" hint-placeholder-count="3"><section class="card"><h3 class="ch3">{{ s.h }}</h3><sc-for list="{{ s.rows }}" as="k" hint-placeholder-count="4"><div class="kv"><span>{{ k.k }}</span><b class="{{ k.cls }}">{{ k.v }}</b><sc-if value="{{ k.hasAct }}" hint-placeholder-val="{{ false }}"><button class="ab" onClick="{{ k.act }}">{{ k.actL }}</button></sc-if></div></sc-for></section></sc-for></div>
+<sc-if value="{{ dt.hasDocs }}" hint-placeholder-val="{{ false }}"><section class="card"><h3 class="ch3">مدارک (لینک امضاشده، ۲ دقیقه معتبر)</h3><div class="docs"><sc-for list="{{ dt.docs }}" as="d" hint-placeholder-count="4"><div class="doc"><b>{{ d.title }}</b><small>{{ d.sub }}</small><button class="ab" onClick="{{ d.view }}">مشاهده</button></div></sc-for></div></section></sc-if>
+<sc-if value="{{ dt.hasLines }}" hint-placeholder-val="{{ false }}"><section class="card"><h3 class="ch3">{{ dt.linesTitle }}</h3><sc-for list="{{ dt.lines }}" as="l" hint-placeholder-count="4"><div class="tl"><i></i><div><b>{{ l.t }}</b><small>{{ l.s }}</small></div></div></sc-for></section></sc-if>
+<sc-if value="{{ dt.hasReply }}" hint-placeholder-val="{{ false }}"><section class="card"><h3 class="ch3">پاسخ</h3><textarea class="in ta" rows="3" value="{{ reply }}" onInput="{{ inReply }}" placeholder="پاسخ به کاربر را بنویسید"></textarea><div class="pa"><button class="bt" disabled="{{ replyOff }}" onClick="{{ sendReply }}">ارسال پاسخ</button></div></section></sc-if>
+</sc-if>
+
+<sc-if value="{{ isForm }}" hint-placeholder-val="{{ false }}">
+<div class="ph"><div><h1>{{ fm.title }}</h1><p class="mu">{{ fm.sub }}</p></div><div class="pa"><button class="bt" onClick="{{ fm.save }}">{{ fm.saveLabel }}</button></div></div>
+<sc-if value="{{ fm.hasNote }}" hint-placeholder-val="{{ false }}"><p class="nt w">{{ fm.note }}</p></sc-if>
+<div class="dg"><sc-for list="{{ fm.sections }}" as="s" hint-placeholder-count="2"><section class="card"><h3 class="ch3">{{ s.h }}</h3><div class="ff"><sc-for list="{{ s.fields }}" as="f" hint-placeholder-count="3"><div class="fl"><span>{{ f.label }}</span>
+<sc-if value="{{ f.tx }}" hint-placeholder-val="{{ true }}"><span class="inw"><input class="in" type="{{ f.itype }}" dir="{{ f.dir }}" value="{{ f.val }}" disabled="{{ f.ro }}" placeholder="{{ f.ph }}" onInput="{{ f.on }}"><sc-if value="{{ f.hasSuf }}" hint-placeholder-val="{{ false }}"><em class="suf">{{ f.suf }}</em></sc-if></span></sc-if>
+<sc-if value="{{ f.ar }}" hint-placeholder-val="{{ false }}"><textarea class="in ta" rows="3" value="{{ f.val }}" onInput="{{ f.on }}"></textarea></sc-if>
+<sc-if value="{{ f.se }}" hint-placeholder-val="{{ false }}"><div class="rrow"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="3"><button class="ch {{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ f.dd }}" hint-placeholder-val="{{ false }}"><div class="ddr"><sc-for list="{{ f.parts }}" as="p" hint-placeholder-count="1"><div class="dsel"><button class="dsb" aria-haspopup="listbox" aria-expanded="{{ p.open }}" onClick="{{ p.toggle }}"><span>{{ p.label }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><sc-if value="{{ p.open }}" hint-placeholder-val="{{ false }}"><div class="dsl" role="listbox"><sc-for list="{{ p.opts }}" as="o" hint-placeholder-count="4"><button class="dso {{ o.cls }}" role="option" aria-selected="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></sc-if></div></sc-for></div></sc-if>
+<sc-if value="{{ f.fi }}" hint-placeholder-val="{{ false }}"><div class="upl"><div class="prv" style="background: {{ f.imgBg }}"><sc-if value="{{ f.noImg }}" hint-placeholder-val="{{ true }}"><span>پیش‌نمایش بنر</span></sc-if></div><label class="bt o up"><input class="fin" type="file" accept="image/png,image/jpeg,image/webp" onInput="{{ f.pickFile }}"><span>{{ f.upLabel }}</span></label><sc-if value="{{ f.hasImg }}" hint-placeholder-val="{{ false }}"><button class="ab d" onClick="{{ f.clearImg }}">حذف عکس</button></sc-if></div></sc-if>
+<sc-if value="{{ f.tg }}" hint-placeholder-val="{{ false }}"><button class="sw {{ f.cls }}" role="switch" aria-checked="{{ f.val }}" onClick="{{ f.flip }}"><i></i></button></sc-if>
+<sc-if value="{{ f.hasHint }}" hint-placeholder-val="{{ false }}"><small class="mu">{{ f.hint }}</small></sc-if></div></sc-for></div></section></sc-for></div>
+</sc-if>
+
+</main>
+</div>
+</div>
+
+<sc-if value="{{ hasDlg }}" hint-placeholder-val="{{ false }}"><div class="mk" onClick="{{ dlgClose }}"></div><div class="dlg" role="dialog" aria-modal="true" aria-label="{{ dlg.title }}"><h3>{{ dlg.title }}</h3><sc-if value="{{ dlg.hasText }}" hint-placeholder-val="{{ false }}"><p class="mu">{{ dlg.text }}</p></sc-if>
+<sc-if value="{{ dlg.hasFields }}" hint-placeholder-val="{{ false }}"><div class="ff"><sc-for list="{{ dlg.fields }}" as="f" hint-placeholder-count="2"><div class="fl"><span>{{ f.label }}</span>
+<sc-if value="{{ f.tx }}" hint-placeholder-val="{{ true }}"><span class="inw"><input class="in" type="{{ f.itype }}" dir="{{ f.dir }}" value="{{ f.val }}" disabled="{{ f.ro }}" placeholder="{{ f.ph }}" onInput="{{ f.on }}"><sc-if value="{{ f.hasSuf }}" hint-placeholder-val="{{ false }}"><em class="suf">{{ f.suf }}</em></sc-if></span></sc-if>
+<sc-if value="{{ f.ar }}" hint-placeholder-val="{{ false }}"><textarea class="in ta" rows="3" value="{{ f.val }}" onInput="{{ f.on }}" placeholder="{{ f.ph }}"></textarea></sc-if>
+<sc-if value="{{ f.se }}" hint-placeholder-val="{{ false }}"><div class="rrow"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="3"><button class="ch {{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ f.dd }}" hint-placeholder-val="{{ false }}"><div class="ddr"><sc-for list="{{ f.parts }}" as="p" hint-placeholder-count="1"><div class="dsel"><button class="dsb" aria-haspopup="listbox" aria-expanded="{{ p.open }}" onClick="{{ p.toggle }}"><span>{{ p.label }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><sc-if value="{{ p.open }}" hint-placeholder-val="{{ false }}"><div class="dsl" role="listbox"><sc-for list="{{ p.opts }}" as="o" hint-placeholder-count="4"><button class="dso {{ o.cls }}" role="option" aria-selected="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></sc-if></div></sc-for></div></sc-if>
+<sc-if value="{{ f.fi }}" hint-placeholder-val="{{ false }}"><div class="upl"><div class="prv" style="background: {{ f.imgBg }}"><sc-if value="{{ f.noImg }}" hint-placeholder-val="{{ true }}"><span>پیش‌نمایش بنر</span></sc-if></div><label class="bt o up"><input class="fin" type="file" accept="image/png,image/jpeg,image/webp" onInput="{{ f.pickFile }}"><span>{{ f.upLabel }}</span></label><sc-if value="{{ f.hasImg }}" hint-placeholder-val="{{ false }}"><button class="ab d" onClick="{{ f.clearImg }}">حذف عکس</button></sc-if></div></sc-if>
+<sc-if value="{{ f.hasHint }}" hint-placeholder-val="{{ false }}"><small class="mu hn">{{ f.hint }}</small></sc-if></div></sc-for></div></sc-if>
+<sc-if value="{{ dlg.hasEr }}" hint-placeholder-val="{{ false }}"><p class="er" role="alert">{{ dlg.er }}</p></sc-if>
+<div class="pa"><button class="bt o" onClick="{{ dlgClose }}">انصراف</button><button class="bt {{ dlg.cls }}" disabled="{{ dlg.off }}" onClick="{{ dlgOk }}">{{ dlg.ok }}</button></div></div></sc-if>
+
+<sc-if value="{{ idle }}" hint-placeholder-val="{{ false }}"><div class="mk"></div><div class="dlg" role="alertdialog" aria-label="نشست منقضی شد"><h3>نشست شما منقضی شد</h3><p class="mu">برای امنیت، پس از ۱۵ دقیقه بی‌فعالیتی از حساب خارج شدید. دوباره وارد شوید.</p><div class="pa"><button class="bt" onClick="{{ logout }}">ورود دوباره</button></div></div></sc-if>
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div class="ts {{ toastTone }}" role="status">{{ toast }}</div></sc-if>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 900}}'>
+const FA = '۰۱۲۳۴۵۶۷۸۹';
+const fa = (n) => String(n).replace(/\d/g, (d) => FA[d]);
+const money = (n) => fa(String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '٬'));
+const ORD = { awaitPay: ['منتظر نتیجه‌ی پرداخت', 'wn'], new: ['منتظر پاسخ رستوران', 'inf'], prep: ['در حال آماده‌سازی', 'inf'], ready: ['آماده‌ی تحویل', 'wn'], way: ['در مسیر مشتری', 'inf'], done: ['تحویل شد', 'ok'], cancel: ['لغو شد', 'bad'], refund: ['بازپرداخت شد', 'bad'] };
+const PAYM = { online: 'درگاه آنلاین', cash: 'نقدی هنگام تحویل' };
+const PAYS = { pending: ['منتظر تأیید', 'wn'], ok: ['تأیید شد', 'ok'], rej: ['رد شد', 'bad'], refunded: ['بازپرداخت شد', 'bad'], cod: ['نقدی', 'inf'] };
+const seed = () => ({
+  rests: [
+    { id: 'r1', n: 'رستوران نقش‌جهان', owner: 'محمد رضایی', phone: '۰۹۱۳•••۴۵۶۷', st: 'active', online: true, rating: '۴٫۷', o30: 312, comm: null, ctype: 'dokoon', city: 'شهرضا', cats: [['کباب‌ها', 12], ['خورشت‌ها', 5], ['نوشیدنی', 6]] },
+    { id: 'r2', n: 'کبابی شاطر عباس', owner: 'عباس نوری', phone: '۰۹۱۲•••۱۱۰۲', st: 'active', online: true, rating: '۴٫۵', o30: 268, comm: 10, ctype: 'own', city: 'شهرضا', cats: [['کباب‌ها', 9], ['پیش‌غذا', 4]] },
+    { id: 'r3', n: 'پیتزا ایتالیا', owner: 'نگار حسینی', phone: '۰۹۳۵•••۷۷۲۱', st: 'active', online: true, rating: '۴٫۳', o30: 190, comm: null, ctype: 'dokoon', city: 'شهرضا', cats: [['پیتزا', 11], ['نوشیدنی', 5]] },
+    { id: 'r4', n: 'برگر هاوس', owner: 'امیر کریمی', phone: '۰۹۱۳•••۳۳۴۴', st: 'active', online: false, rating: '۴٫۱', o30: 142, comm: null, ctype: 'dokoon', city: 'شهرضا', cats: [['برگر', 8], ['سیب‌زمینی', 3]] },
+    { id: 'r5', n: 'کافه باغ', owner: 'ملیحه صادقی', phone: '۰۹۱۳•••۸۸۱۲', st: 'active', online: true, rating: '۴٫۹', o30: 205, comm: null, ctype: 'dokoon', city: 'شهرضا', cats: [['قهوه', 9], ['دسر', 6]] },
+    { id: 'r6', n: 'سفره‌ی شیرازی', owner: 'فرهاد زارع', phone: '۰۹۱۷•••۲۰۲۰', st: 'active', online: true, rating: '۴٫۴', o30: 98, comm: null, ctype: 'own', city: 'شهرضا', cats: [['خورشت‌ها', 7]] },
+    { id: 'r7', n: 'ساندویچی رضا', owner: 'رضا مرادی', phone: '۰۹۱۳•••۹۰۹۰', st: 'suspended', online: false, rating: '۳٫۸', o30: 41, comm: null, ctype: 'dokoon', city: 'شهرضا', cats: [['ساندویچ', 10]] },
+    { id: 'r8', n: 'چلوکبابی میرزا', owner: 'میرزا اکبری', phone: '۰۹۱۳•••۵۵۵۵', st: 'active', online: true, rating: '۴٫۶', o30: 176, comm: null, ctype: 'dokoon', city: 'شهرضا', cats: [['چلوکباب', 8]] }
+  ],
+  couriers: [
+    { id: 'k1', n: 'حسین جعفری', phone: '۰۹۱۳•••۱۲۱۲', st: 'active', online: true, rating: '۴٫۸', today: 9, cash: 1250000, earned: 2840000, city: 'شهرضا' },
+    { id: 'k2', n: 'یاسر قنبری', phone: '۰۹۱۲•••۴۴۴۴', st: 'active', online: true, rating: '۴٫۶', today: 7, cash: 640000, earned: 2310000, city: 'شهرضا' },
+    { id: 'k3', n: 'مهدی احمدی', phone: '۰۹۳۵•••۳۰۳۰', st: 'active', online: false, rating: '۴٫۴', today: 5, cash: 0, earned: 1720000, city: 'شهرضا' },
+    { id: 'k4', n: 'سعید رحیمی', phone: '۰۹۱۳•••۷۷۷۷', st: 'active', online: true, rating: '۴٫۹', today: 11, cash: 910000, earned: 3150000, city: 'شهرضا' },
+    { id: 'k5', n: 'پویا نادری', phone: '۰۹۱۳•••۶۱۶۱', st: 'suspended', online: false, rating: '۳٫۹', today: 0, cash: 380000, earned: 540000, city: 'شهرضا' }
+  ],
+  reqs: [
+    { id: 'q1', kind: 'rest', n: 'رستوران گل‌سرخ', owner: 'علی مهدوی', phone: '۰۹۱۳•••۱۸۱۸', area: 'شهرضا، بلوار امام', t: 'دیروز', st: 'pending', docs: [['پروانه‌ی کسب', 'تصویر · ۱٫۲ مگابایت'], ['کارت ملی مالک', 'تصویر · ۰٫۸ مگابایت'], ['عکس واحد', 'تصویر · ۲٫۱ مگابایت'], ['شماره‌ی شبا', 'IR••••••••••••••••••••۴۲']] },
+    { id: 'q2', kind: 'rest', n: 'سرای پدر', owner: 'پدرام شیرازی', phone: '۰۹۱۷•••۵۰۵۰', area: 'شهرضا، خیابان شریعتی', t: '۲ روز پیش', st: 'pending', docs: [['پروانه‌ی کسب', 'تصویر · ۱٫۰ مگابایت'], ['کارت ملی مالک', 'تصویر · ۰٫۷ مگابایت'], ['شماره‌ی شبا', 'IR••••••••••••••••••••۱۸']] },
+    { id: 'q3', kind: 'courier', n: 'کیان صالحی', owner: 'کیان صالحی', phone: '۰۹۳۶•••۱۱۲۳', area: 'شهرضا', t: 'امروز', st: 'pending', docs: [['کارت ملی', 'تصویر · ۰٫۹ مگابایت'], ['گواهینامه', 'تصویر · ۱٫۱ مگابایت'], ['بیمه‌ی موتور', 'تصویر · ۱٫۴ مگابایت']] },
+    { id: 'q4', kind: 'courier', n: 'امید توکلی', owner: 'امید توکلی', phone: '۰۹۱۳•••۹۹۸۸', area: 'شهرضا', t: 'دیروز', st: 'pending', docs: [['کارت ملی', 'تصویر · ۰٫۸ مگابایت'], ['گواهینامه', 'تصویر · ۱٫۰ مگابایت']] }
+  ],
+  custs: [
+    { id: 'c1', n: 'سارا احمدی', phone: '۰۹۱۳•••۴۵۶۷', orders: 24, spent: 9120000, st: 'active', credit: 0, city: 'شهرضا' },
+    { id: 'c2', n: 'رضا کریمی', phone: '۰۹۱۲•••۱۱۰۲', orders: 11, spent: 3480000, st: 'active', credit: 50000, city: 'شهرضا' },
+    { id: 'c3', n: 'نگار حسینی', phone: '۰۹۳۵•••۷۷۲۱', orders: 31, spent: 12400000, st: 'active', credit: 0, city: 'شهرضا' },
+    { id: 'c4', n: 'امیر صادقی', phone: '۰۹۱۳•••۲۲۸۸', orders: 6, spent: 1760000, st: 'active', credit: 0, city: 'شهرضا' },
+    { id: 'c5', n: 'مریم نوری', phone: '۰۹۱۷•••۰۰۱۴', orders: 18, spent: 6240000, st: 'active', credit: 0, city: 'شهرضا' },
+    { id: 'c6', n: 'علی رضایی', phone: '۰۹۱۳•••۶۴۶۴', orders: 3, spent: 580000, st: 'active', credit: 0, city: 'شهرضا' },
+    { id: 'c7', n: 'زهرا فتحی', phone: '۰۹۳۶•••۸۸۱۰', orders: 2, spent: 190000, st: 'blocked', credit: 0, city: 'شهرضا' },
+    { id: 'c8', n: 'حمید اکبری', phone: '۰۹۱۳•••۳۱۳۱', orders: 9, spent: 2870000, st: 'active', credit: 0, city: 'شهرضا' }
+  ],
+  tickets: [
+    { id: 't1', ord: '۱۲۵۳', who: 'مشتری', n: 'مریم نوری', subject: 'سفارش دیر رسید', st: 'open', t: '۱۳:۲۰', thread: [{ f: 'مشتری', x: 'سفارشم بیشتر از یک ساعت طول کشید و سرد رسید.', t: '۱۳:۲۰' }] },
+    { id: 't2', ord: '۱۲۴۷', who: 'مشتری', n: 'رضا کریمی', subject: 'غذا اشتباه آمد', st: 'replied', t: '۱۱:۳۰', thread: [{ f: 'مشتری', x: 'به‌جای پپرونی پیتزای قارچ آوردند.', t: '۱۱:۲۰' }, { f: 'پشتیبانی', x: 'پوزش می‌خواهیم؛ مبلغ بازپرداخت شد.', t: '۱۱:۴۰' }] },
+    { id: 't3', ord: '۱۲۵۲', who: 'مشتری', n: 'علی رضایی', subject: 'مشکل در پرداخت', st: 'open', t: '۱۲:۵۵', thread: [{ f: 'مشتری', x: 'مبلغ از حسابم کم شد ولی سفارش ثبت نشد.', t: '۱۲:۵۵' }] },
+    { id: 't4', ord: '۱۲۵۱', who: 'رستوران', n: 'سفره‌ی شیرازی', subject: 'پیک دیر رسید', st: 'closed', t: 'دیروز', thread: [{ f: 'رستوران', x: 'پیک ۲۰ دقیقه دیر آمد.', t: 'دیروز' }, { f: 'پشتیبانی', x: 'به پیک تذکر داده شد.', t: 'دیروز' }] }
+  ],
+  codes: [
+    { id: 'd1', code: 'DOKOON20', type: 'pct', val: 20, limit: 500, used: 212, exp: '۱۴۰۵/۰۹/۳۰', st: 'active' },
+    { id: 'd2', code: 'FIRST50', type: 'amt', val: 50000, limit: 300, used: 300, exp: '۱۴۰۵/۱۰/۱۵', st: 'off' },
+    { id: 'd3', code: 'YALDA', type: 'pct', val: 30, limit: 200, used: 41, exp: '۱۴۰۵/۰۹/۳۰', st: 'active' },
+    { id: 'd4', code: 'AUTUMN', type: 'pct', val: 10, limit: 100, used: 100, exp: '۱۴۰۵/۰۸/۳۰', st: 'expired' }
+  ],
+  banners: [
+    { id: 'b1', n: 'تخفیف شب یلدا', kind: 'بنر اصلی', city: 'شهرضا', from: '۱۴۰۵/۰۹/۲۰', to: '۱۴۰۵/۰۹/۳۰', link: 'campaign/yalda', st: 'active' },
+    { id: 'b2', n: 'ارسال رایگان اولین سفارش', kind: 'بنر تبلیغی', city: 'شهرضا', from: '۱۴۰۵/۰۹/۰۱', to: '۱۴۰۵/۱۰/۰۱', link: 'offers', st: 'active' },
+    { id: 'b3', n: 'منوی پاییزی', kind: 'بنر تبلیغی', city: 'شهرضا', from: '۱۴۰۵/۰۸/۰۱', to: '۱۴۰۵/۰۸/۳۰', link: 'restaurant/cafe-bagh', st: 'ended' }
+  ],
+  admins: [
+    { id: 'a1', n: 'امیر (مؤسس)', role: 'super', city: 'همه‌ی شهرها', last: 'همین الان', mail: 'founder@dokoon.app', st: 'active' },
+    { id: 'a2', n: 'نماینده‌ی شهرضا', role: 'city', city: 'شهرضا', last: 'دیروز', mail: 'shahreza@dokoon.app', st: 'active' }
+  ],
+  cities: [
+    { id: 'shahreza', n: 'شهرضا', active: true, comm: 12, phone: '۰۳۱-۰۰۰۰۰۰۰۰', rests: 8, couriers: 5 },
+    { id: 'nain', n: 'نائین', active: false, comm: 12, phone: '—', rests: 0, couriers: 0 },
+    { id: 'jam', n: 'جم', active: false, comm: 12, phone: '—', rests: 0, couriers: 0 }
+  ],
+  setlc: [
+    { id: 'k1', n: 'حسین جعفری', earned: 2840000, cash: 1250000, last: '۱۴۰۵/۰۹/۰۸', st: 'due' },
+    { id: 'k2', n: 'یاسر قنبری', earned: 2310000, cash: 640000, last: '۱۴۰۵/۰۹/۰۸', st: 'due' },
+    { id: 'k3', n: 'مهدی احمدی', earned: 1720000, cash: 0, last: '۱۴۰۵/۰۹/۱۵', st: 'paid' },
+    { id: 'k4', n: 'سعید رحیمی', earned: 3150000, cash: 910000, last: '۱۴۰۵/۰۹/۰۸', st: 'due' }
+  ],
+  setlr: [
+    { id: 'r1', online: 18400000, cash: 3200000, last: '۱۴۰۵/۰۹/۰۸', st: 'due' },
+    { id: 'r2', online: 12100000, cash: 4100000, last: '۱۴۰۵/۰۹/۰۸', st: 'due' },
+    { id: 'r3', online: 9800000, cash: 1900000, last: '۱۴۰۵/۰۹/۱۵', st: 'paid' },
+    { id: 'r5', online: 8700000, cash: 0, last: '۱۴۰۵/۰۹/۰۸', st: 'due' },
+    { id: 'r8', online: 7900000, cash: 2400000, last: '۱۴۰۵/۰۹/۰۸', st: 'due' }
+  ],
+  fees: { comm: 12, t1: 45000, t2: 52000, t3: 60000, km1: 2, km2: 4 },
+  settings: { brand: 'دکون', card: '۶۰۳۷ ۹۹۷۱ •••• ۱۲۳۴', cardHolder: 'امیر (به‌نام شرکت دکون)', minVer: '۱٫۰٫۰', terms: 'قوانین و مقررات استفاده از دکون…', privacy: 'سیاست حفظ حریم خصوصی دکون…' }
+});
+const seedLog = () => [
+  { who: 'امیر (مؤسس)', act: 'بازپرداخت به کارت مشتری', tgt: 'سفارش ۱۲۴۷', before: 'پرداخت‌شده', after: 'درخواست بازپرداخت', ip: '۱۹۲٫۱۶۸٫۱٫۲۴', t: 'امروز ۱۱:۳۲' },
+  { who: 'نماینده‌ی شهرضا', act: 'بازپرداخت سفارش', tgt: 'سفارش ۱۲۴۷', before: 'پرداخت‌شده', after: 'بازپرداخت‌شده', ip: '۱۹۲٫۱۶۸٫۱٫۵۰', t: 'امروز ۱۱:۴۲' },
+  { who: 'امیر (مؤسس)', act: 'تغییر کمیسیون رستوران', tgt: 'کبابی شاطر عباس', before: '۱۲٪', after: '۱۰٪', ip: '۱۹۲٫۱۶۸٫۱٫۲۴', t: 'دیروز ۱۶:۰۵' },
+  { who: 'امیر (مؤسس)', act: 'ساخت ادمین شهر', tgt: 'نماینده‌ی شهرضا', before: '—', after: 'ادمین شهر · شهرضا', ip: '۱۹۲٫۱۶۸٫۱٫۲۴', t: '۳ روز پیش' }
+];
+
+/* ===== v2: فقط درگاه آنلاین و پرداخت نقدی ===== */
+const shFmt = (s) => { const d = String(s).replace(/\D/g, ''); return fa('IR' + d.slice(0, 2) + ' ' + d.slice(2, 6) + ' ' + d.slice(6, 10) + ' ' + d.slice(10, 14) + ' ' + d.slice(14, 18) + ' ' + d.slice(18, 22) + ' ' + d.slice(22, 24)); };
+const PAY2 = { verified: ['تأیید و ثبت شد', 'ok'], pending: ['در انتظار نتیجه‌ی درگاه', 'wn'], failed: ['ناموفق، پولی کسر نشد', ''], unverified: ['کسر شد، تأیید نشد', 'bad'], refundPending: ['بازگشت به کارت در جریان', 'wn'], refunded: ['به کارت مشتری برگشت', 'inf'], cod: ['نقدی', 'inf'] };
+const MM = { debitedNoOrder: ['کسر شد ولی سفارش ثبت نشد', 'bad'], noSettle: ['تأیید شد ولی به حساب ما تسویه نشد', 'wn'], duplicate: ['پرداخت تکراری', 'wn'] };
+const WHY = {
+  gw: { title: 'نتیجه‌ی پرداخت از درگاه مشخص نیست', who: 'درگاه / سیستم', sla: 5 },
+  rest: { title: 'رستوران پاسخ نداده', who: 'رستوران', sla: 3 },
+  cour: { title: 'پیک پیدا نشده', who: 'عملیات (ما)', sla: 5 },
+  cust: { title: 'مشتری در دسترس نیست', who: 'مشتری', sla: 10 }
+};
+const DATES = { y: [1405, 1406], m: ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'] };
+const TODAY = '1405/09/14';
+const dFa = (s) => fa(s);
+const TGT = { rest: 'صفحه‌ی یک رستوران', cat: 'یک دسته‌ی غذا', offers: 'فهرست تخفیف‌ها', none: 'فقط نمایش (بدون لینک)' };
+const PW = 'Dokoon@1405';
+const num = (x) => Number(String(x == null ? '' : x).replace(/[۰-۹]/g, (c) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[^\d]/g, '')) || 0;
+const L = (x) => String(x).replace(/[۰-۹]/g, (c) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
+const CATS = ['کباب', 'پیتزا', 'برگر', 'کافه', 'خورشت', 'ساندویچ'];
+const baseSeed = seed;
+const seed2 = () => {
+  const d = baseSeed();
+  const W = (c, m, extra) => Object.assign({ code: c, title: WHY[c].title, who: WHY[c].who, sla: WHY[c].sla }, extra);
+  d.orders = [
+    { id: '۱۲۵۷', rest: 'r1', cust: 'c1', st: 'awaitPay', pay: 'online', total: 615000, fee: 45000, min: 4, eta: 0, courier: '', t: '۱۳:۴۲', items: [{ q: 2, n: 'چلوکباب کوبیده', p: 570000 }, { q: 1, n: 'سالاد شیرازی', p: 45000 }],
+      why: W('gw', 0, { detail: 'مشتری از صفحه‌ی بانک با وضعیت «موفق» برگشته ولی استعلام تأیید از درگاه پاسخ نداده. ممکن است پول از حساب مشتری کم شده باشد.', trail: [['۱۳:۴۲', 'مشتری وارد صفحه‌ی بانک شد'], ['۱۳:۴۳', 'برگشت از بانک: موفق'], ['۱۳:۴۳', 'استعلام ۱ از درگاه: بدون پاسخ'], ['۱۳:۴۴', 'استعلام ۲: بدون پاسخ'], ['۱۳:۴۶', 'استعلام ۳ تا ۳۰ ثانیه‌ی دیگر']], advice: 'تا نتیجه‌ی قطعی نیامده سفارش را به رستوران نفرستید. اگر خطا ادامه داشت از «مغایرت پرداخت» پیگیری کنید.', fix: ['inquiry', 'openPay'] }) },
+    { id: '۱۲۵۶', rest: 'r2', cust: 'c2', st: 'new', pay: 'online', total: 265000, fee: 30000, min: 4, eta: 0, courier: '', t: '۱۳:۴۰', items: [{ q: 1, n: 'جوجه‌کباب با استخوان', p: 265000 }],
+      why: W('rest', 0, { detail: 'رستوران بیش از ۳ دقیقه سفارش را نپذیرفته یا رد نکرده است.', trail: [['۱۳:۴۰', 'سفارش پرداخت و برای رستوران ارسال شد'], ['۱۳:۴۰', 'اعلان با صدا در اپ رستوران'], ['۱۳:۴۱', 'تکرار صدا'], ['۱۳:۴۲', 'رستوران آنلاین است؛ آخرین فعالیت ساعت ۱۳:۱۲ (شاید صدای گوشی قطع است)']], advice: 'با رستوران تماس بگیرید. اگر تا ۱۰ دقیقه‌ی دیگر جواب نداد، سفارش را لغو و به همان کارت بازپرداخت کنید.', fix: ['callRest', 'cancel'] }) },
+    { id: '۱۲۵۵', rest: 'r3', cust: 'c3', st: 'ready', pay: 'online', total: 482000, fee: 45000, min: 7, eta: 0, courier: '', t: '۱۳:۳۱', items: [{ q: 2, n: 'پیتزا مخصوص', p: 482000 }],
+      why: W('cour', 0, { detail: 'غذا آماده است و ۷ دقیقه است هیچ پیکی سفارش را نپذیرفته (سقف: ۵ دقیقه).', trail: [['۱۳:۳۱', 'رستوران «آماده» زد'], ['۱۳:۳۱', 'پیشنهاد برای ۴ پیک نزدیک ارسال شد'], ['۱۳:۳۲', 'حسین جعفری: رد (فاصله زیاد)'], ['۱۳:۳۳', 'یاسر قنبری: رد (سفارش دیگر در دست)'], ['۱۳:۳۵', 'سعید رحیمی: بدون پاسخ'], ['۱۳:۳۶', 'مهدی احمدی: آفلاین شد']], advice: 'پیک را دستی تعیین کنید. اگر پیک نبود با رستوران هماهنگ کنید.', fix: ['assign', 'cancel'] }) },
+    { id: '۱۲۵۴', rest: 'r4', cust: 'c4', st: 'prep', pay: 'cash', total: 318000, fee: 45000, min: 9, eta: 20, courier: '', t: '۱۳:۲۹', items: [{ q: 2, n: 'برگر ذغالی', p: 318000 }], why: null },
+    { id: '۱۲۵۳', rest: 'r1', cust: 'c5', st: 'way', pay: 'online', total: 730000, fee: 45000, min: 21, eta: 15, courier: 'k1', t: '۱۳:۱۸', items: [{ q: 3, n: 'چلوکباب برگ', p: 730000 }],
+      why: W('cust', 0, { detail: 'پیک ۱۰ دقیقه است جلوی در منتظر است و مشتری جواب نمی‌دهد. تحویل ۶ دقیقه از زمان وعده‌داده‌شده دیرتر است.', trail: [['۱۳:۲۶', 'پیک به آدرس رسید'], ['۱۳:۲۷', 'تماس اول پیک: بی‌پاسخ'], ['۱۳:۲۹', 'تماس دوم: بی‌پاسخ'], ['۱۳:۳۰', 'پیامک اطلاع‌رسانی به مشتری ارسال شد']], advice: 'قاعده‌ی لغو در صورت در دسترس‌نبودن مشتری هنوز نهایی نشده؛ تصمیم با ادمین است. پیش از لغو یک بار دیگر تماس بگیرید.', fix: ['callCust', 'cancel'] }) },
+    { id: '۱۲۵۲', rest: 'r5', cust: 'c6', st: 'done', pay: 'online', total: 156000, fee: 45000, min: 48, eta: 25, courier: 'k2', t: '۱۲:۵۰', items: [{ q: 2, n: 'لاته', p: 156000 }], disc: { code: 'DOKOON20', amt: 31200, funder: 'dokoon' }, why: null },
+    { id: '۱۲۵۱', rest: 'r6', cust: 'c1', st: 'done', pay: 'cash', total: 540000, fee: 25000, min: 70, eta: 30, courier: '', t: '۱۲:۲۲', items: [{ q: 2, n: 'قورمه‌سبزی', p: 540000 }], why: null },
+    { id: '۱۲۵۰', rest: 'r7', cust: 'c7', st: 'cancel', pay: 'online', total: 96000, fee: 45000, min: 85, eta: 0, courier: '', t: '۱۲:۰۸', items: [{ q: 2, n: 'ساندویچ کالباس', p: 96000 }], why: null },
+    { id: '۱۲۴۹', rest: 'r8', cust: 'c8', st: 'done', pay: 'online', total: 420000, fee: 45000, min: 95, eta: 30, courier: 'k1', t: '۱۱:۵۵', items: [{ q: 2, n: 'چلوکباب کوبیده', p: 420000 }], why: null },
+    { id: '۱۲۴۸', rest: 'r2', cust: 'c3', st: 'done', pay: 'online', total: 395000, fee: 30000, min: 110, eta: 35, courier: '', t: '۱۱:۳۰', items: [{ q: 1, n: 'شیشلیک', p: 395000 }], disc: { code: 'SHATER10', amt: 39500, funder: 'r2' }, why: null },
+    { id: '۱۲۴۷', rest: 'r3', cust: 'c2', st: 'refund', pay: 'online', total: 240000, fee: 45000, min: 130, eta: 30, courier: 'k2', t: '۱۱:۱۰', items: [{ q: 1, n: 'پیتزا پپرونی', p: 240000 }], why: null },
+    { id: '۱۲۴۵', rest: 'r1', cust: 'c4', st: 'cancel', pay: 'online', total: 305000, fee: 45000, min: 140, eta: 0, courier: '', t: '۱۱:۰۲', items: [{ q: 1, n: 'جوجه‌کباب', p: 305000 }], why: null }
+  ];
+  const amt = (id) => { const o = d.orders.find((x) => x.id === id); return o.total + o.fee - (o.disc ? o.disc.amt : 0); };
+  const mkP = (id, ord, st, card, extra) => Object.assign({ id: id, ord: ord, st: st, m: 'online', amount: ord === '—' ? 482000 : amt(ord), card: card, bank: 'ملی', fp: 'a41f…9c2', ref: 'ZP-' + fa(910000 + Number(id.slice(1)) * 37), gw: 'g1', t: '۱۳:۴۳', age: 3, gwSt: 'موفق', mm: '', mmSt: '' }, extra || {});
+  d.pays = [
+    mkP('p1', '۱۲۵۷', 'pending', '۶۰۳۷ ۹۹•• •••• ۴۵۶۷', { gwSt: 'نامشخص (بدون پاسخ از درگاه)', age: 4, bank: 'ملی', sim: 'ok' }),
+    mkP('p2', '۱۲۵۶', 'verified', '۶۲۱۹ ۸۶•• •••• ۱۱۰۲', { bank: 'سامان', t: '۱۳:۴۰', age: 7 }),
+    mkP('p3', '۱۲۵۵', 'verified', '۵۸۹۴ ۶۳•• •••• ۷۷۲۱', { bank: 'رفاه', t: '۱۳:۳۰', age: 14 }),
+    mkP('p4', '۱۲۵۳', 'verified', '۶۰۳۷ ۹۹•• •••• ۰۰۱۴', { t: '۱۳:۱۷', age: 27 }),
+    { id: 'p5', ord: '۱۲۵۴', st: 'cod', m: 'cash', amount: amt('۱۲۵۴'), card: '—', bank: '', fp: '', ref: '—', gw: '', t: '۱۳:۲۹', age: 0, gwSt: '—', mm: '', mmSt: '' },
+    mkP('p6', '۱۲۴۸', 'verified', '۶۰۳۷ ۹۹•• •••• ۷۷۲۱', { t: '۱۱:۳۰', age: 120 }),
+    mkP('p7', '۱۲۴۷', 'refundPending', '۶۲۱۹ ۸۶•• •••• ۱۱۰۲', { bank: 'سامان', t: '۱۱:۱۰', age: 150, gwSt: 'بازپرداخت به همان کارت درخواست شد (۱۱:۴۲)', refundAmt: 285000 }),
+    mkP('p8', '۱۲۴۵', 'failed', '۵۸۹۴ ۶۳•• •••• ۲۲۸۸', { bank: 'رفاه', t: '۱۱:۰۲', age: 160, gwSt: 'ناموفق؛ مشتری انصراف داد. پولی کسر نشده' }),
+    mkP('p9', '—', 'unverified', '۶۲۱۹ ۸۶•• •••• ۴۴۱۲', { bank: 'سامان', t: '۱۱:۴۸', age: 135, gwSt: 'کسر از حساب مشتری؛ تأیید (verify) انجام نشد', mm: 'debitedNoOrder', mmSt: 'open', sim: 'bankReverse' }),
+    mkP('p10', '۱۲۴۹', 'verified', '۶۰۳۷ ۹۹•• •••• ۳۱۳۱', { t: '۱۱:۵۵', age: 100, gwSt: 'تأیید شد (دیروز)', mm: 'noSettle', mmSt: 'open' }),
+    mkP('p11', '۱۲۵۲', 'verified', '۵۸۹۴ ۶۳•• •••• ۶۴۶۴', { bank: 'رفاه', t: '۱۲:۴۹', age: 60, gwSt: 'دو بار تأیید با یک شماره‌ی سفارش', mm: 'duplicate', mmSt: 'open' })
+  ];
+  d.rests.forEach((r, i) => { r.sheba = 'IR' + String(40 + i) + '01700000000' + String(100000000000 + i * 7391).slice(0, 11); r.holder = r.owner; r.bank = ['ملی', 'پاسارگاد', 'ملت', 'سامان', 'ملی', 'کشاورزی', 'ملی', 'ملت'][i]; });
+  d.couriers.forEach((k, i) => { k.sheba = 'IR' + String(60 + i) + '01200000000' + String(200000000000 + i * 5123).slice(0, 11); k.holder = k.n; k.bank = ['ملی', 'ملت', 'سامان', 'ملی', 'پاسارگاد'][i]; });
+  d.shebaq = [
+    { id: 'sq1', kind: 'rest', ref: 'r5', n: 'کافه باغ', oldSh: d.rests[4].sheba, newSh: 'IR640170000000108877665544', holder: 'ملیحه صادقی', match: true, otp: true, t: 'دیروز', st: 'pending' },
+    { id: 'sq2', kind: 'courier', ref: 'k3', n: 'مهدی احمدی', oldSh: d.couriers[2].sheba, newSh: 'IR550120000000205544332211', holder: 'حامد احمدی', match: false, otp: true, t: 'امروز', st: 'pending' }
+  ];
+  d.photos = [
+    { id: 'f1', rest: 'r1', dish: 'چلوکباب برگ', t: 'امروز ۱۰:۱۲', bg: 'linear-gradient(135deg,#F9BE5C,#C77A24)', st: 'pending' },
+    { id: 'f2', rest: 'r3', dish: 'پیتزا مخصوص', t: 'امروز ۱۲:۰۵', bg: 'linear-gradient(135deg,#E4501E,#8B2313)', st: 'pending' },
+    { id: 'f3', rest: 'r5', dish: 'لاته', t: 'دیروز', bg: 'linear-gradient(135deg,#C9A27A,#6B4A2E)', st: 'pending' }
+  ];
+  d.gateways = [
+    { id: 'g1', n: 'درگاه اصلی', prov: 'زرین‌پال', st: 'active', def: true, fee: 1, mid: '••••••••••3f9a', ok24: 97, last: 'همین الان', pend: 1 },
+    { id: 'g2', n: 'درگاه پشتیبان', prov: 'آیدی‌پی', st: 'active', def: false, fee: 1.2, mid: '••••••••••8c21', ok24: 99, last: 'دیروز', pend: 0 },
+    { id: 'g3', n: 'درگاه آزمایشی', prov: 'زیبال', st: 'test', def: false, fee: 0, mid: '••••••••••test', ok24: 0, last: '—', pend: 0 }
+  ];
+  d.providers = [
+    { id: 'v1', n: 'پیک‌های دکون', type: 'اپ پیک دکون', city: 'شهرضا', fee: 'پله‌ای بر اساس فاصله', settle: 'هفتگی', st: 'active', o30: 612, sys: true },
+    { id: 'v2', n: 'پیک خود رستوران', type: 'پیک رستوران', city: 'شهرضا', fee: 'تعیین‌شده توسط رستوران', settle: 'همراه تسویه‌ی رستوران', st: 'active', o30: 340, sys: true },
+    { id: 'v3', n: 'آژانس نمونه (لینک پیامکی)', type: 'آژانس محلی', city: 'شهرضا', fee: 'مبلغ ثابت هر سفارش', settle: 'ماهانه', st: 'off', o30: 0 },
+    { id: 'v4', n: 'اسنپ‌باکس', type: 'سرویس خارجی (API)', city: '—', fee: 'طبق قرارداد', settle: 'ماهانه', st: 'unverified', o30: 0 }
+  ];
+  d.banners = [
+    { id: 'b1', n: 'تخفیف شب یلدا', kind: 'بنر اصلی', city: 'شهرضا', from: '1405/09/20', to: '1405/09/30', tt: 'offers', tv: '', st: 'active', img: '', bg: 'linear-gradient(120deg,#8B2313,#E4501E)' },
+    { id: 'b2', n: 'ارسال رایگان اولین سفارش', kind: 'بنر تبلیغی', city: 'شهرضا', from: '1405/09/01', to: '1405/10/01', tt: 'offers', tv: '', st: 'active', img: '', bg: 'linear-gradient(120deg,#1E8A4C,#7BCB9A)' },
+    { id: 'b3', n: 'منوی پاییزی کافه باغ', kind: 'بنر تبلیغی', city: 'شهرضا', from: '1405/08/01', to: '1405/08/30', tt: 'rest', tv: 'r5', st: 'ended', img: '', bg: 'linear-gradient(120deg,#C9A27A,#6B4A2E)' }
+  ];
+  d.codes = [
+    { id: 'd1', code: 'DOKOON20', funder: 'dokoon', type: 'pct', val: 20, cap: 60000, min: 100000, limit: 500, perUser: 1, used: 212, exp: '1405/09/30', st: 'active' },
+    { id: 'd2', code: 'FIRST50', funder: 'dokoon', type: 'amt', val: 50000, cap: 50000, min: 150000, limit: 300, perUser: 1, used: 300, exp: '1405/10/15', st: 'off' },
+    { id: 'd3', code: 'YALDA', funder: 'dokoon', type: 'pct', val: 30, cap: 90000, min: 200000, limit: 200, perUser: 1, used: 41, exp: '1405/09/30', st: 'active' },
+    { id: 'd4', code: 'SHATER10', funder: 'r2', type: 'pct', val: 10, cap: 50000, min: 0, limit: 150, perUser: 2, used: 58, exp: '1405/10/10', st: 'active' },
+    { id: 'd5', code: 'AUTUMN', funder: 'dokoon', type: 'pct', val: 10, cap: 40000, min: 0, limit: 100, perUser: 1, used: 100, exp: '1405/08/30', st: 'expired' }
+  ];
+  d.setlr = [
+    { id: 'r1', online: 18400000, cash: 3200000, restDisc: 0, dokoonDisc: 1240000, last: '1405/09/08', st: 'due' },
+    { id: 'r2', online: 12100000, cash: 4100000, restDisc: 410000, dokoonDisc: 0, last: '1405/09/08', st: 'due' },
+    { id: 'r3', online: 9800000, cash: 1900000, restDisc: 0, dokoonDisc: 380000, last: '1405/09/15', st: 'paid' },
+    { id: 'r5', online: 8700000, cash: 0, restDisc: 0, dokoonDisc: 220000, last: '1405/09/08', st: 'due' },
+    { id: 'r8', online: 7900000, cash: 2400000, restDisc: 0, dokoonDisc: 0, last: '1405/09/08', st: 'due' }
+  ];
+  d.settings = { brand: 'دکون', settleSh: 'IR760170000000100099887766', settleHolder: 'شرکت دکون', minVer: '۱٫۰٫۰', maint: false, maintMsg: 'دکون برای به‌روزرسانی چند دقیقه در دسترس نیست.', terms: 'قوانین و مقررات استفاده از دکون…', privacy: 'سیاست حفظ حریم خصوصی دکون…' };
+  const t3 = d.tickets.find((t) => t.id === 't3'); if (t3) { t3.subject = 'پرداخت تکراری'; t3.thread = [{ f: 'مشتری', x: 'مبلغ دو بار از حسابم کم شد.', t: '۱۲:۵۵' }]; }
+  d.log0 = null;
+  return d;
+};
+
+const IC = { dash: 'M4 13h6V4H4zM14 20h6V11h-6zM14 8h6V4h-6zM4 20h6v-3H4z', orders: 'M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1zM9 8h6M9 12h6', pay: 'M3 7h18v12H3zM3 11h18M7 15h3', rest: 'M5 4v7a3 3 0 0 0 3 3v6M8 4v6M11 4v7a3 3 0 0 1-3 3M17 4c-2 1-3 4-3 7h3v9', cour: 'M5 17a2.5 2.5 0 1 0 .01 0M19 17a2.5 2.5 0 1 0 .01 0M5 17l4-8h5l3 8M9 9L8 6H6', cust: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-6 8-6s7 2 8 6', fin: 'M12 3v18M16 7c-1-1.5-2.5-2-4-2-2 0-4 1-4 3s2 3 4 3 4 1 4 3-2 3-4 3c-1.5 0-3-.5-4-2', ads: 'M4 10v4h3l6 4V6L7 10zM17 9a4 4 0 0 1 0 6', sup: 'M4 5h16v11H9l-5 4z', city: 'M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10zM12 8.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', set: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4', log: 'M6 3h9l3 3v15H6zM9 11h6M9 15h6', money: 'M3 7h18v12H3zM12 10v6M9.5 12h5', up: 'M4 20V10M10 20V4M16 20v-8M22 20H2' };
+const MENU = [
+  { t: 'نمای کلی', i: [['dash', 'داشبورد', 'dash', 0]] },
+  { t: 'عملیات', i: [['live', 'سفارش‌های زنده', 'orders', 1], ['orders', 'همه‌ی سفارش‌ها', 'orders', 0], ['pays', 'پرداخت‌ها', 'pay', 2]] },
+  { t: 'همکاران', i: [['rests', 'رستوران‌ها', 'rest', 0], ['rreq', 'درخواست رستوران‌ها', 'rest', 3], ['couriers', 'پیک‌ها', 'cour', 0], ['creq', 'درخواست پیک‌ها', 'cour', 4], ['custs', 'مشتری‌ها', 'cust', 0]] },
+  { t: 'مالی', i: [['setlr', 'تسویه‌ی رستوران‌ها', 'fin', 0], ['setlc', 'تسویه‌ی پیک‌ها', 'fin', 0], ['fees', 'کمیسیون و هزینه‌ی ارسال', 'money', 0, 1]] },
+  { t: 'بازاریابی', i: [['banners', 'بنرها', 'ads', 0], ['codes', 'کدهای تخفیف', 'ads', 0]] },
+  { t: 'پشتیبانی', i: [['tickets', 'تیکت‌ها و شکایت‌ها', 'sup', 5]] },
+  { t: 'مدیریت', i: [['cities', 'شهرها و محدوده‌ها', 'city', 0, 1], ['admins', 'ادمین‌ها و دسترسی‌ها', 'cust', 0, 1], ['settings', 'تنظیمات عمومی', 'set', 0, 1], ['log', 'گزارش فعالیت', 'log', 0, 1]] }
+];
+const TITLES = { dash: ['نمای کلی', 'داشبورد'], live: ['عملیات', 'سفارش‌های زنده'], orders: ['عملیات', 'همه‌ی سفارش‌ها'], order: ['عملیات', 'جزئیات سفارش'], pays: ['عملیات', 'پرداخت‌ها'], rests: ['همکاران', 'رستوران‌ها'], rest: ['رستوران‌ها', 'پروفایل رستوران'], rreq: ['همکاران', 'درخواست رستوران‌ها'], rreqd: ['درخواست‌ها', 'بررسی درخواست'], couriers: ['همکاران', 'پیک‌ها'], courier: ['پیک‌ها', 'پروفایل پیک'], creq: ['همکاران', 'درخواست پیک‌ها'], creqd: ['درخواست‌ها', 'بررسی درخواست'], custs: ['همکاران', 'مشتری‌ها'], cust: ['مشتری‌ها', 'پروفایل مشتری'], setlr: ['مالی', 'تسویه‌ی رستوران‌ها'], setlc: ['مالی', 'تسویه‌ی پیک‌ها'], fees: ['مالی', 'کمیسیون و هزینه‌ی ارسال'], banners: ['بازاریابی', 'بنرها'], codes: ['بازاریابی', 'کدهای تخفیف'], tickets: ['پشتیبانی', 'تیکت‌ها و شکایت‌ها'], ticket: ['تیکت‌ها', 'جزئیات تیکت'], cities: ['مدیریت', 'شهرها و محدوده‌ها'], admins: ['مدیریت', 'ادمین‌ها و دسترسی‌ها'], settings: ['مدیریت', 'تنظیمات عمومی'], log: ['مدیریت', 'گزارش فعالیت'] };
+const SUPER_ONLY = ['fees', 'cities', 'admins', 'settings', 'log'];
+const OTP = '123456';
+
+class Component extends DCLogic {
+constructor(...a) { super(...a); this.state = { role: 'super', city: 'all', logged: false, step: 'id', idv: '', code: '', bad: 0, err: '', hist: [{ r: 'dash', p: '' }], q: '', tab: {}, flt: {}, d: seed2(), log: seedLog(), dlg: null, dv: {}, toast: '', tone: '', mCity: false, mBell: false, mAcc: false, sb: false, idle: false, reply: '' }; }
+crcT() { if (!this._crc) { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t.push(c >>> 0); } this._crc = t; } return this._crc; }
+zipStore(files) { const T = this.crcT(); const enc = new TextEncoder(); const parts = []; const cen = []; let off = 0; const u16 = (n) => [n & 255, (n >> 8) & 255]; const u32 = (n) => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255];
+files.forEach((f) => { const nm = enc.encode(f.name); const d = enc.encode(f.data); let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = T[(c ^ d[i]) & 255] ^ (c >>> 8); c = (c ^ 0xFFFFFFFF) >>> 0;
+const lh = [0x50, 0x4b, 3, 4, 20, 0, 0, 8, 0, 0, 0, 0, 0x21, 0].concat(u32(c), u32(d.length), u32(d.length), u16(nm.length), [0, 0]); parts.push(new Uint8Array(lh), nm, d);
+cen.push(new Uint8Array([0x50, 0x4b, 1, 2, 20, 0, 20, 0, 0, 8, 0, 0, 0, 0, 0x21, 0].concat(u32(c), u32(d.length), u32(d.length), u16(nm.length), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], u32(off))), nm); off += lh.length + nm.length + d.length; });
+let cs = 0; cen.forEach((x) => { cs += x.length; }); const end = new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0].concat(u16(files.length), u16(files.length), u32(cs), u32(off), [0, 0]));
+const all = parts.concat(cen, [end]); let n = 0; all.forEach((x) => { n += x.length; }); const out = new Uint8Array(n); let p = 0; all.forEach((x) => { out.set(x, p); p += x.length; }); return out; }
+xlsxBuild(sheets) { const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); const col = (i) => String.fromCharCode(65 + i);
+const sx = sheets.map((sh) => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols>' + sh.widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols><sheetData>' + sh.rows.map((r, ri) => '<row r="' + (ri + 1) + '">' + r.map((c, ci) => { const ref = col(ci) + (ri + 1); if (c === null || c === '') return ''; const head = ri === sh.head; if (typeof c === 'number') return '<c r="' + ref + '" s="2"><v>' + c + '</v></c>'; return '<c r="' + ref + '" t="inlineStr"' + (head ? ' s="1"' : '') + '><is><t xml:space="preserve">' + esc(c) + '</t></is></c>'; }).join('') + '</row>').join('') + '</sheetData></worksheet>');
+const files = [{ name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((s, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>' },
+{ name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+{ name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => '<sheet name="' + esc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>' },
+{ name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+{ name: 'xl/styles.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><name val="Tahoma"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>' }]
+.concat(sx.map((d, i) => ({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: d }))); return this.zipStore(files); }
+
+
+get cur() { return this.state.hist[this.state.hist.length - 1]; }
+setS(o) { this.setState(o); }
+go(r, p) { if (SUPER_ONLY.indexOf(r) >= 0 && this.state.role !== 'super') { this.say('این بخش فقط برای سوپر ادمین است.', 'bad'); return; } this.setState({ hist: this.state.hist.concat([{ r: r, p: p || '' }]), q: '', sb: false, mCity: false, mBell: false, mAcc: false, reply: '' }); try { const el = document.getElementById('pg'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); } catch (e) {} }
+root(r) { this.setState({ hist: [{ r: r, p: '' }], q: '', sb: false, mCity: false, mBell: false, mAcc: false }); }
+back() { const h = this.state.hist; if (h.length > 1) this.setState({ hist: h.slice(0, -1), q: '' }); }
+say(t, tone) { this.setState({ toast: t, tone: tone || '' }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2800); }
+mut(k, id, patch) { const d = Object.assign({}, this.state.d); d[k] = d[k].map((x) => (x.id === id ? Object.assign({}, x, typeof patch === 'function' ? patch(x) : patch) : x)); this.setState({ d: d }); }
+add(k, item) { const d = Object.assign({}, this.state.d); d[k] = [item].concat(d[k]); this.setState({ d: d }); }
+addLog(act, tgt, before, after) { const A = this.me(); this.setState({ log: [{ who: A.n, act: act, tgt: tgt, before: before || '—', after: after || '—', ip: '۱۹۲٫۱۶۸٫۱٫۲۴', t: 'همین الان' }].concat(this.state.log) }); }
+me() { return this.state.role === 'super' ? this.state.d.admins[0] : this.state.d.admins[1]; }
+by(k, id) { return this.state.d[k].find((x) => x.id === id) || {}; }
+cityOk(x) { const s = this.state; const c = s.role === 'city' ? 'شهرضا' : (s.city === 'all' ? '' : ({ shahreza: 'شهرضا', nain: 'نائین', jam: 'جم' })[s.city]); const xc = x.city || (x.rest ? this.by('rests', x.rest).city : 'شهرضا') || 'شهرضا'; return !c || c === xc; }
+vis(k) { return this.state.d[k].filter((x) => this.cityOk(x)); }
+match(row) { const q = this.state.q.trim(); return !q || row.cells.map((c) => c.t).join(' ').indexOf(q) >= 0; }
+/* ---------- dialogs ---------- */
+ask(o) { this.setState({ dlg: o, dv: Object.assign({}, o.init || {}), dEr: '' }); }
+closeDlg() { this.setState({ dlg: null, dv: {} }); }
+/* ---------- computed helpers ---------- */
+stOrd(o) { const m = ORD[o.st]; return [m[0], m[1]]; }
+fieldVM0(f, val, on) { const isSel = f.type === 'sel'; return { label: f.label, tx: f.type === 'tx' || f.type === 'num' || !f.type, ar: f.type === 'ar', se: isSel, tg: f.type === 'tg', dir: f.ltr ? 'ltr' : 'rtl', val: val, ph: f.ph || '', ro: !!f.ro, suf: f.suf || '', hasSuf: !!f.suf, hint: f.hint || '', hasHint: !!f.hint, cls: val ? 'on' : '', on: (e) => on(f.k, e && e.target ? e.target.value : e), flip: () => on(f.k, !val), opts: (f.opts || []).map((op) => ({ label: op[1], on: val === op[0], cls: val === op[0] ? 'on' : '', pick: () => on(f.k, op[0]) })) }; }
+cell(t, l, o) { o = o || {}; return { t: t, l: l, cls: (o.m ? 'm ' : '') + (o.b ? 'b' : ''), isBadge: !!o.tone, isText: !o.tone, tone: o.tone || '' }; }
+build0(c, raw) { const s = this.state; const labels = c.cols.map((h) => h[0]); let rows = raw.map((x) => { const cells = c.cells(x).map((cl, i) => Object.assign({}, cl, { l: labels[i] })); return { cells: cells, acts: c.acts(x).map((a) => ({ label: a[0], cls: a[2] || '', go: a[1] })) }; }).filter((r) => this.match(r)); return { title: c.title, sub: c.sub, gtc: c.cols.map((h) => h[1] || '1fr').concat(['minmax(90px,auto)']).join(' '), cols: c.cols.map((h) => ({ h: h[0] })).concat([{ h: '' }]), rows: rows, empty: rows.length === 0, emptyTitle: this.state.q ? 'نتیجه‌ای پیدا نشد' : (c.emptyTitle || 'موردی نیست'), emptyText: this.state.q ? 'عبارت جست‌وجو را تغییر دهید.' : (c.emptyText || 'در این شهر یا فیلتر چیزی برای نمایش نیست.'), hasAdd: !!c.add, add: c.add || (() => {}), addLabel: c.addLabel || '', hasExport: !!c.exp, doExport: () => this.exportList(c, rows), hasTabs: !!c.tabs, tabs: (c.tabs || []).map((t) => ({ label: t.l, n: fa(t.n), on: t.on, cls: t.on ? 'on' : '', pick: t.pick })), chips: (c.chips || []).map((t) => ({ label: t.l, on: t.on, cls: t.on ? 'on' : '', pick: t.pick })), hasNote: !!c.note, note: c.note || '' }; }
+chipsFor(key, opts) { const cur = this.state.flt[key] || 'all'; return opts.map((o) => ({ l: o[1], on: cur === o[0], pick: () => this.setState({ flt: Object.assign({}, this.state.flt, { [key]: o[0] }) }) })); }
+flt(key) { return this.state.flt[key] || 'all'; }
+exportList(c, rows) { try { const head = c.cols.map((h) => h[0]); const data = [head].concat(rows.map((r) => r.cells.map((x) => x.t))); const bytes = this.xlsxBuild([{ name: c.title.slice(0, 28), head: 0, widths: head.map(() => 22), rows: data }]); const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dokoon-admin-' + this.cur.r + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); this.addLog('خروجی اکسل', c.title, '—', fa(rows.length) + ' ردیف (شماره‌ها پوشانده)'); this.say('فایل اکسل آماده شد و در گزارش فعالیت ثبت شد', 'ok'); } catch (e) { this.say('ساخت فایل انجام نشد', 'bad'); } }
+/* ---------- list configs ---------- */
+listCfg0() { const s = this.state; const r = this.cur.r; const d = s.d; const R = (id) => this.by('rests', id), K = (id) => this.by('couriers', id), C = (id) => this.by('custs', id);
+const G = (rt, p) => () => this.go(rt, p);
+if (r === 'rests') { const f = this.flt('rests'); const raw = this.vis('rests').filter((x) => f === 'all' || (f === 'online' ? x.online : x.st === f));
+ return this.build({ title: 'رستوران‌ها', sub: 'جست‌وجو، وضعیت و تعلیق رستوران‌ها.', chips: this.chipsFor('rests', [['all', 'همه'], ['online', 'آنلاین'], ['active', 'فعال'], ['suspended', 'معلق']]), cols: [['رستوران'], ['مالک'], ['امتیاز', '70px'], ['سفارش ۳۰ روز', '110px'], ['وضعیت', '140px']], cells: (x) => [this.cell(x.n, 'رستوران', { b: 1 }), this.cell(x.owner, 'مالک'), this.cell(x.rating, 'امتیاز'), this.cell(fa(x.o30), 'سفارش ۳۰ روز'), this.cell(x.st === 'suspended' ? 'معلق' : (x.online ? 'آنلاین' : 'آفلاین'), 'وضعیت', { tone: x.st === 'suspended' ? 'bad' : (x.online ? 'ok' : '') })], acts: (x) => [['پروفایل', G('rest', x.id), 'p'], [x.st === 'suspended' ? 'فعال‌سازی' : 'تعلیق', () => this.suspend('rests', x), x.st === 'suspended' ? '' : 'd']] }, raw); }
+if (r === 'rreq' || r === 'creq') { const kind = r === 'rreq' ? 'rest' : 'courier'; const raw = d.reqs.filter((q) => q.kind === kind && q.st === 'pending');
+ return this.build({ title: r === 'rreq' ? 'درخواست‌های ثبت رستوران' : 'درخواست‌های ثبت پیک', sub: 'مدارک را بررسی و تأیید یا رد کنید. حساب تا تأیید قفل است.', cols: [['نام'], ['مالک / متقاضی'], ['موبایل'], ['محدوده'], ['زمان درخواست', '110px']], cells: (q) => [this.cell(q.n, 'نام', { b: 1 }), this.cell(q.owner, 'مالک'), this.cell(q.phone, 'موبایل', { m: 1 }), this.cell(q.area, 'محدوده'), this.cell(q.t, 'زمان')], acts: (q) => [['بررسی مدارک', G(kind === 'rest' ? 'rreqd' : 'creqd', q.id), 'p']], emptyTitle: 'درخواست جدیدی نیست', emptyText: 'همه‌ی درخواست‌ها بررسی شده‌اند.' }, raw); }
+if (r === 'couriers') { const f = this.flt('couriers'); const raw = this.vis('couriers').filter((x) => f === 'all' || (f === 'online' ? x.online : x.st === f));
+ return this.build({ title: 'پیک‌ها', sub: 'پیک‌های آنلاین، امتیاز و تعلیق.', chips: this.chipsFor('couriers', [['all', 'همه'], ['online', 'آنلاین'], ['suspended', 'معلق']]), cols: [['پیک'], ['موبایل'], ['امتیاز', '70px'], ['تحویل امروز', '100px'], ['وضعیت', '130px']], cells: (x) => [this.cell(x.n, 'پیک', { b: 1 }), this.cell(x.phone, 'موبایل', { m: 1 }), this.cell(x.rating, 'امتیاز'), this.cell(fa(x.today), 'تحویل امروز'), this.cell(x.st === 'suspended' ? 'معلق' : (x.online ? 'آنلاین' : 'آفلاین'), 'وضعیت', { tone: x.st === 'suspended' ? 'bad' : (x.online ? 'ok' : '') })], acts: (x) => [['پروفایل', G('courier', x.id), 'p'], [x.st === 'suspended' ? 'فعال‌سازی' : 'تعلیق', () => this.suspend('couriers', x), x.st === 'suspended' ? '' : 'd']] }, raw); }
+if (r === 'custs') { const raw = this.vis('custs');
+ return this.build({ title: 'مشتری‌ها', sub: 'شماره‌ها پوشانده نمایش داده می‌شوند.', exp: true, cols: [['مشتری'], ['موبایل'], ['سفارش‌ها', '90px'], ['مجموع خرید (تومان)', '140px'], ['وضعیت', '110px']], cells: (x) => [this.cell(x.n, 'مشتری', { b: 1 }), this.cell(x.phone, 'موبایل', { m: 1 }), this.cell(fa(x.orders), 'سفارش‌ها'), this.cell(money(x.spent), 'مجموع خرید (تومان)', { m: 1 }), this.cell(x.st === 'blocked' ? 'مسدود' : 'فعال', 'وضعیت', { tone: x.st === 'blocked' ? 'bad' : 'ok' })], acts: (x) => [['پروفایل', G('cust', x.id), 'p']] }, raw); }
+if (r === 'tickets') { const f = this.flt('tickets'); const raw = d.tickets.filter((x) => f === 'all' || x.st === f); const TS = { open: ['باز', 'bad'], replied: ['پاسخ داده شد', 'wn'], closed: ['بسته', 'ok'] };
+ return this.build({ title: 'تیکت‌ها و شکایت‌ها', sub: 'مشکل سفارش‌ها، پاسخ و بازپرداخت.', chips: this.chipsFor('tickets', [['all', 'همه'], ['open', 'باز'], ['replied', 'پاسخ‌داده'], ['closed', 'بسته']]), cols: [['موضوع'], ['فرستنده'], ['سفارش', '90px'], ['وضعیت', '130px'], ['زمان', '80px']], cells: (x) => [this.cell(x.subject, 'موضوع', { b: 1 }), this.cell(x.who + ' · ' + x.n, 'فرستنده'), this.cell('#' + x.ord, 'سفارش'), this.cell(TS[x.st][0], 'وضعیت', { tone: TS[x.st][1] }), this.cell(x.t, 'زمان')], acts: (x) => [['باز کردن', G('ticket', x.id), 'p']] }, raw); }
+if (r === 'cities') { const raw = d.cities;
+ return this.build({ title: 'شهرها و محدوده‌ها', sub: 'شهر جدید، مرکز نقشه، محدوده‌ی ارسال و ساعت کاری.', add: () => this.newCity(), addLabel: 'شهر جدید', cols: [['شهر'], ['وضعیت', '120px'], ['کمیسیون', '90px'], ['رستوران', '90px'], ['پیک', '90px'], ['تلفن پشتیبانی']], cells: (x) => [this.cell(x.n, 'شهر', { b: 1 }), this.cell(x.active ? 'فعال' : 'به‌زودی', 'وضعیت', { tone: x.active ? 'ok' : 'wn' }), this.cell(fa(x.comm) + '٪', 'کمیسیون'), this.cell(fa(x.rests), 'رستوران'), this.cell(fa(x.couriers), 'پیک'), this.cell(x.phone, 'تلفن پشتیبانی', { m: 1 })], acts: (x) => [[x.active ? 'غیرفعال‌سازی' : 'فعال‌سازی', () => this.toggleCity(x), x.active ? 'd' : 'g']] }, raw); }
+if (r === 'admins') { const raw = d.admins;
+ return this.build({ title: 'ادمین‌ها و دسترسی‌ها', sub: 'ساخت ادمین شهر نیاز به رمز عبور شما دارد.', add: () => this.newAdmin(), addLabel: 'ادمین جدید', cols: [['نام'], ['نقش', '130px'], ['شهر'], ['ایمیل'], ['آخرین ورود', '110px'], ['ورود', '110px']], cells: (x) => [this.cell(x.n, 'نام', { b: 1 }), this.cell(x.role === 'super' ? 'سوپر ادمین' : 'ادمین شهر', 'نقش', { tone: x.role === 'super' ? 'inf' : 'ok' }), this.cell(x.city, 'شهر'), this.cell(x.mail, 'ایمیل', { m: 1 }), this.cell(x.last, 'آخرین ورود'), this.cell('رمز و پیامک', 'ورود', { tone: 'ok' })], acts: (x) => x.role === 'super' ? [] : [['حذف دسترسی', () => this.removeAdmin(x), 'd']] }, raw); }
+if (r === 'log') { const raw = s.log.map((x, i) => Object.assign({ id: 'L' + i }, x));
+ return this.build({ title: 'گزارش فعالیت', sub: 'چه کسی، چه زمانی، چه کاری کرد (مقدار قبل و بعد و IP).', exp: true, cols: [['زمان', '120px'], ['ادمین'], ['اقدام'], ['مورد'], ['قبل'], ['بعد'], ['IP', '110px']], cells: (x) => [this.cell(x.t, 'زمان'), this.cell(x.who, 'ادمین'), this.cell(x.act, 'اقدام', { b: 1 }), this.cell(x.tgt, 'مورد'), this.cell(x.before, 'قبل'), this.cell(x.after, 'بعد'), this.cell(x.ip, 'IP', { m: 1 })], acts: () => [] }, raw); }
+return this.build({ title: '', sub: '', cols: [['—']], cells: () => [], acts: () => [] }, []); }
+
+/* ---------- actions ---------- */
+suspend(k, x) { const on = x.st === 'suspended'; this.ask({ title: (on ? 'فعال‌سازی ' : 'تعلیق ') + x.n, text: on ? 'دوباره می‌تواند فعالیت کند.' : 'تا رفع تعلیق، وارد برنامه نمی‌شود و سفارش نمی‌گیرد.', fields: on ? [] : [{ k: 'why', label: 'دلیل تعلیق', type: 'ar', req: 1 }], ok: on ? 'فعال‌سازی' : 'تعلیق', cls: on ? 'g' : 'd', run: (v) => { this.mut(k, x.id, { st: on ? 'active' : 'suspended', online: on ? x.online : false }); this.addLog(on ? 'رفع تعلیق' : 'تعلیق', x.n, on ? 'معلق' : 'فعال', on ? 'فعال' : 'معلق · ' + v.why); this.say(on ? 'فعال شد' : 'معلق شد', on ? 'ok' : 'bad'); } }); }
+payout(k, x, name, amount) { this.ask({ title: 'ثبت واریز به ' + name, text: 'مبلغ قابل واریز: ' + money(amount) + ' تومان. پس از واریز واقعی، شماره‌ی پیگیری را ثبت کنید.', fields: [{ k: 'amt', label: 'مبلغ واریزشده', type: 'num', suf: 'تومان', req: 1, ltr: 1 }, { k: 'trk', label: 'شماره‌ی پیگیری', type: 'tx', req: 1, ltr: 1 }], init: { amt: String(amount) }, ok: 'ثبت واریز', cls: 'g', run: (v) => { this.mut(k, x.id, { st: 'paid', last: 'امروز' }); this.addLog('ثبت واریز تسویه', name, 'منتظر واریز', money(v.amt) + ' تومان · ' + v.trk); this.say('واریز ثبت شد', 'ok'); } }); }
+newCity() { this.ask({ title: 'شهر جدید', text: 'شهر ابتدا غیرفعال ساخته می‌شود تا محدوده و ساعت کاری کامل شود.', fields: [{ k: 'n', label: 'نام شهر', type: 'tx', req: 1 }, { k: 'comm', label: 'کمیسیون پیش‌فرض', type: 'num', suf: '٪', req: 1, ltr: 1 }, { k: 'phone', label: 'تلفن پشتیبانی', type: 'tx', ltr: 1 }], init: { comm: '12' }, ok: 'ساخت شهر', run: (v) => { this.add('cities', { id: 'c' + Date.now(), n: v.n, active: false, comm: Number(String(v.comm).replace(/\D/g, '')) || 12, phone: v.phone || '—', rests: 0, couriers: 0 }); this.addLog('ساخت شهر', v.n, '—', 'غیرفعال'); this.say('شهر ساخته شد', 'ok'); } }); }
+toggleCity(x) { this.ask({ title: (x.active ? 'غیرفعال‌سازی ' : 'فعال‌سازی ') + x.n, text: x.active ? 'مشتریان این شهر پیام «به‌زودی» می‌بینند.' : 'سفارش‌گیری در این شهر شروع می‌شود؛ مطمئن شوید رستوران و پیک دارد.', ok: 'تأیید', cls: x.active ? 'd' : 'g', run: () => { this.mut('cities', x.id, { active: !x.active }); this.addLog('تغییر وضعیت شهر', x.n, x.active ? 'فعال' : 'غیرفعال', x.active ? 'غیرفعال' : 'فعال'); this.say('انجام شد', 'ok'); } }); }
+newAdmin() { this.ask({ title: 'ادمین شهر جدید', text: 'ساخت ادمین نیاز به رمز عبور شما دارد.', fields: [{ k: 'n', label: 'نام', type: 'tx', req: 1 }, { k: 'mail', label: 'ایمیل', type: 'tx', req: 1, ltr: 1 }, { k: 'city', label: 'شهر', type: 'sel', opts: [['شهرضا', 'شهرضا'], ['نائین', 'نائین'], ['جم', 'جم']] }], init: { city: 'شهرضا' }, need2fa: 1, ok: 'ساخت ادمین', run: (v) => { this.add('admins', { id: 'a' + Date.now(), n: v.n, role: 'city', city: v.city, last: 'هنوز وارد نشده', mail: v.mail, st: 'active' }); this.addLog('ساخت ادمین شهر', v.n, '—', 'ادمین شهر · ' + v.city); this.say('ادمین ساخته شد؛ لینک فعال‌سازی ایمیل شد', 'ok'); } }); }
+removeAdmin(x) { this.ask({ title: 'حذف دسترسی ' + x.n, text: 'این ادمین دیگر وارد پنل نمی‌شود.', need2fa: 1, ok: 'حذف دسترسی', cls: 'd', run: () => { const d = Object.assign({}, this.state.d); d.admins = d.admins.filter((a) => a.id !== x.id); this.setState({ d: d }); this.addLog('حذف دسترسی ادمین', x.n, 'فعال', 'حذف شد'); this.say('دسترسی حذف شد', 'bad'); } }); }
+/* ---------- detail configs ---------- */
+kv(k, v) { return { k: k, v: v }; }
+detail0() { const s = this.state; const { r, p } = this.cur; const d = s.d; const R = (id) => this.by('rests', id), K = (id) => this.by('couriers', id), C = (id) => this.by('custs', id);
+const A = (label, go, cls, off) => ({ label: label, go: go, cls: cls || 'o', off: !!off });
+const base = { hasNote: false, note: '', noteTone: '', hasDocs: false, docs: [], hasLines: false, lines: [], linesTitle: '', hasReply: false, actions: [], sections: [], tone: '', badge: '' };
+if (r === 'rest') { const x = R(p); const cm = x.comm == null ? s.d.fees.comm : x.comm; return Object.assign({}, base, { title: x.n, sub: x.owner + ' · ' + x.phone, badge: x.st === 'suspended' ? 'معلق' : (x.online ? 'آنلاین' : 'آفلاین'), tone: x.st === 'suspended' ? 'bad' : (x.online ? 'ok' : ''), actions: [A('تغییر کمیسیون', () => this.setCommission(x), 'o'), A(x.ctype === 'own' ? 'پیک دکون' : 'پیک خود رستوران', () => this.flipCourierType(x), 'o'), A(x.st === 'suspended' ? 'فعال‌سازی' : 'تعلیق', () => this.suspend('rests', x), x.st === 'suspended' ? 'g' : 'd')],
+  sections: [{ h: 'اطلاعات', rows: [this.kv('شهر', x.city), this.kv('امتیاز', x.rating), this.kv('سفارش ۳۰ روز', fa(x.o30)), this.kv('نوع پیک', x.ctype === 'own' ? 'پیک خود رستوران' : 'پیک دکون')] }, { h: 'کمیسیون', rows: [this.kv('نرخ اعمال‌شده', fa(cm) + '٪'), this.kv('نوع', x.comm == null ? 'پیش‌فرض شهر' : 'استثنای این رستوران')] }, { h: 'منو', rows: x.cats.map((c) => this.kv(c[0], fa(c[1]) + ' غذا')) }] }); }
+if (r === 'courier') { const x = K(p); return Object.assign({}, base, { title: x.n, sub: x.phone, badge: x.st === 'suspended' ? 'معلق' : (x.online ? 'آنلاین' : 'آفلاین'), tone: x.st === 'suspended' ? 'bad' : (x.online ? 'ok' : ''), actions: [A(x.st === 'suspended' ? 'فعال‌سازی' : 'تعلیق', () => this.suspend('couriers', x), x.st === 'suspended' ? 'g' : 'd')], sections: [{ h: 'عملکرد', rows: [this.kv('امتیاز', x.rating), this.kv('تحویل امروز', fa(x.today)), this.kv('درآمد دوره', money(x.earned) + ' تومان')] }, { h: 'مالی', rows: [this.kv('نقد در دست پیک', money(x.cash) + ' تومان'), this.kv('شهر', x.city)] }] }); }
+if (r === 'cust') { const x = C(p); const os = d.orders.filter((o) => o.cust === x.id); return Object.assign({}, base, { title: x.n, sub: x.phone, badge: x.st === 'blocked' ? 'مسدود' : 'فعال', tone: x.st === 'blocked' ? 'bad' : 'ok', actions: [A('اعتبار هدیه', () => this.gift(x), 'o'), A(x.st === 'blocked' ? 'رفع مسدودی' : 'مسدود کردن', () => this.block(x), x.st === 'blocked' ? 'g' : 'd')], sections: [{ h: 'خلاصه', rows: [this.kv('تعداد سفارش', fa(x.orders)), this.kv('مجموع خرید', money(x.spent) + ' تومان'), this.kv('اعتبار هدیه', money(x.credit) + ' تومان'), this.kv('شهر', x.city)] }, { h: 'سفارش‌های اخیر', rows: os.length ? os.map((o) => this.kv('#' + o.id + ' · ' + R(o.rest).n, this.stOrd(o)[0])) : [this.kv('سفارشی در این نمونه نیست', '—')] }] }); }
+if (r === 'rreqd' || r === 'creqd') { const q = this.by('reqs', p); const isR = q.kind === 'rest'; return Object.assign({}, base, { title: q.n, sub: (isR ? 'درخواست ثبت رستوران' : 'درخواست ثبت پیک') + ' · ' + q.t, badge: q.st === 'pending' ? 'در انتظار بررسی' : (q.st === 'ok' ? 'تأیید شد' : 'رد شد'), tone: q.st === 'pending' ? 'wn' : (q.st === 'ok' ? 'ok' : 'bad'), actions: q.st === 'pending' ? [A('رد درخواست', () => this.reviewReq(q, false), 'd'), A('تأیید و فعال‌سازی', () => this.reviewReq(q, true), 'g')] : [], hasNote: true, note: 'مدارک در فضای خصوصی نگهداری می‌شوند و فقط با لینک امضاشده‌ی کوتاه‌مدت باز می‌شوند. هر مشاهده در گزارش فعالیت ثبت می‌شود.', sections: [{ h: 'متقاضی', rows: [this.kv('نام', q.owner), this.kv('موبایل', q.phone), this.kv('محدوده', q.area)] }], hasDocs: true, docs: q.docs.map((dc) => ({ title: dc[0], sub: dc[1], view: () => { this.addLog('مشاهده‌ی مدرک', q.n + ' · ' + dc[0], '—', 'لینک امضاشده'); this.say('لینک ۲ دقیقه‌ای مدرک ساخته شد (نمونه)', ''); } })) }); }
+if (r === 'ticket') { const t = this.by('tickets', p); const TS = { open: ['باز', 'bad'], replied: ['پاسخ داده شد', 'wn'], closed: ['بسته', 'ok'] }; return Object.assign({}, base, { title: t.subject, sub: t.who + ' · ' + t.n + ' · سفارش #' + t.ord, badge: TS[t.st][0], tone: TS[t.st][1], actions: t.st === 'closed' ? [] : [A('مشاهده‌ی سفارش', () => this.go('order', t.ord), 'o'), A('بستن تیکت', () => { this.mut('tickets', t.id, { st: 'closed' }); this.addLog('بستن تیکت', t.subject, t.st, 'closed'); this.say('تیکت بسته شد', 'ok'); }, 'g')], hasLines: true, linesTitle: 'گفتگو', lines: t.thread.map((m) => ({ t: m.f, s: m.x + '\n' + m.t })), hasReply: t.st !== 'closed' }); }
+if (r === 'setld') { const [k, id] = p.split(':'); const x = this.by(k === 'r' ? 'setlr' : 'setlc', id); const nm = k === 'r' ? R(id).n : x.n; return Object.assign({}, base, { title: 'تسویه‌ی ' + nm, sub: 'آخرین واریز: ' + x.last, badge: x.st === 'paid' ? 'واریز شد' : 'منتظر واریز', tone: x.st === 'paid' ? 'ok' : 'wn', sections: [{ h: 'محاسبه', rows: k === 'r' ? [this.kv('فروش آنلاین', money(x.online) + ' تومان'), this.kv('فروش نقدی', money(x.cash) + ' تومان'), this.kv('نرخ کمیسیون', fa(R(id).comm || s.d.fees.comm) + '٪')] : [this.kv('درآمد', money(x.earned) + ' تومان'), this.kv('نقد در دست پیک', money(x.cash) + ' تومان')] }] }); }
+return Object.assign({}, base, { title: '', sub: '' }); }
+setCommission(x) { this.ask({ title: 'کمیسیون ' + x.n, text: 'نرخ استثنا برای این رستوران. خالی یعنی نرخ پیش‌فرض شهر.', fields: [{ k: 'c', label: 'درصد کمیسیون', type: 'num', suf: '٪', ltr: 1 }, { k: 'why', label: 'دلیل', type: 'ar', req: 1 }], init: { c: x.comm == null ? '' : String(x.comm) }, ok: 'ثبت', run: (v) => { const n = String(v.c).replace(/[^\d]/g, ''); this.mut('rests', x.id, { comm: n === '' ? null : Number(n) }); this.addLog('تغییر کمیسیون رستوران', x.n, (x.comm == null ? 'پیش‌فرض' : fa(x.comm) + '٪'), n === '' ? 'پیش‌فرض' : fa(n) + '٪'); this.say('کمیسیون ثبت شد', 'ok'); } }); }
+flipCourierType(x) { const nt = x.ctype === 'own' ? 'dokoon' : 'own'; this.ask({ title: 'نوع پیک ' + x.n, text: nt === 'own' ? 'رستوران با پیک خودش ارسال می‌کند و پیک دکون پیشنهاد نمی‌شود.' : 'سفارش‌ها به پیک‌های دکون پیشنهاد می‌شود.', ok: 'تغییر', run: () => { this.mut('rests', x.id, { ctype: nt }); this.addLog('تغییر نوع پیک رستوران', x.n, x.ctype, nt); this.say('انجام شد', 'ok'); } }); }
+gift(x) { this.ask({ title: 'اعتبار هدیه برای ' + x.n, fields: [{ k: 'a', label: 'مبلغ', type: 'num', suf: 'تومان', req: 1, ltr: 1 }, { k: 'why', label: 'دلیل', type: 'ar', req: 1 }], ok: 'افزودن اعتبار', cls: 'g', run: (v) => { const a = Number(String(v.a).replace(/\D/g, '')) || 0; this.mut('custs', x.id, { credit: x.credit + a }); this.addLog('اعتبار هدیه', x.n, money(x.credit), money(x.credit + a)); this.say('اعتبار اضافه شد', 'ok'); } }); }
+block(x) { const un = x.st === 'blocked'; this.ask({ title: (un ? 'رفع مسدودی ' : 'مسدود کردن ') + x.n, fields: un ? [] : [{ k: 'why', label: 'دلیل', type: 'ar', req: 1 }], ok: un ? 'رفع مسدودی' : 'مسدود کردن', cls: un ? 'g' : 'd', run: (v) => { this.mut('custs', x.id, { st: un ? 'active' : 'blocked' }); this.addLog(un ? 'رفع مسدودی مشتری' : 'مسدود کردن مشتری', x.n, un ? 'مسدود' : 'فعال', un ? 'فعال' : 'مسدود · ' + v.why); this.say('انجام شد', un ? 'ok' : 'bad'); } }); }
+reviewReq(q, ok) { this.ask({ title: (ok ? 'تأیید ' : 'رد ') + q.n, text: ok ? 'حساب فعال می‌شود و به متقاضی پیامک می‌رسد.' : 'دلیل رد برای متقاضی ارسال می‌شود.', fields: ok ? [] : [{ k: 'why', label: 'دلیل رد', type: 'ar', req: 1 }], ok: ok ? 'تأیید و فعال‌سازی' : 'رد درخواست', cls: ok ? 'g' : 'd', run: (v) => { this.mut('reqs', q.id, { st: ok ? 'ok' : 'rej' }); this.addLog(ok ? 'تأیید ثبت‌نام' : 'رد ثبت‌نام', q.n, 'در انتظار', ok ? 'تأیید شد' : 'رد شد · ' + v.why); this.say(ok ? 'درخواست تأیید شد' : 'درخواست رد شد', ok ? 'ok' : 'bad'); this.back(); } }); }
+/* ---------- forms ---------- */
+formCfg0() { const s = this.state; const r = this.cur.r; const set = (grp, k, v) => { const d = Object.assign({}, s.d); d[grp] = Object.assign({}, d[grp], { [k]: v }); this.setState({ d: d }); };
+if (r === 'fees') { const f = s.d.fees; const on = (k, v) => set('fees', k, String(v).replace(/[^\d]/g, ''));
+ return { title: 'کمیسیون و هزینه‌ی ارسال', sub: 'فقط سوپر ادمین. تغییر نرخ فقط برای سفارش‌های بعدی اعمال می‌شود.', hasNote: true, note: 'قاعده‌ی دقیق هزینه‌ی ارسال هنوز نهایی نشده؛ این پله‌ها نمونه‌ی ۴۵ تا ۶۰ هزار تومان هستند.', saveLabel: 'ذخیره‌ی تغییرات', save: () => this.ask({ title: 'ذخیره‌ی کمیسیون و هزینه‌ی ارسال', text: 'این تغییر روی همه‌ی سفارش‌های جدید اثر می‌گذارد و در گزارش فعالیت ثبت می‌شود.', fields: [{ k: 'why', label: 'دلیل تغییر', type: 'ar', req: 1 }], ok: 'ذخیره', run: (v) => { this.addLog('تغییر کمیسیون و هزینه‌ی ارسال', 'پیش‌فرض', '—', fa(f.comm) + '٪ · ' + money(f.t1) + ' تا ' + money(f.t3)); this.say('ذخیره شد', 'ok'); } }),
+  sections: [{ h: 'کمیسیون', fields: [this.fieldVM({ k: 'comm', label: 'کمیسیون پیش‌فرض', type: 'num', suf: '٪', ltr: 1, hint: 'برای رستوران‌ها قابل استثنا است.' }, fa(f.comm), on)] }, { h: 'هزینه‌ی ارسال بر اساس فاصله', fields: [this.fieldVM({ k: 't1', label: 'تا ' + fa(f.km1) + ' کیلومتر', type: 'num', suf: 'تومان', ltr: 1 }, fa(f.t1), on), this.fieldVM({ k: 't2', label: fa(f.km1) + ' تا ' + fa(f.km2) + ' کیلومتر', type: 'num', suf: 'تومان', ltr: 1 }, fa(f.t2), on), this.fieldVM({ k: 't3', label: 'بیشتر از ' + fa(f.km2) + ' کیلومتر', type: 'num', suf: 'تومان', ltr: 1 }, fa(f.t3), on)] }] }; }
+return { title: '', sub: '', hasNote: false, note: '', saveLabel: '', save: () => {}, sections: [] }; }
+/* ---------- sign-in ---------- */
+
+/* ---------- dashboard & render ---------- */
+renderVals0() { const s = this.state; const d = s.d; const me = this.me(); const isSuper = s.role === 'super'; const cur = this.cur; const r = cur.r;
+const v = { isLogin: !s.logged, isMain: s.logged, isSuper: isSuper };
+/* login */
+const stId = s.step === 'id', stOtp = s.step === 'otp', stTotp = s.step === 'totp';
+Object.assign(v, { stId: stId, stOtp: stOtp, stTotp: stTotp, notId: !stId, idv: s.idv, code: s.code, err: s.err, hasErr: !!s.err, lgTitle: stId ? 'ورود به پنل مدیریت' : (stOtp ? 'کد پیامک' : 'رمز عبور'), lgSub: stId ? 'موبایل یا ایمیل ادمین خود را وارد کنید.' : (stOtp ? 'کد ۶رقمی برای شما پیامک شد.' : 'رمز عبور خود را وارد کنید.'), lgCta: stId ? 'ارسال کد' : (stOtp ? 'تأیید کد' : 'ورود'), lgOff: stId ? s.idv.trim().length < 3 : s.code.length < 6, rSuper: s.role === 'super' ? 'on' : '', rCity: s.role === 'city' ? 'on' : '',
+ inId: (e) => this.setState({ idv: e.target.value, err: '' }), inCode: (e) => this.setState({ code: String(e.target.value).replace(/\D/g, '').slice(0, 6), err: '' }), lgNext: () => this.lgNext(), lgBack: () => this.setState({ step: stOtp ? 'id' : 'otp', code: '', err: '' }), pickSuper: () => this.setState({ role: 'super', city: 'all' }), pickCity: () => this.setState({ role: 'city', city: 'shahreza' }) });
+/* shell */
+const alerts = this.alertsList();
+const counts = { 1: d.orders.filter((o) => ['new', 'awaitPay'].indexOf(o.st) >= 0 && this.cityOk(o)).length, 2: d.pays.filter((p) => p.st === 'pending').length, 3: d.reqs.filter((q) => q.kind === 'rest' && q.st === 'pending').length, 4: d.reqs.filter((q) => q.kind === 'courier' && q.st === 'pending').length, 5: d.tickets.filter((t) => t.st === 'open').length };
+const act = ({ order: 'orders', rest: 'rests', rreqd: 'rreq', courier: 'couriers', creqd: 'creq', cust: 'custs', ticket: 'tickets', setld: (cur.p || '').charAt(0) === 'r' ? 'setlr' : 'setlc' })[r] || r;
+v.menu = MENU.map((g) => ({ title: g.t, items: g.i.filter((i) => !i[4] || isSuper).map((i) => ({ label: i[1], d: IC[i[2]], cls: act === i[0] ? 'on' : '', hasBadge: !!counts[i[3]], badge: fa(counts[i[3]] || 0), go: () => this.root(i[0]) })) })).filter((g) => g.items.length);
+Object.assign(v, { sbCls: s.sb ? 'open' : '', openSb: () => this.setState({ sb: true }), closeSb: () => this.setState({ sb: false }), roleLabel: isSuper ? 'سوپر ادمین' : 'ادمین شهر', roleCls: isSuper ? '' : 'c', cityLabel: isSuper ? 'همه‌ی شهرها' : 'شهرضا', adminName: me.n, adminInit: me.n.charAt(0), adminMail: me.mail, crumb: (TITLES[r] || ['', ''])[0], title: (TITLES[r] || ['', ''])[1] });
+const CITIES = [['all', 'همه‌ی شهرها', 'فعال'], ['shahreza', 'شهرضا', 'فعال'], ['nain', 'نائین', 'به‌زودی'], ['jam', 'جم', 'به‌زودی']];
+const cn = (CITIES.find((c) => c[0] === s.city) || CITIES[0])[1];
+Object.assign(v, { cityShort: cn, mCity: s.mCity, mBell: s.mBell, mAcc: s.mAcc, toggleCity: () => this.setState({ mCity: !s.mCity, mBell: false, mAcc: false }), toggleBell: () => this.setState({ mBell: !s.mBell, mCity: false, mAcc: false }), toggleAcc: () => this.setState({ mAcc: !s.mAcc, mCity: false, mBell: false }), closeMenus: () => this.setState({ mCity: false, mBell: false, mAcc: false }), cityOpts: CITIES.map((c) => ({ label: c[1], sub: c[2], cls: s.city === c[0] ? 'on' : '', pick: () => this.setState({ city: c[0], mCity: false }) })), alerts: alerts, hasAlerts: alerts.length > 0, noAlerts: alerts.length === 0, alertCount: fa(alerts.length), goLog: () => { this.setState({ mAcc: false }); if (isSuper) this.go('log'); else this.say('گزارش فعالیت فقط برای سوپر ادمین است', 'bad'); }, simIdle: () => this.setState({ idle: true, mAcc: false }), logout: () => this.setState({ logged: false, idle: false, mAcc: false, step: 'id', code: '', hist: [{ r: 'dash', p: '' }] }) });
+/* screen flags */
+const LISTS = ['live', 'orders', 'pays', 'rests', 'rreq', 'couriers', 'creq', 'custs', 'setlr', 'setlc', 'banners', 'codes', 'tickets', 'cities', 'admins', 'log'];
+const DET = ['order', 'rest', 'courier', 'cust', 'rreqd', 'creqd', 'ticket', 'setld'];
+const isForm = r === 'fees' || r === 'settings';
+Object.assign(v, { isDash: r === 'dash', isList: LISTS.indexOf(r) >= 0, isDetail: DET.indexOf(r) >= 0, isForm: isForm });
+/* dashboard */
+const vo = d.orders.filter((o) => this.cityOk(o)); const rev = vo.filter((o) => ['cancel', 'refund', 'awaitPay'].indexOf(o.st) < 0).reduce((a, o) => a + o.total, 0);
+v.stats = [{ label: 'سفارش‌های امروز', value: fa(vo.length), sub: '۱۲٪ بیشتر از دیروز', tone: 'up', d: IC.orders }, { label: 'درآمد امروز (تومان)', value: money(rev), sub: '۸٪ بیشتر از دیروز', tone: 'up', d: IC.money }, { label: 'رستوران‌های آنلاین', value: fa(this.vis('rests').filter((x) => x.online && x.st === 'active').length) + ' از ' + fa(this.vis('rests').length), sub: 'فعال در شهر', tone: 'nu', d: IC.rest }, { label: 'پیک‌های آنلاین', value: fa(this.vis('couriers').filter((x) => x.online && x.st === 'active').length) + ' از ' + fa(this.vis('couriers').length), sub: 'آماده‌ی دریافت سفارش', tone: 'nu', d: IC.cour }];
+const H = [['۱۱', 2], ['۱۲', 5], ['۱۳', 9], ['۱۴', 4], ['۱۵', 2], ['۱۶', 1], ['۱۷', 2], ['۱۸', 5], ['۱۹', 8], ['۲۰', 6]]; const mx = 9; v.bars = H.map((h) => ({ l: h[0], v: fa(h[1]), h: (h[1] / mx) * 100, cls: h[1] === mx ? 'hi' : '' }));
+v.tops = this.vis('rests').slice().sort((a, b) => b.o30 - a.o30).slice(0, 4).map((x) => ({ name: x.n, val: fa(Math.round(x.o30 / 20)) + ' سفارش' }));
+const rq = d.reqs.filter((q) => q.st === 'pending'); v.queue = [{ title: fa(counts[3]) + ' درخواست ثبت رستوران', sub: 'منتظر بررسی مدارک', go: () => this.go('rreq') }, { title: fa(counts[4]) + ' درخواست ثبت پیک', sub: 'منتظر بررسی مدارک', go: () => this.go('creq') }];
+/* list / detail / form */
+v.q = s.q; v.inQ = (e) => this.setState({ q: e.target.value });
+v.list = v.isList ? this.listCfg() : { title: '', sub: '', gtc: '1fr', cols: [], rows: [], empty: false, emptyTitle: '', emptyText: '', hasAdd: false, add: () => {}, addLabel: '', hasExport: false, doExport: () => {}, hasTabs: false, tabs: [], chips: [], hasNote: false, note: '' };
+v.dt = v.isDetail ? this.detail() : { title: '', sub: '', badge: '', tone: '', actions: [], hasNote: false, note: '', noteTone: '', sections: [], hasDocs: false, docs: [], hasLines: false, lines: [], linesTitle: '', hasReply: false };
+v.fm = isForm ? this.formCfg() : { title: '', sub: '', hasNote: false, note: '', saveLabel: '', save: () => {}, sections: [] };
+v.back = () => this.back(); v.reply = s.reply; v.inReply = (e) => this.setState({ reply: e.target.value }); v.replyOff = !s.reply.trim();
+v.sendReply = () => { const t = this.by('tickets', cur.p); this.mut('tickets', t.id, (x) => ({ st: 'replied', thread: x.thread.concat([{ f: 'پشتیبانی', x: s.reply.trim(), t: 'همین الان' }]) })); this.addLog('پاسخ به تیکت', t.subject, t.st, 'replied'); this.setState({ reply: '' }); this.say('پاسخ ارسال شد', 'ok'); };
+/* dialog */
+const o = s.dlg; const dv = s.dv; const setV = (k, val) => this.setState({ dv: Object.assign({}, this.state.dv, { [k]: val }) });
+const fields = o ? (o.fields || []).map((f) => this.fieldVM(f, dv[f.k] == null ? '' : dv[f.k], (k, val) => setV(k, f.type === 'num' ? String(val).replace(/[^\d۰-۹]/g, '') : val))) : [];
+v.hasDlg = !!o; v.dlg = o ? { title: o.title, hasText: !!o.text, text: o.text || '', hasFields: fields.length > 0, fields: fields, hasEr: !!s.dEr, er: s.dEr || '', ok: o.ok || 'تأیید', cls: o.cls || '', off: false } : { title: '', hasText: false, text: '', hasFields: false, fields: [], hasEr: false, er: '', ok: '', cls: '', off: false };
+v.dlgClose = () => this.closeDlg(); v.dlgOk = () => this.okDlg(); v.idle = s.idle;
+v.hasToast = !!s.toast; v.toast = s.toast; v.toastTone = s.tone;
+return v; }
+
+/* ================= v2 overrides ================= */
+kv(k, v, cls, actL, act) { return { k: k, v: v, cls: cls || '', hasAct: !!act, act: act || (() => {}), actL: actL || '' }; }
+cell(t, l, o) { o = o || {}; return { t: t, l: l, cls: (o.m ? 'm ' : '') + (o.b ? 'b' : ''), isBadge: !!o.tone, isText: !o.tone && !o.thumb, isThumb: !!o.thumb, bg: o.bg || '', tone: o.tone || '' }; }
+build(c, raw) { const r = this.build0(c, raw); r.hasExtra = !!c.extra; r.extra = c.extra || (() => {}); r.extraLabel = c.extraLabel || ''; let w = 130; c.cols.forEach((h) => { const m = /^(\d+)px$/.exec(h[1] || ''); w += (m ? Number(m[1]) : 140) + 8; }); r.minw = w + 'px'; return r; }
+okey(k, i) { return k + ':' + (i || 0); }
+fieldVM(f, val, on) {
+  const b = this.fieldVM0(f, val, on); const s = this.state; const set = (k) => this.setState({ ddOpen: s.ddOpen === k ? '' : k });
+  const mk = (i, label, opts, pickFn) => { const key = f.k + ':' + i; return { label: label, open: s.ddOpen === key, toggle: () => set(key), opts: opts.map((o) => ({ label: o[1], on: o[2], cls: o[2] ? 'on' : '', pick: () => { pickFn(o[0]); this.setState({ ddOpen: '' }); } })) }; };
+  b.itype = f.pw ? 'password' : 'text'; b.dd = false; b.fi = false; b.parts = []; b.imgBg = ''; b.noImg = true; b.hasImg = false; b.upLabel = ''; b.pickFile = () => {}; b.clearImg = () => {};
+  if (f.type === 'dd') { b.tx = false; b.dd = true; const op = f.opts || []; const cur = op.find((o) => o[0] === val); b.parts = [mk(0, cur ? cur[1] : (f.ph || 'انتخاب کنید'), op.map((o) => [o[0], o[1], o[0] === val]), (x) => on(f.k, x))]; }
+  if (f.type === 'dt') { b.tx = false; b.dd = true; const cu = (val || '').split('/'); const base = TODAY.split('/'); const arr = [cu[0] || base[0], cu[1] || base[1], cu[2] || base[2]]; const has = !!val; const ml = (m) => (m <= 6 ? 31 : (m <= 11 ? 30 : 29)); const put = (i, x) => { const a = arr.slice(); a[i] = x; const mm = Number(a[1]); if (Number(a[2]) > ml(mm)) a[2] = String(ml(mm)).padStart(2, '0'); on(f.k, a.join('/')); };
+    b.parts = [mk(0, has ? fa(arr[0]) : 'سال', DATES.y.map((y) => [String(y), fa(y), String(y) === arr[0]]), (x) => put(0, x)), mk(1, has ? DATES.m[Number(arr[1]) - 1] : 'ماه', DATES.m.map((m, i) => [String(i + 1).padStart(2, '0'), m, Number(arr[1]) === i + 1]), (x) => put(1, x)), mk(2, has ? fa(Number(arr[2])) : 'روز', Array.from({ length: ml(Number(arr[1])) }, (_, i) => [String(i + 1).padStart(2, '0'), fa(i + 1), Number(arr[2]) === i + 1]), (x) => put(2, x))]; }
+  if (f.type === 'fi') { b.tx = false; b.fi = true; b.hasImg = !!val; b.noImg = !val; b.imgBg = val ? 'center / cover no-repeat url(' + val + ')' : 'repeating-linear-gradient(45deg,#F0DFD0 0 10px,#F8F1EA 10px 20px)'; b.upLabel = val ? 'تغییر عکس' : 'بارگذاری عکس'; b.clearImg = () => on(f.k, '');
+    b.pickFile = (e) => { const fl = e && e.target && e.target.files && e.target.files[0]; if (!fl) return; if (!/^image\/(png|jpe?g|webp)$/.test(fl.type)) { this.setState({ dEr: 'فقط عکس PNG، JPG یا WebP قابل قبول است.' }); return; } if (fl.size > 2 * 1024 * 1024) { this.setState({ dEr: 'حجم عکس بیشتر از ۲ مگابایت است.' }); return; } this.setState({ dEr: '' }); try { const rd = new FileReader(); rd.onload = () => on(f.k, String(rd.result)); rd.readAsDataURL(fl); } catch (x) { this.setState({ dEr: 'خواندن عکس انجام نشد.' }); } }; }
+  return b; }
+ask(o) { this.setState({ dlg: o, dv: Object.assign({}, o.init || {}), dEr: '', ddOpen: '' }); }
+closeDlg() { this.setState({ dlg: null, dv: {}, ddOpen: '' }); }
+okDlg() { const s = this.state; const o = s.dlg; if (!o) return; const v = s.dv;
+  for (let i = 0; i < (o.fields || []).length; i++) { const f = o.fields[i]; if (f.show && !f.show(v)) continue; if (f.req && !String(v[f.k] || '').trim()) { this.setState({ dEr: 'همه‌ی فیلدهای الزامی را پر کنید.' }); return; } }
+  if (o.check) { const er = o.check(v); if (er) { this.setState({ dEr: er }); return; } }
+  if (o.need2fa && v.__pw !== PW) { const b = s.bad + 1; this.setState({ bad: b, dEr: b >= 5 ? 'حساب برای ۱۵ دقیقه قفل شد.' : 'رمز عبور نادرست است.' }); return; }
+  this.closeDlg(); o.run(v); }
+/* ---------- helpers ---------- */
+payOf(id) { return this.state.d.pays.find((p) => p.ord === id) || null; }
+gwName(id) { const g = this.state.d.gateways.find((x) => x.id === id); return g ? g.n + ' (' + g.prov + ')' : '—'; }
+restPay(x) { const R = this.by('rests', x.id); const rate = R.comm == null ? this.state.d.fees.comm : R.comm; const cm = Math.round((x.online + x.cash) * rate / 100); return { cm: cm, rate: rate, pay: Math.max(0, x.online - cm - (x.restDisc || 0)) }; }
+bnSt(x) { if (x.st === 'off') return ['غیرفعال', '']; if (x.to < TODAY) return ['پایان‌یافته', '']; if (x.from > TODAY) return ['زمان‌بندی‌شده', 'inf']; return ['فعال', 'ok']; }
+cdSt(x) { if (x.st === 'off') return ['غیرفعال', '']; if (x.exp < TODAY || x.used >= x.limit) return ['تمام‌شده', '']; return ['فعال', 'ok']; }
+funderName(f) { return f === 'dokoon' ? 'دکون' : 'رستوران: ' + this.by('rests', f).n; }
+stuckList() { return this.state.d.orders.filter((o) => o.why && ['done', 'cancel', 'refund'].indexOf(o.st) < 0 && this.cityOk(o)); }
+openPays() { return this.state.d.pays.filter((p) => p.st === 'pending' || p.st === 'unverified' || (p.mm && (p.mmSt === 'open' || p.mmSt === 'chasing'))); }
+copyText(t) { t = L(String(t)); let ok = false; try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length); ok = !!document.execCommand('copy'); ta.remove(); } catch (e) {} if (!ok) { try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t); ok = true; } } catch (e) {} } return ok; }
+copySheba(name, sh) { const ok = this.copyText(sh); this.addLog('مشاهده و کپی شماره‌ی شبا', name, '—', ok ? 'کپی شد' : 'کپی ناموفق'); this.say(ok ? 'شبا کپی شد؛ در گزارش فعالیت ثبت شد' : 'کپی خودکار انجام نشد؛ شبا را از جدول انتخاب کنید', ok ? 'ok' : 'bad'); }
+/* ---------- payments ---------- */
+inquire(p) { this.ask({ title: 'استعلام از درگاه', text: 'وضعیت این پرداخت دوباره از درگاه پرسیده می‌شود. اگر موفق بود، سفارش به رستوران می‌رود؛ اگر ناموفق بود، مبلغ توسط بانک به همان کارت برمی‌گردد.', ok: 'استعلام', run: () => {
+  const q = this.by('pays', p.id); const o = q.ord !== '—' ? this.by('orders', q.ord) : null;
+  if (q.sim === 'ok') { this.mut('pays', q.id, { st: 'verified', gwSt: 'موفق (با استعلام تأیید شد)', age: q.age }); if (o && o.id) this.mut('orders', o.id, { st: 'new', min: 0, why: null }); this.addLog('استعلام پرداخت', 'پرداخت ' + (q.ord === '—' ? q.ref : 'سفارش ' + q.ord), 'نامشخص', 'تأیید شد'); this.say('درگاه تأیید کرد؛ سفارش برای رستوران ارسال شد', 'ok'); }
+  else if (q.sim === 'bankReverse') { this.mut('pays', q.id, { st: 'refundPending', refundAmt: q.amount, gwSt: 'درگاه: ناموفق. بانک خودکار به همان کارت برمی‌گرداند (تا ۷۲ ساعت کاری)', mm: '', mmSt: '' }); this.addLog('استعلام پرداخت', 'پرداخت ' + q.ref, 'کسر شد، تأیید نشد', 'ناموفق؛ برگشت خودکار به کارت'); this.say('درگاه ناموفق اعلام کرد؛ برگشت به کارت در جریان است', ''); }
+  else { this.mut('pays', q.id, { gwSt: 'استعلام ' + fa(((q.tries || 0) + 1)) + ': هنوز بدون پاسخ' , tries: (q.tries || 0) + 1 }); this.say('درگاه هنوز پاسخ نداده؛ دوباره تلاش می‌شود', 'bad'); } } }); }
+refundDlg(p) { const o = p.ord !== '—' ? this.by('orders', p.ord) : null; const max = p.amount;
+  this.ask({ title: 'بازپرداخت به کارت مشتری', text: 'مبلغ فقط به همان کارتی برمی‌گردد که با آن پرداخت شده: ' + p.card + ' (بانک ' + p.bank + '). امکان وارد کردن کارت یا حساب دیگر وجود ندارد.', fields: [{ k: 'amt', label: 'مبلغ بازپرداخت', type: 'num', suf: 'تومان', req: 1, ltr: 1, hint: 'حداکثر ' + money(max) + ' تومان (بازپرداخت جزئی هم ممکن است).' }, { k: 'why', label: 'دلیل بازپرداخت', type: 'ar', req: 1, ph: 'مثلاً سفارش تحویل داده نشد' }], init: { amt: String(max) }, need2fa: 1, ok: 'ثبت بازپرداخت', cls: 'd',
+    check: (v) => { const a = num(v.amt); if (a <= 0 || a > max) return 'مبلغ باید بین ۱ و ' + money(max) + ' تومان باشد.'; return ''; },
+    run: (v) => { this.startRefund(p, num(v.amt), v.why); this.say('درخواست بازپرداخت به درگاه ارسال شد', 'ok'); } }); }
+startRefund(p, amt, why) { const o = p.ord !== '—' ? this.by('orders', p.ord) : null; this.mut('pays', p.id, { st: 'refundPending', refundAmt: amt, gwSt: 'درخواست بازپرداخت ' + money(amt) + ' تومان به همان کارت ثبت شد', mm: p.mm === 'debitedNoOrder' ? '' : p.mm, mmSt: p.mm === 'debitedNoOrder' ? 'done' : p.mmSt }); if (o && o.id && ['cancel', 'refund'].indexOf(o.st) < 0 && amt === p.amount) this.mut('orders', o.id, { st: 'refund', why: null }); this.addLog('بازپرداخت به کارت مشتری', 'پرداخت ' + p.ref, p.card, money(amt) + ' تومان · ' + why); }
+markRefunded(p) { this.ask({ title: 'ثبت تأیید برگشت وجه', text: 'وقتی درگاه یا بانک برگشت وجه را تأیید کرد، شماره‌ی مرجع را ثبت کنید. مشتری پیامک می‌گیرد.', fields: [{ k: 'ref', label: 'شماره‌ی مرجع برگشت', type: 'tx', req: 1, ltr: 1 }], ok: 'ثبت', cls: 'g', run: (v) => { this.mut('pays', p.id, { st: 'refunded', gwSt: 'به کارت مشتری برگشت · مرجع ' + v.ref }); this.addLog('تأیید برگشت وجه', 'پرداخت ' + p.ref, 'در جریان', 'برگشت · ' + v.ref); this.say('ثبت شد', 'ok'); } }); }
+chase(p) { this.ask({ title: 'ثبت پیگیری با درگاه', text: 'مغایرت: تأیید شده ولی به حساب دکون تسویه نشده. این مورد تا رسیدن پول در فهرست مغایرت می‌ماند. سفارش و سهم رستوران تحت تأثیر نیست.', fields: [{ k: 'n', label: 'شماره‌ی پیگیری با پشتیبانی درگاه', type: 'tx', req: 1, ltr: 1 }], ok: 'ثبت پیگیری', run: (v) => { this.mut('pays', p.id, { mmSt: 'chasing', gwSt: p.gwSt + ' · پیگیری ' + v.n }); this.addLog('پیگیری مغایرت تسویه', 'پرداخت ' + p.ref, 'باز', 'در پیگیری · ' + v.n); this.say('پیگیری ثبت شد', 'ok'); } }); }
+settleRecv(p) { this.ask({ title: 'ثبت دریافت تسویه', text: 'پول در حساب دکون دیده شد.', fields: [{ k: 'n', label: 'شماره‌ی مرجع واریز درگاه', type: 'tx', req: 1, ltr: 1 }], ok: 'مغایرت حل شد', cls: 'g', run: (v) => { this.mut('pays', p.id, { mmSt: 'done', gwSt: 'تسویه‌ی درگاه دریافت شد · ' + v.n }); this.addLog('حل مغایرت تسویه', 'پرداخت ' + p.ref, 'باز', 'حل شد · ' + v.n); this.say('مغایرت حل شد', 'ok'); } }); }
+dupRefund(p) { this.ask({ title: 'بازگشت پرداخت تکراری', text: 'یک پرداخت معتبر می‌ماند و مبلغ دوم به همان کارت برمی‌گردد: ' + p.card + '. سفارش تغییری نمی‌کند.', fields: [{ k: 'why', label: 'توضیح', type: 'ar', req: 1 }], need2fa: 1, ok: 'بازگشت مبلغ تکراری', cls: 'd', run: (v) => { this.mut('pays', p.id, { mmSt: 'done' }); this.add('pays', Object.assign({}, p, { id: 'p' + Date.now(), st: 'refundPending', refundAmt: p.amount, gwSt: 'بازگشت مبلغ پرداخت تکراری به همان کارت', mm: '', mmSt: '', ref: p.ref + '-R' })); this.addLog('بازگشت پرداخت تکراری', 'سفارش ' + p.ord, p.card, money(p.amount) + ' تومان · ' + v.why); this.say('درخواست بازگشت ثبت شد', 'ok'); } }); }
+ruleOf(p) { if (p.mm === 'debitedNoOrder') return ['از حساب مشتری کسر شده ولی سفارشی ثبت نشده. این خطا از سمت ماست؛ بازپرداخت کامل به همان کارت را همین امروز ثبت کنید (حداکثر ۲۴ ساعت).', 'w'];
+  if (p.mm === 'noSettle') return ['پرداخت تأیید شده و سفارش عادی است، ولی پول هنوز به حساب دکون نرسیده. مغایرت‌گیری روزانه آن را دیده؛ با درگاه پیگیری کنید. سهم رستوران را بدون انتظار می‌پردازیم و این مبلغ تا حل شدن در فهرست باز می‌ماند.', 'w'];
+  if (p.mm === 'duplicate') return ['دو بار برای یک سفارش پرداخت شده. یکی معتبر است و دیگری باید به همان کارت برگردد.', 'w'];
+  if (p.st === 'pending') return ['نتیجه‌ی پرداخت هنوز از درگاه نیامده. سفارش به رستوران نمی‌رود. سیستم هر ۳۰ ثانیه تا ۱۰ دقیقه استعلام می‌کند؛ بعد از آن وارد «نیازمند اقدام» می‌شود.', 'w'];
+  if (p.st === 'unverified') return ['کسر شده ولی تأیید نشده. ۳۰ دقیقه استعلام خودکار انجام می‌شود؛ اگر درگاه «ناموفق» گفت، بانک خودش پول را برمی‌گرداند و اگر «موفق» گفت، سفارش ثبت یا بازپرداخت می‌شود.', 'w'];
+  if (p.st === 'refundPending') return ['بازگشت به کارت در جریان است (معمولاً تا ۷۲ ساعت کاری). تأیید درگاه که رسید ثبتش کنید.', ''];
+  if (p.st === 'failed') return ['پرداخت انجام نشد و پولی کسر نشده است. مشتری می‌تواند دوباره پرداخت کند. نیازی به اقدام نیست.', ''];
+  return ['', '']; }
+payDetail(id) { const p = this.by('pays', id); const o = p.ord !== '—' ? this.by('orders', p.ord) : null; const S = PAY2[p.st] || ['—', '']; const rule = this.ruleOf(p); const A = (label, go, cls) => ({ label: label, go: go, cls: cls || 'o', off: false }); const acts = [];
+  if (p.st === 'pending' || p.st === 'unverified') acts.push(A('استعلام از درگاه', () => this.inquire(p), 'g'));
+  if (p.mm === 'debitedNoOrder' || p.st === 'unverified') acts.push(A('بازگشت به کارت', () => this.refundDlg(p), 'd'));
+  if (p.mm === 'noSettle' && p.mmSt === 'open') acts.push(A('ثبت پیگیری با درگاه', () => this.chase(p)));
+  if (p.mm === 'noSettle' && (p.mmSt === 'open' || p.mmSt === 'chasing')) acts.push(A('ثبت دریافت تسویه', () => this.settleRecv(p), 'g'));
+  if (p.mm === 'duplicate' && p.mmSt === 'open') acts.push(A('بازگشت مبلغ تکراری', () => this.dupRefund(p), 'd'));
+  if (p.st === 'verified' && !p.mm) acts.push(A('بازپرداخت به کارت', () => this.refundDlg(p), 'd'));
+  if (p.st === 'verified' && p.mm === 'noSettle') acts.push(A('بازپرداخت به کارت', () => this.refundDlg(p), 'd'));
+  if (p.st === 'refundPending') acts.push(A('ثبت تأیید برگشت', () => this.markRefunded(p), 'g'));
+  acts.push(A('قوانین حالت‌های پرداخت', () => this.go('payrules')));
+  const ev = [{ t: 'مشتری وارد صفحه‌ی بانک شد', s: p.t }]; if (p.st !== 'cod') { ev.push({ t: 'وضعیت از درگاه: ' + p.gwSt, s: fa(p.age) + ' دقیقه پیش' }); } if (p.mm) ev.push({ t: 'مغایرت: ' + MM[p.mm][0], s: p.mmSt === 'open' ? 'باز' : (p.mmSt === 'chasing' ? 'در پیگیری' : 'حل شد') }); if (p.refundAmt) ev.push({ t: 'بازپرداخت ' + money(p.refundAmt) + ' تومان به همان کارت', s: S[0] });
+  const isCod = p.st === 'cod';
+  return Object.assign({}, this.dbase(), { title: 'پرداخت ' + (p.ord === '—' ? p.ref : 'سفارش #' + p.ord), sub: isCod ? 'پرداخت نقدی هنگام تحویل' : this.gwName(p.gw) + ' · ' + p.t, badge: S[0], tone: S[1], actions: acts, hasNote: !!rule[0], note: rule[0], noteTone: rule[1],
+    sections: [{ h: 'پرداخت', rows: [this.kv('مبلغ', money(p.amount) + ' تومان', 'm'), this.kv('سفارش', p.ord === '—' ? 'ثبت نشده' : '#' + p.ord, '', p.ord === '—' ? '' : 'مشاهده', p.ord === '—' ? null : () => this.go('order', p.ord)), this.kv('شماره‌ی مرجع درگاه', p.ref, 'm'), this.kv('زمان', p.t)] },
+      { h: 'کارت پرداخت‌کننده', rows: isCod ? [this.kv('روش', 'نقدی؛ کارتی ثبت نشده')] : [this.kv('شماره‌ی کارت', p.card, 'm', 'کپی', () => { const ok = this.copyText(p.card); this.say(ok ? 'شماره‌ی کارت کپی شد' : 'کپی خودکار انجام نشد؛ شماره را انتخاب کنید', ok ? 'ok' : 'bad'); }), this.kv('بانک صادرکننده', p.bank), this.kv('اثر انگشت کارت', p.fp, 'm'), this.kv('مقصد هر بازپرداخت', 'فقط همین کارت')] },
+      { h: 'نتیجه‌ی درگاه', rows: [this.kv('وضعیت در درگاه', p.gwSt), this.kv('وضعیت در سیستم ما', S[0]), this.kv('مغایرت', p.mm ? MM[p.mm][0] + ' · ' + (p.mmSt === 'done' ? 'حل شد' : (p.mmSt === 'chasing' ? 'در پیگیری' : 'باز')) : 'ندارد')] }],
+    hasLines: true, linesTitle: 'رویدادها', lines: ev }); }
+dbase() { return { hasNote: false, note: '', noteTone: '', hasDocs: false, docs: [], hasLines: false, lines: [], linesTitle: '', hasReply: false, actions: [], sections: [], tone: '', badge: '' }; }
+payRules() { const R = (k, v) => this.kv(k, v); return Object.assign({}, this.dbase(), { title: 'قوانین همه‌ی حالت‌های پرداخت', sub: 'هر اتفاقی در پرداخت درگاه یک تکلیف مشخص دارد.', hasNote: true, note: 'اصل ثابت: هر بازپرداخت فقط به همان کارتی برمی‌گردد که با آن پرداخت شده است. کارت دیگری پذیرفته نمی‌شود. شماره‌ی کامل کارت را فقط درگاه نگه می‌دارد؛ ما شماره‌ی پوشانده، بانک و شماره‌ی مرجع را ذخیره می‌کنیم و بازپرداخت با همان مرجع انجام می‌شود.', noteTone: 'w', sections: [
+  { h: 'پرداخت و تأیید', rows: [R('۱. موفق و تأییدشده', 'سفارش ثبت و برای رستوران ارسال می‌شود.'), R('۲. ناموفق، پولی کسر نشده', 'سفارش ثبت نمی‌شود. مشتری می‌تواند دوباره پرداخت کند.'), R('۳. نتیجه نامشخص (قطع شدن ارتباط)', 'سفارش به رستوران نمی‌رود. هر ۳۰ ثانیه تا ۱۰ دقیقه استعلام می‌شود؛ بعد از آن در «نیازمند اقدام» می‌آید.'), R('۴. کسر شد ولی تأیید نشد', '۳۰ دقیقه استعلام خودکار. ناموفق: بانک خودش به همان کارت برمی‌گرداند (تا ۷۲ ساعت کاری). موفق: سفارش ثبت می‌شود یا مبلغ به همان کارت برمی‌گردد.')] },
+  { h: 'مغایرت‌ها (مغایرت‌گیری روزانه با درگاه)', rows: [R('۵. کسر شد ولی سفارش ثبت نشد', 'خطای ما. بازپرداخت کامل به همان کارت ظرف ۲۴ ساعت و پیامک به مشتری.'), R('۶. تأیید شد ولی به حساب ما نرسید', 'سفارش عادی ادامه می‌یابد و سهم رستوران پرداخت می‌شود. با درگاه پیگیری می‌کنیم و تا رسیدن پول، مغایرت باز می‌ماند.'), R('۷. پرداخت تکراری', 'یک پرداخت معتبر می‌ماند؛ دیگری به همان کارت برمی‌گردد.')] },
+  { h: 'بازپرداخت', rows: [R('۸. لغو، تحویل‌نشدن یا هر دلیل دیگر', 'کامل یا جزئی، فقط به همان کارت. دلیل و رمز عبور ادمین لازم است و در گزارش فعالیت ثبت می‌شود.'), R('۹. بانک برگشت را نپذیرد (کارت بسته شده)', 'درگاه و بانک پول را به صاحب همان حساب می‌رسانند. ما کارت یا شبای دیگری نمی‌گیریم؛ مرجع را به مشتری می‌دهیم.'), R('۱۰. پرداخت نقدی', 'پرداخت آنلاینی نیست؛ بازپرداخت آنلاین هم ندارد.'), R('۱۱. درگاه قطع شد', 'اگر درگاه اصلی پاسخ ندهد، درگاه فعال بعدی انتخاب می‌شود. بازپرداخت هر پرداخت همیشه از درگاهِ همان پرداخت انجام می‌شود.')] }] }); }
+
+/* ---------- orders, stuck reasons ---------- */
+orderDetail(id) { const s = this.state; const o = this.by('orders', id); const rs = this.by('rests', o.rest), cu = this.by('custs', o.cust), co = this.by('couriers', o.courier); const st = this.stOrd(o); const p = this.payOf(o.id); const dc = o.disc; const paid = o.total + o.fee - (dc ? dc.amt : 0); const rate = rs.comm == null ? s.d.fees.comm : rs.comm; const cm = Math.round(o.total * rate / 100); const live = ['awaitPay', 'new', 'prep', 'ready', 'way'].indexOf(o.st) >= 0; const w = o.why;
+  const A = (label, go, cls, off) => ({ label: label, go: go, cls: cls || 'o', off: !!off }); const acts = [];
+  if (w) { (w.fix || []).forEach((f) => { if (f === 'inquiry' && p) acts.push(A('استعلام پرداخت', () => this.inquire(p), 'g')); if (f === 'openPay' && p) acts.push(A('مشاهده‌ی پرداخت', () => this.go('pay', p.id))); if (f === 'callRest') acts.push(A('ثبت تماس با رستوران', () => this.logCall(o, 'rest'), 'g')); if (f === 'callCust') acts.push(A('ثبت تماس با مشتری', () => this.logCall(o, 'cust'), 'g')); if (f === 'assign') acts.push(A('تعیین پیک دستی', () => this.changeCourier(o), 'g')); }); }
+  if (p && !(w && (w.fix || []).indexOf('openPay') >= 0)) acts.push(A('مشاهده‌ی پرداخت', () => this.go('pay', p.id)));
+  acts.push(A('لغو سفارش', () => this.cancelOrder(o), 'd', !live)); if (p && p.st === 'verified') acts.push(A('بازپرداخت', () => this.refundDlg(p), 'o', ['cancel', 'refund'].indexOf(o.st) >= 0 && false));
+  if (!w) acts.push(A('تغییر پیک', () => this.changeCourier(o), 'o', !(o.st === 'ready' || o.st === 'way' || o.st === 'prep')));
+  const pr = [this.kv('روش', PAYM[o.pay]), this.kv('جمع اقلام', money(o.total) + ' تومان'), this.kv('هزینه‌ی ارسال', money(o.fee) + ' تومان')];
+  if (dc) { pr.push(this.kv('کد تخفیف', dc.code + ' · ' + money(dc.amt) + ' تومان')); pr.push(this.kv('تخفیف از حساب', this.funderName(dc.funder))); }
+  pr.push(this.kv('مبلغ پرداختی مشتری', money(paid) + ' تومان', 'b'));
+  const sec = [{ h: 'خلاصه', rows: [this.kv('رستوران', rs.n), this.kv('مشتری', cu.n + ' · ' + cu.phone), this.kv('پیک', co.n || 'هنوز تعیین نشده'), this.kv('زمان ثبت', o.t)] }, { h: 'پرداخت', rows: pr }];
+  if (p && p.m === 'online') sec.push({ h: 'کارت پرداخت‌کننده', rows: [this.kv('شماره‌ی کارت', p.card, 'm'), this.kv('بانک', p.bank), this.kv('وضعیت پرداخت', (PAY2[p.st] || ['—'])[0]), this.kv('اگر بازپرداخت لازم شد', 'فقط به همین کارت')] });
+  sec.push({ h: 'سهم‌ها', rows: [this.kv('کمیسیون دکون (' + fa(rate) + '٪ از اقلام)', money(cm) + ' تومان'), this.kv('سهم رستوران', money(o.total - cm - (dc && dc.funder !== 'dokoon' ? dc.amt : 0)) + ' تومان'), this.kv('تخفیف پرداخت‌شده از حساب دکون', money(dc && dc.funder === 'dokoon' ? dc.amt : 0) + ' تومان')] });
+  if (w) { const over = o.min - w.sla; sec.unshift({ h: 'چرا گیرکرده؟', rows: [this.kv('علت', w.title, 'b'), this.kv('مسئول', w.who), this.kv('وضعیت فعلی', st[0]), this.kv('مدت انتظار', fa(o.min) + ' دقیقه'), this.kv('سقف مجاز', fa(w.sla) + ' دقیقه' + (over > 0 ? ' · ' + fa(over) + ' دقیقه بیشتر' : '')), this.kv('جزئیات', w.detail)] }); }
+  sec.push({ h: 'اقلام', rows: o.items.map((i) => this.kv(fa(i.q) + '× ' + i.n, money(i.p) + ' تومان')) });
+  const lines = w ? w.trail.map((x) => ({ t: x[1], s: x[0] })) : [{ t: 'سفارش ثبت شد', s: o.t }, { t: 'پرداخت: ' + PAYM[o.pay], s: o.t }, { t: 'وضعیت فعلی: ' + st[0], s: fa(o.min) + ' دقیقه پیش' }];
+  return Object.assign({}, this.dbase(), { title: 'سفارش #' + o.id, sub: rs.n + ' · ' + o.t, badge: st[0], tone: w ? 'bad' : st[1], hasNote: !!w, note: w ? 'پیشنهاد: ' + w.advice : '', noteTone: 'w', actions: acts, sections: sec, hasLines: true, linesTitle: w ? 'تلاش‌ها و رویدادهای این سفارش' : 'تاریخچه‌ی وضعیت', lines: lines }); }
+logCall(o, who) { const rest = who === 'rest'; this.ask({ title: rest ? 'ثبت تماس با رستوران' : 'ثبت تماس با مشتری', text: 'نتیجه‌ی تماس را ثبت کنید. در گزارش سفارش دیده می‌شود.', fields: [{ k: 'res', label: 'نتیجه', type: 'dd', opts: rest ? [['ok', 'پاسخ داد و سفارش را می‌پذیرد'], ['no', 'در دسترس نیست'], ['rej', 'نمی‌تواند سفارش را آماده کند']] : [['ok', 'پاسخ داد، تحویل می‌گیرد'], ['no', 'پاسخ نداد'], ['rej', 'سفارش را نمی‌خواهد']] }, { k: 'n', label: 'توضیح', type: 'ar' }], init: { res: 'ok' }, ok: 'ثبت', run: (v) => {
+  const cur = this.by('orders', o.id); const trail = (cur.why && cur.why.trail ? cur.why.trail : []).concat([['الان', 'تماس ادمین با ' + (rest ? 'رستوران' : 'مشتری') + ': ' + ({ ok: 'موفق', no: 'بی‌پاسخ', rej: 'رد' })[v.res] + (v.n ? ' · ' + v.n : '')]]);
+  if (v.res === 'ok') { this.mut('orders', o.id, { why: null, st: rest ? 'prep' : cur.st }); this.say('ثبت شد؛ سفارش از وضعیت گیرکرده خارج شد', 'ok'); }
+  else if (v.res === 'no') { this.mut('orders', o.id, { why: Object.assign({}, cur.why, { trail: trail }) }); this.say('تماس بی‌پاسخ ثبت شد', ''); }
+  else { this.mut('orders', o.id, { why: Object.assign({}, cur.why, { trail: trail }) }); this.say('ثبت شد؛ برای لغو، گزینه‌ی «لغو سفارش» را بزنید', ''); }
+  this.addLog('ثبت تماس', 'سفارش ' + o.id, '—', ({ ok: 'موفق', no: 'بی‌پاسخ', rej: 'رد' })[v.res]); } }); }
+cancelOrder(o) { const p = this.payOf(o.id); const online = p && (p.st === 'verified'); this.ask({ title: 'لغو سفارش #' + o.id, text: 'مشتری و رستوران مطلع می‌شوند.' + (online ? ' پرداخت آنلاین بوده؛ مبلغ فقط به همان کارت (' + p.card + ') برمی‌گردد.' : ''), fields: [{ k: 'why', label: 'دلیل لغو', type: 'ar', req: 1 }].concat(online ? [{ k: 'rf', label: 'بازپرداخت', type: 'dd', opts: [['full', 'کامل به کارت مشتری'], ['none', 'بدون بازپرداخت (دلیل را بنویسید)']] }] : []), init: { rf: 'full' }, need2fa: 1, ok: 'لغو سفارش', cls: 'd', run: (v) => { const before = this.stOrd(o)[0]; this.mut('orders', o.id, { st: 'cancel', why: null }); if (online && v.rf === 'full') this.startRefund(p, p.amount, 'لغو سفارش: ' + v.why); this.addLog('لغو سفارش', 'سفارش ' + o.id, before, 'لغو شد · ' + v.why); this.say('سفارش لغو شد' + (online && v.rf === 'full' ? '؛ بازپرداخت به کارت ثبت شد' : ''), 'bad'); } }); }
+refundOrder(o) { const p = this.payOf(o.id); if (p) this.refundDlg(p); else this.say('این سفارش پرداخت آنلاین ندارد', 'bad'); }
+changeCourier(o) { const on = this.state.d.couriers.filter((k) => k.online && k.st === 'active'); this.ask({ title: 'تعیین پیک برای سفارش #' + o.id, fields: [{ k: 'k', label: 'پیک', type: 'dd', opts: on.map((k) => [k.id, k.n]) }], init: { k: on[0] ? on[0].id : '' }, ok: 'تأیید پیک', run: (v) => { this.mut('orders', o.id, { courier: v.k, why: null }); this.addLog('تعیین یا تغییر پیک', 'سفارش ' + o.id, o.courier ? this.by('couriers', o.courier).n : '—', this.by('couriers', v.k).n); this.say('پیک تعیین شد', 'ok'); } }); }
+/* ---------- detail router ---------- */
+detail() { const { r, p } = this.cur; if (r === 'order') return this.orderDetail(p); if (r === 'pay') return this.payDetail(p); if (r === 'payrules') return this.payRules(); if (r === 'codeD') return this.codeDetail(p); if (r === 'setld') return this.setlDetail(p);
+  const o = this.detail0(); const acct = (x, label) => ({ h: 'حساب بانکی برای تسویه', rows: [this.kv('صاحب حساب', x.holder || '—'), this.kv('بانک', x.bank || '—'), this.kv('شماره‌ی شبا', x.sheba ? shFmt(x.sheba) : '—', 'm', 'کپی', () => this.copySheba(label, x.sheba))] });
+  if (r === 'rest') o.sections = o.sections.concat([acct(this.by('rests', p), this.by('rests', p).n)]); if (r === 'courier') o.sections = o.sections.concat([acct(this.by('couriers', p), this.by('couriers', p).n)]); return o; }
+setlDetail(p) { const [k, id] = p.split(':'); const isR = k === 'r'; const x = this.by(isR ? 'setlr' : 'setlc', id); const E = isR ? this.by('rests', id) : this.by('couriers', id); const nm = isR ? E.n : x.n; const rows = [];
+  if (isR) { const c = this.restPay(x); rows.push(this.kv('فروش آنلاین (اقلام)', money(x.online) + ' تومان'), this.kv('فروش نقدی', money(x.cash) + ' تومان'), this.kv('کمیسیون (' + fa(c.rate) + '٪)', '− ' + money(c.cm) + ' تومان'), this.kv('تخفیف‌های کدهای خود رستوران', '− ' + money(x.restDisc || 0) + ' تومان'), this.kv('قابل واریز به رستوران', money(c.pay) + ' تومان', 'b'), this.kv('تخفیف‌های کدهای دکون (دکون می‌پردازد؛ از سهم رستوران کم نمی‌شود)', money(x.dokoonDisc || 0) + ' تومان')); }
+  else { rows.push(this.kv('درآمد', money(x.earned) + ' تومان'), this.kv('نقد در دست پیک', money(x.cash) + ' تومان'), this.kv('قابل واریز', money(Math.max(0, x.earned - x.cash)) + ' تومان', 'b')); }
+  return Object.assign({}, this.dbase(), { title: 'تسویه‌ی ' + nm, sub: 'آخرین واریز: ' + x.last, badge: x.st === 'paid' ? 'واریز شد' : 'منتظر واریز', tone: x.st === 'paid' ? 'ok' : 'wn', hasNote: isR, note: 'قاعده‌ی تسویه‌ی فروش نقدی هنوز نهایی نشده؛ اعداد نمونه است.', noteTone: 'w', sections: [{ h: 'محاسبه', rows: rows }, { h: 'حساب بانکی', rows: [this.kv('صاحب حساب', E.holder), this.kv('بانک', E.bank), this.kv('شماره‌ی شبا', shFmt(E.sheba), 'm', 'کپی', () => this.copySheba(nm, E.sheba))] }] }); }
+codeDetail(id) { const x = this.by('codes', id); const base = 300000, fee = 45000; let disc = x.type === 'pct' ? Math.round(base * x.val / 100) : x.val; disc = Math.min(disc, x.cap || disc); const dk = x.funder === 'dokoon'; const rate = this.state.d.fees.comm; const cm = Math.round(base * rate / 100); const st = this.cdSt(x);
+  return Object.assign({}, this.dbase(), { title: 'کد ' + x.code, sub: 'تخفیف از حساب: ' + this.funderName(x.funder), badge: st[0], tone: st[1], actions: [{ label: x.st === 'off' ? 'فعال‌سازی' : 'غیرفعال‌سازی', go: () => this.toggleCode(x), cls: x.st === 'off' ? 'g' : 'd', off: false }], hasNote: true, noteTone: 'w', note: dk ? 'این کد را دکون می‌پردازد: مشتری کمتر پرداخت می‌کند، ولی رستوران سهم کامل خود را می‌گیرد و تخفیف از حساب دکون کم می‌شود.' : 'این کد را خود رستوران ساخته یا برایش ساخته شده: تخفیف از سهم همان رستوران کم می‌شود و دکون ضرری نمی‌کند.',
+    sections: [{ h: 'مشخصات', rows: [this.kv('مقدار', x.type === 'pct' ? fa(x.val) + '٪' : money(x.val) + ' تومان'), this.kv('سقف تخفیف هر سفارش', x.cap ? money(x.cap) + ' تومان' : 'بدون سقف'), this.kv('حداقل سفارش', x.min ? money(x.min) + ' تومان' : 'ندارد'), this.kv('سقف کل استفاده', fa(x.limit)), this.kv('سقف هر مشتری', fa(x.perUser) + ' بار'), this.kv('مصرف تاکنون', fa(x.used)), this.kv('انقضا', fa(x.exp))] },
+      { h: 'مثال محاسبه (سفارش ' + money(base) + ' تومان + ارسال ' + money(fee) + ')', rows: [this.kv('تخفیف', money(disc) + ' تومان'), this.kv('مشتری می‌پردازد', money(base + fee - disc) + ' تومان', 'b'), this.kv('کمیسیون دکون (' + fa(rate) + '٪ از اقلام)', money(cm) + ' تومان'), this.kv('رستوران می‌گیرد', money(base - cm - (dk ? 0 : disc)) + ' تومان', 'b'), this.kv('تخفیف از حساب دکون', money(dk ? disc : 0) + ' تومان'), this.kv('تخفیف از سهم رستوران', money(dk ? 0 : disc) + ' تومان')] },
+      { h: 'برآورد هزینه‌ی کد', rows: [this.kv('مجموع تخفیف داده‌شده (تقریبی)', money(disc * x.used) + ' تومان'), this.kv('بار مالی دکون', money(dk ? disc * x.used : 0) + ' تومان'), this.kv('بار مالی رستوران', money(dk ? 0 : disc * x.used) + ' تومان')] }] }); }
+toggleCode(x) { const on = x.st !== 'off'; this.ask({ title: (on ? 'غیرفعال‌سازی ' : 'فعال‌سازی ') + x.code, text: on ? 'از این لحظه مشتری نمی‌تواند این کد را اعمال کند. سفارش‌های قبلی تغییر نمی‌کنند.' : 'کد دوباره قابل استفاده می‌شود.', ok: 'تأیید', cls: on ? 'd' : 'g', run: () => { this.mut('codes', x.id, { st: on ? 'off' : 'active' }); this.addLog('تغییر وضعیت کد تخفیف', x.code, on ? 'فعال' : 'غیرفعال', on ? 'غیرفعال' : 'فعال'); this.say('انجام شد', 'ok'); } }); }
+/* ---------- lists ---------- */
+listCfg() { const s = this.state; const r = this.cur.r; const d = s.d; const R = (id) => this.by('rests', id), K = (id) => this.by('couriers', id), C = (id) => this.by('custs', id); const G = (rt, p) => () => this.go(rt, p); const sh = (x) => shFmt(x);
+if (r === 'live' || r === 'orders') { const live = ['awaitPay', 'new', 'prep', 'ready', 'way']; const all = this.vis('orders'); const f = this.flt(r);
+  let raw = r === 'live' ? all.filter((o) => live.indexOf(o.st) >= 0) : all; raw = raw.filter((o) => f === 'all' ? true : (f === 'stuck' ? !!o.why : (WHY[f] ? (o.why && o.why.code === f) : o.st === f)));
+  const chips = r === 'live' ? this.chipsFor('live', [['all', 'همه'], ['stuck', 'گیرکرده'], ['gw', 'پرداخت نامشخص'], ['rest', 'منتظر رستوران'], ['cour', 'بدون پیک'], ['cust', 'مشتری در دسترس نیست']]) : this.chipsFor('orders', [['all', 'همه'], ['stuck', 'گیرکرده'], ['new', 'منتظر رستوران'], ['prep', 'آماده‌سازی'], ['way', 'در مسیر'], ['done', 'تحویل‌شده'], ['cancel', 'لغوشده']]);
+  return this.build({ title: r === 'live' ? 'سفارش‌های زنده' : 'همه‌ی سفارش‌ها', sub: r === 'live' ? 'سفارش‌های در جریان. موارد گیرکرده بالا هستند و علت و مسئول هرکدام نوشته شده.' : 'جست‌وجو و فیلتر بر اساس وضعیت یا علت گیرکردن.', exp: r === 'orders', chips: chips, note: 'سقف زمان: پرداخت نامشخص ۵ دقیقه · پاسخ رستوران ۳ دقیقه · پیدا شدن پیک ۵ دقیقه · انتظار مشتری ۱۰ دقیقه. روی «جزئیات» بزنید تا علت، تلاش‌ها و کارهای پیشنهادی را ببینید.', cols: [['سفارش', '80px'], ['رستوران'], ['وضعیت', '150px'], ['علت گیرکردن', '190px'], ['مسئول', '110px'], ['مدت', '80px'], ['پرداخت', '110px'], ['مبلغ (تومان)', '110px']],
+   cells: (o) => [this.cell('#' + o.id, 'سفارش', { b: 1 }), this.cell(R(o.rest).n, 'رستوران'), this.cell(this.stOrd(o)[0], 'وضعیت', { tone: this.stOrd(o)[1] }), o.why ? this.cell(o.why.title, 'علت گیرکردن', { tone: 'bad' }) : this.cell('—', 'علت گیرکردن'), this.cell(o.why ? o.why.who : '—', 'مسئول'), this.cell(live.indexOf(o.st) >= 0 ? fa(o.min) + ' دقیقه' : o.t, 'مدت'), this.cell(PAYM[o.pay], 'پرداخت'), this.cell(money(o.total + o.fee - (o.disc ? o.disc.amt : 0)), 'مبلغ (تومان)', { m: 1 })], acts: (o) => [['جزئیات', G('order', o.id), 'p']] }, raw.slice().sort((a, b) => (b.why ? 1 : 0) - (a.why ? 1 : 0) || a.min - b.min)); }
+if (r === 'pays') { const f = this.flt('pays'); const open = this.openPays(); let raw = d.pays;
+  raw = raw.filter((p) => f === 'all' ? true : (f === 'act' ? open.indexOf(p) >= 0 : (f === 'refund' ? p.st === 'refundPending' || p.st === 'refunded' : (f === 'ok' ? p.st === 'verified' : (f === 'failed' ? p.st === 'failed' : p.st === 'cod')))));
+  return this.build({ title: 'پرداخت‌ها', sub: 'همه‌ی پرداخت‌های درگاه و نقدی، با کارت پرداخت‌کننده و تکلیف هر حالت.', exp: true, extra: G('payrules'), extraLabel: 'قوانین حالت‌ها', chips: this.chipsFor('pays', [['all', 'همه'], ['act', 'نیازمند اقدام'], ['refund', 'بازپرداخت'], ['ok', 'موفق'], ['failed', 'ناموفق'], ['cod', 'نقدی']]), note: 'کارت‌ها پوشانده نمایش داده می‌شوند. بازپرداخت فقط به همان کارت ممکن است.', cols: [['سفارش', '80px'], ['کارت مشتری', '190px'], ['بانک', '90px'], ['مبلغ (تومان)', '110px'], ['وضعیت', '170px'], ['مغایرت', '170px'], ['عمر', '80px']],
+   cells: (p) => [this.cell(p.ord === '—' ? 'ثبت نشده' : '#' + p.ord, 'سفارش', { b: 1 }), this.cell(p.card, 'کارت مشتری', { m: 1 }), this.cell(p.bank || '—', 'بانک'), this.cell(money(p.amount), 'مبلغ (تومان)', { m: 1 }), this.cell((PAY2[p.st] || ['—'])[0], 'وضعیت', { tone: (PAY2[p.st] || ['', ''])[1] }), p.mm ? this.cell(MM[p.mm][0] + (p.mmSt === 'done' ? ' · حل شد' : (p.mmSt === 'chasing' ? ' · در پیگیری' : '')), 'مغایرت', { tone: p.mmSt === 'done' ? 'ok' : MM[p.mm][1] }) : this.cell('—', 'مغایرت'), this.cell(p.st === 'cod' ? '—' : fa(p.age) + ' دقیقه', 'عمر')], acts: (p) => [['بررسی', G('pay', p.id), 'p']] }, raw); }
+if (r === 'setlr') { const raw = d.setlr.filter((x) => this.cityOk(R(x.id)));
+  return this.build({ title: 'تسویه‌ی رستوران‌ها', sub: 'شماره‌ی شبا مستقیم قابل خواندن است. هر کپی در گزارش فعالیت ثبت می‌شود.', exp: true, note: 'قابل واریز = فروش آنلاین − کمیسیون − تخفیف کدهای خود رستوران. تخفیف کدهای دکون از سهم رستوران کم نمی‌شود. قاعده‌ی فروش نقدی هنوز نهایی نیست.', cols: [['رستوران', '150px'], ['صاحب حساب · بانک', '170px'], ['شماره‌ی شبا', '300px'], ['قابل واریز (تومان)', '130px'], ['وضعیت', '100px']],
+   cells: (x) => { const E = R(x.id); return [this.cell(E.n, 'رستوران', { b: 1 }), this.cell(E.holder + ' · ' + E.bank, 'صاحب حساب · بانک'), this.cell(sh(E.sheba), 'شماره‌ی شبا', { m: 1 }), this.cell(money(this.restPay(x).pay), 'قابل واریز (تومان)', { m: 1, b: 1 }), this.cell(x.st === 'paid' ? 'واریز شد' : 'منتظر واریز', 'وضعیت', { tone: x.st === 'paid' ? 'ok' : 'wn' })]; },
+   acts: (x) => { const E = R(x.id); const a = [['کپی شبا', () => this.copySheba(E.n, E.sheba)], ['جزئیات', G('setld', 'r:' + x.id)]]; if (x.st !== 'paid') a.unshift(['ثبت واریز', () => this.payout('setlr', x, E, this.restPay(x).pay), 'p']); return a; } }, raw); }
+if (r === 'setlc') { const raw = d.setlc;
+  return this.build({ title: 'تسویه‌ی پیک‌ها', sub: 'شماره‌ی شبا مستقیم قابل خواندن است. هر کپی در گزارش فعالیت ثبت می‌شود.', exp: true, note: 'قاعده‌ی تسویه‌ی نقدی هنوز نهایی نشده؛ اعداد نمونه است.', cols: [['پیک', '130px'], ['صاحب حساب · بانک', '170px'], ['شماره‌ی شبا', '300px'], ['نقد در دست پیک', '120px'], ['قابل واریز (تومان)', '130px'], ['وضعیت', '100px']],
+   cells: (x) => { const E = K(x.id); return [this.cell(x.n, 'پیک', { b: 1 }), this.cell(E.holder + ' · ' + E.bank, 'صاحب حساب · بانک'), this.cell(sh(E.sheba), 'شماره‌ی شبا', { m: 1 }), this.cell(money(x.cash), 'نقد در دست پیک', { m: 1 }), this.cell(money(Math.max(0, x.earned - x.cash)), 'قابل واریز (تومان)', { m: 1, b: 1 }), this.cell(x.st === 'paid' ? 'واریز شد' : 'منتظر واریز', 'وضعیت', { tone: x.st === 'paid' ? 'ok' : 'wn' })]; },
+   acts: (x) => { const E = K(x.id); const a = [['کپی شبا', () => this.copySheba(E.n, E.sheba)]]; if (x.st !== 'paid') a.unshift(['ثبت واریز', () => this.payout('setlc', x, E, Math.max(0, x.earned - x.cash)), 'p']); return a; } }, raw); }
+if (r === 'banners') { const raw = d.banners;
+  return this.build({ title: 'بنرها', sub: 'عکس بنر، شهر، بازه‌ی نمایش و مقصد.', add: () => this.newBanner(), addLabel: 'بنر جدید', cols: [['عکس', '90px'], ['عنوان'], ['نوع', '100px'], ['مقصد وقتی لمس شود', '190px'], ['از', '95px'], ['تا', '95px'], ['وضعیت', '110px']],
+   cells: (x) => { const st = this.bnSt(x); return [this.cell('', 'عکس', { thumb: 1, bg: x.img ? 'center / cover no-repeat url(' + x.img + ')' : x.bg }), this.cell(x.n, 'عنوان', { b: 1 }), this.cell(x.kind, 'نوع'), this.cell(this.tgtLabel(x), 'مقصد وقتی لمس شود'), this.cell(fa(x.from), 'از'), this.cell(fa(x.to), 'تا'), this.cell(st[0], 'وضعیت', { tone: st[1] })]; },
+   acts: (x) => this.bnSt(x)[0] === 'پایان‌یافته' ? [] : [[x.st === 'off' ? 'فعال' : 'غیرفعال', () => { this.mut('banners', x.id, { st: x.st === 'off' ? 'active' : 'off' }); this.addLog('تغییر وضعیت بنر', x.n, x.st === 'off' ? 'غیرفعال' : 'فعال', x.st === 'off' ? 'فعال' : 'غیرفعال'); }]] }, raw); }
+if (r === 'codes') { const raw = d.codes.filter((x) => x.funder === 'dokoon' || this.cityOk(R(x.funder)));
+  return this.build({ title: 'کدهای تخفیف', sub: 'هر کد مشخص می‌کند تخفیف از حساب دکون است یا از سهم یک رستوران.', add: () => this.newCode(), addLabel: 'کد جدید', exp: true, note: 'کد دکون: رستوران سهم کامل را می‌گیرد و تخفیف از حساب دکون کم می‌شود. کدی که رستوران خودش بسازد: تخفیف از سهم همان رستوران کم می‌شود. (ساختن کد در اپ رستوران هنوز طراحی نشده.)', cols: [['کد', '120px'], ['تخفیف از حساب', '160px'], ['مقدار', '90px'], ['سقف · حداقل سفارش', '170px'], ['مصرف', '100px'], ['انقضا', '95px'], ['وضعیت', '90px']],
+   cells: (x) => { const st = this.cdSt(x); return [this.cell(x.code, 'کد', { b: 1, m: 1 }), this.cell(this.funderName(x.funder), 'تخفیف از حساب', { tone: x.funder === 'dokoon' ? 'inf' : 'wn' }), this.cell(x.type === 'pct' ? fa(x.val) + '٪' : money(x.val) + ' تومان', 'مقدار'), this.cell((x.cap ? money(x.cap) : 'بدون سقف') + ' · ' + (x.min ? money(x.min) : 'ندارد'), 'سقف · حداقل سفارش'), this.cell(fa(x.used) + ' از ' + fa(x.limit), 'مصرف'), this.cell(fa(x.exp), 'انقضا'), this.cell(st[0], 'وضعیت', { tone: st[1] })]; },
+   acts: (x) => [['جزئیات', G('codeD', x.id), 'p'], [x.st === 'off' ? 'فعال' : 'غیرفعال', () => this.toggleCode(x), x.st === 'off' ? '' : 'd']] }, raw); }
+if (r === 'gateways') { const raw = d.gateways;
+  return this.build({ title: 'درگاه‌های پرداخت', sub: 'افزودن، فعال و غیرفعال کردن و بایگانی درگاه. فقط سوپر ادمین.', add: () => this.newGateway(), addLabel: 'درگاه جدید', note: 'همیشه باید یک درگاه فعال و پیش‌فرض داشته باشیم. بازپرداخت هر پرداخت از درگاه همان پرداخت انجام می‌شود؛ پس درگاهی که پرداخت یا بازپرداخت در جریان دارد بایگانی نمی‌شود.', cols: [['درگاه', '150px'], ['ارائه‌دهنده', '110px'], ['وضعیت', '120px'], ['کارمزد', '70px'], ['موفقیت ۲۴ ساعت', '110px'], ['منتظر نتیجه', '90px'], ['آخرین تراکنش', '110px']],
+   cells: (g) => [this.cell(g.n + (g.def ? ' (پیش‌فرض)' : ''), 'درگاه', { b: 1 }), this.cell(g.prov, 'ارائه‌دهنده'), this.cell(g.st === 'active' ? 'فعال' : (g.st === 'test' ? 'آزمایشی' : 'غیرفعال'), 'وضعیت', { tone: g.st === 'active' ? 'ok' : (g.st === 'test' ? 'wn' : '') }), this.cell(fa(g.fee) + '٪', 'کارمزد'), this.cell(g.ok24 ? fa(g.ok24) + '٪' : '—', 'موفقیت ۲۴ ساعت'), this.cell(fa(g.pend), 'منتظر نتیجه'), this.cell(g.last, 'آخرین تراکنش')],
+   acts: (g) => { const a = [['تست اتصال', () => this.testGw(g)]]; if (g.st === 'active' && !g.def) a.push(['پیش‌فرض کن', () => this.defGw(g), 'p']); a.push([g.st === 'active' ? 'غیرفعال' : 'فعال', () => this.toggleGw(g), g.st === 'active' ? 'd' : 'g']); a.push(['بایگانی', () => this.removeGw(g), 'd']); return a; } }, raw); }
+if (r === 'providers') { const raw = d.providers;
+  return this.build({ title: 'ارائه‌دهندگان ارسال', sub: 'چه کسانی می‌توانند سفارش را برسانند و چگونه تسویه می‌شوند.', add: () => this.newProvider(), addLabel: 'ارائه‌دهنده‌ی جدید', note: 'سفارش آماده فقط به ارائه‌دهندگان فعال همان شهر پیشنهاد می‌شود. ارائه‌دهنده‌ی دارای سفارش در جریان قابل حذف نیست.', cols: [['نام', '170px'], ['نوع', '140px'], ['شهر', '80px'], ['هزینه‌ی ارسال', '170px'], ['تسویه', '150px'], ['سفارش ۳۰ روز', '90px'], ['وضعیت', '100px']],
+   cells: (v) => [this.cell(v.n, 'نام', { b: 1 }), this.cell(v.type, 'نوع'), this.cell(v.city, 'شهر'), this.cell(v.fee, 'هزینه‌ی ارسال'), this.cell(v.settle, 'تسویه'), this.cell(fa(v.o30), 'سفارش ۳۰ روز'), this.cell(v.st === 'active' ? 'فعال' : (v.st === 'off' ? 'غیرفعال' : 'منتظر تأیید اتصال'), 'وضعیت', { tone: v.st === 'active' ? 'ok' : (v.st === 'off' ? '' : 'wn') })],
+   acts: (v) => { const a = [[v.st === 'active' ? 'غیرفعال' : 'فعال', () => this.toggleProv(v), v.st === 'active' ? 'd' : 'g']]; if (!v.sys) a.push(['حذف', () => this.removeProv(v), 'd']); return a; } }, raw); }
+if (r === 'shebaq') { const raw = d.shebaq.filter((q) => q.st === 'pending');
+  return this.build({ title: 'تغییر شماره‌ی شبا', sub: 'هر تغییر شبا باید قبل از اولین واریز بررسی شود. فقط سوپر ادمین.', note: 'تغییر شبا فقط با کد پیامک تازه به شماره‌ی ثبت‌شده انجام می‌شود. اگر نام صاحب حساب با نام مالک نمی‌خواند، تأیید فقط با دلیل مکتوب ممکن است.', emptyTitle: 'درخواستی نیست', emptyText: 'همه‌ی تغییرها بررسی شده‌اند.', cols: [['نوع', '80px'], ['نام', '130px'], ['شبای فعلی', '260px'], ['شبای جدید', '260px'], ['صاحب حساب جدید', '130px'], ['نام مالک', '110px'], ['پیامک', '70px']],
+   cells: (q) => [this.cell(q.kind === 'rest' ? 'رستوران' : 'پیک', 'نوع'), this.cell(q.n, 'نام', { b: 1 }), this.cell(sh(q.oldSh), 'شبای فعلی', { m: 1 }), this.cell(sh(q.newSh), 'شبای جدید', { m: 1, b: 1 }), this.cell(q.holder, 'صاحب حساب جدید'), this.cell(q.match ? 'مطابق' : 'نامطابق', 'نام مالک', { tone: q.match ? 'ok' : 'bad' }), this.cell(q.otp ? 'تأیید شد' : 'نشده', 'پیامک', { tone: q.otp ? 'ok' : 'bad' })], acts: (q) => [['تأیید', () => this.reviewSheba(q, true), 'g'], ['رد', () => this.reviewSheba(q, false), 'd']] }, raw); }
+if (r === 'photos') { const raw = d.photos.filter((x) => x.st === 'pending' && this.cityOk(R(x.rest)));
+  return this.build({ title: 'عکس غذاها', sub: 'عکس غذایی که رستوران تازه بارگذاری کرده، پیش از نمایش به مشتری بررسی می‌شود.', emptyTitle: 'عکسی منتظر بررسی نیست', emptyText: 'همه‌ی عکس‌ها بررسی شده‌اند.', cols: [['عکس', '90px'], ['غذا'], ['رستوران'], ['زمان', '120px']], cells: (x) => [this.cell('', 'عکس', { thumb: 1, bg: x.bg }), this.cell(x.dish, 'غذا', { b: 1 }), this.cell(R(x.rest).n, 'رستوران'), this.cell(x.t, 'زمان')], acts: (x) => [['تأیید', () => this.reviewPhoto(x, true), 'g'], ['رد', () => this.reviewPhoto(x, false), 'd']] }, raw); }
+return this.listCfg0(); }
+tgtLabel(x) { if (x.tt === 'rest') return 'رستوران ' + (this.by('rests', x.tv).n || ''); if (x.tt === 'cat') return 'دسته‌ی ' + x.tv; return TGT[x.tt] || '—'; }
+payout(k, x, E, amount) { const name = E.n; this.ask({ title: 'ثبت واریز به ' + name, text: 'ابتدا مبلغ را به همین حساب بزنید، بعد شماره‌ی پیگیری را ثبت کنید. حساب را با شماره‌ی زیر مقایسه کنید.', fields: [{ k: 'ho', label: 'صاحب حساب', type: 'tx', ro: 1 }, { k: 'sh', label: 'شماره‌ی شبا', type: 'tx', ro: 1, ltr: 1 }, { k: 'amt', label: 'مبلغ واریزشده', type: 'num', suf: 'تومان', req: 1, ltr: 1 }, { k: 'trk', label: 'شماره‌ی پیگیری', type: 'tx', req: 1, ltr: 1 }], init: { ho: E.holder + ' · بانک ' + E.bank, sh: shFmt(E.sheba), amt: String(amount) }, need2fa: 1, ok: 'ثبت واریز', cls: 'g', check: (v) => (num(v.amt) <= 0 ? 'مبلغ معتبر نیست.' : ''), run: (v) => { this.mut(k, x.id, { st: 'paid', last: 'امروز' }); this.addLog('ثبت واریز تسویه', name, 'منتظر واریز', money(num(v.amt)) + ' تومان · ' + v.trk); this.say('واریز ثبت شد', 'ok'); } }); }
+
+/* ---------- banners, codes ---------- */
+newBanner() { const rs = this.state.d.rests.map((x) => [x.id, x.n]); const cities = this.state.role === 'super' ? [['شهرضا', 'شهرضا'], ['نائین', 'نائین'], ['جم', 'جم']] : [['شهرضا', 'شهرضا']];
+  this.ask({ title: 'بنر جدید', fields: [
+   { k: 'img', label: 'عکس بنر', type: 'fi', hint: 'اندازه‌ی پیشنهادی ۱۲۰۰×۴۰۰ (نسبت ۳ به ۱). PNG یا JPG، حداکثر ۲ مگابایت.' },
+   { k: 'n', label: 'عنوان (فقط برای مدیریت، به مشتری نشان داده نمی‌شود)', type: 'tx', req: 1 },
+   { k: 'kind', label: 'نوع', type: 'dd', opts: [['بنر اصلی', 'بنر اصلی (بالای صفحه‌ی اصلی)'], ['بنر تبلیغی', 'بنر تبلیغی (میان فهرست)']] },
+   { k: 'city', label: 'شهر', type: 'dd', opts: cities },
+   { k: 'from', label: 'شروع نمایش', type: 'dt' }, { k: 'to', label: 'پایان نمایش', type: 'dt' },
+   { k: 'tt', label: 'وقتی مشتری روی بنر می‌زند کجا برود؟', type: 'dd', opts: Object.keys(TGT).map((k) => [k, TGT[k]]), hint: 'نیازی به نوشتن آدرس نیست. فقط مقصد را از فهرست انتخاب کنید؛ برنامه و سایت خودشان لینک درست را می‌سازند.' },
+   { k: 'tvr', label: 'کدام رستوران؟', type: 'dd', opts: rs, show: (v) => v.tt === 'rest' },
+   { k: 'tvc', label: 'کدام دسته؟', type: 'dd', opts: CATS.map((c) => [c, c]), show: (v) => v.tt === 'cat' }
+  ], init: { kind: 'بنر اصلی', city: 'شهرضا', from: TODAY, to: '1405/09/30', tt: 'offers', tvr: rs[0][0], tvc: CATS[0] }, ok: 'ساخت بنر', check: (v) => { if (!v.img) return 'عکس بنر را بارگذاری کنید.'; if (v.to < v.from) return 'پایان نمایش باید بعد از شروع باشد.'; return ''; },
+  run: (v) => { this.add('banners', { id: 'b' + Date.now(), n: v.n, kind: v.kind, city: v.city, from: v.from, to: v.to, tt: v.tt, tv: v.tt === 'rest' ? v.tvr : (v.tt === 'cat' ? v.tvc : ''), st: 'active', img: v.img, bg: '' }); this.addLog('ساخت بنر', v.n, '—', fa(v.from) + ' تا ' + fa(v.to)); this.say('بنر ساخته شد', 'ok'); } }); }
+newCode() { const rs = this.state.d.rests.filter((x) => this.cityOk(x)).map((x) => [x.id, x.n]);
+  this.ask({ title: 'کد تخفیف جدید', fields: [
+   { k: 'nt', label: '', type: 'nt', hint: 'اگر «دکون» انتخاب شود، رستوران سهم کامل را می‌گیرد و تخفیف از حساب دکون کم می‌شود. اگر «رستوران» انتخاب شود، تخفیف از سهم همان رستوران کم می‌شود.' },
+   { k: 'funder', label: 'تخفیف از حساب چه کسی کم شود؟', type: 'dd', opts: [['dokoon', 'دکون'], ['rest', 'یک رستوران مشخص']] },
+   { k: 'rest', label: 'کدام رستوران؟', type: 'dd', opts: rs, show: (v) => v.funder === 'rest' },
+   { k: 'code', label: 'کد', type: 'tx', req: 1, ltr: 1, ph: 'DOKOON10' },
+   { k: 'type', label: 'نوع تخفیف', type: 'dd', opts: [['pct', 'درصدی'], ['amt', 'مبلغ ثابت']] },
+   { k: 'val', label: 'مقدار', type: 'num', req: 1, ltr: 1, suf: 'درصد یا تومان' },
+   { k: 'cap', label: 'سقف تخفیف برای هر سفارش', type: 'num', ltr: 1, suf: 'تومان', hint: 'خالی یعنی بدون سقف' },
+   { k: 'min', label: 'حداقل مبلغ سفارش', type: 'num', ltr: 1, suf: 'تومان' },
+   { k: 'limit', label: 'سقف کل استفاده', type: 'num', req: 1, ltr: 1 },
+   { k: 'per', label: 'سقف هر مشتری', type: 'num', ltr: 1, suf: 'بار' },
+   { k: 'exp', label: 'تاریخ انقضا', type: 'dt' }
+  ], init: { funder: 'dokoon', rest: rs[0] ? rs[0][0] : '', type: 'pct', per: '1', exp: '1405/10/15' }, ok: 'ساخت کد',
+  check: (v) => { if (this.state.d.codes.some((c) => c.code === String(v.code).toUpperCase())) return 'این کد قبلاً ساخته شده است.'; if (v.type === 'pct' && (num(v.val) < 1 || num(v.val) > 90)) return 'درصد باید بین ۱ و ۹۰ باشد.'; if (num(v.val) <= 0) return 'مقدار معتبر نیست.'; if (v.exp < TODAY) return 'تاریخ انقضا گذشته است.'; return ''; },
+  run: (v) => { this.add('codes', { id: 'd' + Date.now(), code: String(v.code).toUpperCase(), funder: v.funder === 'dokoon' ? 'dokoon' : v.rest, type: v.type, val: num(v.val), cap: num(v.cap), min: num(v.min), limit: num(v.limit), perUser: num(v.per) || 1, used: 0, exp: v.exp, st: 'active' }); this.addLog('ساخت کد تخفیف', String(v.code).toUpperCase(), '—', 'از حساب ' + (v.funder === 'dokoon' ? 'دکون' : 'رستوران')); this.say('کد ساخته شد', 'ok'); } }); }
+/* ---------- gateways ---------- */
+testGw(g) { this.mut('gateways', g.id, { tested: true }); this.addLog('تست اتصال درگاه', g.n, '—', 'موفق'); this.say('اتصال برقرار است (۲۴۰ میلی‌ثانیه)', 'ok'); }
+defGw(g) { this.ask({ title: 'پیش‌فرض کردن ' + g.n, text: 'پرداخت‌های جدید از این درگاه انجام می‌شود. پرداخت‌های قبلی و بازپرداخت‌هایشان با درگاه خودشان ادامه می‌یابد.', need2fa: 1, ok: 'پیش‌فرض شود', run: () => { const d = Object.assign({}, this.state.d); d.gateways = d.gateways.map((x) => Object.assign({}, x, { def: x.id === g.id })); this.setState({ d: d }); this.addLog('تغییر درگاه پیش‌فرض', g.n, '—', 'پیش‌فرض'); this.say('انجام شد', 'ok'); } }); }
+toggleGw(g) { const on = g.st === 'active'; const act = this.state.d.gateways.filter((x) => x.st === 'active');
+  if (on && g.def) { this.say('اول درگاه دیگری را پیش‌فرض کنید.', 'bad'); return; } if (on && act.length < 2) { this.say('حداقل یک درگاه فعال لازم است.', 'bad'); return; } if (!on && !g.tested) { this.say('اول «تست اتصال» را بزنید.', 'bad'); return; }
+  this.ask({ title: (on ? 'غیرفعال‌سازی ' : 'فعال‌سازی ') + g.n, text: on ? 'مشتری‌ها دیگر با این درگاه پرداخت نمی‌کنند. پرداخت‌های در جریان تا نتیجه دنبال می‌شوند.' : 'درگاه برای پرداخت مشتری‌ها آماده می‌شود.', need2fa: 1, ok: 'تأیید', cls: on ? 'd' : 'g', run: () => { this.mut('gateways', g.id, { st: on ? 'off' : 'active' }); this.addLog('تغییر وضعیت درگاه', g.n, on ? 'فعال' : 'غیرفعال', on ? 'غیرفعال' : 'فعال'); this.say('انجام شد', 'ok'); } }); }
+removeGw(g) { const d = this.state.d; const busy = d.pays.some((p) => p.gw === g.id && (p.st === 'pending' || p.st === 'unverified' || p.st === 'refundPending' || p.mmSt === 'open' || p.mmSt === 'chasing'));
+  if (g.def) { this.say('درگاه پیش‌فرض بایگانی نمی‌شود. اول درگاه دیگری را پیش‌فرض کنید.', 'bad'); return; } if (busy) { this.say('این درگاه پرداخت یا بازپرداخت در جریان دارد.', 'bad'); return; }
+  this.ask({ title: 'بایگانی ' + g.n, text: 'از فهرست خارج می‌شود. تاریخچه‌ی پرداخت‌ها و گزارش‌ها می‌ماند.', need2fa: 1, ok: 'بایگانی', cls: 'd', run: () => { const x = Object.assign({}, this.state.d); x.gateways = x.gateways.filter((y) => y.id !== g.id); this.setState({ d: x }); this.addLog('بایگانی درگاه', g.n, 'فعال', 'بایگانی'); this.say('بایگانی شد', 'bad'); } }); }
+newGateway() { this.ask({ title: 'درگاه پرداخت جدید', fields: [
+   { k: 'n', label: 'نام نمایشی', type: 'tx', req: 1 },
+   { k: 'prov', label: 'ارائه‌دهنده', type: 'dd', opts: ['زرین‌پال', 'آیدی‌پی', 'زیبال', 'نکست‌پی', 'پی‌پینگ', 'بانک ملت', 'بانک سامان'].map((x) => [x, x]) },
+   { k: 'mid', label: 'شناسه‌ی پذیرنده (Merchant ID)', type: 'tx', req: 1, ltr: 1 },
+   { k: 'sec', label: 'کلید خصوصی', type: 'tx', pw: 1, req: 1, ltr: 1, hint: 'بعد از ذخیره فقط در سرور می‌ماند و دوباره نمایش داده نمی‌شود.' },
+   { k: 'fee', label: 'کارمزد درگاه', type: 'num', suf: '٪', ltr: 1 },
+   { k: 'nt', label: '', type: 'nt', hint: 'آدرس بازگشت (Callback): https://api.dokoon.ir/payments/callback/<شناسه>. درگاه ابتدا آزمایشی ساخته می‌شود و بعد از «تست اتصال» قابل فعال‌سازی است.' }
+  ], init: { prov: 'زرین‌پال', fee: '1' }, need2fa: 1, ok: 'ساخت درگاه', run: (v) => { this.add('gateways', { id: 'g' + Date.now(), n: v.n, prov: v.prov, st: 'test', def: false, fee: num(v.fee), mid: '••••••' + String(v.mid).slice(-4), ok24: 0, last: '—', pend: 0, tested: false }); this.addLog('افزودن درگاه پرداخت', v.n, '—', v.prov + ' · آزمایشی'); this.say('درگاه ساخته شد؛ تست اتصال بزنید', 'ok'); } }); }
+/* ---------- providers ---------- */
+toggleProv(v) { const on = v.st === 'active'; this.ask({ title: (on ? 'غیرفعال‌سازی ' : 'فعال‌سازی ') + v.n, text: on ? 'سفارش جدید به این ارائه‌دهنده پیشنهاد نمی‌شود. سفارش‌های در جریان ادامه می‌یابد.' : 'سفارش‌ها به این ارائه‌دهنده پیشنهاد می‌شود.', need2fa: 1, ok: 'تأیید', cls: on ? 'd' : 'g', run: () => { this.mut('providers', v.id, { st: on ? 'off' : 'active' }); this.addLog('تغییر وضعیت ارائه‌دهنده‌ی ارسال', v.n, on ? 'فعال' : 'غیرفعال', on ? 'غیرفعال' : 'فعال'); this.say('انجام شد', 'ok'); } }); }
+removeProv(v) { if (v.o30 > 0 && v.st === 'active') { this.say('اول غیرفعال کنید و سفارش‌های در جریان تمام شود.', 'bad'); return; } this.ask({ title: 'حذف ' + v.n, text: 'از فهرست حذف می‌شود؛ گزارش‌های قبلی می‌ماند.', need2fa: 1, ok: 'حذف', cls: 'd', run: () => { const x = Object.assign({}, this.state.d); x.providers = x.providers.filter((y) => y.id !== v.id); this.setState({ d: x }); this.addLog('حذف ارائه‌دهنده‌ی ارسال', v.n, '—', 'حذف شد'); this.say('حذف شد', 'bad'); } }); }
+newProvider() { this.ask({ title: 'ارائه‌دهنده‌ی ارسال جدید', fields: [
+   { k: 'n', label: 'نام', type: 'tx', req: 1 },
+   { k: 'type', label: 'نوع', type: 'dd', opts: [['آژانس محلی', 'آژانس یا پیک محلی'], ['سرویس خارجی (API)', 'سرویس خارجی با API'], ['پیک رستوران', 'پیک خود رستوران']] },
+   { k: 'city', label: 'شهر', type: 'dd', opts: [['شهرضا', 'شهرضا'], ['نائین', 'نائین'], ['جم', 'جم']] },
+   { k: 'fm', label: 'هزینه‌ی ارسال', type: 'dd', opts: [['مبلغ ثابت هر سفارش', 'مبلغ ثابت هر سفارش'], ['پله‌ای بر اساس فاصله', 'پله‌ای بر اساس فاصله'], ['درصد از هزینه‌ی ارسال', 'درصد از هزینه‌ی ارسال'], ['طبق قرارداد', 'طبق قرارداد']] },
+   { k: 'sp', label: 'دوره‌ی تسویه', type: 'dd', opts: [['روزانه', 'روزانه'], ['هفتگی', 'هفتگی'], ['ماهانه', 'ماهانه']] },
+   { k: 'ph', label: 'تلفن مسئول', type: 'tx', ltr: 1 },
+   { k: 'sh', label: 'شماره‌ی شبا برای تسویه', type: 'tx', ltr: 1, hint: 'برای آژانس و سرویس خارجی لازم است. قبل از اولین واریز بررسی می‌شود.' }
+  ], init: { type: 'آژانس محلی', city: 'شهرضا', fm: 'مبلغ ثابت هر سفارش', sp: 'هفتگی' }, need2fa: 1, ok: 'ساخت', run: (v) => { this.add('providers', { id: 'v' + Date.now(), n: v.n, type: v.type, city: v.city, fee: v.fm, settle: v.sp, st: v.type === 'سرویس خارجی (API)' ? 'unverified' : 'off', o30: 0 }); this.addLog('افزودن ارائه‌دهنده‌ی ارسال', v.n, '—', v.type); this.say('ساخته شد؛ بعد از بررسی فعالش کنید', 'ok'); } }); }
+/* ---------- reviews ---------- */
+reviewSheba(q, ok) { this.ask({ title: (ok ? 'تأیید' : 'رد') + ' تغییر شبا · ' + q.n, text: ok ? 'شبای جدید: ' + shFmt(q.newSh) + (q.match ? '' : '. نام صاحب حساب با نام مالک مطابق نیست؛ دلیل لازم است.') : 'دلیل رد برای او پیامک می‌شود.', fields: (ok && q.match) ? [] : [{ k: 'why', label: ok ? 'دلیل تأیید با وجود عدم تطابق' : 'دلیل رد', type: 'ar', req: 1 }], need2fa: 1, ok: ok ? 'تأیید' : 'رد', cls: ok ? 'g' : 'd', run: (v) => { this.mut('shebaq', q.id, { st: ok ? 'ok' : 'rej' }); if (ok) this.mut(q.kind === 'rest' ? 'rests' : 'couriers', q.ref, { sheba: q.newSh, holder: q.holder }); this.addLog(ok ? 'تأیید تغییر شبا' : 'رد تغییر شبا', q.n, shFmt(q.oldSh), ok ? shFmt(q.newSh) : 'رد شد · ' + v.why); this.say(ok ? 'شبای جدید فعال شد' : 'رد شد', ok ? 'ok' : 'bad'); } }); }
+reviewPhoto(x, ok) { this.ask({ title: (ok ? 'تأیید عکس ' : 'رد عکس ') + x.dish, fields: ok ? [] : [{ k: 'why', label: 'دلیل رد', type: 'ar', req: 1 }], ok: ok ? 'تأیید' : 'رد', cls: ok ? 'g' : 'd', run: (v) => { this.mut('photos', x.id, { st: ok ? 'ok' : 'rej' }); this.addLog(ok ? 'تأیید عکس غذا' : 'رد عکس غذا', x.dish, 'منتظر', ok ? 'تأیید' : 'رد · ' + v.why); this.say(ok ? 'عکس نمایش داده می‌شود' : 'رد شد', ok ? 'ok' : 'bad'); } }); }
+/* ---------- settings ---------- */
+formCfg() { const s = this.state; const r = this.cur.r; if (r !== 'settings') return this.formCfg0(); const f = s.d.settings; const set = (k, v) => { const d = Object.assign({}, s.d); d.settings = Object.assign({}, d.settings, { [k]: v }); this.setState({ d: d }); }; const on = (k, v) => set(k, v);
+  return { title: 'تنظیمات عمومی', sub: 'فقط سوپر ادمین.', hasNote: true, note: 'تغییر شبای حساب تسویه‌ی دکون نیاز به رمز عبور و دلیل دارد.', saveLabel: 'ذخیره‌ی تنظیمات', save: () => this.saveSettings(),
+   sections: [{ h: 'برند و نسخه', fields: [this.fieldVM({ k: 'brand', label: 'نام برند' }, f.brand, on), this.fieldVM({ k: 'minVer', label: 'حداقل نسخه‌ی مجاز اپ', ltr: 1, hint: 'نسخه‌های پایین‌تر مجبور به به‌روزرسانی می‌شوند.' }, f.minVer, on)] },
+    { h: 'توقف موقت سفارش‌گیری', fields: [this.fieldVM({ k: 'maint', label: 'توقف سفارش‌گیری (حالت نگهداری)', type: 'tg', hint: 'وقتی روشن باشد مشتری‌ها پیام زیر را می‌بینند و سفارش جدید ثبت نمی‌شود. سفارش‌های در جریان ادامه می‌یابد.' }, !!f.maint, on), this.fieldVM({ k: 'maintMsg', label: 'پیام به مشتری', type: 'ar' }, f.maintMsg, on)] },
+    { h: 'حساب تسویه‌ی دکون (محل نشستن پول درگاه)', fields: [this.fieldVM({ k: 'settleSh', label: 'شماره‌ی شبا', ltr: 1, hint: 'پول درگاه به این حساب می‌نشیند.' }, f.settleSh, (k, v) => { on(k, v); this.setState({ shDirty: true }); }), this.fieldVM({ k: 'settleHolder', label: 'به‌نام' }, f.settleHolder, (k, v) => { on(k, v); this.setState({ shDirty: true }); })] },
+    { h: 'متن‌های حقوقی', fields: [this.fieldVM({ k: 'terms', label: 'قوانین و مقررات', type: 'ar' }, f.terms, on), this.fieldVM({ k: 'privacy', label: 'حریم خصوصی', type: 'ar' }, f.privacy, on)] }] }; }
+saveSettings() { const dirty = this.state.shDirty; this.ask({ title: 'ذخیره‌ی تنظیمات', text: dirty ? 'شبای حساب تسویه تغییر کرده؛ برای امنیت رمز عبور و دلیل لازم است.' : 'تغییرات ذخیره می‌شود.', fields: dirty ? [{ k: 'why', label: 'دلیل تغییر شبا', type: 'ar', req: 1 }] : [], need2fa: dirty ? 1 : 0, ok: 'ذخیره', run: () => { this.addLog(dirty ? 'تغییر شبای حساب تسویه‌ی دکون' : 'ویرایش تنظیمات عمومی', 'تنظیمات', '—', dirty ? 'شبای جدید' : 'ذخیره شد'); this.setState({ shDirty: false }); this.say('تنظیمات ذخیره شد', 'ok'); } }); }
+/* ---------- sign-in ---------- */
+idOk(x) { x = L(String(x || '').trim()); return /^09\d{9}$/.test(x) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x); }
+lgNext() { const s = this.state; if (s.step === 'id') { if (!this.idOk(s.idv)) { this.setState({ err: /^[\d۰-۹]+$/.test(s.idv.trim()) ? 'شماره‌ی موبایل باید ۱۱ رقم باشد و با ۰۹ شروع شود.' : 'ایمیل معتبر وارد کنید.' }); return; } this.setState({ step: 'pw', pw: '', code: '', err: '' }); return; }
+  if (s.bad >= 5) { this.setState({ err: 'ورود برای ۱۵ دقیقه قفل شد.' }); return; }
+  const bad = () => { const b = s.bad + 1; this.setState({ bad: b, err: b >= 5 ? 'ورود برای ۱۵ دقیقه قفل شد.' : 'نادرست است (' + fa(5 - b) + ' تلاش باقی مانده).' }); };
+  if (s.step === 'pw') { if (s.pw !== PW) { bad(); return; } this.setState({ step: 'otp', code: '', err: '' }); return; }
+  if (s.code !== OTP) { bad(); return; } this.setState({ logged: true, step: 'id', pw: '', code: '', err: '', bad: 0, hist: [{ r: 'dash', p: '' }] }); }
+changePw() { this.setState({ mAcc: false }); this.ask({ title: 'تغییر رمز عبور', text: 'حداقل ۱۲ نویسه و شامل حرف و عدد. بعد از تغییر، از همه‌ی دستگاه‌ها خارج می‌شوید.', fields: [{ k: 'o', label: 'رمز فعلی', type: 'tx', pw: 1, ltr: 1, req: 1 }, { k: 'n', label: 'رمز جدید', type: 'tx', pw: 1, ltr: 1, req: 1 }, { k: 'n2', label: 'تکرار رمز جدید', type: 'tx', pw: 1, ltr: 1, req: 1 }], ok: 'تغییر رمز',
+  check: (v) => { if (v.o !== PW) return 'رمز فعلی نادرست است.'; if (String(v.n).length < 12 || !/[A-Za-z]/.test(v.n) || !/\d/.test(v.n)) return 'رمز جدید باید حداقل ۱۲ نویسه و شامل حرف و عدد باشد.'; if (v.n !== v.n2) return 'تکرار رمز با رمز جدید یکی نیست.'; return ''; }, run: () => { this.addLog('تغییر رمز عبور', this.me().n, '—', 'تغییر کرد'); this.say('رمز تغییر کرد (در نمونه ذخیره نمی‌شود)', 'ok'); } }); }
+/* ---------- alerts ---------- */
+alertsList() { const s = this.state; const d = s.d; const out = []; const go = (rt, f) => () => { this.setState({ mBell: false, flt: Object.assign({}, this.state.flt, f || {}) }); this.go(rt); };
+  const need = d.pays.filter((p) => p.st === 'pending' || p.st === 'unverified').length; if (need) out.push({ title: fa(need) + ' پرداخت نامشخص یا کسرشده', sub: 'نتیجه‌ی پرداخت روشن نیست؛ مشتری ممکن است پول داده باشد', tone: 'bad', go: go('pays', { pays: 'act' }) });
+  const mm = d.pays.filter((p) => p.mm && (p.mmSt === 'open' || p.mmSt === 'chasing')).length; if (mm) out.push({ title: fa(mm) + ' مغایرت مالی باز', sub: 'بین درگاه و حساب ما اختلاف هست', tone: 'wn', go: go('pays', { pays: 'act' }) });
+  const rf = d.pays.filter((p) => p.st === 'refundPending').length; if (rf) out.push({ title: fa(rf) + ' بازپرداخت در جریان', sub: 'منتظر تأیید برگشت به کارت مشتری', tone: 'inf', go: go('pays', { pays: 'refund' }) });
+  Object.keys(WHY).forEach((c) => { const n = this.stuckList().filter((o) => o.why.code === c).length; if (n) out.push({ title: fa(n) + ' سفارش: ' + WHY[c].title, sub: 'مسئول: ' + WHY[c].who, tone: 'wn', go: go('live', { live: c }) }); });
+  const tk = d.tickets.filter((t) => t.st === 'open').length; if (tk) out.push({ title: fa(tk) + ' شکایت جدید', sub: 'نیاز به پاسخ', tone: 'inf', go: go('tickets') });
+  const sq = d.shebaq.filter((q) => q.st === 'pending').length; if (sq && s.role === 'super') out.push({ title: fa(sq) + ' درخواست تغییر شبا', sub: 'قبل از واریز بعدی بررسی شود', tone: 'wn', go: go('shebaq') });
+  return out; }
+/* ---------- render wrapper ---------- */
+renderVals() { const v = this.renderVals0(); const s = this.state; const d = s.d; const cur = this.cur; const r = cur.r; const isSuper = s.role === 'super';
+  const stId = s.step === 'id', stPw = s.step === 'pw', stOtp = s.step === 'otp';
+  Object.assign(v, { stId: stId, stPw: stPw, stOtp: stOtp, stTotp: false, notId: !stId, pw: s.pw || '', inPw: (e) => this.setState({ pw: e.target.value, err: '' }), inId: (e) => { let x = String(e.target.value).trim(); if (/^[\d۰-۹]*$/.test(x)) x = L(x).slice(0, 11); this.setState({ idv: x, err: '' }); }, lgTitle: stId ? 'ورود به پنل مدیریت' : (stPw ? 'رمز عبور' : 'کد پیامک'), lgSub: stId ? 'موبایل یا ایمیل ادمین خود را وارد کنید.' : (stPw ? 'رمز عبور خود را وارد کنید.' : 'کد ۶رقمی برای موبایل شما پیامک شد.'), lgCta: stId ? 'ادامه' : (stPw ? 'تأیید رمز' : 'ورود'), lgOff: stId ? !this.idOk(s.idv) : (stPw ? (s.pw || '').length < 8 : s.code.length < 6), lgBack: () => this.setState({ step: stOtp ? 'pw' : 'id', code: '', pw: '', err: '' }), changePw: () => this.changePw(), logout: () => this.setState({ logged: false, idle: false, mAcc: false, step: 'id', pw: '', code: '', hist: [{ r: 'dash', p: '' }] }) });
+  const NL = ['gateways', 'providers', 'shebaq', 'photos']; const ND = ['pay', 'payrules', 'codeD'];
+  if (NL.indexOf(r) >= 0) { v.isList = true; v.isDash = false; v.isDetail = false; v.isForm = false; v.list = this.listCfg(); }
+  if (ND.indexOf(r) >= 0) { v.isList = false; v.isDash = false; v.isForm = false; v.isDetail = true; v.dt = this.detail(); }
+  const pend = this.openPays().length; const cnt = { 1: this.stuckList().length, 2: pend, 3: d.reqs.filter((q) => q.kind === 'rest' && q.st === 'pending').length, 4: d.reqs.filter((q) => q.kind === 'courier' && q.st === 'pending').length, 5: d.tickets.filter((t) => t.st === 'open').length, 6: d.shebaq.filter((q) => q.st === 'pending').length, 7: d.photos.filter((x) => x.st === 'pending').length };
+  const act = ({ order: 'orders', pay: 'pays', payrules: 'pays', codeD: 'codes', rest: 'rests', rreqd: 'rreq', courier: 'couriers', creqd: 'creq', cust: 'custs', ticket: 'tickets', setld: (cur.p || '').charAt(0) === 'r' ? 'setlr' : 'setlc' })[r] || r;
+  v.menu = MENU.map((g) => ({ title: g.t, items: g.i.filter((i) => !i[4] || isSuper).map((i) => ({ label: i[1], d: IC[i[2]], cls: act === i[0] ? 'on' : '', hasBadge: !!cnt[i[3]], badge: fa(cnt[i[3]] || 0), go: () => this.root(i[0]) })) })).filter((g) => g.items.length);
+  const Q = (n, t, sub, rt, f, su) => ({ n: n, su: !!su, title: fa(n) + ' ' + t, sub: sub, go: () => { if (f) this.setState({ flt: Object.assign({}, this.state.flt, f) }); this.go(rt); } });
+  v.queue = [Q(this.stuckList().length, 'سفارش گیرکرده', 'علت و مسئول هرکدام نوشته شده', 'live', { live: 'stuck' }), Q(pend, 'پرداخت نیازمند اقدام', 'نامشخص، کسرشده یا مغایرت', 'pays', { pays: 'act' }), Q(d.pays.filter((p) => p.st === 'refundPending').length, 'بازپرداخت در جریان', 'منتظر تأیید برگشت', 'pays', { pays: 'refund' }), Q(cnt[3], 'درخواست ثبت رستوران', 'منتظر بررسی مدارک', 'rreq'), Q(cnt[4], 'درخواست ثبت پیک', 'منتظر بررسی مدارک', 'creq'), Q(cnt[6], 'تغییر شماره‌ی شبا', 'قبل از واریز بررسی شود', 'shebaq', null, true), Q(cnt[7], 'عکس غذا', 'منتظر تأیید', 'photos')].filter((q) => q.n > 0 && (isSuper || !q.su));
+  /* dialog */
+  const o = s.dlg; const dv = s.dv; const setV = (k, val) => this.setState({ dv: Object.assign({}, this.state.dv, { [k]: val }) }); const fl = [];
+  if (o) { (o.fields || []).forEach((f0) => { if (f0.show && !f0.show(dv)) return; const f = Object.assign({}, f0); if (typeof f.opts === 'function') f.opts = f.opts(dv); fl.push(this.fieldVM(f, dv[f.k] == null ? '' : dv[f.k], (k, val) => setV(k, f.type === 'num' ? String(val).replace(/[^\d۰-۹]/g, '') : val))); }); if (o.need2fa) fl.push(this.fieldVM({ k: '__pw', label: 'برای تأیید، رمز عبور خود را دوباره وارد کنید', type: 'tx', pw: 1, ltr: 1, ph: 'رمز عبور' }, dv.__pw || '', (k, val) => setV(k, val))); }
+  v.hasDlg = !!o; v.dlg = o ? { title: o.title, hasText: !!o.text, text: o.text || '', hasFields: fl.length > 0, fields: fl, hasEr: !!s.dEr, er: s.dEr || '', ok: o.ok || 'تأیید', cls: o.cls || '', off: false } : { title: '', hasText: false, text: '', hasFields: false, fields: [], hasEr: false, er: '', ok: '', cls: '', off: false };
+  return v; }
+
+}
+MENU.length = 0;
+[
+  { t: 'نمای کلی', i: [['dash', 'داشبورد', 'dash', 0]] },
+  { t: 'عملیات', i: [['live', 'سفارش‌های زنده', 'orders', 1], ['orders', 'همه‌ی سفارش‌ها', 'orders', 0], ['pays', 'پرداخت‌ها', 'pay', 2]] },
+  { t: 'همکاران', i: [['rests', 'رستوران‌ها', 'rest', 0], ['rreq', 'درخواست رستوران‌ها', 'rest', 3], ['couriers', 'پیک‌ها', 'cour', 0], ['creq', 'درخواست پیک‌ها', 'cour', 4], ['custs', 'مشتری‌ها', 'cust', 0], ['shebaq', 'تغییر شماره‌ی شبا', 'fin', 6, 1], ['photos', 'عکس غذاها', 'rest', 7]] },
+  { t: 'مالی', i: [['setlr', 'تسویه‌ی رستوران‌ها', 'fin', 0], ['setlc', 'تسویه‌ی پیک‌ها', 'fin', 0], ['fees', 'کمیسیون و هزینه‌ی ارسال', 'money', 0, 1], ['gateways', 'درگاه‌های پرداخت', 'pay', 0, 1], ['providers', 'ارائه‌دهندگان ارسال', 'cour', 0, 1]] },
+  { t: 'بازاریابی', i: [['banners', 'بنرها', 'ads', 0], ['codes', 'کدهای تخفیف', 'ads', 0]] },
+  { t: 'پشتیبانی', i: [['tickets', 'تیکت‌ها و شکایت‌ها', 'sup', 5]] },
+  { t: 'مدیریت', i: [['cities', 'شهرها و محدوده‌ها', 'city', 0, 1], ['admins', 'ادمین‌ها و دسترسی‌ها', 'cust', 0, 1], ['settings', 'تنظیمات عمومی', 'set', 0, 1], ['log', 'گزارش فعالیت', 'log', 0, 1]] }
+].forEach((g) => MENU.push(g));
+Object.assign(TITLES, { gateways: ['مالی', 'درگاه‌های پرداخت'], providers: ['مالی', 'ارائه‌دهندگان ارسال'], shebaq: ['همکاران', 'تغییر شماره‌ی شبا'], photos: ['همکاران', 'عکس غذاها'], pay: ['پرداخت‌ها', 'جزئیات پرداخت'], payrules: ['پرداخت‌ها', 'قوانین حالت‌های پرداخت'], codeD: ['کدهای تخفیف', 'جزئیات کد'] });
+SUPER_ONLY.push('gateways', 'providers', 'shebaq');
+
+</script>
+</body>
+</html>
