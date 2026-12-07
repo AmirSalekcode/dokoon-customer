@@ -377,3 +377,18 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     and «ثبت امتیاز». There is no endpoint, so the site keeps sending customers to the app stores.
     **Proposal:** `POST /feedback/app` `{stars: 1–5, text?: ≤ 500}` → `204`, one rating per user (a second
     one replaces the first), signed-in customers only.
+
+59. **Cookie clients, CSRF and referral format (backend review 2026-12-07, D-193, owner-decided).**
+    - **CSRF, one scheme for every cookie-session client** (the site's customer and owner pages and courier
+      web): double-submit. The server sets a readable `dk_csrf` cookie and checks that every write
+      (not GET/HEAD/OPTIONS) echoes it in `X-CSRF-Token`. This replaces `GET /csrf` + `X-XSRF-TOKEN` on the
+      backend (Spring: cookie name `dk_csrf`, header name `X-CSRF-Token`). Courier web now sends the header
+      too; before, it sent none and got `403`. Android apps use bearer tokens and send no CSRF header.
+    - **Client header:** the site sends `X-Dokoon-Client: site-web` on every request (the session refresh
+      included), next to courier's `courier-web | courier-android` (note 30). The server uses it to set
+      HttpOnly session cookies instead of returning tokens in the body. CORS must allow the
+      `X-Dokoon-Client` and `X-CSRF-Token` request headers.
+    - **Referral codes follow the contract** (`^DOKOON-[A-Z0-9]+$`): the server issues `DOKOON-` + its
+      8-character code. The apps and the site add the prefix when a user types the code without it, and
+      normalize digits and case.
+

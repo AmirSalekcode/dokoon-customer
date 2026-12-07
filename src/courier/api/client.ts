@@ -1,6 +1,7 @@
 import createClient from 'openapi-fetch';
 import { createHttp, type HttpOptions } from '@/api/http';
 import { idempotencyMiddleware } from '@/api/idempotency';
+import { addCsrf } from '@/api/sessionAdapter';
 import { apiBaseUrl } from '@/lib/apiBase';
 import { isNative } from '@/lib/platform';
 import type { paths } from './schema';
@@ -48,6 +49,14 @@ export function createCourierApi(
     }),
   });
   client.use(idempotencyMiddleware(IDEMPOTENT));
+  // The web session is a cookie, so writes need the CSRF echo (D-193); the app sends a bearer token.
+  client.use({
+    onRequest: ({ request }) => {
+      if (clientKind() !== 'courier-web') return undefined;
+      addCsrf(request.headers, request.method);
+      return request;
+    },
+  });
   return client;
 }
 

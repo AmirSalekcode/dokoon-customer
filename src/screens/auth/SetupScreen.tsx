@@ -5,10 +5,9 @@ import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
 import { setBackInterceptor, useNav } from '@/nav/nav';
 import { toast } from '@/ui/toast';
+import { normalizeReferral, REFERRAL } from '@/lib/referral';
 import type { ScreenProps } from '../registry';
 import s from './auth.module.css';
-
-const REF = /^DOKOON-[A-Z0-9]+$/;
 
 /** New account: name (required, for «سلام … عزیز» and delivery) + optional referral code. */
 export function SetupScreen({ route }: ScreenProps) {
@@ -16,8 +15,8 @@ export function SetupScreen({ route }: ScreenProps) {
   const [ref, setRef] = useState('');
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState('');
-  const refCode = ref.trim().toUpperCase();
-  const refError = refCode && !REF.test(refCode) ? 'کد معرف معتبر نیست.' : undefined;
+  const refCode = normalizeReferral(ref);
+  const refError = refCode && !REFERRAL.test(refCode) ? 'کد معرف معتبر نیست.' : undefined;
   const ok = name.trim().length >= 2 && !refError;
 
   // The account exists already; without a name the app cannot greet or deliver. Back is blocked.
