@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { useCart } from '@/cart/cart';
 import { Button } from '@/components/base/Button';
 import { ContactRow } from '@/components/library/ContactRow';
 import { InfoList } from '@/components/library/InfoList';
@@ -5,14 +7,18 @@ import { PriceSummary } from '@/components/library/PriceSummary';
 import { StepBar } from '@/components/library/StepBar';
 import { summaryRows } from '@/features/checkoutModel';
 import { ACTIVE_STATUSES, payText, STEP_LABELS, statusText, type OrderLineVM } from '@/features/orderStatus';
+import { Art } from '@/components/primitives/Art';
 import { formatMoney, formatPhone, toFaDigits } from '@/lib/format';
 import { unwrap } from '@/api/useApi';
 import { siteApi } from '../../auth/session';
 import { AsyncView } from '../../components/AsyncView/AsyncView';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { useSiteQuery } from '../../lib/useSiteQuery';
+import { reorderToCart } from '../../orders/reorder';
 import { useLiveOrder } from '../../orders/useLiveOrder';
-import { go, useRouter } from '../../router/router';
+import { SiteConfirm } from '../../overlay/SiteConfirm';
+import { useOverlay } from '../../overlay/useOverlay';
+import { closeOverlay, go, openOverlay, replace, useRouter } from '../../router/router';
 import s from './orders.module.css';
 
 /** The restaurant's phone for the contact row; the page works without it. */
@@ -28,13 +34,17 @@ function useRestaurantPhone(restaurantId: string) {
 }
 
 /**
- * `/orders/:id` (KAN-155, screen-specs §4 track): the order's status from the server, followed live without
- * a reload; cancel and report go to their own pages. The live courier map is out of scope.
+ * `/orders/:id` (KAN-155, screen-specs §4 track; design parity KAN-188): a hero card with the server's
+ * status and the restaurant's ETA, the step bar, contacts, «اطلاعات سفارش / غذاهای سفارش / هزینه‌ها» and the
+ * actions, «سفارش مجدد» for a delivered order. Followed live without a reload; the live courier map is out
+ * of scope.
  */
 export default function TrackPage() {
   const id = useRouter((st) => st.match?.params.id ?? '');
   const order = useLiveOrder(id);
   const phone = useRestaurantPhone(order.status === 'success' ? (order.data.restaurant?.id ?? '') : '');
+  const { overlay } = useOverlay();
+  const [busy, setBusy] = useState(false);
 
   return (
     <PageContainer className={s.page}>
@@ -43,17 +53,43 @@ export default function TrackPage() {
         {(o) => {
           const step = o.step ?? 0;
           const active = ACTIVE_STATUSES.has(o.status ?? '');
+          const delivered = o.status === 'DELIVERED';
           const lines = (o.lines ?? []) as unknown as OrderLineVM[];
+          const restaurant = { id: o.restaurant?.id ?? '', name: o.restaurant?.name ?? '' };
+          const showEta = active && step < 4 && o.etaMin != null && o.etaMax != null;
+          const runReorder = async (fromDialog: boolean) => {
+            setBusy(true);
+            const ok = await reorderToCart(id, restaurant);
+            setBusy(false);
+            // From the dialog the cart replaces the dialog's history entry, so back returns to the order.
+            if (ok) (fromDialog ? replace : go)('cart');
+            else if (fromDialog) closeOverlay();
+          };
+          const onReorder = () => {
+            const cart = useCart.getState();
+            if (cart.lines.length > 0 && cart.restaurant?.id !== restaurant.id) openOverlay('dlg', 'reorder');
+            else void runReorder(false);
+          };
           return (
             <div className={s.layout}>
               <div className={s.main}>
-                <div className={s.head}>
-                  <small>سفارش {toFaDigits(o.number ?? '')}</small>
-                  <h2>{o.restaurant?.name}</h2>
+                <div className={[s.hero, !active && !delivered && s.off].filter(Boolean).join(' ')}>
+                  <Art src={o.restaurant?.coverUrl} className={s.heroArt} />
+                  <h2 className={s.heroTitle}>
+                    <span role="status">{statusText(o)}</span>
+                  </h2>
+                  <p className={s.heroSub}>
+                    {o.restaurant?.name} · سفارش {toFaDigits(o.number ?? '')}
+                  </p>
+                  {showEta ? (
+                    <div className={s.eta}>
+                      <small>زمان تقریبی تحویل</small>
+                      <b>
+                        {toFaDigits(o.etaMin!)} تا {toFaDigits(o.etaMax!)} دقیقه
+                      </b>
+                    </div>
+                  ) : null}
                 </div>
-                <p className={[s.status, !active && s.off].filter(Boolean).join(' ')} role="status">
-                  {statusText(o)}
-                </p>
                 {active ? (
                   <StepBar
                     steps={STEP_LABELS.map((label, i) => ({
@@ -61,11 +97,6 @@ export default function TrackPage() {
                       state: i < step || step === 4 ? 'done' : i === step ? 'cur' : 'todo',
                     }))}
                   />
-                ) : null}
-                {active && step < 4 && o.etaMin != null && o.etaMax != null ? (
-                  <p className={s.eta}>
-                    زمان تقریبی تحویل: {toFaDigits(o.etaMin)} تا {toFaDigits(o.etaMax)} دقیقه
-                  </p>
                 ) : null}
                 <section aria-label="تماس" className={s.stack}>
                   {phone ? (
@@ -87,6 +118,11 @@ export default function TrackPage() {
                   ) : null}
                 </section>
                 <div className={s.acts}>
+                  {delivered ? (
+                    <Button size="lg" block disabled={busy} onClick={onReorder}>
+                      سفارش مجدد
+                    </Button>
+                  ) : null}
                   {o.canRate ? (
                     <Button size="lg" block onClick={() => go('rateorder', { id })}>
                       امتیاز به سفارش
@@ -98,31 +134,32 @@ export default function TrackPage() {
                     </Button>
                   ) : null}
                   <Button size="lg" block variant="secondary" onClick={() => go('report', { id })}>
-                    گزارش مشکل
+                    گزارش مشکل سفارش
                   </Button>
                   <Button size="lg" block variant="secondary" onClick={() => go('support')}>
-                    پشتیبانی
+                    پشتیبانی سفارش
                   </Button>
                 </div>
               </div>
               <aside className={s.side} aria-label="جزئیات سفارش">
+                <h2 className={s.h}>اطلاعات سفارش</h2>
                 <InfoList
                   rows={[
+                    { label: 'کد سفارش', value: toFaDigits(o.number ?? '') || '—' },
+                    { label: 'رستوران', value: o.restaurant?.name ?? '—' },
                     { label: 'آدرس تحویل', value: o.address?.fullText ?? '—' },
                     { label: 'روش پرداخت', value: payText(o.payMethod, o.paymentStatus) },
                     ...(o.note ? [{ label: 'یادداشت', value: o.note }] : []),
                   ]}
                 />
-                <ul className={s.lines} aria-label="اقلام سفارش">
-                  {lines.map((l, i) => (
-                    <li key={`${l.foodId}-${i}`}>
-                      <span>
-                        {toFaDigits(l.qty ?? 1)}× {l.title}
-                      </span>
-                      <span>{formatMoney(l.total ?? (l.unitPrice ?? 0) * (l.qty ?? 1))}</span>
-                    </li>
-                  ))}
-                </ul>
+                <h2 className={s.h}>غذاهای سفارش</h2>
+                <InfoList
+                  rows={lines.map((l) => ({
+                    label: `${toFaDigits(l.qty ?? 1)}× ${l.title ?? ''}`,
+                    value: formatMoney(l.total ?? (l.unitPrice ?? 0) * (l.qty ?? 1)),
+                  }))}
+                />
+                <h2 className={s.h}>هزینه‌ها</h2>
                 <PriceSummary
                   rows={summaryRows({
                     itemsTotal: o.totals?.items,
@@ -133,6 +170,15 @@ export default function TrackPage() {
                   totalValue={formatMoney(o.totals?.total ?? 0)}
                 />
               </aside>
+              {overlay?.kind === 'dlg' && overlay.value === 'reorder' ? (
+                <SiteConfirm
+                  title="سبد خرید قبلی خالی شود؟"
+                  text={`سبد شما مربوط به «${useCart.getState().restaurant?.name ?? ''}» است. با سفارش مجدد از «${restaurant.name}»، سبد قبلی خالی می‌شود.`}
+                  confirmLabel="خالی کردن سبد و ادامه"
+                  onConfirm={() => void runReorder(true)}
+                  onCancel={closeOverlay}
+                />
+              ) : null}
             </div>
           );
         }}

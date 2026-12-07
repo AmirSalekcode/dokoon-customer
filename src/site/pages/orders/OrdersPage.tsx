@@ -4,11 +4,11 @@ import { unwrap } from '@/api/useApi';
 import { Button } from '@/components/base/Button';
 import type { BadgeTone } from '@/components/library/Badge';
 import { OrderCard } from '@/components/library/OrderCard';
-import { SegTabs } from '@/components/library/SegTabs';
+import { FilterChip } from '@/components/library/FilterChip';
 import { isFinal, statusText } from '@/features/orderStatus';
 import { formatNumber, toFaDigits } from '@/lib/format';
 import { toast } from '@/ui/toast';
-import { siteApi } from '../../auth/session';
+import { siteApi, useSiteSession } from '../../auth/session';
 import { AsyncView } from '../../components/AsyncView/AsyncView';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { useSiteQuery } from '../../lib/useSiteQuery';
@@ -17,10 +17,6 @@ import { buildPath } from '../../router/routes';
 import s from './orders.module.css';
 
 type Tab = 'active' | 'past';
-const TABS = [
-  { key: 'active', label: 'فعال' },
-  { key: 'past', label: 'گذشته' },
-];
 const dateFmt = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' });
 
 const fetchPage = (tab: Tab, cursor?: string) =>
@@ -120,24 +116,27 @@ function OrderList({ tab }: { tab: Tab }) {
 }
 
 /**
- * `/orders?tab=active|past` (KAN-156, screen-specs §4 orders): the tab lives in the URL (replaced, so back
- * leaves the page); a card opens its tracking; a delivered order the server lets rate shows «امتیاز».
+ * `/orders?tab=active|past` (KAN-156, screen-specs §4 orders; design parity KAN-188): the design's chips
+ * «فعال (n)» / «گذشته», n from the session user's `activeOrders`. The tab lives in the URL (replaced, so
+ * back leaves the page); a card opens its tracking; a delivered order the server lets rate shows «امتیاز».
  */
 export default function OrdersPage() {
   const query = useRouter((st) => st.match?.query);
   const tab: Tab = query?.tab === 'past' ? 'past' : 'active';
+  const activeCount = useSiteSession((st) => st.user?.activeOrders ?? 0);
+  const pick = (k: Tab) => replace('orders', {}, k === 'past' ? { tab: 'past' } : {});
   return (
     <PageContainer className={s.page}>
       <h1 className={s.title}>سفارش‌ها</h1>
-      <SegTabs
-        label="سفارش‌ها"
-        items={TABS}
-        active={tab}
-        onPick={(k) => replace('orders', {}, k === 'past' ? { tab: 'past' } : {})}
-      />
-      <div role="tabpanel" aria-label={tab === 'active' ? 'فعال' : 'گذشته'}>
-        <OrderList key={tab} tab={tab} />
+      <div role="group" aria-label="نوع سفارش‌ها" className={s.chips}>
+        <FilterChip
+          label={activeCount ? `فعال (${toFaDigits(activeCount)})` : 'فعال'}
+          selected={tab === 'active'}
+          onPick={() => pick('active')}
+        />
+        <FilterChip label="گذشته" selected={tab === 'past'} onPick={() => pick('past')} />
       </div>
+      <OrderList key={tab} tab={tab} />
     </PageContainer>
   );
 }
