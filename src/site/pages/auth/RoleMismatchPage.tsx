@@ -1,7 +1,7 @@
 import { Button } from '@/components/base/Button';
 import { useLoginFlow } from '../../auth/loginFlow';
 import { go, replace } from '../../router/router';
-import { StaticPage } from '../static/StaticPage';
+import { AuthFrame } from './AuthFrame';
 import s from './auth.module.css';
 
 /**
@@ -10,7 +10,7 @@ import s from './auth.module.css';
  */
 export default function RoleMismatchPage() {
   return (
-    <StaticPage title="پنل رستوران برای این حساب باز نیست">
+    <AuthFrame title="پنل رستوران برای این حساب باز نیست">
       <p className={s.text}>
         اگر رستوران دارید، با شماره‌ی رستوران‌دار وارد شوید. در غیر این صورت می‌توانید به‌عنوان مشتری ادامه
         دهید.
@@ -30,6 +30,6 @@ export default function RoleMismatchPage() {
           ادامه به‌عنوان مشتری
         </Button>
       </div>
-    </StaticPage>
+    </AuthFrame>
   );
 }

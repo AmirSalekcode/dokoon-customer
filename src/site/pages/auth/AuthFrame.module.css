@@ -1,0 +1,116 @@
+/* Sign-in frame (design v2, KAN-195): brand band + narrow card on phones, two panels from 900px. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-inline-size: 960px;
+  margin-inline: auto;
+  padding-block-end: var(--sp-8);
+}
+.page > header {
+  padding-inline: 0;
+}
+.split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  overflow: hidden;
+  padding: var(--sp-6) var(--sp-5);
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--primary) 45%, transparent), transparent 55%),
+    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--primary) 25%, transparent), transparent 50%),
+    var(--dock);
+  color: var(--white);
+  text-align: center;
+}
+/* The sprite's wordmark colours live in its gradients, so the logo is turned white with a filter. */
+.logo {
+  filter: brightness(0) invert(1);
+}
+.slogan {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  opacity: 0.9;
+}
+.perks,
+.art {
+  display: none;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.card > * {
+  inline-size: 100%;
+}
+@media (min-width: 900px) {
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: var(--sp-6);
+    align-items: stretch;
+  }
+  .brand {
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--sp-4);
+    padding: var(--sp-8);
+    text-align: start;
+  }
+  .slogan {
+    font-size: var(--fs-22);
+    font-weight: var(--fw-xbold);
+    line-height: 1.5;
+  }
+  .perks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-14);
+  }
+  .perks li {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+  .perkIcon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: var(--r-circle);
+    background: color-mix(in srgb, var(--white) 14%, transparent);
+  }
+  .art {
+    display: block;
+    position: absolute;
+    inset-block-end: calc(-1 * var(--sp-4));
+    inset-inline-end: calc(-1 * var(--sp-4));
+    inline-size: 180px;
+    block-size: 180px;
+    opacity: 0.9;
+    transform: rotate(-12deg);
+  }
+  .card {
+    padding: var(--sp-6);
+  }
+}
