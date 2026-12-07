@@ -48,6 +48,8 @@ export default tseslint.config(
       'src/panel/api/schema.d.ts',
       'public-panel/mockServiceWorker.js',
       'src/courier/api/schema.d.ts',
+      'src/admin/api/schema.d.ts',
+      'public-admin/mockServiceWorker.js',
       'public-courier/mockServiceWorker.js',
       'test-results',
       'playwright-report',
