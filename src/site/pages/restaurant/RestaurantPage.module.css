@@ -60,7 +60,10 @@
   display: grid;
   gap: var(--sp-3);
 }
-/* Phone and tablet: the summary is the shared floating bar. Desktop: a sticky card beside the menu. */
+/* Phone and tablet: the summary is the shared floating bar. Desktop: the «سبد خرید» column beside the menu. */
+.cartCol {
+  display: none;
+}
 .side {
   position: fixed;
   inset-inline: 0;
@@ -75,13 +78,16 @@
 @media (min-width: 1200px) {
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-columns: minmax(0, 1fr) 360px;
     gap: var(--sp-6);
     align-items: start;
   }
   .side {
+    display: none;
+  }
+  .cartCol {
+    display: block;
     position: sticky;
     inset: calc(var(--hdr) + var(--sp-4)) auto auto;
-    z-index: auto;
   }
 }

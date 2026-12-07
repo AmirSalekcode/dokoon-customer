@@ -47,7 +47,7 @@ async function axe(page: Page) {
 
 test('failed payment → payfail keeps the cart → retry → paid', async ({ page }) => {
   await readyCheckout(page);
-  await page.getByRole('button', { name: /^ثبت سفارش و پرداخت ·/ }).click();
+  await page.getByRole('button', { name: /^ثبت سفارش و پرداخت/ }).click();
   await expect(page).toHaveURL(/\/pay\/gateway\?order=/);
   await page.getByRole('button', { name: 'پرداخت ناموفق' }).click();
   await expect(page).toHaveURL(/\/orders\/[^/]+\/payfail$/);
@@ -71,7 +71,7 @@ test('failed payment → payfail keeps the cart → retry → paid', async ({ pa
 
 test('payfail offers cash and returns to checkout with cash chosen', async ({ page }) => {
   await readyCheckout(page);
-  await page.getByRole('button', { name: /^ثبت سفارش و پرداخت ·/ }).click();
+  await page.getByRole('button', { name: /^ثبت سفارش و پرداخت/ }).click();
   await page.getByRole('button', { name: 'پرداخت ناموفق' }).click();
   await page.getByRole('button', { name: 'انتخاب پرداخت نقدی' }).click();
   await expect(page).toHaveURL(/\/checkout\?pay=cash$/);

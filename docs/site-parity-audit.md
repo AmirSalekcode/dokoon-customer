@@ -96,7 +96,7 @@ search move into the hamburger panel; ≤420 px tighter paddings.
 ### Restaurant (`isRestaurant`)
 | # | Item | Type | Note |
 |---|------|------|------|
-| 5 | Desktop right column «سبد خرید» with restaurant row, cart rows, PriceSummary and checkout button; empty state «سبد خرید شما خالی است / غذای دلخواه را اضافه کنید.» | D | Site aside «خلاصه‌ی سبد» shows a summary only. Moved to KAN-186: it reuses the cart rows that task rebuilds. |
+| 5 | Desktop right column «سبد خرید» with restaurant row, cart rows, PriceSummary and checkout button; empty state «سبد خرید شما خالی است / غذای دلخواه را اضافه کنید.» | D | Site aside «خلاصه‌ی سبد» shows a summary only. Built in KAN-186 (`src/site/cart/CartColumn.tsx`); phones and tablets keep the CartSummary dock. |
 | 6 | Mobile dock `CartSummary` | – | Matches. |
 | 7 | «اطلاعات رستوران و ساعت کاری» button | – | Matches. |
 
@@ -116,14 +116,14 @@ search move into the hamburger panel; ≤420 px tighter paddings.
 | # | Item | Type | Note |
 |---|------|------|------|
 | 1 | Empty: «از رستوران‌ها غذای دلخواه خود را انتخاب کنید.» + «دیدن رستوران‌ها» | D | Site text/CTA differ. |
-| 2 | Restaurant row with logo, name, minimum-order text and «افزودن غذا» | D | Site: «سفارش از …» row without logo/min text. |
+| 2 | Restaurant row with logo, name, minimum-order text and «افزودن غذا» | D | Site: «سفارش از …» row without logo/min text. KAN-186: logo row built; the minimum-order text stays out (no minimum order, D-89/D-151). |
 | 3 | Closed-restaurant warning, below-minimum warning | – | Present. |
 | 4 | Headings: یادداشت برای رستوران · کد تخفیف · خلاصه‌ی هزینه | D | Site: «غذاهای سبد», «خلاصه‌ی سفارش»; no «کد تخفیف» heading. |
 | 5 | Note placeholder «مثلاً: بدون پیاز، لطفاً کیسه‌ی جدا» | D | |
 | 6 | Bottom dock ActionBar with payable value | D | Site: inline button. |
 ### Checkout (`isCheckout`)
-| 7 | Heading «گیرنده‌ی سفارش» with two FilterChips (برای خودم / برای شخص دیگر) | D | Site uses SelectCards and «گیرنده». |
-| 8 | Recipient fields side by side (name, phone) placeholders | D | |
+| 7 | Heading «گیرنده‌ی سفارش» with two FilterChips (برای خودم / برای شخص دیگر) | D | Site uses SelectCards and «گیرنده». Built in KAN-186. |
+| 8 | Recipient fields side by side (name, phone) placeholders | D | KAN-186: side by side; the design's placeholders are visible labels (accessible names). |
 | 9 | Out-of-zone warning text | – | Present (server). |
 | 10 | Delivery-time card «زمان تحویل» with clock icon | – | Present. |
 | 11 | Pay options: «پرداخت آنلاین / پرداخت امن از طریق درگاه بانکی», «پرداخت نقدی هنگام تحویل / مبلغ را هنگام تحویل به پیک بپردازید» | D | Site texts shorter. |

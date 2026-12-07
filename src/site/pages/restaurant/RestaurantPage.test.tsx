@@ -1,9 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/api/errors';
 import { useCart } from '@/cart/cart';
-import { initRouter } from '../../router/router';
+import { initRouter, useRouter } from '../../router/router';
 import RestaurantPage from './RestaurantPage';
 
 // KAN-148 (S5.3): closed restaurant cannot be ordered from; unknown restaurant is a 404.
@@ -71,5 +71,18 @@ describe('RestaurantPage', () => {
     render(<RestaurantPage />);
     expect((await screen.findAllByText(/پیدا نشد|۴۰۴/)).length).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: "نوشیدنی" })).toBeNull();
+  });
+
+  // KAN-185 audit #5, built in KAN-186: the desktop «سبد خرید» column beside the menu.
+  it('shows the cart column: empty first, then the added food with its total', async () => {
+    render(<RestaurantPage />);
+    const col = await screen.findByRole('complementary', { name: 'سبد خرید' });
+    expect(within(col).getByText('سبد خرید شما خالی است')).toBeTruthy();
+    expect(within(col).getByText('غذای دلخواه را اضافه کنید.')).toBeTruthy();
+    await userEvent.click(await screen.findByRole('button', { name: 'افزودن کوبیده به سبد' }));
+    expect(within(col).getByText('کوبیده')).toBeTruthy();
+    expect(within(col).getByText('مبلغ غذاها')).toBeTruthy();
+    await userEvent.click(within(col).getByRole('button', { name: /ادامه و تکمیل سفارش/ }));
+    expect(useRouter.getState().url).toBe('/cart');
   });
 });

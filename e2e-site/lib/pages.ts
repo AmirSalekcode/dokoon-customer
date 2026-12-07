@@ -100,13 +100,13 @@ export class CheckoutPage {
 
   async placeCash() {
     await this.page.getByRole('radio', { name: /نقدی هنگام تحویل/ }).click();
-    await this.page.getByRole('button', { name: /^ثبت سفارش ·/ }).click();
+    await this.page.getByRole('button', { name: /^ثبت سفارش(?! و پرداخت)/ }).click();
     await expect(this.page).toHaveURL(/\/orders\/[^/]+\/paid$/);
   }
 
   /** Online payment through the mock gateway simulator. */
   async placeOnline(outcome: 'ok' | 'fail') {
-    await this.page.getByRole('button', { name: /^ثبت سفارش و پرداخت ·/ }).click();
+    await this.page.getByRole('button', { name: /^ثبت سفارش و پرداخت/ }).click();
     await this.gateway(outcome);
   }
 

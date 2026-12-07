@@ -21,7 +21,7 @@ async function addFood(page: Page) {
 test('an empty cart offers the restaurants', async ({ page }) => {
   await page.goto('/cart');
   await expect(page.getByText('سبد خرید شما خالی است')).toBeVisible();
-  await page.getByRole('button', { name: 'رفتن به رستوران‌ها' }).click();
+  await page.getByRole('button', { name: 'دیدن رستوران‌ها' }).click();
   await expect(page).toHaveURL(/\/restaurants$/);
 });
 
@@ -75,3 +75,15 @@ for (const width of [390, 1280]) {
     expect(violations).toEqual([]);
   });
 }
+
+// KAN-186 (audit §4 #5): from 1200px the restaurant page has the design's «سبد خرید» column.
+test('the desktop restaurant page shows the cart column', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1200, 'the column is a desktop layout');
+  await page.goto('/r/naghsh');
+  const col = page.getByRole('complementary', { name: 'سبد خرید' });
+  await expect(col.getByText('سبد خرید شما خالی است')).toBeVisible();
+  await addFood(page);
+  await expect(col.getByRole('list', { name: 'غذاهای سبد' }).getByRole('listitem')).toHaveCount(1);
+  await col.getByRole('button', { name: /ادامه و تکمیل سفارش/ }).click();
+  await expect(page).toHaveURL(/\/cart$/);
+});

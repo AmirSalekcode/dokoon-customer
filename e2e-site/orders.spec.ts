@@ -34,7 +34,7 @@ async function placeCashOrder(page: Page) {
   await expect(page).toHaveURL(/\/checkout$/);
   await expect(page.getByText(/ارسال حدود/)).toBeVisible();
   await page.getByRole('radio', { name: /نقدی هنگام تحویل/ }).click();
-  await page.getByRole('button', { name: /^ثبت سفارش ·/ }).click();
+  await page.getByRole('button', { name: /^ثبت سفارش(?! و پرداخت)/ }).click();
   await expect(page).toHaveURL(/\/orders\/[^/]+\/paid$/);
   await page.getByRole('button', { name: 'پیگیری سفارش' }).click();
   await expect(page).toHaveURL(/\/orders\/[^/]+$/);

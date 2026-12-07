@@ -14,6 +14,10 @@ vi.mock('../../auth/session', async (orig) => {
     ...real,
     loadSession: async () => undefined,
     siteApi: () => ({
+      // KAN-186: the restaurant row reads the restaurant's picture; its minimum order is never shown (D-151).
+      GET: async () => ({
+        data: { id: 'r1', name: 'کبابی نمونه', coverUrl: 'art:dk-kebab', minOrder: 150000 },
+      }),
       POST: async () => {
         api.calls++;
         return { data: api.quote };
@@ -45,7 +49,8 @@ describe('CartPage', () => {
   it('shows the empty state with a link to the restaurants', () => {
     render(<CartPage />);
     expect(screen.getByText('سبد خرید شما خالی است')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'رفتن به رستوران‌ها' }));
+    expect(screen.getByText('از رستوران‌ها غذای دلخواه خود را انتخاب کنید.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'دیدن رستوران‌ها' }));
     expect(useRouter.getState().url).toBe('/restaurants');
   });
 
@@ -94,5 +99,16 @@ describe('CartPage', () => {
     expect(screen.getByRole('button', { name: /ادامه/ }).hasAttribute('disabled')).toBe(true);
     expect(screen.queryByText(/حداقل/)).toBeNull();
     expect(api.calls).toBeGreaterThan(0);
+  });
+
+  it('shows the design sections: restaurant row, note, promo and costs', async () => {
+    add('f1', 120000);
+    render(<CartPage />);
+    expect(await screen.findByRole('heading', { name: 'کبابی نمونه' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'افزودن غذا' })).toBeTruthy();
+    for (const h of ['یادداشت برای رستوران', 'کد تخفیف', 'خلاصه‌ی هزینه'])
+      expect(screen.getByRole('heading', { name: h })).toBeTruthy();
+    expect(screen.getByPlaceholderText('مثلاً: بدون پیاز، لطفاً کیسه‌ی جدا')).toBeTruthy();
+    expect(screen.queryByText(/حداقل/)).toBeNull();
   });
 });
