@@ -1,30 +1,355 @@
-/* Restaurant list layout (KAN-146): the card grid comes from CardGrid; only the page frame lives here. */
+/*
+ * Restaurant list, design v2 (KAN-193): orange hero band with floating food art and live counts, the search
+ * lying over its bottom edge, picture tiles for the categories, a filter bar, «today's pick», then the grid.
+ * Colours are brand tokens or mixes of them, so the dark theme follows.
+ */
 .page {
-  padding-block: var(--sp-6) var(--sp-8);
+  padding-block: var(--sp-4) var(--sp-8);
 }
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  margin-block-end: var(--sp-4);
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: var(--sp-6) var(--sp-5) calc(var(--sp-8) + var(--sp-8));
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(circle at 14% 30%, color-mix(in srgb, var(--warning) 55%, transparent), transparent 42%),
+    linear-gradient(120deg, var(--brand-dark), var(--primary-strong) 45%, var(--primary));
+  color: var(--white);
 }
 .title {
+  position: relative;
+  z-index: var(--z-base);
   margin: 0;
   font-size: var(--site-fs-title);
   font-weight: var(--fw-xbold);
 }
+.lead {
+  position: relative;
+  z-index: var(--z-base);
+  max-inline-size: 30em;
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-14);
+  opacity: 0.92;
+}
+.kpis {
+  position: relative;
+  z-index: var(--z-base);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kpis li {
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid color-mix(in srgb, var(--white) 30%, transparent);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--white) 16%, transparent);
+  font-size: var(--fs-13);
+}
+.kpis b {
+  font-weight: var(--fw-xbold);
+}
+.art {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 46%;
+  pointer-events: none;
+}
+.plate {
+  position: absolute;
+  inset-block-start: 12%;
+  inset-inline-end: 14%;
+  inline-size: 240px;
+  block-size: 240px;
+  border: 2px dashed color-mix(in srgb, var(--white) 30%, transparent);
+  border-radius: var(--r-circle);
+  background: color-mix(in srgb, var(--white) 10%, transparent);
+}
+.float {
+  position: absolute;
+  filter: drop-shadow(0 16px 18px color-mix(in srgb, var(--dock) 30%, transparent));
+  animation: bob 4s ease-in-out infinite;
+}
+.f1 {
+  inset-block-start: 18%;
+  inset-inline-end: 26%;
+  inline-size: 120px;
+  block-size: 120px;
+}
+.f2 {
+  inset-block-start: 8%;
+  inset-inline-end: 6%;
+  inline-size: 84px;
+  block-size: 84px;
+  animation-delay: -1s;
+}
+.f3 {
+  inset-block-start: 52%;
+  inset-inline-end: 44%;
+  inline-size: 70px;
+  block-size: 70px;
+  animation-delay: -2s;
+}
+.f4 {
+  inset-block-start: 56%;
+  inset-inline-end: 8%;
+  inline-size: 62px;
+  block-size: 62px;
+  animation-delay: -3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .float {
+    animation: none;
+  }
+}
+/* phones: the art sits faint behind the text */
+@media (max-width: 767px) {
+  .art {
+    inline-size: 70%;
+    opacity: 0.35;
+  }
+  .plate,
+  .f3 {
+    display: none;
+  }
+}
+
+/* the search lies over the hero's bottom edge */
+.search {
+  position: relative;
+  z-index: var(--z-base);
+  margin: calc(-1 * (var(--sp-8) + var(--sp-3))) var(--sp-3) 0;
+  padding: var(--sp-2);
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--brand-dark) 18%, transparent);
+}
+
+/* ---------- categories ---------- */
 .cats {
   display: flex;
   gap: var(--sp-3);
+  margin-block: var(--sp-5) 0;
+  padding-block: var(--sp-1) var(--sp-2);
   overflow-x: auto;
-  padding-block-end: var(--sp-3);
-  margin-block-end: var(--sp-4);
+  scrollbar-width: thin;
 }
+.cat {
+  --tint: var(--primary);
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  min-inline-size: 96px;
+  padding: var(--sp-3) var(--sp-2);
+  border: 2px solid transparent;
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--t-spring),
+    border-color var(--t-fast);
+}
+.cat[data-tint='1'] {
+  --tint: var(--warning);
+}
+.cat[data-tint='2'] {
+  --tint: var(--brand-dark);
+}
+.cat[data-tint='3'] {
+  --tint: var(--primary-strong);
+}
+.cat:hover {
+  transform: translateY(-3px);
+}
+.cat[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: linear-gradient(180deg, var(--soft), var(--sf));
+}
+.catArt {
+  display: grid;
+  place-items: center;
+  inline-size: 64px;
+  block-size: 56px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--tint) 16%, var(--sf));
+}
+.catArt svg,
+.catArt img {
+  inline-size: 44px;
+  block-size: 44px;
+  object-fit: cover;
+}
+.catName {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+}
+@media (min-width: 1200px) {
+  .cats {
+    overflow: visible;
+  }
+  .cat {
+    flex: 1 1 0;
+  }
+  .catArt {
+    inline-size: 100%;
+    block-size: 64px;
+  }
+  .catArt svg {
+    inline-size: 52px;
+    block-size: 52px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat {
+    transition: none;
+  }
+  .cat:hover {
+    transform: none;
+  }
+}
+
+/* ---------- filter bar ---------- */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-block-start: var(--sp-4);
+  padding: var(--sp-2);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--sf) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.chip {
+  min-block-size: var(--touch);
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--sf);
+}
+.sort {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-inline-start: auto;
+  color: var(--mu);
+  font-size: var(--fs-14);
+}
+.sort select {
+  min-block-size: var(--touch);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--fw-bold);
+}
+@media (max-width: 767px) {
+  .sort {
+    inline-size: 100%;
+    margin-inline-start: 0;
+  }
+  .sort select {
+    flex: 1;
+  }
+}
+
+/* ---------- sections ---------- */
+.h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin: var(--sp-8) 0 var(--sp-4);
+  font-size: var(--fs-22);
+  font-weight: var(--fw-xbold);
+}
+.count {
+  color: var(--mu);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+}
+.spot {
+  display: grid;
+  gap: var(--sp-4);
+}
+.spot > div {
+  display: grid;
+}
+@media (min-width: 768px) {
+  .spot {
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--sp-5);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.grid > li {
+  display: grid;
+  min-width: 0;
+}
+@media (min-width: 480px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* from 900px: as many 260px+ columns as fit (four at 1200); a short list stretches to fill the row */
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--sp-5);
+  }
+}
+
 .more {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--sp-3);
   margin-block-start: var(--sp-6);
+}
+
+@media (min-width: 768px) {
+  .hero {
+    padding: calc(var(--sp-8) + var(--sp-2)) calc(var(--sp-8) + var(--sp-3)) calc(var(--sp-8) * 3);
+  }
+  .lead {
+    font-size: var(--fs-16);
+  }
+  .search {
+    margin-inline: calc(var(--sp-8) + var(--sp-3));
+  }
 }

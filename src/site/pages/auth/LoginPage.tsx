@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
 import { Icon } from '@/components/primitives/Icon';
-import { Logo } from '@/components/primitives/Logo';
 import type { LoginRole } from '../../auth/afterLogin';
 import { useLoginFlow } from '../../auth/loginFlow';
 import { requestCode } from '../../auth/session';
@@ -11,7 +10,7 @@ import { go, useRouter } from '../../router/router';
 import { matchUrl, safeAfter } from '../../router/routes';
 import { SiteLink } from '../../router/SiteLink';
 import { loginSchema } from '../../validation/login';
-import { StaticPage } from '../static/StaticPage';
+import { AuthFrame } from './AuthFrame';
 import s from './auth.module.css';
 
 const COPY: Record<LoginRole, { tab: string; title: string; text: string }> = {
@@ -116,9 +115,7 @@ export default function LoginPage() {
   };
 
   return (
-    <StaticPage title={COPY[role].title}>
-      {/* The design's logo above the role switch (KAN-189). */}
-      <Logo height={32} className={s.logo} />
+    <AuthFrame title={COPY[role].title}>
       <RoleSwitch role={role} />
       <p className={s.text}>{COPY[role].text}</p>
       {role === 'owner' ? <DemoOwner /> : null}
@@ -167,6 +164,6 @@ export default function LoginPage() {
           دریافت کد تأیید
         </Button>
       </form>
-    </StaticPage>
+    </AuthFrame>
   );
 }

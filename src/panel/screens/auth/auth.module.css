@@ -19,6 +19,10 @@
   color: var(--hd-ink);
   text-align: center;
 }
+/* White wordmark on the dark hero (design v2, KAN-196): the sprite's navy logo was nearly invisible here. */
+.logo {
+  filter: brightness(0) invert(1);
+}
 .tag {
   height: var(--sp-6);
   padding: 0 var(--sp-4);

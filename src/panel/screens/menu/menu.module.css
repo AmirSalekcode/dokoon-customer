@@ -54,6 +54,10 @@
   position: sticky;
   bottom: 0;
   z-index: 2;
+  /* as wide as the form above it (KAN-196: it ran the whole width of the site panel) */
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
 }
 .note {
   margin: 0;

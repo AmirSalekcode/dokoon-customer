@@ -53,6 +53,7 @@ function Hero({ cityId, onCity }: { cityId?: string; onCity: (id: string) => voi
   const cities = useCities();
   const list = (cities.data ?? []).flatMap((c) => (c.id && c.name ? [{ id: c.id, name: c.name }] : []));
   const [before, accent, after] = HOME.hero.title;
+  const city = list.find((c) => c.id === cityId) ?? (list.length === 1 ? list[0] : undefined);
   return (
     <PageContainer className={s.hero}>
       <Reveal index={0} count={3}>
@@ -101,7 +102,12 @@ function Hero({ cityId, onCity }: { cityId?: string; onCity: (id: string) => voi
             cities={list}
             cityId={cityId}
             onCity={onCity}
-            cta={{ label: HOME.order.cta, href: buildPath('restaurants') }}
+            address={{ label: HOME.order.address, href: buildPath('addaddr') }}
+            cta={{
+              label: city ? HOME.order.ctaCity(city.name) : HOME.order.cta,
+              href: buildPath('restaurants'),
+            }}
+            note={HOME.order.note}
           />
           <AppCard
             eyebrow={HOME.app.eyebrow}

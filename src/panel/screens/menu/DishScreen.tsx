@@ -51,6 +51,13 @@ function photoSub(d: DishDraft): string {
   }
 }
 
+/** Status chip over the photo preview. */
+const PHOTO_CHIP: Record<string, string | undefined> = {
+  pending: 'در انتظار تأیید',
+  approved: 'تأیید شد',
+  rejected: 'رد شد',
+};
+
 /** Submit an uploaded photo for review: `PUT /r/foods/{id}/photo` → pending (D-99, screen specs §3). */
 async function submitPhoto(foodId: string, uploadId: string): Promise<boolean> {
   const { error } = await panelApi().PUT('/r/foods/{id}/photo', {
@@ -82,7 +89,15 @@ export function DishScreen({ route }: PanelScreenProps) {
   const [touched, setTouched] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  /** The photo just chosen, shown in its tile until the page closes (KAN-196). */
+  const [localPic, setLocalPic] = useState<string>();
   const file = useRef<HTMLInputElement>(null);
+  useEffect(
+    () => () => {
+      if (localPic) URL.revokeObjectURL?.(localPic);
+    },
+    [localPic],
+  );
 
   useEffect(() => {
     if (useMenu.getState().status === 'idle') void useMenu.getState().load();
@@ -134,6 +149,7 @@ export function DishScreen({ route }: PanelScreenProps) {
     try {
       const ready = await prepareFile(f, PHOTO_RULE);
       const up = await uploadFile(ready);
+      if (typeof URL.createObjectURL === 'function') setLocalPic(URL.createObjectURL(ready));
       if (draft.id) {
         if (await submitPhoto(draft.id, up.id)) {
           patch({ photo: { status: 'pending' } });
@@ -312,6 +328,8 @@ export function DishScreen({ route }: PanelScreenProps) {
               d={D_CAMERA}
               done={draft.photo?.status === 'approved' || draft.photo?.status === 'pending'}
               busy={uploading}
+              preview={localPic ?? (draft.photo?.status === 'approved' ? draft.photo.url : undefined)}
+              chip={PHOTO_CHIP[draft.photo?.status ?? 'none']}
               onTap={() => {
                 const el = file.current;
                 if (!el) return;
