@@ -1,0 +1,13 @@
+/* Admin panel styles: the shared base (tokens, fonts, reset). Light only (D-197). */
+@import '../../styles/global.css';
+
+:root[data-app='admin'] {
+  color-scheme: light;
+}
+
+.admin-placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: var(--sp-4);
+}

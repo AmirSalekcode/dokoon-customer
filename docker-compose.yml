@@ -1,5 +1,5 @@
 # Local run: `docker compose up --build` → customer app http://localhost:8080, restaurant panel http://localhost:8081,
-# courier app http://localhost:8082, public site http://localhost:8083
+# courier app http://localhost:8082, public site http://localhost:8083, admin panel http://localhost:8085
 # Uses mock mode (MSW) until the backend exists. Public values come from .env (VITE_* only).
 x-public-args: &public-args
   BUILD_MODE: ${BUILD_MODE:-mock}
@@ -68,6 +68,23 @@ services:
       - SITE_PAYMENT_HOSTS
     ports:
       - '8083:8080'
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: .
+      args:
+        <<: *public-args
+        APP: admin
+        VITE_ADMIN_API_BASE_URL: ${VITE_ADMIN_API_BASE_URL:-}
+    image: dokoon-admin:local
+    environment:
+      - SITE_API_ORIGIN
+    ports:
+      - '8085:8080'
     read_only: true
     tmpfs:
       - /tmp

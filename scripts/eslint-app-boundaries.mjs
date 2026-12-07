@@ -6,6 +6,7 @@
 //   customer  (CUSTOMER_ONLY below)     ↛ panel, courier or site code
 //   site      (src/site/**, KAN-126)    ↛ courier code, customer code outside SITE_CUSTOMER, panel code
 //                                        outside its public surface (PANEL_PUBLIC); nothing imports it
+//   admin     (src/admin/**, KAN-207)   ↛ any other app; nothing imports it
 //   shared    (everything else in src) ↛ any app — so a shared component can never pull one app's
 //                                        code into another app's bundle transitively.
 // Tests, stories and src/test may use customer fixtures (mock data) freely. Shared code may use
@@ -32,7 +33,7 @@ export const CUSTOMER_ONLY = [
   'main',
 ];
 /** Apps with their own folder under src/. */
-const APP_DIRS = { 'panel/': 'panel', 'courier/': 'courier', 'site/': 'site' };
+const APP_DIRS = { 'panel/': 'panel', 'courier/': 'courier', 'site/': 'site', 'admin/': 'admin' };
 /**
  * Customer modules the site serves the same flows with (one API client, one cart, one sign-in), and the
  * pure API-object → component-props mappers (types and lib only), so both format cards the same way (D-168); and the list-filter model (pure types, defaults and toQuery) and the search helpers (query normalisation, debounce, recent list), so the site filters and searches exactly like the app (KAN-146, KAN-147) the promo-code helper (KAN-150) and the pure checkout helpers (KAN-151), the order-status helpers and order-form constants (KAN-155).
@@ -92,6 +93,7 @@ const rule = {
       panel: "'{{spec}}' is restaurant-panel code; {{from}} code may not import it (D-91).",
       courier: "'{{spec}}' is courier-app code; {{from}} code may not import it (D-125).",
       site: "'{{spec}}' is public-site code; {{from}} code may not import it (KAN-126).",
+      admin: "'{{spec}}' is admin-panel code; {{from}} code may not import it (KAN-207).",
     },
   },
   create(context) {

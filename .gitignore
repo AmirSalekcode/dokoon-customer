@@ -4,6 +4,7 @@ dist-panel/
 dist-courier/
 dist-site/
 dist-site-mock/
+dist-admin/
 dev-dist/
 storybook-static/
 coverage/

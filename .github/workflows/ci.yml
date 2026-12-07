@@ -42,6 +42,9 @@ jobs:
       # Public site (KAN-126/127): its own bundle and scan.
       - run: npm run build:site
       - run: npm run secrets:scan:dist-site
+      # Admin panel (KAN-207): its own bundle and scan.
+      - run: npm run build:admin
+      - run: npm run secrets:scan:dist-admin
       # KAN-175 (D-159): initial JS ≤ 170 KB gzip, no panel chunk in the first load.
       - run: npm run check:budget:site
       # KAN-128: no design sample data in the production site build; the mock build must still carry it.
@@ -156,6 +159,26 @@ jobs:
           path: test-results
           retention-days: 7
 
+  e2e-admin:
+    name: E2E admin panel (Playwright, 1280 + 390)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e:admin
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: playwright-traces-admin
+          path: test-results
+          retention-days: 7
+
   storybook:
     name: Storybook build
     runs-on: ubuntu-latest
@@ -181,6 +204,26 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
+      - name: Build and check the admin panel image (noindex, strict CSP, SPA fallback, non-root)
+        run: |
+          docker build --build-arg APP=admin --build-arg BUILD_MODE=mock \
+            --build-arg VITE_ADMIN_API_BASE_URL=https://admin-api.example.test/v1 -t dokoon-admin:ci .
+          docker run -d --name admin -p 8085:8080 --read-only --tmpfs /tmp dokoon-admin:ci
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8085/healthz && break; sleep 1; done
+          uid=$(docker exec admin id -u); echo "uid=$uid"; [ "$uid" != 0 ] || { echo "runs as root"; exit 1; }
+          curl -fsS http://127.0.0.1:8085/login | grep -q 'data-app="admin"'
+          asset=$(curl -fsS http://127.0.0.1:8085/ | grep -o '/assets/[^"]*\.js' | head -1)
+          for path in / /login /admin.html "$asset"; do
+            headers=$(curl -fsSI "http://127.0.0.1:8085$path")
+            for h in X-Content-Type-Options X-Frame-Options Referrer-Policy Strict-Transport-Security X-Robots-Tag Content-Security-Policy; do
+              echo "$headers" | grep -qi "^$h:" || { echo "missing $h on $path"; echo "$headers"; exit 1; }
+            done
+          done
+          csp=$(curl -fsSI http://127.0.0.1:8085/login | grep -i '^content-security-policy:')
+          echo "$csp"
+          echo "$csp" | grep -q "connect-src 'self' https://admin-api.example.test wss://admin-api.example.test;" || { echo "connect-src must default to the admin API origin"; exit 1; }
+          echo "$csp" | grep -q "frame-ancestors 'none'" || exit 1
+          if echo "$csp" | grep -q "unsafe-"; then echo "CSP must not allow unsafe-*"; exit 1; fi
       - uses: grafana/setup-k6-action@v1
       - name: Inspect and smoke-run every site scenario
         run: |

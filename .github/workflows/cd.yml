@@ -36,6 +36,8 @@ jobs:
             image: courier
           - app: site
             image: site
+          - app: admin
+            image: admin
     steps:
       - uses: actions/checkout@v5
       - uses: docker/setup-buildx-action@v3
@@ -70,6 +72,7 @@ jobs:
             VITE_DEFAULT_MAP=${{ vars.VITE_DEFAULT_MAP || 'neshan' }}
             VITE_PAYMENT_PROVIDER=${{ vars.VITE_PAYMENT_PROVIDER || 'fake' }}
             VITE_WEBPUSH_VAPID_PUBLIC_KEY=${{ vars.VITE_WEBPUSH_VAPID_PUBLIC_KEY }}
+            VITE_ADMIN_API_BASE_URL=${{ vars.VITE_ADMIN_API_BASE_URL }}
 
   # Public site → staging (KAN-127), main only. Hosting is an open decision, so the deploy is a generic
   # webhook: the SITE_STAGING_DEPLOY_HOOK secret (an https URL of the staging host) receives the image to pull.

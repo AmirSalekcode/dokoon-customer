@@ -76,7 +76,7 @@ describe('site Docker image', () => {
     expect(df).toMatch(/\/docker-entrypoint\.d\/15-site-csp\.envsh/);
     expect(df).toMatch(/NGINX_ENVSUBST_FILTER=\^SITE_CSP_/);
     expect(df).toMatch(/NGINX_ENVSUBST_OUTPUT_DIR=\/tmp/);
-    expect(df).toMatch(/\*\) echo "APP must be customer, panel, courier or site/);
+    expect(df).toMatch(/\*\) echo "APP must be customer, panel, courier, site or admin/);
   });
 
   it('docker-compose has a read-only site service on its own port and image', () => {
