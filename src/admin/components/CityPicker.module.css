@@ -1,0 +1,15 @@
+.w {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: var(--fw-bold);
+}
+.sel {
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border: 2px solid var(--ln);
+  border-radius: var(--r-md);
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+}

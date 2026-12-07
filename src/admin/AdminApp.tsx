@@ -8,6 +8,7 @@ import { ArtSprite } from '@/components/primitives/ArtSprite';
 import { ERROR_CONTENT } from '@/errors/errorContent';
 import d from './components/AdminDialog.module.css';
 import { AdminDialog } from './components/AdminDialog';
+import { access } from './auth/access';
 import { loadMe, signOut, startIdleTimer, useAdminSession } from './auth/session';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
@@ -21,7 +22,7 @@ function errorPage(kind: ErrorKind, retry: () => void) {
 /** Admin panel shell (KAN-207/209): session, sign-in guard, idle expiry. The panel shell arrives in KAN-211. */
 export function AdminApp() {
   const { route, url, query } = useAdminRouter();
-  const status = useAdminSession((st) => st.status);
+  const { status, me } = useAdminSession();
   const [failed, setFailed] = useState<ErrorKind | null>(null);
 
   const load = () =>
@@ -51,6 +52,7 @@ export function AdminApp() {
   else if (status === 'unknown') page = <LoadingState variant="list" />;
   else if (route === null) page = errorPage('e404', () => goUrl('/'));
   else if (route === 'login') page = status === 'signedIn' ? null : <LoginPage />;
+  else if (access(ROUTES[route].roles, me) === 'forbidden') page = errorPage('e403', () => goUrl('/'));
   else page = <HomePage />;
 
   return (
