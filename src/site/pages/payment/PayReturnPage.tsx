@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useCart } from '@/cart/cart';
 import { Button } from '@/components/base/Button';
-import { LoadingState } from '@/components/library/LoadingState';
+import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { SiteErrorPage } from '../../errors/SiteErrorPage';
 import { paymentOutcome } from '../../payment/outcome';
@@ -60,7 +60,7 @@ export default function PayReturnPage() {
         {state === 'checking' ? (
           <>
             <h1 className={s.h}>در حال بررسی پرداخت…</h1>
-            <LoadingState variant="list" />
+            <Skeleton variant="detail" inset={false} />
           </>
         ) : (
           <>

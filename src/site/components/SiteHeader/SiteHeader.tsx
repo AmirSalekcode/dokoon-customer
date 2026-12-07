@@ -321,7 +321,7 @@ export function SiteHeader() {
   const customer = useSiteSession((st) => st.customer);
 
   return (
-    <header className={s.header} data-scrolled={scrolled || undefined}>
+    <header className={s.header} data-scrolled={scrolled || undefined} data-site-header>
       {/* Inside the sticky header, so scrolling never hides it. */}
       <OfflineBanner />
       <div className={s.frame}>

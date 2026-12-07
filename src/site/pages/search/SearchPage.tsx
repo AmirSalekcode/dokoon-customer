@@ -92,6 +92,7 @@ export default function SearchPage() {
           </>
         ) : (
           <AsyncView
+            loading="grid"
             state={results}
             isEmpty={(d) => !d || (d.restaurants ?? []).length + (d.foods ?? []).length === 0}
             empty={{

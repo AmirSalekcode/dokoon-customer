@@ -21,7 +21,7 @@ export default function LegalPage({ kind }: { kind?: keyof typeof TITLES }) {
   const demo = useSiteDemo();
   return (
     <StaticPage title={content.data?.title || TITLES[key]}>
-      <AsyncView state={content} isEmpty={(data) => !data.body} empty={EMPTY}>
+      <AsyncView loading="page" state={content} isEmpty={(data) => !data.body} empty={EMPTY}>
         {(data) => (
           <>
             {demo ? <p className={s.draft}>پیش‌نویس: متن حقوقی هنوز نهایی نشده است.</p> : null}

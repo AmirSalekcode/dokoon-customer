@@ -1,7 +1,7 @@
 import { lazy, Suspense, useLayoutEffect, type ComponentType } from 'react';
-import { LoadingState } from '@/components/library/LoadingState';
 import { PageContainer } from '../components/PageContainer/PageContainer';
 import { loadSession, useSiteSession } from '../auth/session';
+import { Skeleton, skeletonFor } from '../components/Skeleton/Skeleton';
 import { SiteErrorPage } from '../errors/SiteErrorPage';
 import { useRouter } from './router';
 import { ROUTES, type RouteName } from './routes';
@@ -100,7 +100,7 @@ export function RouterView() {
     return (
       <PageContainer>
         <div data-route="pending">
-          <LoadingState variant="list" />
+          <Skeleton variant={skeletonFor(match.name)} inset={false} />
         </div>
       </PageContainer>
     );
@@ -109,7 +109,7 @@ export function RouterView() {
   const screen = PAGES[match.name];
   const page = (
     <div data-route={match.name}>
-      <Suspense fallback={<LoadingState variant="list" />}>
+      <Suspense fallback={<Skeleton variant={skeletonFor(match.name)} />}>
         {screen ? <screen.Page key={match.name.startsWith('panel') ? 'panel' : match.name} /> : <h1>دکون</h1>}
       </Suspense>
     </div>

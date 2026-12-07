@@ -39,7 +39,7 @@ export default function CampaignPage() {
   return (
     <PageContainer>
       <div className={s.page}>
-        <AsyncView state={data} empty={{ title: 'کمپین پیدا نشد' }}>
+        <AsyncView loading="grid" state={data} empty={{ title: 'کمپین پیدا نشد' }}>
           {({ campaign, restaurants }) => (
             <>
               <div className={s.hero}>

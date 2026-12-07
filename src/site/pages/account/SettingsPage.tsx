@@ -108,7 +108,7 @@ export default function SettingsPage() {
         <ToggleRow title="حالت تیره" sub="رنگ‌های تیره برای شب" on={theme === 'dark'} onFlip={toggle} />
       </div>
       <h2 className={s.h}>اعلان‌ها</h2>
-      <AsyncView state={data} empty={{ title: '' }}>
+      <AsyncView loading="page" state={data} empty={{ title: '' }}>
         {(prefs) => <NotifyToggles initial={prefs} />}
       </AsyncView>
       <GeneralSection />

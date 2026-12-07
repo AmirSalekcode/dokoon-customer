@@ -37,7 +37,7 @@ export default function InvitePage() {
   return (
     <PageContainer className={`${s.page} ${s.narrow}`}>
       <h1 className={s.title}>دعوت از دوستان</h1>
-      <AsyncView state={data} empty={{ title: 'کد دعوت پیدا نشد' }}>
+      <AsyncView loading="page" state={data} empty={{ title: 'کد دعوت پیدا نشد' }}>
         {({ code, link, text }) => {
           const url = safeUrl(link);
           return (

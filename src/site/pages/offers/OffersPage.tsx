@@ -34,6 +34,7 @@ export default function OffersPage() {
       <div className={s.page}>
         <h1 className={s.title}>تخفیف‌ها</h1>
         <AsyncView
+          loading="grid"
           state={data}
           isEmpty={(d) => d.promos.length + d.discounted.length + d.camps.length === 0}
           empty={{
