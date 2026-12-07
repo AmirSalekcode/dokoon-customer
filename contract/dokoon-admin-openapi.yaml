@@ -1,0 +1,238 @@
+openapi: 3.1.0
+info:
+  title: Dokoon API — Admin panel (v1 draft)
+  version: 0.1.0
+  description: |
+    Admin panel contract (admin.dokoon.ir, D-197, ROADMAP-ADMIN §2). Each admin task adds its own paths here.
+    Conventions: JSON, UTF-8. Money = integer TOMAN. Times = ISO-8601 UTC. IDs = opaque strings. ASCII digits on
+    the wire (the client normalizes Persian/Arabic digits; the server normalizes again).
+
+    Session (D-193, D-195): an HttpOnly + Secure + SameSite=Strict cookie only, never a token in the body. Every
+    write echoes the readable `dk_csrf` cookie in `X-CSRF-Token` (403 CSRF_INVALID otherwise). Every request sends
+    `X-Dokoon-Client: admin-web`. The session ends after 15 minutes without a request (401 SESSION_EXPIRED).
+
+    Server rules for EVERY path (the panel is never the only line of defence):
+      - re-validates every body/query field with the patterns and lengths written here (400 VALIDATION);
+      - uses parameterized queries only; user text is stored and returned as plain text, never HTML;
+      - roles: `super` sees everything; `city` sees only its own city. Operations marked `x-city-scoped: true`
+        filter by the caller's city. A `cityId` sent by a city admin is IGNORED (the server uses the admin's own
+        city); an object of another city answers 403 FORBIDDEN_CITY. Operations marked `x-roles: [super]` answer
+        403 FORBIDDEN_ROLE to a city admin;
+      - commands that change money, accounts or permissions take `Idempotency-Key` and a `RiskConfirm` body part
+        (KAN-213); the server writes an `AuditEntry` (who, when, before/after, IP, reason) and answers 409/412 on
+        a concurrent change.
+servers:
+  - url: https://api.dokoon.example/v1
+security:
+  - session: []
+tags:
+  - {name: auth}
+  - {name: me}
+  - {name: cities}
+paths:
+  /admin/auth/login:
+    post:
+      tags: [auth]
+      security: []
+      summary: Step 1 — identifier + password; on success an SMS code is sent to the admin's mobile
+      description: |
+        401 INVALID_CREDENTIALS is the same answer for an unknown account and a wrong password (never reveal
+        whether the account exists). After 5 failed passwords or codes the account is locked for 15 minutes:
+        423 LOCKED with `retryAfterSec`. 429 RATE_LIMITED per IP.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/LoginRequest'}}}
+      responses:
+        '200': {description: code sent, content: {application/json: {schema: {$ref: '#/components/schemas/OtpChallenge'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '423': {$ref: '#/components/responses/Problem'}
+        '429': {$ref: '#/components/responses/Problem'}
+  /admin/auth/otp/verify:
+    post:
+      tags: [auth]
+      security: []
+      summary: Step 2 — the SMS code; on success the session cookie is set
+      description: A wrong code counts toward the same 5-failure lock (401 OTP_INVALID, then 423 LOCKED).
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/OtpVerifyRequest'}}}
+      responses:
+        '200': {description: signed in (Set-Cookie), content: {application/json: {schema: {$ref: '#/components/schemas/AdminMe'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '423': {$ref: '#/components/responses/Problem'}
+        '429': {$ref: '#/components/responses/Problem'}
+  /admin/auth/otp/resend:
+    post:
+      tags: [auth]
+      security: []
+      summary: Send the SMS code of a challenge again (after `resendAfterSec`)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/OtpResendRequest'}}}
+      responses:
+        '200': {description: sent, content: {application/json: {schema: {$ref: '#/components/schemas/OtpChallenge'}}}}
+        '401': {$ref: '#/components/responses/Problem'}
+        '429': {$ref: '#/components/responses/Problem'}
+  /admin/auth/refresh:
+    post:
+      tags: [auth]
+      summary: Rotate the session cookie (the server reads the refresh cookie); 401 = signed out
+      responses:
+        '204': {description: rotated}
+        '401': {$ref: '#/components/responses/Problem'}
+  /admin/auth/logout:
+    post:
+      tags: [auth]
+      summary: End this session (clears the cookies)
+      responses:
+        '204': {description: signed out}
+  /admin/auth/password:
+    post:
+      tags: [auth]
+      summary: Change password; the server ends every other session of this admin and writes an audit entry
+      description: 400 PASSWORD_CURRENT_INVALID (counts toward the lock) or PASSWORD_WEAK; 423 LOCKED.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ChangePasswordRequest'}}}
+      responses:
+        '204': {description: changed}
+        '400': {$ref: '#/components/responses/Problem'}
+        '423': {$ref: '#/components/responses/Problem'}
+  /admin/me:
+    get:
+      tags: [me]
+      summary: The signed-in admin, role and city
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminMe'}}}}
+        '401': {$ref: '#/components/responses/Problem'}
+  /admin/cities:
+    get:
+      tags: [cities]
+      summary: Cities the caller may see (super = all, city = its own one)
+      x-city-scoped: true
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/AdminCity'}}}}}
+        '401': {$ref: '#/components/responses/Problem'}
+components:
+  securitySchemes:
+    session: {type: apiKey, in: cookie, name: dk_admin_session}
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: A new UUID per user action; the server answers a repeated key with the first result.
+      schema: {type: string, format: uuid}
+    CityId:
+      name: cityId
+      in: query
+      required: false
+      description: Super admin only (omit = all cities). Ignored for a city admin, whose own city is used.
+      schema: {type: string, maxLength: 64}
+    Page:
+      name: page
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, default: 1}
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+  responses:
+    Problem: {description: error, content: {application/json: {schema: {$ref: '#/components/schemas/Problem'}}}}
+  schemas:
+    Problem:
+      type: object
+      required: [code, message]
+      properties:
+        code: {type: string, description: 'machine code e.g. VALIDATION, INVALID_CREDENTIALS, OTP_INVALID, LOCKED, RATE_LIMITED, SESSION_EXPIRED, CSRF_INVALID, FORBIDDEN_ROLE, FORBIDDEN_CITY, CONFLICT'}
+        message: {type: string, description: Persian user-facing text}
+        retryAfterSec: {type: integer, minimum: 0, description: '423 LOCKED and 429: seconds until the next try'}
+        attemptsLeft: {type: integer, minimum: 0, description: '401 INVALID_CREDENTIALS / OTP_INVALID: tries before the lock (counted per identifier, also for an unknown one)'}
+        fields: {type: object, additionalProperties: {type: string}, description: '400 VALIDATION: field → message'}
+    Page:
+      type: object
+      description: 'Paging envelope; each list is allOf Page plus its own items array.'
+      required: [page, pageSize, total]
+      properties:
+        page: {type: integer, minimum: 1}
+        pageSize: {type: integer, minimum: 1}
+        total: {type: integer, minimum: 0}
+    AuditEntry:
+      type: object
+      required: [id, at, actor, action, target, ip]
+      properties:
+        id: {type: string}
+        at: {type: string, format: date-time}
+        actor: {type: object, required: [id, name], properties: {id: {type: string}, name: {type: string}}}
+        action: {type: string, description: 'machine code, e.g. PASSWORD_CHANGED'}
+        target: {type: string, description: 'kind:id of the changed object'}
+        before: {description: 'previous value (masked by the server)'}
+        after: {description: 'new value (masked by the server)'}
+        reason: {type: string}
+        ip: {type: string}
+    RiskConfirm:
+      type: object
+      description: Added to the body of every high-risk command (KAN-213), with the Idempotency-Key header.
+      required: [reason, password]
+      properties:
+        reason: {type: string, minLength: 3, maxLength: 500}
+        password: {type: string, minLength: 1, maxLength: 128}
+    LoginRequest:
+      type: object
+      required: [identifier, password]
+      properties:
+        identifier: {$ref: '#/components/schemas/Identifier'}
+        password: {type: string, minLength: 8, maxLength: 128}
+    Identifier:
+      type: string
+      description: Mobile (09 + 9 digits) or email, lower-cased.
+      maxLength: 254
+      pattern: '^(09[0-9]{9}|[^\s@]+@[^\s@]+\.[^\s@]+)$'
+    OtpChallenge:
+      type: object
+      required: [challengeId, resendAfterSec, codeLength]
+      properties:
+        challengeId: {type: string}
+        resendAfterSec: {type: integer, minimum: 0}
+        codeLength: {type: integer, enum: [6]}
+        phoneMasked: {type: string, description: 'e.g. 0912***6789'}
+    OtpVerifyRequest:
+      type: object
+      required: [challengeId, code]
+      properties:
+        challengeId: {type: string, minLength: 1, maxLength: 128}
+        code: {type: string, pattern: '^[0-9]{6}$'}
+    OtpResendRequest:
+      type: object
+      required: [challengeId]
+      properties:
+        challengeId: {type: string, minLength: 1, maxLength: 128}
+    ChangePasswordRequest:
+      type: object
+      required: [current, next]
+      properties:
+        current: {type: string, minLength: 1, maxLength: 128}
+        next: {type: string, minLength: 12, maxLength: 128, pattern: '^(?=.*[A-Za-z])(?=.*[0-9]).+$', description: 'at least 12 characters with a letter and a digit (prototype rule)'}
+    AdminRole:
+      type: string
+      enum: [super, city]
+    AdminMe:
+      type: object
+      required: [id, name, email, role, city]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        email: {type: string}
+        role: {$ref: '#/components/schemas/AdminRole'}
+        city: {description: 'the admin''s city; null for a super admin', oneOf: [{$ref: '#/components/schemas/AdminCity'}, {type: 'null'}]}
+    AdminCity:
+      type: object
+      required: [id, name, active]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        active: {type: boolean, description: 'false = «به‌زودی»'}
