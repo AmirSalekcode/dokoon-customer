@@ -1,0 +1,69 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import Ajv2020 from 'ajv/dist/2020';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import { changePasswordSchema, codeSchema, identifierSchema, loginPasswordSchema } from './auth';
+
+/**
+ * KAN-208: every rule of the admin zod schemas (src/admin/validation) is also written in
+ * contract/dokoon-admin-openapi.yaml, so the server enforces the same thing. Boundary values are checked with
+ * zod AND with the contract's JSON Schema (ajv); both must agree.
+ */
+const root = path.resolve(import.meta.dirname, '../../..');
+type Doc = { paths: Record<string, Record<string, Op>>; components: { schemas: Record<string, unknown> } };
+type Op = { requestBody?: { content: { 'application/json': { schema: object } } } };
+const doc = parse(readFileSync(path.join(root, 'contract/dokoon-admin-openapi.yaml'), 'utf8')) as Doc;
+
+function bodyValidator(route: string, method = 'post') {
+  const schema = doc.paths[route]?.[method]?.requestBody?.content['application/json'].schema;
+  if (!schema) throw new Error(`${method.toUpperCase()} ${route} has no JSON body in the contract`);
+  const ajv = new Ajv2020({ strict: false, allErrors: true });
+  ajv.addSchema({ $id: 'doc', components: doc.components });
+  const fixed = JSON.parse(JSON.stringify(schema).replaceAll('"#/components/', '"doc#/components/'));
+  const validate = ajv.compile(fixed);
+  return (body: unknown) => validate(body) as boolean;
+}
+
+describe('POST /admin/auth/login', () => {
+  const login = bodyValidator('/admin/auth/login');
+  it.each([
+    '09123456789',
+    '0912345678',
+    '08123456789',
+    'a@b.ir',
+    'a@b',
+    'ab',
+    '',
+    `${'a'.repeat(248)}@d.ir`,
+    `${'a'.repeat(249)}@d.ir`,
+  ])('identifier %s', (identifier) => {
+    const z = identifierSchema.safeParse(identifier);
+    expect(login({ identifier: z.success ? z.data : identifier, password: 'password1' })).toBe(z.success);
+  });
+  it.each(['x'.repeat(7), 'x'.repeat(8), 'x'.repeat(128), 'x'.repeat(129)])('password of %#', (password) => {
+    expect(login({ identifier: 'a@b.ir', password })).toBe(loginPasswordSchema.safeParse(password).success);
+  });
+});
+
+describe('POST /admin/auth/otp/verify', () => {
+  const verify = bodyValidator('/admin/auth/otp/verify');
+  it.each(['123456', '12345', '1234567', '12a456', ''])('code %s', (code) => {
+    expect(verify({ challengeId: 'c1', code })).toBe(codeSchema.safeParse(code).success);
+  });
+});
+
+describe('POST /admin/auth/password', () => {
+  const change = bodyValidator('/admin/auth/password');
+  it.each([
+    'short1',
+    'abcdefghijk1',
+    'abcdefghijkl',
+    '123456789012',
+    `a1${'x'.repeat(126)}`,
+    `a1${'x'.repeat(127)}`,
+  ])('new password %s', (next) => {
+    const z = changePasswordSchema.safeParse({ current: 'old', next, repeat: next });
+    expect(change({ current: 'old', next })).toBe(z.success);
+  });
+});
