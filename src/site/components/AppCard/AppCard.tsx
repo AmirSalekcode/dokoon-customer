@@ -58,11 +58,12 @@ export function AppCard({ eyebrow, title, text, stores, more }: AppCardProps) {
           </div>
         ) : moreHref ? (
           <div className={s.platforms}>
-            <a className={s.platform} href={moreHref}>
+            {/* Each platform opens its own tab of the install guide (KAN-198). */}
+            <a className={s.platform} href={`${moreHref}-android`}>
               <b>نصب روی اندروید</b>
-              <small>نسخه‌ی وب یا APK</small>
+              <small>بازار، مایکت یا APK</small>
             </a>
-            <a className={s.platform} href={moreHref}>
+            <a className={s.platform} href={`${moreHref}-ios`}>
               <b>نصب روی آیفون</b>
               <small>افزودن به صفحه‌ی اصلی</small>
             </a>

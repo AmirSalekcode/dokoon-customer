@@ -240,3 +240,40 @@
   line-height: 1.8;
   white-space: nowrap;
 }
+
+/* Website panel on desktop (KAN-198, design v2): only under the site's `data-site-panel` frame, so the
+   restaurant app is unchanged. The dish form uses two columns and the save bar is a compact button. */
+@media (min-width: 1024px) {
+  :global([data-site-panel] [data-screen='dish']) .body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-4) var(--sp-6);
+    align-items: start;
+    max-width: none;
+  }
+  :global([data-site-panel]) .dock {
+    max-width: none;
+    padding-inline: var(--gutter);
+    box-sizing: border-box;
+  }
+  :global([data-site-panel]) .dock > * {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-end: var(--sp-4);
+    padding: var(--sp-3);
+    border-radius: var(--r-xl);
+  }
+  :global([data-site-panel]) .dock :global(button) {
+    inline-size: auto;
+    min-inline-size: 240px;
+    block-size: var(--touch);
+    justify-content: center;
+  }
+  :global([data-site-panel]) .actions {
+    grid-template-columns: repeat(2, max-content);
+    justify-content: start;
+  }
+  :global([data-site-panel]) .actions > * {
+    min-inline-size: 200px;
+  }
+}

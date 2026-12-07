@@ -59,3 +59,18 @@ test('«راهنمای نصب» scrolls to the install section and the route lin
   await expect(route).toBeAttached();
   expect(await route.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(0);
 });
+
+// KAN-198: each platform tile on the app card opens its own tab of the install guide.
+test('«نصب روی اندروید» opens the Android tab with Bazaar, Myket and the direct APK', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /^نصب روی آیفون/ }).click();
+  await expect(page.getByRole('tab', { name: 'آیفون' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('link', { name: /^نصب روی اندروید/ }).click();
+  const tab = page.getByRole('tab', { name: 'اندروید' });
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  await expect(tab).toBeInViewport();
+  const panel = page.getByRole('tabpanel');
+  for (const way of ['دریافت از بازار', 'دریافت از مایکت', 'دانلود مستقیم (APK)']) {
+    await expect(panel.getByText(way)).toBeVisible();
+  }
+});

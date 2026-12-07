@@ -147,7 +147,8 @@ describe('AppCard', () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
-  // KAN-194: with no store configured yet, the card still offers both platforms through the install guide.
+  // KAN-194: with no store configured yet, the card still offers both platforms through the install guide;
+  // KAN-198: each one opens its own tab there.
   it('points Android and iPhone to the install guide when no store is configured', async () => {
     const { container } = render(
       <AppCard
@@ -158,8 +159,11 @@ describe('AppCard', () => {
         more={{ label: 'راهنمای نصب', href: '/#install' }}
       />,
     );
-    expect(screen.getByRole('link', { name: /^نصب روی اندروید/ })).toHaveAttribute('href', '/#install');
-    expect(screen.getByRole('link', { name: /^نصب روی آیفون/ })).toHaveAttribute('href', '/#install');
+    expect(screen.getByRole('link', { name: /^نصب روی اندروید/ })).toHaveAttribute(
+      'href',
+      '/#install-android',
+    );
+    expect(screen.getByRole('link', { name: /^نصب روی آیفون/ })).toHaveAttribute('href', '/#install-ios');
     expect(await axeViolations(container)).toEqual([]);
   });
 });

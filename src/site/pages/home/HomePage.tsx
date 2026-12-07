@@ -177,7 +177,7 @@ export default function HomePage() {
       </Headed>
 
       <Headed id="install" head={HOME.install} surface>
-        <InstallGuide guides={installGuides(siteConfig)} label={HOME.install.tabs} />
+        <InstallGuide guides={installGuides(siteConfig)} label={HOME.install.tabs} anchor="install" />
       </Headed>
 
       <Headed id="partners" head={HOME.partners}>

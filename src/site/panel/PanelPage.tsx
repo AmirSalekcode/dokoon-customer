@@ -171,7 +171,7 @@ export default function PanelPage() {
         live={shiftOn ? live : 'idle'}
         onRetry={reconnectLive}
       />
-      <div className={s.stage} id="panel-stage">
+      <div className={s.stage} id="panel-stage" data-site-panel>
         {name && panelLead(name) ? (
           <div className={s.head}>
             <h1 className={s.title}>{panelTitle(name, params)}</h1>
