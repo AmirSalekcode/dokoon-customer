@@ -2,6 +2,7 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useTheme } from '@/theme/theme';
+import { initRouter, useRouter } from '../../router/router';
 import type { SiteConfig } from '../../config/site';
 import { readSiteConfig } from '../../config/site';
 import { axeViolations } from '../../test/axe';
@@ -66,6 +67,7 @@ describe('SiteFooter', () => {
         links: [
           ['قوانین و مقررات', '/terms'],
           ['حریم خصوصی', '/privacy'],
+          ['سیاست کوکی', '/cookies'],
         ],
       },
     ]);
@@ -95,6 +97,15 @@ describe('SiteFooter', () => {
     const seal = screen.getByRole('img', { name: 'نماد اعتماد الکترونیکی' });
     expect(seal.getAttribute('src')).toBe('https://trustseal.enamad.ir/logo.aspx?id=12345&Code=AbC9');
     expect(seal.closest('a')).toHaveAttribute('href', 'https://trustseal.enamad.ir/?id=12345&Code=AbC9');
+  });
+
+  it('opens the cookie settings from «تنظیمات کوکی» (D-189)', async () => {
+    window.history.replaceState(null, '', '/about');
+    const stop = initRouter();
+    render(<SiteFooter config={empty} />);
+    await userEvent.click(screen.getByRole('button', { name: 'تنظیمات کوکی' }));
+    expect(useRouter.getState().url).toBe('/about?dlg=cookies');
+    stop();
   });
 
   it('switches between the light and the dark theme', async () => {

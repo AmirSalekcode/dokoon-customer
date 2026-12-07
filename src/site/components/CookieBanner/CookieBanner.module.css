@@ -1,3 +1,7 @@
+/*
+ * Cookie banner and «تنظیمات کوکی» dialog (KAN-183, prototype-site/CookieBanner.dc.html). The banner does not
+ * block the page; the dialog is modal with a scrim. Buttons keep the 48px touch size (rule 12).
+ */
 .banner {
   position: fixed;
   inset-inline: var(--sp-4);
@@ -12,11 +16,21 @@
   padding: var(--sp-5) var(--sp-6);
   border-radius: var(--r-xl);
   background: var(--sf);
-  box-shadow: var(--sh-sheet);
+  color: var(--ink);
+  box-shadow: 0 20px 60px color-mix(in srgb, var(--ink) 28%, transparent);
+  animation: rise 0.5s var(--site-ease);
+}
+.art {
+  flex: none;
+  inline-size: calc(var(--touch) + var(--sp-2));
+  block-size: calc(var(--touch) + var(--sp-2));
 }
 .body {
   flex: 1;
-  min-inline-size: 240px;
+  min-inline-size: calc(var(--touch) * 4);
+}
+.title {
+  font-size: var(--fs-16);
 }
 .text {
   margin: var(--sp-1) 0 0;
@@ -26,4 +40,99 @@
 .more {
   color: var(--pr2);
   font-weight: var(--fw-bold);
+}
+.more:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scrim);
+  background: color-mix(in srgb, var(--dock) 50%, transparent);
+}
+.dialog {
+  position: fixed;
+  inset-inline: var(--sp-4);
+  top: 50%;
+  z-index: var(--z-dialog);
+  max-inline-size: 520px;
+  max-block-size: calc(100vh - var(--sp-8));
+  margin-inline: auto;
+  padding: var(--sp-6);
+  overflow-y: auto;
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  color: var(--ink);
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--dock) 35%, transparent);
+  outline: none;
+  transform: translateY(-50%);
+  animation: fade 0.35s var(--site-ease);
+}
+.dialogTitle {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--fs-22);
+  font-weight: var(--fw-xbold);
+}
+.dialog > .text {
+  margin-block-end: var(--sp-4);
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-block-end: var(--sp-4);
+}
+
+@media (max-width: 600px) {
+  .banner {
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+  }
+  .art {
+    inline-size: var(--touch);
+    block-size: var(--touch);
+  }
+  /* the three choices share one row on a phone */
+  .actions {
+    inline-size: 100%;
+    flex-wrap: nowrap;
+  }
+  .actions > * {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding-inline: var(--sp-2);
+    white-space: nowrap;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .banner,
+  .dialog {
+    animation: none;
+  }
 }

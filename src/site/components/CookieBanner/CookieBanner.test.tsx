@@ -1,48 +1,120 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { axeViolations } from '@/site/test/axe';
-import { CookieBanner, SITE_CONSENT_KEY } from './CookieBanner';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { useToast } from '@/ui/toast';
+import { SITE_CONSENT_KEY, useConsent } from '../../consent/consent';
+import { initRouter, openOverlay, useRouter } from '../../router/router';
+import { axeViolations } from '../../test/axe';
+import { CookieBanner, CookieSettings } from './CookieBanner';
 
 const props = {
   title: 'درباره‌ی کوکی‌ها',
-  text: 'دکون فقط از کوکی‌های ضروری استفاده می‌کند.',
-  action: 'متوجه شدم',
-  more: { label: 'توضیح بیشتر', href: '/privacy' },
+  text: 'دکون برای سبد خرید و ورود از کوکی‌های ضروری استفاده می‌کند.',
+  more: { label: 'توضیح بیشتر', href: '/cookies' },
 };
 const banner = () => screen.queryByRole('dialog', { name: props.title });
+const settings = () => screen.queryByRole('dialog', { name: 'تنظیمات کوکی' });
+const ui = () => (
+  <>
+    <CookieBanner {...props} />
+    <CookieSettings />
+  </>
+);
 
-// KAN-132 / D-160: only essential cookies, one button, remembered.
+let stop: () => void;
+beforeEach(() => {
+  localStorage.clear();
+  useConsent.getState().reset();
+  useToast.setState({ toasts: [] });
+  window.history.replaceState(null, '', '/');
+  stop = initRouter();
+});
+afterEach(() => {
+  cleanup();
+  stop();
+});
+
+// KAN-132 → KAN-183 (D-189, overrides D-160): three choices and a settings dialog, as in the design.
 describe('CookieBanner', () => {
-  afterEach(() => vi.restoreAllMocks());
-
-  it('informs with a single button and no opt-in choices', async () => {
-    const { container } = render(<CookieBanner {...props} />);
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'توضیح بیشتر' })).toHaveAttribute('href', '/privacy');
+  it('offers «قبول همه», «فقط ضروری» and «تنظیمات», and links to the cookie policy', async () => {
+    const { container } = render(ui());
+    const bar = banner()!;
+    expect(
+      within(bar)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['قبول همه', 'فقط ضروری', 'تنظیمات']);
+    expect(within(bar).getByRole('link', { name: 'توضیح بیشتر' })).toHaveAttribute('href', '/cookies');
     expect(await axeViolations(container)).toEqual([]);
   });
 
-  it('closes and stays closed', () => {
-    const first = render(<CookieBanner {...props} />);
-    fireEvent.click(screen.getByRole('button', { name: 'متوجه شدم' }));
-    expect(banner()).not.toBeInTheDocument();
-    expect(localStorage.getItem(SITE_CONSENT_KEY)).toBe('1');
+  it('«قبول همه» stores all and closes for good', async () => {
+    const first = render(ui());
+    await userEvent.click(screen.getByRole('button', { name: 'قبول همه' }));
+    expect(banner()).toBeNull();
+    expect(localStorage.getItem(SITE_CONSENT_KEY)).toBe('all');
     first.unmount();
-    render(<CookieBanner {...props} />);
-    expect(banner()).not.toBeInTheDocument();
+    render(ui());
+    expect(banner()).toBeNull();
   });
 
-  it('still works when storage is blocked', () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('blocked');
-    });
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('blocked');
-    });
-    render(<CookieBanner {...props} />);
-    fireEvent.click(screen.getByRole('button', { name: 'متوجه شدم' }));
-    expect(banner()).not.toBeInTheDocument();
+  it('«فقط ضروری» stores necessary only', async () => {
+    render(ui());
+    await userEvent.click(screen.getByRole('button', { name: 'فقط ضروری' }));
+    expect(banner()).toBeNull();
+    expect(useConsent.getState().choice).toBe('necessary');
+  });
+
+  it('«تنظیمات» opens the settings dialog in place of the bar', async () => {
+    render(ui());
+    await userEvent.click(screen.getByRole('button', { name: 'تنظیمات' }));
+    expect(useRouter.getState().url).toBe('/?dlg=cookies');
+    expect(banner()).toBeNull();
+    expect(settings()).toHaveFocus();
+  });
+});
+
+describe('CookieSettings', () => {
+  it('keeps essential cookies on and saves the analytics choice', async () => {
+    const { container } = render(ui());
+    act(() => openOverlay('dlg', 'cookies'));
+    const dialog = settings()!;
+    const essential = within(dialog).getByRole('switch', { name: 'ضروری' });
+    expect(essential).toBeChecked();
+    expect(essential).toBeDisabled();
+    const analytics = within(dialog).getByRole('switch', { name: 'تحلیلی' });
+    expect(analytics).not.toBeChecked();
+    expect(await axeViolations(container)).toEqual([]);
+
+    await userEvent.click(analytics);
+    expect(analytics).toBeChecked();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'ذخیره‌ی انتخاب' }));
+    expect(useConsent.getState().choice).toBe('all');
+    expect(useToast.getState().toasts[0]?.text).toBe('انتخاب شما ذخیره شد');
+    await act(() => new Promise((r) => setTimeout(r, 20)));
+    expect(settings()).toBeNull();
+    expect(banner()).toBeNull();
+  });
+
+  it('shows the saved choice and saves «necessary» when analytics is turned off', async () => {
+    useConsent.getState().choose('all');
+    render(ui());
+    act(() => openOverlay('dlg', 'cookies'));
+    const analytics = screen.getByRole('switch', { name: 'تحلیلی' });
+    expect(analytics).toBeChecked();
+    await userEvent.click(analytics);
+    await userEvent.click(screen.getByRole('button', { name: 'ذخیره‌ی انتخاب' }));
+    expect(useConsent.getState().choice).toBe('necessary');
+  });
+
+  it('«بستن» closes without saving, and the bar comes back for a first visit', async () => {
+    render(ui());
+    await userEvent.click(screen.getByRole('button', { name: 'تنظیمات' }));
+    await userEvent.click(screen.getByRole('switch', { name: 'تحلیلی' }));
+    await userEvent.click(screen.getByRole('button', { name: 'بستن' }));
+    await act(() => new Promise((r) => setTimeout(r, 20)));
+    expect(settings()).toBeNull();
+    expect(useConsent.getState().choice).toBeNull();
+    expect(banner()).not.toBeNull();
   });
 });

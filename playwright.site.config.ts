@@ -21,7 +21,7 @@ export default defineConfig({
     // The cookie notice (D-160) was already closed; e2e-site/cookie-banner.spec.ts starts without it.
     storageState: {
       cookies: [],
-      origins: [{ origin: baseURL, localStorage: [{ name: 'dk-site-consent', value: '1' }] }],
+      origins: [{ origin: baseURL, localStorage: [{ name: 'dk-site-consent', value: 'necessary' }] }],
     },
   },
   projects: [

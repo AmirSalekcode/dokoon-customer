@@ -68,6 +68,15 @@
     background-size var(--t-med),
     color var(--t-fast);
 }
+/* «تنظیمات کوکی» opens a dialog, so it is a button drawn as a link. */
+.action {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: var(--fs-14);
+  text-align: start;
+  cursor: pointer;
+}
 .link:hover {
   background-size: 100% 2px;
   color: var(--pr2);

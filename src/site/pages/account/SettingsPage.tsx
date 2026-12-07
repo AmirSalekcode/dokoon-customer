@@ -3,11 +3,10 @@ import type { Settings } from '@/api/types';
 import { unwrap } from '@/api/useApi';
 import { Button } from '@/components/base/Button';
 import { ToggleRow } from '@/components/library/ToggleRow';
-import { writeStorage } from '@/lib/storage';
 import { toast } from '@/ui/toast';
 import { siteApi, signOutAll } from '../../auth/session';
 import { AsyncView } from '../../components/AsyncView/AsyncView';
-import { SITE_CONSENT_KEY } from '../../components/CookieBanner/CookieBanner';
+import { openCookieSettings } from '../../components/CookieBanner/CookieBanner';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { useSiteQuery } from '../../lib/useSiteQuery';
 import { SiteConfirm } from '../../overlay/SiteConfirm';
@@ -79,15 +78,9 @@ export default function SettingsPage() {
         {(prefs) => <NotifyToggles initial={prefs} />}
       </AsyncView>
       <h2 className={s.h}>حریم خصوصی</h2>
-      <p className={s.note}>سایت فقط کوکی‌های ضروری را به کار می‌برد.</p>
-      <Button
-        variant="secondary"
-        onClick={() => {
-          writeStorage(SITE_CONSENT_KEY, '');
-          toast('اطلاعیه‌ی کوکی دوباره نشان داده می‌شود');
-        }}
-      >
-        نمایش دوباره‌ی اطلاعیه‌ی کوکی
+      <p className={s.note}>کوکی‌های ضروری همیشه فعال‌اند؛ کوکی‌های تحلیلی فقط با اجازه‌ی شما.</p>
+      <Button variant="secondary" onClick={openCookieSettings}>
+        تنظیمات کوکی
       </Button>
       <h2 className={s.h}>حساب</h2>
       <Button variant="danger" onClick={() => openOverlay('delconfirm', 'account')}>

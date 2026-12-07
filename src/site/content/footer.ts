@@ -9,13 +9,19 @@ export interface FooterLink {
   section?: string;
 }
 
+/** A footer entry that acts on the page instead of navigating (D-189: the cookie settings dialog). */
+export interface FooterAction {
+  label: string;
+  action: 'cookieSettings';
+}
+
 /** Second half of the bottom row (prototype-site/SiteFooter.dc.html, KAN-182). */
 export const FOOTER_TAGLINE = 'ساخته‌شده برای شهرهای ما';
 
 export const FOOTER_ABOUT = 'سفارش غذا از رستوران‌های شهر شما، با پیک موتوری دکون.';
 
 /** The design's three columns (prototype-site/Site.dc.html, KAN-182). */
-export const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
+export const FOOTER_COLUMNS: { title: string; links: (FooterLink | FooterAction)[] }[] = [
   {
     title: 'دکون',
     links: [
@@ -39,6 +45,8 @@ export const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: 'قوانین و مقررات', to: 'terms' },
       { label: 'حریم خصوصی', to: 'privacy' },
+      { label: 'سیاست کوکی', to: 'cookies' },
+      { label: 'تنظیمات کوکی', action: 'cookieSettings' },
     ],
   },
 ];

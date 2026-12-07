@@ -226,7 +226,7 @@ paths:
   /notifications/read:
     post: {tags: [profile], requestBody: {content: {application/json: {schema: {type: object, properties: {ids: {type: array, items: {type: string}}, all: {type: boolean}}}}}}, responses: {'204': {description: done}}}
   /content/{key}:
-    parameters: [{name: key, in: path, required: true, schema: {enum: [about, terms, privacy]}}]
+    parameters: [{name: key, in: path, required: true, schema: {enum: [about, terms, privacy, cookies]}}]
     get: {tags: [content], security: [], responses: {'200': {description: ok, content: {application/json: {schema: {type: object, properties: {title: {type: string}, body: {type: string}, version: {type: string}}}}}}}}
   /support/info:
     get: {tags: [content], security: [], summary: contacts + FAQs + social links, responses: {'200': {description: ok, content: {application/json: {schema: {type: object, properties: {contacts: {type: array, items: {type: object}}, faqs: {type: array, items: {type: object, properties: {q: {type: string}, a: {type: string}}}}, socials: {type: array, items: {type: object, properties: {title: {type: string}, handle: {type: string}, url: {type: string}}}}}}}}}}}
