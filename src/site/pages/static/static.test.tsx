@@ -71,6 +71,11 @@ describe('support', () => {
       faqs: [{ q: 'پرسش؟', a: 'پاسخ.' }],
     };
     const { container } = render(<SupportPage />);
+    // KAN-189 (design «ارتباط با ما»): intro and the «راه‌های ارتباطی» heading.
+    expect(
+      await screen.findByText('هر سؤال یا مشکلی داشتید، از این راه‌ها با ما در تماس باشید.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'راه‌های ارتباطی' })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'تماس با تلفن هر روز' })).toHaveAttribute(
       'href',
       'tel:+98310',
@@ -79,6 +84,19 @@ describe('support', () => {
     await userEvent.click(screen.getByRole('button', { name: 'پرسش؟' }));
     expect(screen.getByText('پاسخ.')).toBeInTheDocument();
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it('lists the social networks under «شبکه‌های اجتماعی» (design)', async () => {
+    state.info = {
+      socials: [{ title: 'اینستاگرام', handle: '@dokoon', url: 'https://instagram.com/dokoon' }],
+    };
+    render(<SupportPage />);
+    expect(await screen.findByRole('heading', { name: 'شبکه‌های اجتماعی' })).toBeInTheDocument();
+    expect(screen.getByText('از اخبار، تخفیف‌ها و جشنواره‌های دکون باخبر شوید.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /اینستاگرام/ })).toHaveAttribute(
+      'href',
+      'https://instagram.com/dokoon',
+    );
   });
 
   it('offers a retry when the server fails', async () => {
@@ -139,6 +157,14 @@ describe('content pages', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'بند اول' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('قوانین');
     expect(screen.getByText('<img src=x>').tagName).toBe('P');
+    // KAN-189 (design): each section is an accordion under its heading, closed until opened.
+    const toggle = screen.getByRole('button', { name: 'بند اول' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('<img src=x>')).not.toBeVisible();
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('<img src=x>')).toBeVisible();
+    expect(screen.getByText('مقدمه')).toBeVisible();
     expect(container.querySelector('img')).toBeNull();
     expect(screen.queryByText('پیش‌نویس', { exact: false })).toBeNull();
     expect(await axeViolations(container)).toEqual([]);
@@ -164,13 +190,23 @@ describe('content pages', () => {
     expect(await screen.findByRole('heading', { name: 'به‌زودی' })).toBeInTheDocument();
   });
 
-  it('about links to the legal pages and social networks', async () => {
-    state.content.about = { title: 'درباره‌ی دکون', body: 'دکون…' };
+  it('about (design «درباره ما و قوانین»): logo and version, text, and the rows to legal and cooperation pages', async () => {
+    state.content.about = { body: 'دکون…' };
     render(<AboutPage />);
     expect(await screen.findByText('دکون…')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'قوانین و مقررات' })).toHaveAttribute('href', '/terms');
-    expect(screen.getByRole('link', { name: 'حریم خصوصی' })).toHaveAttribute('href', '/privacy');
-    expect(screen.getByRole('link', { name: 'شبکه‌های اجتماعی' })).toHaveAttribute('href', '/socials');
+    expect(screen.getByRole('heading', { level: 1, name: 'درباره ما و قوانین' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'دکون' })).toBeInTheDocument();
+    expect(screen.getByText(/^نسخه /)).toBeInTheDocument();
+    const rows: [RegExp, string][] = [
+      [/قوانین و مقررات/, '/terms'],
+      [/حریم خصوصی/, '/privacy'],
+      [/سیاست کوکی/, '/cookies'],
+      [/شبکه‌های اجتماعی/, '/socials'],
+      [/ثبت‌نام رستوران/, '/apply?kind=restaurant'],
+      [/همکاری با پیک/, '/apply?kind=courier'],
+    ];
+    for (const [name, href] of rows) expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+    expect(screen.getByRole('link', { name: /سیاست کوکی/ })).toHaveTextContent('کوکی‌های سایت');
   });
 });
 
