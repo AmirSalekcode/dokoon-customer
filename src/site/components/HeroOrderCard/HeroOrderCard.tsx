@@ -11,6 +11,8 @@ export interface HeroOrderCardProps {
   cities: { id: string; name: string }[];
   cityId?: string;
   onCity: (id: string) => void;
+  /** The address field: a link to the map picker (KAN-194; the server checks delivery zones by location). */
+  address?: { label: string; href: string };
   cta: { label: string; href: string };
   note?: string;
 }
@@ -51,6 +53,12 @@ export function HeroOrderCard(p: HeroOrderCardProps) {
             ))}
           </div>
         </>
+      ) : null}
+      {p.address ? (
+        <a className={s.address} href={p.address.href}>
+          <Icon name="pin" size={20} />
+          <span>{p.address.label}</span>
+        </a>
       ) : null}
       <CtaButton href={p.cta.href} tone="white" size="lg">
         {p.cta.label}

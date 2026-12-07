@@ -8,7 +8,7 @@ import { loadSession, siteApi, updateUser, useSiteSession } from '../../auth/ses
 import { go, replaceUrl, useRouter } from '../../router/router';
 import { matchUrl, safeAfter } from '../../router/routes';
 import { profileSchema } from '../../validation/profile';
-import { StaticPage } from '../static/StaticPage';
+import { AuthFrame } from './AuthFrame';
 import s from './auth.module.css';
 
 const FAILED = 'ذخیره ممکن نشد. دوباره تلاش کنید.';
@@ -48,7 +48,7 @@ function ProfileForm({ after }: { after: string | null }) {
   };
 
   return (
-    <StaticPage title="تکمیل پروفایل">
+    <AuthFrame title="تکمیل پروفایل">
       <p className={s.text}>برای سلام گفتن و تحویل سفارش، نام شما لازم است.</p>
       <form className={s.form} noValidate onSubmit={(e) => void save(e)}>
         <TextField
@@ -80,7 +80,7 @@ function ProfileForm({ after }: { after: string | null }) {
           ادامه
         </Button>
       </form>
-    </StaticPage>
+    </AuthFrame>
   );
 }
 
@@ -107,7 +107,7 @@ function RoleChooser() {
   };
 
   return (
-    <StaticPage title="انتخاب نقش">
+    <AuthFrame title="انتخاب نقش">
       <p className={s.text}>با کدام نقش می‌خواهید ادامه دهید؟ هر وقت خواستید می‌توانید آن را عوض کنید.</p>
       <div className={s.form} role="radiogroup" aria-label="نقش شما">
         {CARDS.map((c) => (
@@ -124,7 +124,7 @@ function RoleChooser() {
           ادامه
         </Button>
       </div>
-    </StaticPage>
+    </AuthFrame>
   );
 }
 
@@ -146,9 +146,9 @@ export default function SetupPage() {
 
   if (customer === 'unknown' || (customer === 'out' && owner === 'unknown' && !failed))
     return (
-      <StaticPage title="انتخاب نقش">
+      <AuthFrame title="انتخاب نقش">
         <LoadingState variant="list" />
-      </StaticPage>
+      </AuthFrame>
     );
   return customer === 'in' && !named ? <ProfileForm after={after} /> : <RoleChooser />;
 }

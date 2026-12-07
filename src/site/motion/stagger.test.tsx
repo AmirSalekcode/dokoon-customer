@@ -25,6 +25,16 @@ describe('useStagger / Reveal', () => {
     expect(result.current(2)?.animation).not.toBe(result.current(1)?.animation);
   });
 
+  // KAN-192: fill-mode `both` left `transform` on the page wrapper after the entrance, which made it the
+  // containing block of every fixed overlay inside (the food sheet grew taller than the window).
+  it('leaves no transform behind once the entrance has run', () => {
+    fakeMedia({});
+    const { result } = renderHook(() => useStagger(3));
+    expect(result.current(0)?.animation).toMatch(/ backwards$/);
+    expect(result.current(0)?.animation).not.toContain('both');
+    expect(result.current(0)?.animation).not.toContain('forwards');
+  });
+
   it('animates its content', () => {
     fakeMedia({});
     render(

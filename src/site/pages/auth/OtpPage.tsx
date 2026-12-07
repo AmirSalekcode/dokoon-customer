@@ -8,7 +8,7 @@ import { useLoginFlow, type PendingCode } from '../../auth/loginFlow';
 import { requestCode, signIn, signInOwner } from '../../auth/session';
 import { back, replace, replaceBack } from '../../router/router';
 import { parseCode } from '../../validation/login';
-import { StaticPage } from '../static/StaticPage';
+import { AuthFrame } from './AuthFrame';
 import s from './auth.module.css';
 
 const WRONG = 'کد واردشده درست نیست.';
@@ -164,8 +164,8 @@ export default function OtpPage() {
 
   if (!pending) return null;
   return (
-    <StaticPage title="کد تأیید">
+    <AuthFrame title="کد تأیید">
       <CodeForm pending={pending} />
-    </StaticPage>
+    </AuthFrame>
   );
 }

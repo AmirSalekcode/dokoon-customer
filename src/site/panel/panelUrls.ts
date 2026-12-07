@@ -47,6 +47,18 @@ export function panelTitle(name: PanelRouteName, params: Params = {}): string {
   return PANEL_TITLES[name];
 }
 
+/**
+ * The four main sections get a visible title with a short line under it (design v2, KAN-196); sub-pages
+ * have their own bar with a back button, so their h1 stays for screen readers only.
+ */
+const PANEL_LEADS: Partial<Record<PanelRouteName, string>> = {
+  panel: 'سفارش‌های تازه را بپذیرید، زمان آماده‌سازی را اعلام کنید و به پیک تحویل دهید.',
+  panelMenu: 'غذاها، قیمت‌ها، موجودی و عکس‌های منوی رستوران.',
+  panelReports: 'فروش، پرفروش‌ها و تسویه‌های رستوران.',
+  panelAccount: 'اطلاعات رستوران، ساعت کاری، حساب بانکی و پشتیبانی.',
+};
+export const panelLead = (name: PanelRouteName): string | undefined => PANEL_LEADS[name];
+
 /** The «new food» pseudo id of `/panel/menu/:foodId`; the category goes in `?cat=`. */
 export const NEW_FOOD = 'new';
 

@@ -63,6 +63,14 @@ describe('StatsStrip', () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
+  // KAN-194: icons in circles for every figure; the number counts up on screen but is read whole.
+  it('gives every figure an icon and the whole number to assistive tech', () => {
+    render(<StatsStrip label="آمار" stats={[{ value: 120, suffix: '+', label: 'رستوران همکار' }]} />);
+    const item = screen.getByRole('listitem');
+    expect(item.querySelector('[data-stat-icon] svg')).not.toBeNull();
+    expect(item.querySelector('.visually-hidden')).toHaveTextContent('۱۲۰+ رستوران همکار');
+  });
+
   it('renders nothing without figures', () => {
     expect(render(<StatsStrip label="آمار" stats={[]} />).container).toBeEmptyDOMElement();
   });

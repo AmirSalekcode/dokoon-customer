@@ -19,7 +19,7 @@ export function useStagger(count: number): (index: number) => CSSProperties | un
     (index) =>
       reduced
         ? undefined
-        : { animation: `rise ${REVEAL_MS}ms var(--site-ease) ${staggerDelay(index, count)}ms both` },
+        : { animation: `rise ${REVEAL_MS}ms var(--site-ease) ${staggerDelay(index, count)}ms backwards` },
     [count, reduced],
   );
 }
