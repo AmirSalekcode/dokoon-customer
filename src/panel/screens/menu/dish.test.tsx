@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { server } from '@/mocks/node';
 import { useToast } from '@/ui/toast';
 import { db } from '../../mocks/db';
@@ -120,6 +120,23 @@ describe('dish editor', () => {
     await waitFor(() => expect(db.foods.find((x) => x.id === 'm2')?.photo?.status).toBe('pending'));
     expect(within(top()).getByRole('button', { name: /در انتظار تأیید دکون/ })).toBeInTheDocument();
     expect(toastText()).toBe('عکس برای تأیید دکون فرستاده شد');
+  });
+
+  // KAN-196: the chosen photo shows in its tile with the review status, not only a check mark.
+  it('shows the chosen photo in the tile with its review status', async () => {
+    const keep = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
+    URL.createObjectURL = vi.fn(() => 'blob:dish');
+    URL.revokeObjectURL = vi.fn();
+    onTestFinished(() => {
+      URL.createObjectURL = keep.create;
+      URL.revokeObjectURL = keep.revoke;
+    });
+    const user = await editDish('جوجه‌کباب با استخوان');
+    const f = new File([new Uint8Array(2000)], 'dish.jpg', { type: 'image/jpeg' });
+    await user.upload(within(top()).getByTestId('dish-photo-file'), f);
+    const tile = await within(top()).findByRole('button', { name: /در انتظار تأیید دکون/ });
+    await waitFor(() => expect(tile.querySelector('img')).toHaveAttribute('src', 'blob:dish'));
+    expect(within(tile).getByText('در انتظار تأیید')).toBeInTheDocument();
   });
 
   it('a wrong photo type is refused before upload', async () => {

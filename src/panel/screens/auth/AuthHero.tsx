@@ -6,7 +6,7 @@ import s from './auth.module.css';
 export function AuthHero({ tag, art, text }: { tag: string; art: string; text: string }) {
   return (
     <header className={s.hero}>
-      <Logo height={50} />
+      <Logo height={50} className={s.logo} />
       <span className={s.tag}>{tag}</span>
       <Art src={art} className={s.art} />
       <p>{text}</p>

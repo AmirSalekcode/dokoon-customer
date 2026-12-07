@@ -78,6 +78,23 @@ describe('WizardBar', () => {
 });
 
 describe('UploadTile', () => {
+  // KAN-196: a chosen or approved photo shows itself in the tile, with the status chip from the parent.
+  it('shows the picture and a status chip when given a preview', () => {
+    const { container } = render(
+      <UploadTile
+        label="عکس غذا"
+        sub="در انتظار تأیید"
+        preview="blob:photo"
+        chip="در انتظار تأیید"
+        onTap={() => {}}
+      />,
+    );
+    expect(container.querySelector('img')).toHaveAttribute('src', 'blob:photo');
+    expect(container.querySelector('img')).toHaveAttribute('alt', '');
+    expect(screen.getByText('در انتظار تأیید', { selector: '[data-chip]' })).toBeInTheDocument();
+    expect(screen.getByRole('button')).toHaveAccessibleName('عکس غذا، در انتظار تأیید');
+  });
+
   it('is a button announcing its state; tapping calls onTap', async () => {
     const onTap = vi.fn();
     const { rerender } = render(<UploadTile label="مجوز کسب" sub="عکس یا PDF" onTap={onTap} />);
