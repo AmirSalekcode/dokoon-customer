@@ -1,0 +1,70 @@
+import { create } from 'zustand';
+
+/**
+ * Admin router (D-200): the site's History-API pattern, cut down to what the admin needs. The site router is
+ * bound to the site's route table (overlays, scroll, parents), so the admin keeps its own small table here
+ * instead of moving and generalizing finished site code. No react-router.
+ */
+export type Role = 'super' | 'city';
+interface RouteDef {
+  path: string;
+  /** null = public (sign-in); otherwise the roles that may open it (KAN-210). */
+  roles: readonly Role[] | null;
+}
+
+const BOTH: readonly Role[] = ['super', 'city'];
+export const ROUTES = {
+  login: { path: '/login', roles: null },
+  home: { path: '/', roles: BOTH },
+  forbidden: { path: '/403', roles: BOTH },
+} satisfies Record<string, RouteDef>;
+export type RouteName = keyof typeof ROUTES;
+
+export function matchPath(pathname: string): RouteName | null {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  return (Object.keys(ROUTES) as RouteName[]).find((n) => ROUTES[n].path === clean) ?? null;
+}
+
+interface RouterState {
+  url: string;
+  /** null = unknown URL (404). */
+  route: RouteName | null;
+  query: URLSearchParams;
+}
+
+const read = (): RouterState => ({
+  url: location.pathname + location.search,
+  route: matchPath(location.pathname),
+  query: new URLSearchParams(location.search),
+});
+
+export const useAdminRouter = create<RouterState>(() => read());
+
+const sync = () => useAdminRouter.setState(read());
+
+export function goUrl(url: string, mode: 'push' | 'replace' = 'push') {
+  if (mode === 'push' && url === location.pathname + location.search) return;
+  if (mode === 'push') history.pushState(null, '', url);
+  else history.replaceState(null, '', url);
+  sync();
+}
+
+export function pathOf(name: RouteName, query: Record<string, string | undefined> = {}): string {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(query)) if (v) q.set(k, v);
+  const s = q.toString();
+  return s ? `${ROUTES[name].path}?${s}` : ROUTES[name].path;
+}
+
+/** Only same-app paths may be a target after sign-in (no open redirect). */
+export function safeAfter(after: string | null): string {
+  if (!after || !/^\/(?![/\\])/.test(after)) return '/';
+  return matchPath(after.split('?')[0]) && !after.startsWith('/login') ? after : '/';
+}
+
+/** Starts listening to «back»/«forward». Returns the cleanup. */
+export function initAdminRouter(): () => void {
+  sync();
+  window.addEventListener('popstate', sync);
+  return () => window.removeEventListener('popstate', sync);
+}

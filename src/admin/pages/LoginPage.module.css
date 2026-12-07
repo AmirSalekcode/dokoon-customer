@@ -1,0 +1,109 @@
+/* Admin sign-in (prototype .lgn): dark brand panel + form; the brand panel hides below 960px. */
+.page {
+  display: flex;
+  min-height: 100vh;
+}
+.brand {
+  flex: 1.1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-8);
+  background: linear-gradient(150deg, var(--dock), var(--brand-dark));
+  color: var(--white);
+}
+/* The logo's gradient lives in the shared sprite, so the white logo (prototype dk-logo-w) is set at the root. */
+:global(:root):has(.brand) {
+  --logo1: var(--white);
+  --logo2: var(--white);
+}
+.brandIn {
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  animation: rise var(--t-med) both;
+}
+.logo {
+  width: 200px;
+  height: auto;
+}
+.tag {
+  align-self: flex-start;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  background: var(--primary);
+  font-weight: var(--fw-xbold);
+  font-size: var(--fs-13);
+}
+.h1 {
+  margin: 0;
+  font-size: var(--fs-24);
+  font-weight: var(--fw-xbold);
+  line-height: 1.5;
+}
+.lead {
+  margin: 0;
+  opacity: 0.85;
+  line-height: 1.9;
+}
+.side {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-8) var(--sp-5);
+}
+.box {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  animation: rise var(--t-med) both;
+}
+.h2 {
+  margin: 0;
+  font-size: var(--fs-24);
+  font-weight: var(--fw-xbold);
+}
+.mu {
+  margin: 0;
+  color: var(--mu);
+}
+.code {
+  text-align: center;
+  font-size: var(--fs-22);
+  font-weight: var(--fw-xbold);
+  letter-spacing: 0.4em;
+}
+.er {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--primary-tint);
+  color: var(--danger);
+  font-weight: var(--fw-bold);
+}
+.lock {
+  margin: 0;
+  font-size: var(--fs-16);
+}
+.notes {
+  margin: 0;
+  padding-inline-start: var(--sp-4);
+  color: var(--mu);
+  font-size: var(--fs-12);
+  line-height: 1.9;
+}
+@media (max-width: 959px) {
+  .brand {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brandIn,
+  .box {
+    animation: none;
+  }
+}

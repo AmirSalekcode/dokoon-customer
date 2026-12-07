@@ -8,7 +8,8 @@ const CSP = conf.match(/Content-Security-Policy "([^"]+)"/)![1].replace(/\$\{SIT
 test('/login loads right-to-left without console errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
+    // A guest's session check (GET /admin/me, then refresh) answers 401 by design.
+    if (m.type() === 'error' && !m.text().includes('status of 401')) errors.push(m.text());
   });
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route('**/*', async (route) => {
