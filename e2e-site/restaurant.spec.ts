@@ -76,3 +76,24 @@ test('food sheet: choose options, add, and the header cart shows one item', asyn
   await expect(page).not.toHaveURL(/food=/);
   await expect(page.getByRole('link', { name: /سبد خرید، ۱ مورد/ })).toBeVisible();
 });
+
+// KAN-192: with motion on, the page entrance left a transform behind, so the fixed food sheet was sized
+// against the whole page (taller than the window) and «افزودن به سبد» could not be reached.
+test.describe('with motion', () => {
+  test.use({ viewport: { width: 375, height: 667 } });
+  test('the food sheet fits the window and its add button can be reached', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/r/naghsh');
+    await page.waitForTimeout(1200); // let the entrance finish
+    await page.getByRole('link', { name: 'چلو کباب کوبیده' }).click();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet).toBeVisible();
+    await page.waitForTimeout(700);
+    const box = (await sheet.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(667 + 1);
+    const add = sheet.getByRole('button', { name: /افزودن به سبد/ });
+    await add.scrollIntoViewIfNeeded();
+    await expect(add).toBeInViewport();
+  });
+});
