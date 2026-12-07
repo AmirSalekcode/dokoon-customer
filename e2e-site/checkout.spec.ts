@@ -41,7 +41,7 @@ test('cart → checkout → cash places one order and opens its page', async ({ 
     if (r.method() === 'POST' && /\/v1\/orders$/.test(r.url())) orders++;
   });
   await page.getByRole('radio', { name: /نقدی هنگام تحویل/ }).click();
-  await page.getByRole('button', { name: /^ثبت سفارش ·/ }).dblclick();
+  await page.getByRole('button', { name: /^ثبت سفارش(?! و پرداخت)/ }).dblclick();
   await expect(page).toHaveURL(/\/orders\/[^/]+\/paid$/);
   expect(orders).toBeLessThanOrEqual(1);
   await page.goto('/cart');

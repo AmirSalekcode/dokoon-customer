@@ -62,8 +62,6 @@
 .dock {
   position: sticky;
   inset-block-end: 0;
-  padding-block: var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom));
-  background: var(--bg);
 }
 @media (min-width: 1200px) {
   .layout {
@@ -78,7 +76,6 @@
   }
   .dock {
     position: static;
-    padding: 0;
   }
 }
 .block {
@@ -96,9 +93,15 @@
   flex-direction: column;
   gap: var(--sp-2);
 }
-.fields {
+.chips {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+/* Recipient name and phone side by side where there is room (design). */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: var(--sp-3);
 }
 .empty {
@@ -147,7 +150,20 @@
   color: var(--mu);
 }
 .note {
-  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--soft);
+}
+.note small {
   color: var(--mu);
-  font-size: var(--fs-13);
+  font-size: var(--fs-12);
+}
+.note p {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-14);
+  overflow-wrap: anywhere;
 }

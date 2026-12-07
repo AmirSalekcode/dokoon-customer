@@ -161,4 +161,21 @@ describe('CheckoutPage', () => {
     await screen.findByText(/ارسال حدود/);
     expect(screen.getByRole('radio', { name: /نقدی هنگام تحویل/ }).getAttribute('aria-checked')).toBe('true');
   });
+
+  it('uses the design wording: recipient chips, payment texts and the note box', async () => {
+    useCart.getState().setNote('بدون پیاز');
+    render(<CheckoutPage />);
+    expect(await screen.findByText('ارسال حدود ۳۰ تا ۴۵ دقیقه‌ی دیگر')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'گیرنده‌ی سفارش' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'برای شخص دیگر' }));
+    expect(screen.getByRole('button', { name: 'برای شخص دیگر' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByLabelText('نام و نام خانوادگی گیرنده')).toBeTruthy();
+    expect(screen.getByLabelText('شماره‌ی تماس')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /پرداخت آنلاین/ })).toBeTruthy();
+    expect(screen.getByText('پرداخت امن از طریق درگاه بانکی')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /پرداخت نقدی هنگام تحویل/ })).toBeTruthy();
+    expect(screen.getByText('مبلغ را هنگام تحویل به پیک بپردازید')).toBeTruthy();
+    expect(screen.getByText('یادداشت شما برای رستوران')).toBeTruthy();
+    expect(screen.getByText('بدون پیاز')).toBeTruthy();
+  });
 });

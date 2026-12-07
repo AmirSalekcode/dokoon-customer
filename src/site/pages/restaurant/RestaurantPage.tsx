@@ -18,6 +18,7 @@ import { useSiteQuery } from '../../lib/useSiteQuery';
 import { useOverlay } from '../../overlay/useOverlay';
 import { back, go, goUrl, openOverlay, useRouter } from '../../router/router';
 import { buildPath } from '../../router/routes';
+import { CartColumn } from '../../cart/CartColumn';
 import { usePageTitle } from '../../seo/usePageMeta';
 import { CartReplaceDialog } from './CartReplaceDialog';
 import { FoodOverlay } from './FoodOverlay';
@@ -243,7 +244,10 @@ function Menu({ r, menu }: Loaded) {
               ))
             )}
           </div>
-          {summary ? <aside className={s.side} aria-label="خلاصه‌ی سبد">{summary}</aside> : null}
+          {summary ? <div className={s.side}>{summary}</div> : null}
+          <aside className={s.cartCol} aria-label="سبد خرید">
+            <CartColumn restaurantId={r.id!} art={r.coverUrl} />
+          </aside>
         </div>
       )}
     </div>

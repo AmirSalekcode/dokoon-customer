@@ -3,7 +3,9 @@ import { useCart } from '@/cart/cart';
 import { Sheet } from '@/components/base/Sheet';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
+import { ActionBar } from '@/components/library/ActionBar';
 import { EmptyState } from '@/components/library/EmptyState';
+import { FilterChip } from '@/components/library/FilterChip';
 import { PriceSummary } from '@/components/library/PriceSummary';
 import { PromoCodeInput } from '@/components/library/PromoCodeInput';
 import { SelectCard } from '@/components/library/SelectCard';
@@ -34,7 +36,8 @@ const newKey = () =>
  * address (change in a sheet, `?address=1`), the restaurant's delivery time (shown only), promo code,
  * payment and the summary. Every amount is the server quote's; cash only when the server allows it
  * (`payMethods`, from the restaurant's `allowCash`). One Idempotency-Key per draft and a lock against a
- * second click. Cash → the order's page; online → the gateway page.
+ * second click. Cash → the order's page; online → the gateway page. Design parity (KAN-186): recipient
+ * chips, the design's payment texts, the note box and the bottom action bar.
  */
 export default function CheckoutPage() {
   const cart = useCart();
@@ -140,29 +143,22 @@ export default function CheckoutPage() {
         <div className={s.main}>
           <section aria-labelledby="co-recipient" className={s.block}>
             <h2 id="co-recipient" className={s.h}>
-              گیرنده
+              گیرنده‌ی سفارش
             </h2>
-            <div role="radiogroup" aria-labelledby="co-recipient" className={s.choices}>
-              <SelectCard
-                radio
-                title="برای خودم"
-                icon={ICONS.user}
-                selected={mode === 'self'}
-                onPick={() => setMode('self')}
-              />
-              <SelectCard
-                radio
-                title="برای شخص دیگر"
-                icon={ICONS.user}
-                selected={mode === 'other'}
-                onPick={() => setMode('other')}
-              />
+            <div role="group" aria-labelledby="co-recipient" className={s.chips}>
+              <FilterChip label="برای خودم" selected={mode === 'self'} onPick={() => setMode('self')} />
+              <FilterChip label="برای شخص دیگر" selected={mode === 'other'} onPick={() => setMode('other')} />
             </div>
             {mode === 'other' ? (
               <div className={s.fields}>
-                <TextField label="نام گیرنده" value={name} onChange={setName} autoComplete="name" />
                 <TextField
-                  label="موبایل گیرنده"
+                  label="نام و نام خانوادگی گیرنده"
+                  value={name}
+                  onChange={setName}
+                  autoComplete="name"
+                />
+                <TextField
+                  label="شماره‌ی تماس"
                   value={phone}
                   onChange={setPhone}
                   numeric
@@ -218,7 +214,7 @@ export default function CheckoutPage() {
               <SelectCard
                 radio
                 title="پرداخت آنلاین"
-                sub="درگاه امن بانکی"
+                sub="پرداخت امن از طریق درگاه بانکی"
                 icon={ICONS.card}
                 selected={pay === 'online'}
                 onPick={() => setMethod('online')}
@@ -226,8 +222,8 @@ export default function CheckoutPage() {
               {methods.includes('cash') ? (
                 <SelectCard
                   radio
-                  title="نقدی هنگام تحویل"
-                  sub="پرداخت به پیک"
+                  title="پرداخت نقدی هنگام تحویل"
+                  sub="مبلغ را هنگام تحویل به پیک بپردازید"
                   icon={ICONS.wallet}
                   selected={pay === 'cash'}
                   onPick={() => setMethod('cash')}
@@ -252,7 +248,12 @@ export default function CheckoutPage() {
               </li>
             ))}
           </ul>
-          {cart.note.trim() ? <p className={s.note}>یادداشت: {cart.note.trim()}</p> : null}
+          {cart.note.trim() ? (
+            <div className={s.note}>
+              <small>یادداشت شما برای رستوران</small>
+              <p>{cart.note.trim()}</p>
+            </div>
+          ) : null}
           <PromoCodeInput
             value={code}
             status={promoShown ? (promo?.status === 'ok' ? 'ok' : 'err') : ''}
@@ -296,10 +297,12 @@ export default function CheckoutPage() {
             </p>
           ) : null}
           <div className={s.dock}>
-            <Button size="lg" block disabled={!canSubmit} onClick={() => void submit()}>
-              {pay === 'cash' ? 'ثبت سفارش' : 'ثبت سفارش و پرداخت'}
-              {quote ? ` · ${formatMoney(total)}` : ''}
-            </Button>
+            <ActionBar
+              label={pay === 'cash' ? 'ثبت سفارش' : 'ثبت سفارش و پرداخت'}
+              valueText={quote ? formatMoney(total) : undefined}
+              disabled={!canSubmit}
+              onTap={() => void submit()}
+            />
           </div>
         </aside>
       </div>

@@ -58,8 +58,8 @@ export default function PayFailPage() {
             <Art src="dk-all" className={s.art} />
             <h1 className={s.h}>پرداخت ناموفق بود</h1>
             <p className={s.sub}>
-              سفارش شما هنوز ثبت نهایی نشده و سبد خرید حفظ شده است. اگر مبلغی از حساب شما کم شده باشد، حداکثر
-              تا ۷۲ ساعت به حساب شما برمی‌گردد.
+              پرداخت انجام نشد. اگر مبلغی از حساب شما کسر شده، طبق قوانین درگاه به حساب شما بازمی‌گردد. سبد
+              خرید شما حفظ شده است.
             </p>
             <div className={s.acts}>
               <Button size="lg" block disabled={busy} onClick={() => void retry()}>

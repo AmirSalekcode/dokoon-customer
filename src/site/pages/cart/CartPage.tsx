@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useCart } from '@/cart/cart';
+import { unwrap } from '@/api/useApi';
 import { Button } from '@/components/base/Button';
+import { ActionBar } from '@/components/library/ActionBar';
 import { CartItemRow } from '@/components/library/CartItemRow';
 import { EmptyState } from '@/components/library/EmptyState';
 import { PriceSummary } from '@/components/library/PriceSummary';
 import { PromoCodeInput } from '@/components/library/PromoCodeInput';
 import { summaryRows, unavailableFoods } from '@/features/checkoutModel';
 import { formatMoney, toFaDigits } from '@/lib/format';
-import { loadSession, useSiteSession } from '../../auth/session';
+import { loadSession, siteApi, useSiteSession } from '../../auth/session';
+import { CartRestRow } from '../../cart/CartRestRow';
+import { useSiteQuery } from '../../lib/useSiteQuery';
 import { NOTE_MAX } from '../../validation/order';
 import { cartBlock, cartTotal } from '../../cart/cartModel';
 import { useSiteQuote } from '../../cart/useSiteQuote';
@@ -20,6 +24,8 @@ import s from './CartPage.module.css';
 /**
  * `/cart` (KAN-151, screen-specs §3 cart): the shared cart's lines, the one cart note, the promo code and,
  * for a signed-in customer, the server's quote. One column on a phone, lines + summary from 1200px.
+ * Design parity (KAN-186): restaurant row with picture (no minimum order, D-151), the design's section headings
+ * and the bottom action bar.
  * No minimum order (D-151); only unavailable foods block «ادامه». A guest goes to the login first.
  */
 export default function CartPage() {
@@ -28,6 +34,16 @@ export default function CartPage() {
   const { quote, error, loading, retry } = useSiteQuote({ enabled: signedIn });
   const [code, setCode] = useState(cart.promoCode);
   const { overlay } = useOverlay();
+  const restId = cart.restaurant?.id ?? '';
+  // The row's picture; the row shows the cart's name until (or if) this fails.
+  const rest = useSiteQuery(
+    () =>
+      restId
+        ? unwrap(siteApi().GET('/restaurants/{id}', { params: { path: { id: restId } } }))
+        : Promise.resolve(null),
+    [restId],
+  );
+  const restData = rest.status === 'success' ? rest.data : null;
 
   useEffect(() => {
     void loadSession('customer');
@@ -40,8 +56,8 @@ export default function CartPage() {
         <EmptyState
           art="dk-burger"
           title="سبد خرید شما خالی است"
-          text="از رستوران‌های شهر غذای دلخواهتان را اضافه کنید."
-          action={<Button onClick={() => go('restaurants')}>رفتن به رستوران‌ها</Button>}
+          text="از رستوران‌ها غذای دلخواه خود را انتخاب کنید."
+          action={<Button onClick={() => go('restaurants')}>دیدن رستوران‌ها</Button>}
         />
       </PageContainer>
     );
@@ -60,19 +76,11 @@ export default function CartPage() {
       <h1 className={s.title}>سبد خرید</h1>
       <div className={s.layout}>
         <div className={s.main}>
-          <div className={s.rest}>
-            <div>
-              <small>سفارش از</small>
-              <h2>{cart.restaurant?.name}</h2>
-            </div>
-            <button
-              type="button"
-              className={s.more}
-              onClick={() => cart.restaurant && go('restaurant', { id: cart.restaurant.id })}
-            >
-              افزودن غذا
-            </button>
-          </div>
+          <CartRestRow
+            name={cart.restaurant?.name ?? ''}
+            art={restData?.coverUrl}
+            onMore={() => cart.restaurant && go('restaurant', { id: cart.restaurant.id })}
+          />
           {/* The shared CartItemRow names its food with an h4. */}
           <h3 className="visually-hidden">غذاهای سبد</h3>
           <ul className={s.lines} aria-label="غذاهای سبد">
@@ -94,19 +102,20 @@ export default function CartPage() {
               </li>
             ))}
           </ul>
-          <label htmlFor="cart-note" className={s.label}>
-            یادداشت برای رستوران
-          </label>
+          <h2 className={s.h}>
+            <label htmlFor="cart-note">یادداشت برای رستوران</label>
+          </h2>
           <textarea
             id="cart-note"
             className={s.note}
             maxLength={NOTE_MAX}
-            placeholder="مثلاً: بدون پیاز (اختیاری)"
+            placeholder="مثلاً: بدون پیاز، لطفاً کیسه‌ی جدا"
             value={cart.note}
             onChange={(e) => cart.setNote(e.target.value)}
           />
         </div>
         <aside className={s.side} aria-label="خلاصه‌ی سفارش">
+          <h2 className={s.h}>کد تخفیف</h2>
           <PromoCodeInput
             value={code}
             status={promoShown ? (promo?.status === 'ok' ? 'ok' : 'err') : ''}
@@ -115,6 +124,7 @@ export default function CartPage() {
             onInput={setCode}
             onApply={() => cart.setPromo(code.trim())}
           />
+          <h2 className={s.h}>خلاصه‌ی هزینه</h2>
           {quote ? (
             <PriceSummary
               rows={summaryRows(quote)}
@@ -140,9 +150,12 @@ export default function CartPage() {
             </p>
           ) : null}
           <div className={s.dock}>
-            <Button size="lg" block disabled={!canGo} onClick={() => go('checkout')}>
-              ادامه و تکمیل سفارش · {formatMoney(cartTotal(cart.lines, quote))}
-            </Button>
+            <ActionBar
+              label="ادامه و تکمیل سفارش"
+              valueText={formatMoney(cartTotal(cart.lines, quote))}
+              disabled={!canGo}
+              onTap={() => go('checkout')}
+            />
           </div>
         </aside>
       </div>

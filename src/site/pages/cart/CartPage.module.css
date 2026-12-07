@@ -14,33 +14,6 @@
   flex-direction: column;
   gap: var(--sp-4);
 }
-.rest {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-}
-.rest small {
-  color: var(--mu);
-  font-size: var(--fs-12);
-}
-.rest h2 {
-  margin: 0;
-  font-size: var(--fs-16);
-  font-weight: var(--fw-bold);
-}
-.more {
-  min-height: var(--touch);
-  padding: 0 var(--sp-4);
-  border: 1.5px solid var(--ln);
-  border-radius: var(--r-pill);
-  background: var(--sf);
-  color: var(--pr2);
-  font: inherit;
-  font-size: var(--fs-13);
-  font-weight: var(--fw-bold);
-  cursor: pointer;
-}
 .lines {
   display: flex;
   flex-direction: column;
@@ -49,8 +22,9 @@
   padding: 0;
   list-style: none;
 }
-.label {
-  font-size: var(--fs-14);
+.h {
+  margin: 0;
+  font-size: var(--fs-16);
   font-weight: var(--fw-bold);
 }
 .note {
@@ -99,12 +73,10 @@
   text-decoration: underline;
   cursor: pointer;
 }
-/* Phone and tablet: the button stays reachable at the bottom of the screen. */
+/* Phone and tablet: the design's action bar stays at the bottom of the screen. */
 .dock {
   position: sticky;
   inset-block-end: 0;
-  padding-block: var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom));
-  background: var(--bg);
 }
 @media (min-width: 1200px) {
   .layout {
@@ -119,6 +91,5 @@
   }
   .dock {
     position: static;
-    padding: 0;
   }
 }

@@ -103,6 +103,8 @@ describe('payfail page', () => {
   it('offers cash only when the restaurant allows it, and keeps the cart', async () => {
     open('/orders/o1/payfail');
     render(<PayFailPage />);
+    // KAN-186: the design's wording.
+    expect(await screen.findByText(/پرداخت انجام نشد. اگر مبلغی از حساب شما کسر شده/)).toBeTruthy();
     fireEvent.click(await screen.findByRole('button', { name: 'انتخاب پرداخت نقدی' }));
     expect(useRouter.getState().url).toBe('/checkout?pay=cash');
     expect(useCart.getState().lines).toHaveLength(1);

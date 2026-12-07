@@ -1,0 +1,78 @@
+/* Cart restaurant row and the restaurant page's desktop cart column (KAN-186, design parity). */
+.rest {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.logo {
+  flex: none;
+  inline-size: var(--touch);
+  block-size: var(--touch);
+  border-radius: var(--r-md);
+  background: var(--soft);
+  overflow: hidden;
+}
+.info {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+}
+.name {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-bold);
+}
+.more {
+  flex: none;
+  min-block-size: var(--touch);
+  padding: 0 var(--sp-4);
+  border: 1.5px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  color: var(--pr2);
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.more:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.colHead {
+  margin: 0;
+  font-size: var(--fs-20);
+  font-weight: var(--fw-xbold);
+}
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-block-size: 50vh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.hint {
+  margin: 0;
+  color: var(--mu);
+  font-size: var(--fs-12);
+  line-height: 1.8;
+}
+/* The column is a card already: its action bar loses the sheet shape. */
+.column > :last-child {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
