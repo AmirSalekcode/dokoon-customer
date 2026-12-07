@@ -189,8 +189,8 @@ search move into the hamburger panel; ≤420 px tighter paddings.
 ## 10. Panel (`PanelApp` embedded)
 | # | Item | Type | Note |
 |---|------|------|------|
-| 1 | Panel dark toggle (`dark/onDark`) | M | Follows D-188. |
-| 2 | Link back to the customer site (`on-site`) | D | Site panel header has the logo link only. |
+| 1 | Panel dark toggle (`dark/onDark`) | M | Follows D-188. Built in KAN-190: a moon/sun switch in `PanelHeader`, and the shared account screen's dark switch is no longer hidden on the site. |
+| 2 | Link back to the customer site (`on-site`) | D | Site panel header has the logo link only. Built in KAN-190: «سایت دکون» link in `PanelHeader`. |
 | 3 | Screen-level parity of the panel screens | – | Reuses `src/panel` (restaurant app, already audited in KAN-50..54); not re-audited here. |
 
 **Panel: 2 gaps.**

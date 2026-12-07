@@ -164,3 +164,39 @@
     flex: none;
   }
 }
+
+/* Dark switch and the way back to the customer site (KAN-190, design `dark/onDark` and `on-site`). */
+.icon,
+.site {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--touch);
+  min-block-size: var(--touch);
+  border-radius: var(--r-pill);
+  color: var(--hd-ink);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.icon {
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--hd-ink) 25%, transparent);
+  background: none;
+  cursor: pointer;
+}
+.site {
+  padding-inline: var(--sp-3);
+  border: 1px solid color-mix(in srgb, var(--hd-ink) 25%, transparent);
+}
+.icon:hover,
+.site:hover {
+  background: color-mix(in srgb, var(--hd-ink) 10%, transparent);
+}
+.icon:focus-visible,
+.site:focus-visible {
+  outline: 2px solid var(--hd-ink);
+  outline-offset: 2px;
+}
