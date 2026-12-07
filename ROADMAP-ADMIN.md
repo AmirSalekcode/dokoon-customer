@@ -67,7 +67,8 @@ Stop only for: usage limit, CI red after two attempts, missing prototype, or som
 2. Prototype and contract disagree → follow the prototype in the UI, write a contract note, mention it in the report.
 3. Anything in §5 (open topics) → render server data only, no client formula, no invented field.
 4. A new decision is needed → take the next free `D-` number on `origin/main` and say so in the report.
-5. Out of scope (D-198) → do not build, even if the prototype shows it; list it in the report.
+5. Out of scope (D-198) → do not build, even if the prototype shows it (e.g. «اعتبار هدیه» on the customer profile); list it in the report.
+6. «تغییر رمز عبور» (account menu) is part of KAN-209: current password + new + repeat, then the session ends on other devices (server).
 
 ## 4. Order and dependencies
 
