@@ -377,3 +377,20 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     and «ثبت امتیاز». There is no endpoint, so the site keeps sending customers to the app stores.
     **Proposal:** `POST /feedback/app` `{stars: 1–5, text?: ≤ 500}` → `204`, one rating per user (a second
     one replaces the first), signed-in customers only.
+
+60. **Restaurant cover photo (KAN-197, D-194, owner-approved direction).** Customers see the restaurant's
+    `coverUrl` on the list cards, the «پیشنهاد امروز» cards and the restaurant page. Today it can only be set
+    on the server, and a restaurant without one falls back to a single default picture. **Proposal**, the same
+    flow as dish photos (D-99):
+    - `PUT /r/me/cover` `{uploadId}` → `202`, status `pending`, like `PUT /r/foods/{id}/photo`. The file goes
+      through the same upload the dish photo uses (`POST /uploads`), with the D-99 rules and a landscape
+      shape (16:9, no text or logo overlay).
+    - `RestaurantProfile` (`GET /r/me`) gains `cover {status: none|pending|approved|rejected, url?,
+      rejectReason?}`.
+    - An admin approves or rejects it, and can also set or replace the cover.
+    - The customer `coverUrl` is the approved photo. Without one, the server sends the default art of the
+      restaurant's main category (`art:dk-kebab`, `art:dk-cafe`, …) instead of the same picture for everyone.
+
+    Until this is in the contract, the panel shows no cover upload and the site keeps rendering whatever
+    `coverUrl` says.
+
