@@ -73,8 +73,11 @@ describe('login page', () => {
       }),
     );
     open();
-    // KAN-189 (design): the logo above the role switch.
-    expect(screen.getByRole('img', { name: 'دکون' })).toBeInTheDocument();
+    // KAN-189 (design): the logo above the role switch; KAN-195: one logo, inside the brand panel.
+    expect(screen.getAllByRole('img', { name: 'دکون' })).toHaveLength(1);
+    expect(screen.getByRole('complementary', { name: 'دکون' })).toHaveTextContent(
+      'سفارش غذا از رستوران‌های شهر شما',
+    );
     expect(sendButton()).toBeDisabled();
     await requestCode();
     expect(bodies).toEqual([{ phone: '09121234567' }]);

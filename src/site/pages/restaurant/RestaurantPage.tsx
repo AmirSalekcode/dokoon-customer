@@ -158,6 +158,9 @@ function Menu({ r, menu }: Loaded) {
 
   return (
     <div className={s.page}>
+      {/* Design v2 (KAN-195): from 1100px the cart column runs beside the whole page, cover included. */}
+      <div className={hasMenu ? s.layout : undefined}>
+        <div className={s.main}>
       <RestaurantHeader
         r={{ ...toRestaurantHeaderVM(r), fav: favorite.fav }}
         onFav={() => void favorite.toggle()}
@@ -179,8 +182,7 @@ function Menu({ r, menu }: Loaded) {
           text="این رستوران هنوز منوی خود را کامل نکرده است."
         />
       ) : (
-        <div className={s.layout}>
-          <div className={s.main}>
+        <>
             <div className={s.search}>
               <SearchBar placeholder="جست‌وجو در منوی رستوران" editable value={query} onInput={setQuery} />
             </div>
@@ -243,13 +245,16 @@ function Menu({ r, menu }: Loaded) {
                 </section>
               ))
             )}
-          </div>
-          {summary ? <div className={s.side}>{summary}</div> : null}
+        </>
+      )}
+        </div>
+        {hasMenu && summary ? <div className={s.side}>{summary}</div> : null}
+        {hasMenu ? (
           <aside className={s.cartCol} aria-label="سبد خرید">
             <CartColumn restaurantId={r.id!} art={r.coverUrl} />
           </aside>
-        </div>
-      )}
+        ) : null}
+      </div>
     </div>
   );
 }

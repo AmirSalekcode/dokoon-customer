@@ -1,13 +1,13 @@
 import { Button } from '@/components/base/Button';
 import { useLoginFlow } from '../../auth/loginFlow';
 import { back, go } from '../../router/router';
-import { StaticPage } from '../static/StaticPage';
+import { AuthFrame } from './AuthFrame';
 import s from './auth.module.css';
 
 /** Signed in as an owner with a number that has no approved restaurant. */
 export default function NoOwnerPage() {
   return (
-    <StaticPage title="برای این شماره رستورانی ثبت نشده">
+    <AuthFrame title="برای این شماره رستورانی ثبت نشده">
       <p className={s.text}>
         این شماره در فهرست رستوران‌های دکون نیست. اگر مشتری هستید همین‌جا ادامه دهید. اگر رستوران دارید،
         درخواست ثبت بدهید یا شماره را عوض کنید.
@@ -30,6 +30,6 @@ export default function NoOwnerPage() {
           تغییر شماره
         </Button>
       </div>
-    </StaticPage>
+    </AuthFrame>
   );
 }

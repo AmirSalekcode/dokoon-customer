@@ -97,3 +97,21 @@ test.describe('with motion', () => {
     await expect(add).toBeInViewport();
   });
 });
+
+// KAN-195 (design v2): on wide screens the cart column runs beside the whole page, from the cover down.
+test.describe('wide layout', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+  test('the cart column starts level with the restaurant cover', async ({ page }) => {
+    await page.goto('/r/naghsh');
+    const cart = page.getByRole('complementary', { name: 'سبد خرید' });
+    await expect(cart).toBeVisible();
+    const [cover, column] = await page.evaluate(() => {
+      const top = (el: Element | null) => (el ? Math.round(el.getBoundingClientRect().top) : -1);
+      return [
+        top(document.querySelector('main section[aria-label]')),
+        top(document.querySelector('aside[aria-label="سبد خرید"]')),
+      ];
+    });
+    expect(Math.abs(cover - column)).toBeLessThanOrEqual(2);
+  });
+});
