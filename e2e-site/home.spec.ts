@@ -74,3 +74,13 @@ test('«نصب روی اندروید» opens the Android tab with Bazaar, Myket 
     await expect(panel.getByText(way)).toBeVisible();
   }
 });
+
+// KAN-198 (owner): the demo build shows the Android ways as real download buttons (sample links, mock only).
+test('the Android tab of the demo build offers Bazaar, Myket and APK as links', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /^نصب روی اندروید/ }).click();
+  const panel = page.getByRole('tabpanel');
+  for (const way of [/دریافت از بازار/, /دریافت از مایکت/, /دانلود مستقیم/]) {
+    await expect(panel.getByRole('link', { name: way })).toBeVisible();
+  }
+});

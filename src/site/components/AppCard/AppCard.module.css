@@ -45,44 +45,6 @@
   margin: 0;
   color: var(--mu);
 }
-.stores {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-}
-.store {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  min-block-size: calc(var(--touch) + var(--sp-1));
-  padding-inline: var(--sp-5);
-  border-radius: var(--r-lg);
-  background: var(--site-fill);
-  color: var(--white);
-  font-weight: var(--fw-xbold);
-  text-decoration: none;
-  transition: transform var(--t-spring);
-}
-.store[data-tone='1'] {
-  background: var(--dock);
-}
-.store[data-tone='2'] {
-  background: var(--soft);
-  color: var(--ink);
-}
-.store small {
-  font-weight: var(--fw-medium);
-  opacity: 0.85;
-}
-.storeName {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
-.store:hover {
-  transform: translateX(-4px);
-}
 .platforms {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -97,6 +59,10 @@
   background: var(--dock);
   color: var(--white);
   text-decoration: none;
+  transition: transform var(--t-spring);
+}
+.platform:hover {
+  transform: translateY(-3px);
 }
 .platform + .platform {
   background: var(--soft);
@@ -164,10 +130,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .store {
+  .platform {
     transition: none;
   }
-  .store:hover {
+  .platform:hover {
     transform: none;
   }
 }
