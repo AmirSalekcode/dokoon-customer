@@ -10,6 +10,8 @@
   margin-block-end: var(--sp-6);
 }
 .tab {
+  /* `/#install-ios` scrolls to the tab: keep it clear of the sticky header. */
+  scroll-margin-block-start: calc(3 * var(--touch));
   min-block-size: var(--touch);
   padding-inline: var(--sp-6);
   border: 2px solid var(--primary);
@@ -80,4 +82,48 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-3);
+}
+
+/* Android download ways (KAN-198): three tiles; a way without a link yet is dimmed with «به‌زودی». */
+.ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.way {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-block-size: calc(var(--touch) + var(--sp-3));
+  justify-content: center;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--dock);
+  color: var(--white);
+  text-decoration: none;
+}
+.way b {
+  font-weight: var(--fw-xbold);
+}
+.way small {
+  font-size: var(--fs-12);
+  opacity: 0.85;
+}
+.way[data-soon] {
+  border: 2px dashed color-mix(in srgb, var(--primary) 45%, var(--ln));
+  background: var(--sf);
+  color: var(--ink);
+}
+.way[data-soon] small {
+  color: var(--pr2);
+  font-weight: var(--fw-bold);
+  opacity: 1;
+}
+@media (min-width: 600px) {
+  .ways {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

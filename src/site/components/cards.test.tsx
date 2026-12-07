@@ -129,37 +129,23 @@ describe('HeroOrderCard', () => {
 });
 
 describe('AppCard', () => {
-  it('shows only the stores with a safe address', async () => {
+  // KAN-194/198 (owner): the card always offers both platforms; each opens its own tab of the install
+  // guide, where the Android ways (Bazaar, Myket, APK) are listed.
+  it('points Android and iPhone to their own tab of the install guide', async () => {
     const { container } = render(
       <AppCard
         eyebrow="پیشنهاد"
         title="اپ دکون"
         text="سریع‌تر سفارش بده."
-        stores={[
-          { label: 'بازار', href: 'https://bazaar.example.test/x' },
-          { label: 'مایکت', href: '' },
-          { label: 'بد', href: 'javascript:alert(1)' },
-        ]}
-        more={{ label: 'راهنمای آیفون', href: '/install' }}
-      />,
-    );
-    expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['بازار', 'راهنمای آیفون']);
-    expect(await axeViolations(container)).toEqual([]);
-  });
-
-  // KAN-194: with no store configured yet, the card still offers both platforms through the install guide.
-  it('points Android and iPhone to the install guide when no store is configured', async () => {
-    const { container } = render(
-      <AppCard
-        eyebrow="پیشنهاد"
-        title="اپ دکون"
-        text="سریع‌تر سفارش بده."
-        stores={[]}
         more={{ label: 'راهنمای نصب', href: '/#install' }}
       />,
     );
-    expect(screen.getByRole('link', { name: /^نصب روی اندروید/ })).toHaveAttribute('href', '/#install');
-    expect(screen.getByRole('link', { name: /^نصب روی آیفون/ })).toHaveAttribute('href', '/#install');
+    expect(screen.getByRole('link', { name: /^نصب روی اندروید/ })).toHaveAttribute(
+      'href',
+      '/#install-android',
+    );
+    expect(screen.getByRole('link', { name: /^نصب روی آیفون/ })).toHaveAttribute('href', '/#install-ios');
+    expect(screen.getAllByRole('link')).toHaveLength(3);
     expect(await axeViolations(container)).toEqual([]);
   });
 });

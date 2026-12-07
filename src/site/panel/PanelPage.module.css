@@ -16,17 +16,26 @@
 }
 /* title of the four main sections */
 .head {
-  padding: var(--sp-6) var(--gutter) 0;
+  padding: var(--sp-5) var(--gutter) 0;
 }
 .title {
   margin: 0;
-  font-size: var(--site-fs-title);
+  font-size: var(--fs-24);
   font-weight: var(--fw-xbold);
+  line-height: 1.4;
 }
 .lead {
-  margin: var(--sp-1) 0 0;
+  margin: 0;
   color: var(--mu);
-  font-size: var(--fs-14);
+  font-size: var(--fs-13);
+}
+/* Desktop: the title and its lead share one line (KAN-198: the panel felt oversized and empty). */
+@media (min-width: 1024px) {
+  .head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-4);
+  }
 }
 .screen {
   min-inline-size: 0;

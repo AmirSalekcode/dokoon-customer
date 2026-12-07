@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { axeViolations } from '@/site/test/axe';
 import { InstallGuide } from './InstallGuide';
 import { installGuides } from './installGuides';
+import { scrollToSection } from '../../router/section';
 
 const sha = 'b'.repeat(64);
 const full = {
@@ -14,23 +15,27 @@ const full = {
 };
 
 describe('InstallGuide', () => {
-  it('builds the iPhone, direct APK and store guides from the config', async () => {
+  // KAN-198: Android comes first and holds every Android way (Bazaar, Myket, direct APK).
+  it('builds the Android and iPhone guides from the config', async () => {
     const { container } = render(<InstallGuide guides={installGuides(full)} label="راهنمای نصب" />);
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
-      'آیفون',
-      'نصب مستقیم اندروید',
-      'بازار و مایکت',
-    ]);
-    expect(screen.getByRole('link', { name: 'باز کردن نسخه‌ی وب' })).toHaveAttribute('href', full.pwaUrl);
-
-    fireEvent.click(screen.getByRole('tab', { name: 'نصب مستقیم اندروید' }));
-    expect(screen.getByRole('link', { name: 'دانلود APK' })).toHaveAttribute('href', full.apkUrl);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['اندروید', 'آیفون']);
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getByRole('link', { name: /بازار/ })).toHaveAttribute('href', full.bazaarUrl);
+    expect(within(panel).getByRole('link', { name: /مایکت/ })).toHaveAttribute('href', full.myketUrl);
+    expect(within(panel).getByRole('link', { name: /دانلود مستقیم/ })).toHaveAttribute('href', full.apkUrl);
     expect(screen.getByText(sha)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('tab', { name: 'بازار و مایکت' }));
-    expect(screen.getByRole('link', { name: 'دریافت از بازار' })).toHaveAttribute('href', full.bazaarUrl);
-    expect(screen.getByRole('link', { name: 'دریافت از مایکت' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'آیفون' }));
+    expect(screen.getByRole('link', { name: 'باز کردن نسخه‌ی وب' })).toHaveAttribute('href', full.pwaUrl);
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it('opens the tab a section link names (#install-ios, #install-android)', () => {
+    render(<InstallGuide guides={installGuides(full)} label="راهنمای نصب" anchor="install" />);
+    act(() => scrollToSection('install-ios'));
+    expect(screen.getByRole('tab', { name: 'آیفون' })).toHaveAttribute('aria-selected', 'true');
+    act(() => scrollToSection('install-android'));
+    expect(screen.getByRole('tab', { name: 'اندروید' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('moves between tabs with the arrow keys (RTL: left goes forward)', () => {
@@ -50,8 +55,10 @@ describe('InstallGuide', () => {
       myketUrl: undefined,
     };
     const guides = installGuides(empty);
-    expect(guides.map((g) => g.id)).toEqual(['ios']);
+    expect(guides.map((g) => g.id)).toEqual(['android', 'ios']);
     render(<InstallGuide guides={guides} label="راهنمای نصب" />);
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    // The Android ways are still listed, marked as coming soon.
+    expect(screen.getAllByText('به‌زودی')).toHaveLength(3);
   });
 });
