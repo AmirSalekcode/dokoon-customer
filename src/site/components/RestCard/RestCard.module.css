@@ -1,0 +1,287 @@
+/*
+ * Site restaurant card (KAN-193): image first, details over and under it. Tints are mixes of the brand
+ * tokens, so the light and dark themes both work. Hover lifts the card; reduced motion keeps it still.
+ */
+.card {
+  --tint: var(--primary);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  color: var(--ink);
+  box-shadow: var(--sh-card);
+  transition:
+    transform var(--t-spring),
+    box-shadow var(--t-med);
+}
+.card[data-tint='1'] {
+  --tint: var(--warning);
+}
+.card[data-tint='2'] {
+  --tint: var(--brand-dark);
+}
+.card[data-tint='3'] {
+  --tint: var(--primary-strong);
+}
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 22px 40px color-mix(in srgb, var(--brand-dark) 16%, transparent);
+  }
+  .card:hover .art {
+    transform: scale(1.08) rotate(-4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card .art {
+    transition: none;
+  }
+  .card:hover,
+  .card:hover .art {
+    transform: none;
+  }
+}
+
+.cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: 160px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--sf) 70%, transparent), transparent 60%),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--tint) 14%, var(--sf)),
+      color-mix(in srgb, var(--tint) 34%, var(--sf))
+    );
+}
+.art {
+  inline-size: 96px;
+  block-size: 96px;
+  filter: drop-shadow(0 14px 14px var(--art-shadow));
+  transition: transform var(--t-spring);
+}
+.cover > img.art {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: none;
+}
+.badge {
+  position: absolute;
+  inset-block-start: var(--sp-3);
+  inset-inline-start: var(--sp-3);
+}
+.rate {
+  position: absolute;
+  inset-block-end: var(--sp-3);
+  inset-inline-end: var(--sp-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+  color: var(--ink);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-xbold);
+}
+.star {
+  color: var(--warning);
+}
+.reviews {
+  color: var(--mu);
+  font-weight: var(--fw-medium);
+}
+.shut {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--sp-2);
+  background: var(--veil-dark);
+  color: var(--white);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+  text-align: center;
+}
+.closed .art {
+  filter: grayscale(0.9);
+  opacity: 0.7;
+}
+.closed .rate {
+  display: none;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--sp-4);
+}
+.name {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-xbold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sub {
+  margin: var(--sp-1) 0 var(--sp-3);
+  overflow: hidden;
+  color: var(--mu);
+  font-size: var(--fs-13);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-block-start: auto;
+  padding-block-start: var(--sp-3);
+  border-block-start: 1px dashed var(--ln);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+}
+.free {
+  background: var(--soft);
+  color: var(--ink);
+  font-weight: var(--fw-bold);
+}
+
+/* «Today's pick»: a tall picture with the details over a dark fade. */
+.spot {
+  position: relative;
+  min-block-size: 260px;
+  justify-content: flex-end;
+  background: var(--brand-dark);
+  color: var(--white);
+}
+.spot .cover {
+  position: absolute;
+  inset: 0;
+  block-size: auto;
+  background:
+    radial-gradient(circle at 70% 38%, color-mix(in srgb, var(--warning) 70%, transparent), transparent 55%),
+    linear-gradient(135deg, var(--primary), var(--brand-dark));
+}
+.spot .cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--dock) 85%, transparent), transparent 62%);
+}
+.spot .art {
+  inline-size: 150px;
+  block-size: 150px;
+  margin-block-end: var(--sp-8);
+}
+.spot .rate {
+  inset-block: var(--sp-4) auto;
+  z-index: var(--z-base);
+}
+.spot .shut {
+  z-index: var(--z-base);
+  inset: 0 0 auto;
+}
+.spot .body {
+  position: relative;
+  flex: 0;
+  padding: var(--sp-6);
+}
+.spot .name {
+  font-size: var(--fs-24);
+}
+.spot .sub {
+  color: color-mix(in srgb, var(--white) 85%, transparent);
+}
+.spot .meta {
+  border: 0;
+  padding: 0;
+}
+.spot .chip {
+  background: color-mix(in srgb, var(--white) 18%, transparent);
+  color: var(--white);
+}
+.spot .free {
+  background: var(--warning);
+  color: var(--dock);
+}
+@media (min-width: 768px) {
+  .spot {
+    min-block-size: 300px;
+  }
+  .spot .art {
+    inline-size: 180px;
+    block-size: 180px;
+  }
+}
+
+/* phones: the large card keeps its picture above the text; grid cards lie flat (picture beside the text) */
+@media (max-width: 767px) {
+  .spot .cover {
+    place-items: start center;
+    padding-block-start: var(--sp-6);
+  }
+  .spot .art {
+    inline-size: 110px;
+    block-size: 110px;
+    margin: 0;
+  }
+  .spot {
+    min-block-size: 280px;
+  }
+  .spot .body {
+    padding: var(--sp-4);
+  }
+  .spot .name {
+    font-size: var(--fs-20);
+  }
+}
+@media (max-width: 479px) {
+  .card:not(.spot) {
+    flex-direction: row;
+  }
+  .card:not(.spot) .cover {
+    flex: 0 0 112px;
+    block-size: auto;
+    min-block-size: 132px;
+  }
+  .card:not(.spot) .art {
+    inline-size: 72px;
+    block-size: 72px;
+  }
+  .card:not(.spot) .rate {
+    inset-inline: 0;
+    inline-size: fit-content;
+    margin-inline: auto;
+    white-space: nowrap;
+  }
+  .card:not(.spot) .reviews {
+    display: none;
+  }
+  .card:not(.spot) .body {
+    min-width: 0;
+    padding: var(--sp-3);
+  }
+  .card:not(.spot) .badge {
+    inset-block-start: var(--sp-2);
+    inset-inline-start: var(--sp-2);
+  }
+  .card:not(.spot) .shut {
+    font-size: var(--fs-12);
+  }
+}

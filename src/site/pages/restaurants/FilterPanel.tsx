@@ -6,7 +6,7 @@ import { toFaDigits } from '@/lib/format';
 import { siteApi } from '../../auth/session';
 import { useSiteQuery } from '../../lib/useSiteQuery';
 
-const SORTS: [SortKey, string][] = [
+export const SORTS: [SortKey, string][] = [
   ['recommended', 'پیشنهادی'],
   ['rating', 'بیشترین امتیاز'],
   ['eta', 'سریع‌ترین'],

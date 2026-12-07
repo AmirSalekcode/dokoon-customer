@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initRouter } from '../../router/router';
@@ -13,8 +13,14 @@ vi.mock('../../auth/session', () => ({
   siteApi: () => ({
     GET: async (path: string, opts?: { params?: { query?: Record<string, unknown> } }) => {
       if (path === '/home') {
-        return { data: { categories: [{ id: 'kebab', title: 'کبابی' }], sections: [] } };
+        return {
+          data: {
+            categories: [{ id: 'kebab', title: 'کبابی' }],
+            sections: [{ id: 'near', title: 'نزدیک شما', restaurants: [{ id: 's1', name: 'رستوران ویژه' }] }],
+          },
+        };
       }
+      if (path === '/cities') return { data: [{ id: 'c1', name: 'شهرضا' }] };
       state.restaurantQueries.push(opts?.params?.query ?? {});
       return {
         data: {
@@ -97,5 +103,39 @@ describe('RestaurantsPage', () => {
     start('/restaurants?cat=kebab');
     await userEvent.click(await screen.findByRole('button', { name: 'حذف فیلترها' }));
     await waitFor(() => expect(window.location.search).toBe(''));
+  });
+
+  // KAN-193: design v2 of the list.
+  it('names the city in the title and counts the whole list', async () => {
+    start('/restaurants');
+    expect(await screen.findByRole('heading', { level: 1, name: 'رستوران‌های شهرضا' })).toBeTruthy();
+    const stats = await screen.findByRole('list', { name: 'آمار رستوران‌ها' });
+    expect(stats.textContent).toContain('۱ رستوران');
+    expect(stats.textContent).toContain('۰ همین حالا باز');
+  });
+
+  it('shows the first home section as the pick of the day only on the plain list', async () => {
+    start('/restaurants');
+    expect(await screen.findByRole('heading', { name: 'نزدیک شما' })).toBeTruthy();
+    expect(screen.getByText('رستوران ویژه')).toBeTruthy();
+    cleanup();
+    stop();
+    start('/restaurants?open=1');
+    await screen.findByText('کبابی نمونه');
+    expect(screen.queryByRole('heading', { name: 'نزدیک شما' })).toBeNull();
+  });
+
+  it('toggles a quick filter and changes the sort through the URL', async () => {
+    start('/restaurants');
+    const quick = await screen.findByRole('group', { name: 'فیلتر سریع' });
+    await userEvent.click(within(quick).getByRole('button', { name: 'تخفیف‌دار', pressed: false }));
+    await waitFor(() => expect(new URLSearchParams(window.location.search).get('disc')).toBe('1'));
+    await userEvent.click(within(quick).getByRole('button', { name: 'امتیاز ۴ به بالا' }));
+    await waitFor(() => expect(new URLSearchParams(window.location.search).get('rating')).toBe('4'));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'مرتب‌سازی' }), 'rating');
+    await waitFor(() => expect(new URLSearchParams(window.location.search).get('sort')).toBe('rating'));
+    await waitFor(() =>
+      expect(state.restaurantQueries.at(-1)).toEqual({ sort: 'rating', hasDiscount: true, minRating: 4 }),
+    );
   });
 });
