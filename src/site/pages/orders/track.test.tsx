@@ -1,5 +1,6 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useCart } from '@/cart/cart';
 import { POLL_MS } from '@/features/orderStatus';
 import { initRouter, setAccessCheck, useRouter } from '../../router/router';
 import CancelPage from './CancelPage';
@@ -19,6 +20,15 @@ vi.mock('../../auth/session', async (orig) => {
     ...real,
     siteApi: () => ({
       GET: async (path: string) => {
+        if (path === '/orders/{id}/reorder')
+          return {
+            data: {
+              lines: [
+                { foodId: 'f1', title: 'کوبیده', qty: 2, unitPrice: 100000, available: true },
+                { foodId: 'f2', title: 'دوغ', qty: 1, unitPrice: 20000, available: false },
+              ],
+            },
+          };
         if (path !== '/orders/{id}') return { data: { id: 'r1', phone: '03133330000' } };
         const order = api.orders[Math.min(api.gets, api.orders.length - 1)];
         api.gets++;
@@ -90,6 +100,50 @@ describe('track page', () => {
     render(<TrackPage />);
     expect(await screen.findByText('سفارش لغو شد')).toBeTruthy();
     expect(screen.queryByRole('list', { name: 'مراحل سفارش' })).toBeNull();
+  });
+});
+
+// KAN-188 (audit §6 #2–4): the design's hero card, section headings and «سفارش مجدد».
+describe('track page, design parity', () => {
+  it('shows the hero card with the ETA box and the design headings', async () => {
+    api.orders = [{ ...placed, etaMin: 30, etaMax: 45, lines: [{ title: 'کوبیده', qty: 2, total: 200000 }] }];
+    open('/orders/o1');
+    render(<TrackPage />);
+    expect(await screen.findByRole('heading', { level: 2, name: 'سفارش ثبت شد' })).toBeTruthy();
+    expect(screen.getByText('زمان تقریبی تحویل')).toBeTruthy();
+    expect(screen.getByText('۳۰ تا ۴۵ دقیقه')).toBeTruthy();
+    for (const h of ['اطلاعات سفارش', 'غذاهای سفارش', 'هزینه‌ها'])
+      expect(screen.getByRole('heading', { name: h })).toBeTruthy();
+    expect(screen.getByText('۲× کوبیده')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'پشتیبانی سفارش' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'گزارش مشکل سفارش' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'سفارش مجدد' })).toBeNull();
+  });
+
+  it('a delivered order is ordered again: available lines go to the cart, then the cart opens', async () => {
+    useCart.getState().clear();
+    api.orders = [{ status: 'DELIVERED', step: 4 }];
+    open('/orders/o1');
+    render(<TrackPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'سفارش مجدد' }));
+    await waitFor(() => expect(useRouter.getState().url).toBe('/cart'));
+    expect(useCart.getState().lines.map((l) => [l.foodId, l.qty])).toEqual([['f1', 2]]);
+    expect(useCart.getState().restaurant?.id).toBe('r1');
+  });
+
+  it('asks before replacing a cart from another restaurant', async () => {
+    useCart.getState().clear();
+    useCart
+      .getState()
+      .add({ id: 'r9', name: 'پیتزا' }, { foodId: 'p1', title: 'پیتزا', unitPrice: 1000, options: [] });
+    api.orders = [{ status: 'DELIVERED', step: 4 }];
+    open('/orders/o1');
+    render(<TrackPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'سفارش مجدد' }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(useCart.getState().restaurant?.id).toBe('r9');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'خالی کردن سبد و ادامه' }));
+    await waitFor(() => expect(useCart.getState().restaurant?.id).toBe('r1'));
   });
 });
 

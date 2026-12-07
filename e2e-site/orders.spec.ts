@@ -66,8 +66,8 @@ const noOverflow = (page: Page) =>
 test('rate a past order once; the tab lives in the URL', async ({ page }) => {
   await placeCashOrder(page);
   await page.goto('/orders');
-  await expect(page.getByRole('tab', { name: 'فعال' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('tab', { name: 'گذشته' }).click();
+  await expect(page.getByRole('button', { name: /^فعال/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'گذشته' }).click();
   await expect(page).toHaveURL(/\/orders\?tab=past$/);
   const card = page
     .getByRole('listitem')

@@ -139,10 +139,10 @@ search move into the hamburger panel; ≤420 px tighter paddings.
 ## 6. Orders
 | # | Item | Type | Note |
 |---|------|------|------|
-| 1 | Orders: TopBar, FilterChips «فعال (n)» / «گذشته» | D | Site: SegTabs. |
+| 1 | Orders: TopBar, FilterChips «فعال (n)» / «گذشته» | D | Site: SegTabs. KAN-188: chips built, n from the session `activeOrders`. |
 | 2 | Track: hero card with art, title, ETA box «زمان تقریبی تحویل» | D | Site: StepBar first. |
 | 3 | Track headings «اطلاعات سفارش», «غذاهای سفارش», «هزینه‌ها» | D | Site: «جزئیات سفارش», «اقلام سفارش». |
-| 4 | Track actions: «پشتیبانی سفارش», «گزارش مشکل سفارش», «سفارش مجدد» | D/M | «سفارش مجدد» missing. |
+| 4 | Track actions: «پشتیبانی سفارش», «گزارش مشکل سفارش», «سفارش مجدد» | D/M | «سفارش مجدد» missing. KAN-188: built on `GET /orders/{id}/reorder` (asks before replacing another restaurant's cart). |
 | 5 | Cancel/report/rate texts | D | Wording differences only. |
 
 **Orders: 5 gaps.**

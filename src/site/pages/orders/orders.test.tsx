@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useSiteSession } from '../../auth/session';
 import { initRouter, setAccessCheck, useRouter } from '../../router/router';
 import OrdersPage from './OrdersPage';
 import RateOrderPage from './RateOrderPage';
@@ -48,6 +49,7 @@ const open = (url: string) => {
   stop = initRouter();
 };
 beforeEach(() => {
+  useSiteSession.setState({ customer: 'in', user: { id: 'u1', phone: '09131234567', activeOrders: 2 } });
   api.pages = {};
   api.queries = [];
   api.posts = [];
@@ -64,7 +66,8 @@ describe('orders page', () => {
     open('/orders');
     render(<OrdersPage />);
     expect(await screen.findByText('رستوران o10301')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'فعال' }).getAttribute('aria-selected')).toBe('true');
+    // KAN-187/188 (design): FilterChips, the active one with the session's count of active orders.
+    expect(screen.getByRole('button', { name: 'فعال (۲)' }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'پیگیری' }));
     expect(useRouter.getState().url).toBe('/orders/o10301');
   });
@@ -74,7 +77,7 @@ describe('orders page', () => {
     render(<OrdersPage />);
     expect(await screen.findByText('سفارش فعالی ندارید')).toBeTruthy();
     const before = window.history.length;
-    fireEvent.click(screen.getByRole('tab', { name: 'گذشته' }));
+    fireEvent.click(screen.getByRole('button', { name: 'گذشته' }));
     await waitFor(() => expect(useRouter.getState().url).toBe('/orders?tab=past'));
     expect(window.history.length).toBe(before);
     expect(await screen.findByText('هنوز سفارشی تحویل نگرفته‌اید')).toBeTruthy();

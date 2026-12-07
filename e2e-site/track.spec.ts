@@ -81,7 +81,7 @@ test('cash order → track → cancel; back returns to the order', async ({ page
 
 test('report a problem with a photo', async ({ page }) => {
   const trackUrl = await placeCashOrder(page);
-  await page.getByRole('button', { name: 'گزارش مشکل' }).click();
+  await page.getByRole('button', { name: 'گزارش مشکل سفارش' }).click();
   await expect(page).toHaveURL(`${trackUrl}/report`);
   await page.getByRole('radio', { name: 'تأخیر در تحویل' }).click();
   await page.getByLabel('توضیح مشکل').fill('خیلی دیر رسید');
