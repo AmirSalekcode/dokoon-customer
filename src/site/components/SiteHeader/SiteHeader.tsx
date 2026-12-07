@@ -7,8 +7,7 @@ import { useCart } from '@/cart/cart';
 import { formatNumber } from '@/lib/format';
 import { loadSession, signOutAll, useSiteSession } from '../../auth/session';
 import { MAIN_NAV, type NavItem } from '../../content/nav';
-import { useSiteCity } from '../../lib/city';
-import { useCities } from '../../lib/publicData';
+import { useCityChoice } from '../../lib/cityChoice';
 import { useMediaQuery } from '../../motion/useMediaQuery';
 import { SiteConfirm } from '../../overlay/SiteConfirm';
 import { useOverlay } from '../../overlay/useOverlay';
@@ -45,15 +44,6 @@ function useWhoIsIn() {
     else if (customer === 'out' && owner === 'unknown') void loadSession('owner');
   }, [customer, owner, failed]);
   return { customer, owner };
-}
-
-/** Cities of `GET /cities` and the visitor's choice; the first city until one is picked. */
-function useCityChoice() {
-  const cities = useCities();
-  const { cityId, setCity } = useSiteCity();
-  const list = (cities.data ?? []).flatMap((c) => (c.id && c.name ? [{ id: c.id, name: c.name }] : []));
-  const current = list.find((c) => c.id === cityId) ?? list[0];
-  return { list, current, setCity };
 }
 
 /** «شهرضا ▾»: the city pill with its list (a disclosure, closed by Escape or a click elsewhere). */

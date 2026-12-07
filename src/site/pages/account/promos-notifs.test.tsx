@@ -85,6 +85,7 @@ describe('notifications page', () => {
     open('/notifications');
     render(<NotificationsPage />);
     expect(await screen.findByText('اعلانی ندارید')).toBeTruthy();
+    expect(screen.getByText('اعلان‌های سفارش و پیشنهادها اینجا نمایش داده می‌شود.')).toBeTruthy();
   });
 
   it('marks read and opens an allowed target; an unknown target only marks read', async () => {

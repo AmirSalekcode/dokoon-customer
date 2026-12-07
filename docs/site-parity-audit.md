@@ -158,12 +158,12 @@ search move into the hamburger panel; ≤420 px tighter paddings.
 ### Sub-pages
 | 5 | Favorites empty «هنوز علاقه‌مندی ندارید / با زدن قلب…» + «دیدن رستوران‌ها» | D | |
 | 6 | Notifications action label + empty text | D | |
-| 7 | Edit profile: birthday field «تاریخ تولد (اختیاری، برای کد تخفیف تولد)», «ذخیره‌ی تغییرات», saved notice | M | Birthday not in the contract → contract note; field kept as sample. |
+| 7 | Edit profile: birthday field «تاریخ تولد (اختیاری، برای کد تخفیف تولد)», «ذخیره‌ی تغییرات», saved notice | M | Birthday not in the contract → contract note 56 (KAN-187); the field stays out until the contract has it (a field that saves nothing would mislead). |
 | 8 | Settings: «نمایش» section (theme), «عمومی» (شهر with current city, زبان «فارسی») | M | Site has a cookie-notice reset under «حریم خصوصی» (X). |
-| 9 | Promos: «ثبت کد جدید» with PromoCodeInput + «کدهای من» | M | No add-code endpoint → contract note; input kept as sample. |
+| 9 | Promos: «ثبت کد جدید» with PromoCodeInput + «کدهای من» | M | No add-code endpoint → contract note 57 (KAN-187); codes are still applied in cart and checkout. |
 | 10 | Support (پشتیبانی): contacts, FAQ, message form | – | Present (`/support`). |
 | 11 | Invite card (art, title, text, code, copy) + «چطور کار می‌کند؟» ListRows | D | |
-| 12 | Rate app: StarPicker + text + «ثبت امتیاز», done state | D | Site sends to stores. Sample: no endpoint for app rating → contract note. |
+| 12 | Rate app: StarPicker + text + «ثبت امتیاز», done state | D | Site sends to stores. No endpoint for app rating → contract note 58 (KAN-187). |
 | 13 | Addresses open as a sheet from the account menu (no page) | X | Keep the `/addresses` page (deep link, back rule); the menu item opens it. |
 
 **Account: 12 gaps.**

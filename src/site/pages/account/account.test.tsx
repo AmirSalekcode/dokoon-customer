@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useTheme } from '@/theme/theme';
 import { useSiteSession } from '../../auth/session';
+import { useSiteCity } from '../../lib/city';
 import { initRouter, setAccessCheck, useRouter } from '../../router/router';
 import EditProfilePage from './EditProfilePage';
 import FavoritesPage from './FavoritesPage';
@@ -21,6 +23,13 @@ vi.mock('../../auth/session', async (orig) => {
     api.calls.push({ method, path, body: init?.body });
     if (method === 'PATCH') return api.patch;
     if (path === '/favorites/restaurants') return { data: api.favs };
+    if (path === '/cities')
+      return {
+        data: [
+          { id: 'c1', name: 'شهرضا' },
+          { id: 'c2', name: 'اصفهان' },
+        ],
+      };
     if (path === '/me/settings') return { data: method === 'PUT' ? init?.body : api.settings };
     if (path === '/me/invite')
       return { data: { code: 'DOKOON-AMIR', link: 'https://dokoonapp.ir/i/AMIR', text: 'دکون' } };
@@ -84,12 +93,10 @@ describe('edit profile', () => {
 });
 
 describe('settings', () => {
-  it('has no theme switch and saves a notification toggle', async () => {
+  it('saves a notification toggle', async () => {
     open('/account/settings');
     render(<SettingsPage />);
     const promos = await screen.findByRole('switch', { name: /تخفیف‌ها و پیشنهادها/ });
-    expect(screen.queryByText(/تم|تیره|حالت شب/)).toBeNull();
-    expect(screen.queryByRole('radiogroup', { name: 'تم' })).toBeNull();
     fireEvent.click(promos);
     await waitFor(() =>
       expect(api.calls.at(-1)).toEqual({
@@ -99,13 +106,33 @@ describe('settings', () => {
       }),
     );
   });
+
+  // KAN-187 (audit §7 #8): the design's «نمایش» (theme, D-188) and «عمومی» (city, language) sections.
+  it('has the display and general sections: dark mode, city and language', async () => {
+    useTheme.getState().setMode('light');
+    open('/account/settings');
+    render(<SettingsPage />);
+    for (const h of ['نمایش', 'اعلان‌ها', 'عمومی'])
+      expect(screen.getByRole('heading', { name: h })).toBeTruthy();
+    const dark = screen.getByRole('switch', { name: /حالت تیره/ });
+    fireEvent.click(dark);
+    expect(useTheme.getState().theme).toBe('dark');
+    const city = await screen.findByRole('button', { name: 'اصفهان' });
+    fireEvent.click(city);
+    expect(useSiteCity.getState().cityId).toBe('c2');
+    expect(city.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('فارسی')).toBeTruthy();
+  });
 });
 
 describe('favourites', () => {
   it('shows the empty state', async () => {
     open('/account/favorites');
     render(<FavoritesPage />);
-    expect(await screen.findByText('هنوز رستورانی را نشان نکرده‌اید')).toBeTruthy();
+    expect(await screen.findByText('هنوز علاقه‌مندی ندارید')).toBeTruthy();
+    expect(screen.getByText('با زدن قلب روی رستوران‌ها، آن‌ها را اینجا نگه می‌دارید.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'دیدن رستوران‌ها' }));
+    expect(useRouter.getState().url).toBe('/restaurants');
   });
 
   it('lists favourite restaurants and removes one', async () => {

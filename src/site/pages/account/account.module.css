@@ -175,3 +175,79 @@
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* Account hub (KAN-187, design): profile card and the version under the logo. */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: calc(var(--touch) + var(--sp-2));
+  block-size: calc(var(--touch) + var(--sp-2));
+  border-radius: var(--r-circle);
+  background: var(--soft);
+  color: var(--brand-dark);
+  font-size: var(--fs-22);
+  font-weight: var(--fw-xbold);
+}
+.who {
+  flex: 1;
+  min-inline-size: 0;
+}
+.whoName {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-xbold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.edit {
+  flex: none;
+  min-block-size: var(--touch);
+  padding: 0 var(--sp-4);
+  border: 1.5px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  color: var(--pr2);
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.edit:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.version {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  padding-block: var(--sp-4);
+  color: var(--mu);
+  font-size: var(--fs-12);
+}
+.sub {
+  margin: 0;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-bold);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+/* Dark theme: the shared MenuList draws «خروج از حساب» in --danger-alt, too dark on the dark card; the
+   site lightens it inside this menu only (the apps' component is unchanged). */
+:global(:root[data-theme='dark']) .menu {
+  --danger-alt: color-mix(in srgb, var(--danger) 55%, var(--white));
+}

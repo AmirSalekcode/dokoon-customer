@@ -37,7 +37,11 @@ export default function NotificationsPage() {
       <AsyncView
         state={data}
         isEmpty={(d) => !d.items?.length}
-        empty={{ art: 'dk-mix', title: 'اعلانی ندارید', text: 'خبرهای سفارش و پیشنهادها این‌جا می‌آید.' }}
+        empty={{
+          art: 'dk-cafe',
+          title: 'اعلانی ندارید',
+          text: 'اعلان‌های سفارش و پیشنهادها اینجا نمایش داده می‌شود.',
+        }}
       >
         {(page) => {
           const items = page.items ?? [];
