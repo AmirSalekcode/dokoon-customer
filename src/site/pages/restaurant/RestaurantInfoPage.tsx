@@ -10,7 +10,7 @@ import { useSiteQuery } from '../../lib/useSiteQuery';
 import { useRouter } from '../../router/router';
 import s from './RestaurantInfoPage.module.css';
 
-/** `/r/:id/info` (KAN-148; design row and minimum order KAN-185): address, hours, rating, delivery terms and contact of one restaurant. */
+/** `/r/:id/info` (KAN-148; design restaurant row KAN-185; no minimum order, D-151): address, hours, rating, delivery terms and contact of one restaurant. */
 export default function RestaurantInfoPage() {
   const id = useRouter((st) => st.match?.params.id ?? '');
   const data = useSiteQuery(() => unwrap(siteApi().GET('/restaurants/{id}', { params: { path: { id } } })), [id]);
@@ -59,7 +59,6 @@ export default function RestaurantInfoPage() {
                         : '—',
                   },
                   { label: 'هزینه‌ی ارسال', value: r.fee ? formatMoney(r.fee) : 'رایگان' },
-                  ...(r.minOrder ? [{ label: 'حداقل سفارش', value: formatMoney(r.minOrder) }] : []),
                   { label: 'روش پرداخت', value: r.allowCash ? 'آنلاین و نقدی هنگام تحویل' : 'فقط آنلاین' },
                 ]}
               />

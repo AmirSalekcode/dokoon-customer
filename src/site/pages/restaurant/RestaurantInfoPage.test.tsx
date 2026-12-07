@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initRouter } from '../../router/router';
 import RestaurantInfoPage from './RestaurantInfoPage';
 
-// KAN-185 (audit #8): the design puts a restaurant row (picture, name, subtitle) above the details and
-// shows the minimum order under the delivery terms.
+// KAN-185 (audit #8): the design puts a restaurant row (picture, name, subtitle) above the details. Its
+// «حداقل سفارش» row is not built: there is no minimum order (D-89/D-151), even if the server sends one.
 vi.mock('../../auth/session', () => ({
   siteApi: () => ({
     GET: async () => ({
@@ -34,12 +34,12 @@ afterEach(() => {
 });
 
 describe('RestaurantInfoPage', () => {
-  it('shows the restaurant row and the minimum order', async () => {
+  it('shows the restaurant row and no minimum order', async () => {
     render(<RestaurantInfoPage />);
     expect(await screen.findByRole('heading', { level: 1, name: 'کبابی نمونه' })).toBeTruthy();
     expect(screen.getByText('کباب · ایرانی')).toBeTruthy();
     const terms = screen.getByRole('region', { name: 'شرایط ارسال' });
-    expect(within(terms).getByText('حداقل سفارش')).toBeTruthy();
-    expect(within(terms).getByText('۱۵۰٬۰۰۰ تومان')).toBeTruthy();
+    expect(within(terms).getByText('زمان ارسال')).toBeTruthy();
+    expect(screen.queryByText(/حداقل سفارش/)).toBeNull();
   });
 });

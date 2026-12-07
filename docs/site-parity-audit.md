@@ -101,7 +101,7 @@ search move into the hamburger panel; ≤420 px tighter paddings.
 | 7 | «اطلاعات رستوران و ساعت کاری» button | – | Matches. |
 
 ### Restaurant info (`isRestInfo`)
-| 8 | Restaurant row (logo + name + sub) above InfoList; rows: حداقل سفارش … | D | Site has «مشخصات رستوران / شرایط ارسال» headings; no «حداقل سفارش» row. |
+| 8 | Restaurant row (logo + name + sub) above InfoList; rows: حداقل سفارش … | D | Site has «مشخصات رستوران / شرایط ارسال» headings; no «حداقل سفارش» row. Row built (KAN-185); «حداقل سفارش» stays out: there is no minimum order (D-89/D-151, a business rule, not a design choice). |
 
 ### Search (`isSearch`)
 | 9 | Placeholder «رستوران یا غذا را جستجو کنید», headings «جستجوهای اخیر / محبوب» | D | Site spells «جست‌وجو» (house style). Keep spelling, same structure. |
