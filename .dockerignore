@@ -20,6 +20,7 @@ dist-panel
 dist-courier
 dist-site
 dist-site-mock
+dist-admin
 dev-dist
 storybook-static
 coverage
@@ -31,6 +32,8 @@ prototype
 prototype-restaurant
 prototype-courier
 prototype-site
+prototype-admin
+e2e-admin
 e2e-courier
 e2e-panel
 docs

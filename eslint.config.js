@@ -31,6 +31,7 @@ export default tseslint.config(
       'dist-courier',
       'dist-site',
       'dist-site-mock',
+      'dist-admin',
       'dev-dist',
       'storybook-static',
       'android',
@@ -40,6 +41,7 @@ export default tseslint.config(
       'prototype-restaurant',
       'prototype-courier',
       'prototype-site',
+      'prototype-admin',
       'public/mockServiceWorker.js',
       'public-site/mockServiceWorker.js',
       'src/api/schema.d.ts',
@@ -69,7 +71,7 @@ export default tseslint.config(
   {
     // KAN-171: the public site never renders raw HTML (ROADMAP-SITE §2); server text is plain text.
     // A later `no-restricted-syntax` replaces the earlier one, so the design rule is repeated here.
-    files: ['src/site/**/*.{ts,tsx}'],
+    files: ['src/site/**/*.{ts,tsx}', 'src/admin/**/*.{ts,tsx}'],
     rules: { 'no-restricted-syntax': ['error', NO_HEX_STYLE, ...NO_RAW_HTML] },
   },
   {

@@ -7,6 +7,7 @@
 #   docker build -t dokoon-panel --build-arg APP=panel .                      # restaurant panel
 #   docker build -t dokoon-courier --build-arg APP=courier .                  # courier app
 #   docker build -t dokoon-site --build-arg APP=site .                        # public website
+#   docker build -t dokoon-admin --build-arg APP=admin .                      # admin panel (KAN-207)
 # Only PUBLIC VITE_* values may be passed as build args (they end up in the browser bundle).
 
 ARG NODE_VERSION=24
@@ -26,6 +27,7 @@ ARG VITE_BALAD_MAP_KEY=
 ARG VITE_DEFAULT_MAP=neshan
 ARG VITE_PAYMENT_PROVIDER=fake
 ARG VITE_WEBPUSH_VAPID_PUBLIC_KEY=
+ARG VITE_ADMIN_API_BASE_URL=
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
     VITE_NESHAN_MAP_KEY=$VITE_NESHAN_MAP_KEY \
     VITE_BALAD_MAP_KEY=$VITE_BALAD_MAP_KEY \
@@ -38,8 +40,8 @@ ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
 # The site (KAN-171) ships its config as a TEMPLATE: the nginx entrypoint sources 15-site-csp.envsh and renders
 # the CSP hosts with envsubst at CONTAINER START (SITE_API_ORIGIN, SITE_IMG_HOSTS, SITE_MAP_HOSTS,
 # SITE_PAYMENT_HOSTS). The build only records the origin of VITE_API_BASE_URL as SITE_API_ORIGIN's default,
-# so image and bundle agree when no env is given. The output goes to /tmp (writable with --read-only --tmpfs /tmp).
-RUN case "$APP" in       customer) cfg=vite.config.ts; conf=docker/nginx.conf ;;       panel) cfg=vite.panel.config.ts; conf=docker/nginx.panel.conf ;;       courier) cfg=vite.courier.config.ts; conf=docker/nginx.courier.conf ;;       site) cfg=vite.site.config.ts; conf=docker/nginx.site.conf ;;       *) echo "APP must be customer, panel, courier or site, got '$APP'" >&2; exit 1 ;;     esac  && npx vite build --config "$cfg" --mode "$BUILD_MODE" --outDir out  && node scripts/secret-scan.mjs out  && if [ "$APP" = site ] && [ "$BUILD_MODE" = production ]; then node scripts/check-no-demo.mjs out; fi  && mkdir -p rootfs/etc/nginx/conf.d  && if [ "$APP" = site ]; then       mkdir -p rootfs/etc/nginx/templates rootfs/docker-entrypoint.d       && node scripts/site-nginx.mjs site-api-origin       && cp site-api-origin rootfs/etc/nginx/site-api-origin       && cp "$conf" rootfs/etc/nginx/templates/site.conf.template       && cp docker/15-site-csp.envsh rootfs/docker-entrypoint.d/15-site-csp.envsh       && chmod 0755 rootfs/docker-entrypoint.d/15-site-csp.envsh       && echo 'include /tmp/site.conf;' > rootfs/etc/nginx/conf.d/default.conf;     else cp "$conf" rootfs/etc/nginx/conf.d/default.conf; fi
+# so image and bundle agree when no env is given. The admin image (KAN-207) uses the same CSP template mechanism. The output goes to /tmp (writable with --read-only --tmpfs /tmp).
+RUN case "$APP" in       customer) cfg=vite.config.ts; conf=docker/nginx.conf ;;       panel) cfg=vite.panel.config.ts; conf=docker/nginx.panel.conf ;;       courier) cfg=vite.courier.config.ts; conf=docker/nginx.courier.conf ;;       site) cfg=vite.site.config.ts; conf=docker/nginx.site.conf ;;       admin) cfg=vite.admin.config.ts; conf=docker/nginx.admin.conf; export VITE_API_BASE_URL="${VITE_ADMIN_API_BASE_URL:-$VITE_API_BASE_URL}" ;;       *) echo "APP must be customer, panel, courier, site or admin, got '$APP'" >&2; exit 1 ;;     esac  && npx vite build --config "$cfg" --mode "$BUILD_MODE" --outDir out  && node scripts/secret-scan.mjs out  && if [ "$APP" = site ] && [ "$BUILD_MODE" = production ]; then node scripts/check-no-demo.mjs out; fi  && mkdir -p rootfs/etc/nginx/conf.d  && if [ "$APP" = site ] || [ "$APP" = admin ]; then       mkdir -p rootfs/etc/nginx/templates rootfs/docker-entrypoint.d       && node scripts/site-nginx.mjs site-api-origin       && cp site-api-origin rootfs/etc/nginx/site-api-origin       && cp "$conf" rootfs/etc/nginx/templates/site.conf.template       && cp docker/15-site-csp.envsh rootfs/docker-entrypoint.d/15-site-csp.envsh       && chmod 0755 rootfs/docker-entrypoint.d/15-site-csp.envsh       && echo 'include /tmp/site.conf;' > rootfs/etc/nginx/conf.d/default.conf;     else cp "$conf" rootfs/etc/nginx/conf.d/default.conf; fi
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
 # Used by the site image only (other images have no templates and no envsh): envsubst touches SITE_CSP_* only,
