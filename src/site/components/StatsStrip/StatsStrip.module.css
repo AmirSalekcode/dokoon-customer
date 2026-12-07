@@ -6,7 +6,14 @@
   padding: var(--sp-6) var(--sp-4);
   list-style: none;
   border-radius: var(--r-xl);
-  background: linear-gradient(135deg, var(--dock), var(--brand-dark) 48%, var(--primary-strong));
+  /* diagonal hairlines over the brand gradient (design v2) */
+  background:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--white) 5%, transparent) 0 2px,
+      transparent 2px 14px
+    ),
+    linear-gradient(135deg, var(--dock), var(--brand-dark) 48%, var(--primary-strong));
   color: var(--white);
 }
 @media (min-width: 768px) {
@@ -22,12 +29,25 @@
   text-align: center;
 }
 .icon {
+  position: relative;
   display: grid;
   place-items: center;
-  inline-size: var(--touch);
-  block-size: var(--touch);
+  inline-size: calc(var(--touch) + var(--sp-3));
+  block-size: calc(var(--touch) + var(--sp-3));
+  margin-block-end: var(--sp-2);
   border-radius: var(--r-circle);
   background: var(--on-primary-soft);
+}
+/* the orange arc over the circle */
+.arc {
+  position: absolute;
+  inset: calc(-1 * var(--sp-2));
+  inline-size: calc(100% + var(--sp-4));
+  block-size: calc(100% + var(--sp-4));
+  fill: none;
+  stroke: var(--primary);
+  stroke-linecap: round;
+  stroke-width: 4;
 }
 .value {
   font-size: var(--fs-48);

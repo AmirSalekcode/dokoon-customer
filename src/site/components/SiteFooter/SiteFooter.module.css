@@ -134,15 +134,17 @@
   color: var(--mu);
   font-size: var(--fs-13);
 }
-/* The giant wordmark behind the bottom row. */
+/*
+ * The giant wordmark under the bottom row (KAN-194): in the flow and whole, not pushed past the edge, so
+ * every letter shows at every width.
+ */
 .big {
-  position: absolute;
-  inset-block-end: -28px;
-  left: 50%;
-  inline-size: min(60%, 640px);
+  display: block;
+  inline-size: min(100% - 2 * var(--gutter), 720px);
   block-size: auto;
-  opacity: 0.08;
-  transform: translateX(-50%);
+  margin: 0 auto;
+  padding-block-end: var(--sp-6);
+  opacity: 0.1;
   pointer-events: none;
   user-select: none;
 }
@@ -156,10 +158,6 @@
   }
   .brand {
     grid-column: 1 / -1;
-  }
-  .big {
-    inline-size: 80%;
-    inset-block-end: calc(-1 * var(--sp-2));
   }
 }
 @media (max-width: 600px) {
@@ -221,7 +219,7 @@
     text-align: center;
   }
   .big {
-    display: none;
+    padding-block-end: var(--sp-4);
   }
 }
 @media (prefers-reduced-motion: reduce) {

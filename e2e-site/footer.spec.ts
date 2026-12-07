@@ -58,3 +58,29 @@ test('the back-to-top button appears after scrolling and returns to the top', as
   await expect(page.locator('#site-main')).toBeFocused();
   await expect(top).toHaveCount(0);
 });
+
+// KAN-194: the owner saw only the top of the giant DOKOON; every letter must be inside the footer.
+for (const width of [390, 1440]) {
+  test(`the footer wordmark shows whole at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    // both boxes in one step: the page scrolls smoothly, so separate reads could see different offsets
+    const box = await page.getByRole('contentinfo').evaluate((footer) => {
+      const mark = [...footer.querySelectorAll('svg[aria-hidden="true"]')].at(-1)!;
+      const f = footer.getBoundingClientRect();
+      const m = mark.getBoundingClientRect();
+      return {
+        h: m.height,
+        top: m.top - f.top,
+        bottom: f.bottom - m.bottom,
+        start: m.left - f.left,
+        end: f.right - m.right,
+      };
+    });
+    expect(box.h).toBeGreaterThan(20);
+    expect(box.top).toBeGreaterThanOrEqual(0);
+    expect(box.bottom).toBeGreaterThanOrEqual(-0.5);
+    expect(box.start).toBeGreaterThanOrEqual(0);
+    expect(box.end).toBeGreaterThanOrEqual(-0.5);
+  });
+}
