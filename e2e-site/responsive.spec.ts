@@ -125,8 +125,8 @@ test.describe('keyboard', () => {
     const sheet = page.getByRole('dialog');
     await expect(sheet).toBeVisible();
     await expect(page).toHaveURL(/\?food=/);
-    // Focus is inside the sheet while it is open.
-    expect(await sheet.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+    // Focus is inside the sheet while it is open (the sheet moves it there after it renders).
+    await expect.poll(() => sheet.evaluate((d) => d.contains(document.activeElement))).toBe(true);
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
     await expect(page).not.toHaveURL(/\?food=/);
