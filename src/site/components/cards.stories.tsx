@@ -51,11 +51,7 @@ export const App: S = {
       eyebrow="پیشنهاد برای سفارش‌های همیشگی"
       title="اپ دکون را دانلود کن"
       text="سفارش سریع‌تر و اعلان وضعیت سفارش."
-      stores={[
-        { label: 'بازار', sub: 'اندروید', href: 'https://bazaar.example.test/x' },
-        { label: 'مایکت', sub: 'اندروید', href: 'https://myket.example.test/x' },
-      ]}
-      more={{ label: 'آیفون دارید؟ نسخه‌ی وب را نصب کنید', href: '/install' }}
+      more={{ label: 'راهنمای نصب', href: '/#install' }}
     />
   ),
 };

@@ -84,7 +84,7 @@ describe('profile of a new customer', () => {
   it('refuses a malformed referral code', async () => {
     open('/setup');
     await userEvent.type(await screen.findByLabelText('نام و نام خانوادگی'), 'رضا کریمی');
-    await userEvent.type(screen.getByLabelText('کد معرف (اختیاری)'), 'abc');
+    await userEvent.type(screen.getByLabelText('کد معرف (اختیاری)'), 'ab!c');
     expect(screen.getByRole('alert')).toHaveTextContent('کد معرف معتبر نیست.');
     expect(screen.getByRole('button', { name: 'ادامه' })).toBeDisabled();
   });

@@ -8,7 +8,7 @@ import { StaticPage } from './StaticPage';
 export default function InstallPage() {
   return (
     <StaticPage title={HOME.install.title}>
-      <InstallGuide guides={installGuides(siteConfig)} label={HOME.install.tabs} />
+      <InstallGuide guides={installGuides(siteConfig)} label={HOME.install.tabs} anchor="install" />
     </StaticPage>
   );
 }

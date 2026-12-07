@@ -46,7 +46,7 @@ export function PanelHeader({ section, name, open, busy, onToggle, live, onRetry
     <header className={s.header}>
       <div className={s.bar}>
         <SiteLink to="panel" className={s.brand} aria-label="دکون، سفارش‌های رستوران">
-          <Logo height={26} className={s.logo} />
+          <Logo height={30} className={s.logo} />
         </SiteLink>
         <span className={s.tag}>رستوران</span>
         {name ? <span className={s.name}>{name}</span> : null}

@@ -43,14 +43,18 @@ describe('<SetupScreen />', () => {
     expect(next()).toBeEnabled();
   });
 
-  it('an invalid referral code blocks; DOKOON-… is accepted (optional field)', async () => {
+  it('an invalid referral code blocks; DOKOON-… or a bare code is accepted (optional field)', async () => {
     render(<SetupScreen route={route('setup')} />);
     await userEvent.type(name(), 'امیر رضایی');
-    await userEvent.type(ref(), 'HELLO');
+    await userEvent.type(ref(), 'AB 12!');
     expect(screen.getByRole('alert')).toHaveTextContent('کد معرف معتبر نیست.');
     expect(next()).toBeDisabled();
     await userEvent.clear(ref());
     await userEvent.type(ref(), 'dokoon-amir');
+    expect(next()).toBeEnabled();
+    // The backend issues 8-character codes; the prefix is added (D-193).
+    await userEvent.clear(ref());
+    await userEvent.type(ref(), 'ab12cd34');
     expect(next()).toBeEnabled();
   });
 

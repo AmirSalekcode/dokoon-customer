@@ -41,14 +41,6 @@ function Headed({ id, head, surface, children }: HeadedProps) {
   );
 }
 
-/** Where the app can be downloaded from, as configured. */
-const stores = () =>
-  [
-    { label: 'کافه‌بازار', sub: 'اندروید', href: siteConfig.bazaarUrl },
-    { label: 'مایکت', sub: 'اندروید', href: siteConfig.myketUrl },
-    { label: 'دانلود مستقیم', sub: 'فایل APK', href: siteConfig.apkUrl },
-  ].flatMap((store) => (store.href ? [{ ...store, href: store.href }] : []));
-
 function Hero({ cityId, onCity }: { cityId?: string; onCity: (id: string) => void }) {
   const cities = useCities();
   const list = (cities.data ?? []).flatMap((c) => (c.id && c.name ? [{ id: c.id, name: c.name }] : []));
@@ -113,7 +105,6 @@ function Hero({ cityId, onCity }: { cityId?: string; onCity: (id: string) => voi
             eyebrow={HOME.app.eyebrow}
             title={HOME.app.title}
             text={HOME.app.text}
-            stores={stores()}
             more={{ label: HOME.app.more, href: `${buildPath('home')}#install` }}
           />
         </div>
@@ -177,7 +168,7 @@ export default function HomePage() {
       </Headed>
 
       <Headed id="install" head={HOME.install} surface>
-        <InstallGuide guides={installGuides(siteConfig)} label={HOME.install.tabs} />
+        <InstallGuide guides={installGuides(siteConfig)} label={HOME.install.tabs} anchor="install" />
       </Headed>
 
       <Headed id="partners" head={HOME.partners}>

@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { server } from '@/mocks/node';
-import { createSiteApi } from './client';
+import { CLIENT_HEADER, createSiteApi, createSiteRestaurantApi } from './client';
 
 // KAN-135: the site reads the same contract through the same HTTP layer.
 describe('site API client', () => {
@@ -13,5 +13,41 @@ describe('site API client', () => {
   it('turns a 500 into a full-page error kind', async () => {
     server.use(http.get('*/v1/restaurants', () => HttpResponse.json({}, { status: 500 })));
     await expect(createSiteApi({ retries: 0 }).GET('/restaurants')).rejects.toMatchObject({ kind: 'e500' });
+  });
+
+  // Backend review 2026-12-07: the server tells site requests apart by this header (D-193).
+  it('marks every request of both clients with X-Dokoon-Client: site-web', async () => {
+    const seen: (string | null)[] = [];
+    server.use(
+      http.get('*/v1/restaurants', ({ request }) => {
+        seen.push(request.headers.get(CLIENT_HEADER));
+        return HttpResponse.json({ items: [] });
+      }),
+      http.get('*/v1/r/me', ({ request }) => {
+        seen.push(request.headers.get(CLIENT_HEADER));
+        return HttpResponse.json({});
+      }),
+    );
+    await createSiteApi().GET('/restaurants');
+    await createSiteRestaurantApi().GET('/r/me');
+    expect(seen).toEqual(['site-web', 'site-web']);
+  });
+
+  it('the session refresh after a 401 carries the header too', async () => {
+    let refresh: string | null = null;
+    let first = true;
+    server.use(
+      http.get('*/v1/me', () => {
+        if (!first) return HttpResponse.json({ id: 'u1', phone: '09120000000' });
+        first = false;
+        return HttpResponse.json({}, { status: 401 });
+      }),
+      http.post('*/v1/auth/refresh', ({ request }) => {
+        refresh = request.headers.get(CLIENT_HEADER);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    await createSiteApi().GET('/me');
+    expect(refresh).toBe('site-web');
   });
 });

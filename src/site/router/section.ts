@@ -5,6 +5,9 @@ const SAFE_ID = /^[A-Za-z][\w-]*$/;
 /** The page may still be loading (lazy chunk, data): look for the section for about two seconds. */
 const TRIES = 120;
 
+/** Fired with the id each time a section link is followed, so a section can react (open a tab). */
+export const SECTION_EVENT = 'dk-section';
+
 const smooth = () => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Scrolls a section of the current page into view once it exists. */
@@ -12,6 +15,7 @@ export function scrollToSection(id: string, tries = TRIES) {
   if (!SAFE_ID.test(id)) return;
   const el = document.getElementById(id);
   if (el) {
+    window.dispatchEvent(new CustomEvent(SECTION_EVENT, { detail: id }));
     el.scrollIntoView?.({ behavior: smooth() ? 'smooth' : 'auto', block: 'start' });
     return;
   }

@@ -6,25 +6,18 @@ export interface AppCardProps {
   eyebrow: string;
   title: string;
   text: string;
-  /** Download places; one without a safe address is not shown. */
-  stores: { label: string; sub?: string; href: string }[];
   more?: { label: string; href: string };
 }
 
 const PHONE = 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2';
-const DOWN = 'M12 4v11m0 0l-4-4m4 4l4-4M5 20h14';
 
 /**
- * "Get the app" card (design v2, KAN-194): big store rows (first orange, then dark, then soft) beside a
- * phone with the Dokoon mark. Before any store link is configured, Android and iPhone tiles lead to the
- * install guide instead of an empty card.
+ * "Get the app" card (design v2, KAN-194/198): Android and iPhone tiles beside a phone with the Dokoon
+ * mark. Each tile opens its own tab of the install guide (`${more.href}-android` / `-ios`), where the
+ * Android ways (Bazaar, Myket, direct APK) and the iPhone steps live.
  */
-export function AppCard({ eyebrow, title, text, stores, more }: AppCardProps) {
+export function AppCard({ eyebrow, title, text, more }: AppCardProps) {
   const moreHref = safeUrl(more?.href);
-  const live = stores.flatMap((store) => {
-    const href = safeUrl(store.href);
-    return href ? [{ ...store, href }] : [];
-  });
   return (
     <div className={s.card}>
       <div className={s.main}>
@@ -38,31 +31,14 @@ export function AppCard({ eyebrow, title, text, stores, more }: AppCardProps) {
           </div>
         </div>
         <p className={s.muted}>{text}</p>
-        {live.length > 0 ? (
-          <div className={s.stores}>
-            {live.map((store, i) => (
-              <a
-                key={store.label}
-                className={s.store}
-                data-tone={i}
-                href={store.href}
-                rel="noopener noreferrer"
-              >
-                <span className={s.storeName}>
-                  <Icon d={DOWN} size={18} />
-                  {store.label}
-                </span>
-                {store.sub ? <small>{store.sub}</small> : null}
-              </a>
-            ))}
-          </div>
-        ) : moreHref ? (
+        {moreHref ? (
           <div className={s.platforms}>
-            <a className={s.platform} href={moreHref}>
+            {/* Each platform opens its own tab of the install guide (KAN-198). */}
+            <a className={s.platform} href={`${moreHref}-android`}>
               <b>نصب روی اندروید</b>
-              <small>نسخه‌ی وب یا APK</small>
+              <small>بازار، مایکت یا APK</small>
             </a>
-            <a className={s.platform} href={moreHref}>
+            <a className={s.platform} href={`${moreHref}-ios`}>
               <b>نصب روی آیفون</b>
               <small>افزودن به صفحه‌ی اصلی</small>
             </a>

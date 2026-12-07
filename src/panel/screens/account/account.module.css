@@ -248,3 +248,61 @@
   font-size: var(--fs-14);
   line-height: 1.8;
 }
+
+/* Website panel on desktop (KAN-198, design v2): a dark profile band, the settings as a grid of tiles and
+   compact save bars. Scoped to the site's `data-site-panel` frame; the restaurant app is unchanged. */
+@media (min-width: 1024px) {
+  :global([data-site-panel]) .page {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-4);
+    max-width: none;
+    align-items: start;
+  }
+  :global([data-site-panel]) .page > * {
+    grid-column: 1 / -1;
+  }
+  :global([data-site-panel]) .acc {
+    padding: var(--sp-5) var(--sp-6);
+    background:
+      radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--primary) 45%, transparent), transparent 55%),
+      var(--dock);
+    color: var(--white);
+  }
+  :global([data-site-panel]) .acc p {
+    color: color-mix(in srgb, var(--white) 75%, transparent);
+  }
+  :global([data-site-panel]) .card {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-3);
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+  }
+  :global([data-site-panel]) .card > * {
+    border-radius: var(--r-lg);
+    background: var(--sf);
+    box-shadow: var(--sh-card);
+  }
+  :global([data-site-panel]) .dock {
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    box-sizing: border-box;
+  }
+  :global([data-site-panel]) .dock > * {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-end: var(--sp-4);
+    padding: var(--sp-3);
+    border-radius: var(--r-xl);
+  }
+  :global([data-site-panel]) .dock :global(button) {
+    inline-size: auto;
+    min-inline-size: 240px;
+    block-size: var(--touch);
+    justify-content: center;
+  }
+}
