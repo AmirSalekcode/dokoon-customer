@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ROUTES } from '../router/routes';
 import {
   PANEL_MENU,
+  panelLead,
   PANEL_ROUTE_NAMES,
   isPanelRoute,
   panelTitle,
@@ -70,5 +71,17 @@ describe('panelTitle', () => {
   it('names a new dish apart from an edited one', () => {
     expect(panelTitle('panelFood', { foodId: 'new' })).toBe('غذای جدید');
     expect(panelTitle('panelFood', { foodId: 'm2' })).toBe('ویرایش غذا');
+  });
+});
+
+// KAN-196: only the four main sections carry a visible lead line under their title.
+describe('panelLead', () => {
+  it('has a line for the main sections and none for sub-pages', () => {
+    expect(panelLead('panel')).toMatch(/سفارش/);
+    expect(panelLead('panelMenu')).toBeTruthy();
+    expect(panelLead('panelReports')).toBeTruthy();
+    expect(panelLead('panelAccount')).toBeTruthy();
+    expect(panelLead('panelOrder')).toBeUndefined();
+    expect(panelLead('panelFood')).toBeUndefined();
   });
 });

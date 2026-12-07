@@ -19,6 +19,15 @@ export interface PanelHeaderProps {
   onRetry?: () => void;
 }
 
+/** Line icons of the menu (design v2, KAN-196); reports has no shared icon, so it draws bars. */
+const CHART = 'M5 20V10M12 20V4M19 20v-7';
+const MENU_ICON: Record<PanelSection, { name?: 'bag' | 'grid' | 'user'; d?: string }> = {
+  orders: { name: 'bag' },
+  menu: { name: 'grid' },
+  reports: { d: CHART },
+  account: { name: 'user' },
+};
+
 const LIVE_TEXT: Record<Exclude<LiveStatus, 'idle'>, string> = {
   open: 'متصل',
   connecting: 'در حال اتصال…',
@@ -37,7 +46,7 @@ export function PanelHeader({ section, name, open, busy, onToggle, live, onRetry
     <header className={s.header}>
       <div className={s.bar}>
         <SiteLink to="panel" className={s.brand} aria-label="دکون، سفارش‌های رستوران">
-          <Logo height={26} />
+          <Logo height={26} className={s.logo} />
         </SiteLink>
         <span className={s.tag}>رستوران</span>
         {name ? <span className={s.name}>{name}</span> : null}
@@ -90,6 +99,7 @@ export function PanelHeader({ section, name, open, busy, onToggle, live, onRetry
             className={s.link}
             aria-current={m.section === section ? 'page' : undefined}
           >
+            <Icon {...MENU_ICON[m.section]} size={18} />
             {m.label}
           </SiteLink>
         ))}

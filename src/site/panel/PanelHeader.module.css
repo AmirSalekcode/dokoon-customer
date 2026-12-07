@@ -27,6 +27,11 @@
   min-block-size: var(--touch);
   flex: none;
 }
+/* The sprite's wordmark colours cannot be overridden from here (its gradients live in the sprite), so the
+   logo is drawn white on the dark bar (design v2, KAN-196: it was navy on near-black). */
+.logo {
+  filter: brightness(0) invert(1);
+}
 .tag {
   display: inline-flex;
   align-items: center;
@@ -57,6 +62,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--sp-2);
   flex: 1 0 auto;
   min-block-size: var(--touch);
   padding-inline: var(--sp-3);
@@ -66,6 +72,18 @@
   font-weight: var(--fw-bold);
   text-decoration: none;
   white-space: nowrap;
+}
+/* Phones: icon above a smaller label, so the four sections fit side by side without scrolling. */
+@media (max-width: 599px) {
+  .link {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 2px;
+    padding-block: var(--sp-1);
+    padding-inline: var(--sp-1);
+    border-radius: var(--r-lg);
+    font-size: var(--fs-12);
+  }
 }
 .link:hover {
   color: var(--hd-ink);

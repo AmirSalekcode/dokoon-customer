@@ -20,6 +20,7 @@ import { PanelHeader } from './PanelHeader';
 import { siteScreenFor } from './siteScreens';
 import {
   isPanelRoute,
+  panelLead,
   panelTitle,
   sectionOf,
   stackForRoute,
@@ -171,7 +172,14 @@ export default function PanelPage() {
         onRetry={reconnectLive}
       />
       <div className={s.stage} id="panel-stage">
-        {name ? <h1 className="visually-hidden">{panelTitle(name, params)}</h1> : null}
+        {name && panelLead(name) ? (
+          <div className={s.head}>
+            <h1 className={s.title}>{panelTitle(name, params)}</h1>
+            <p className={s.lead}>{panelLead(name)}</p>
+          </div>
+        ) : name ? (
+          <h1 className="visually-hidden">{panelTitle(name, params)}</h1>
+        ) : null}
         <ReportsExtras />
         <PanelScreens />
       </div>
