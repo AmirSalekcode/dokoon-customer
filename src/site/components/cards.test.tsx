@@ -106,6 +106,26 @@ describe('HeroOrderCard', () => {
     expect(pick).toHaveBeenCalledWith('b');
     expect(await axeViolations(container)).toEqual([]);
   });
+
+  // KAN-194: the address field opens the map picker (owner decision on the storyboard).
+  it('offers the address field as a link to the map picker', () => {
+    render(
+      <HeroOrderCard
+        eyebrow="بدون نصب"
+        title="از همین سایت سفارش بده"
+        text="رستوران‌ها را ببین."
+        cityLabel="شهر شما"
+        cities={[]}
+        onCity={vi.fn()}
+        address={{ label: 'آدرس خود را روی نقشه انتخاب کنید', href: '/addresses/new' }}
+        cta={{ label: 'دیدن رستوران‌ها', href: '/restaurants' }}
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'آدرس خود را روی نقشه انتخاب کنید' })).toHaveAttribute(
+      'href',
+      '/addresses/new',
+    );
+  });
 });
 
 describe('AppCard', () => {
@@ -124,6 +144,22 @@ describe('AppCard', () => {
       />,
     );
     expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['بازار', 'راهنمای آیفون']);
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  // KAN-194: with no store configured yet, the card still offers both platforms through the install guide.
+  it('points Android and iPhone to the install guide when no store is configured', async () => {
+    const { container } = render(
+      <AppCard
+        eyebrow="پیشنهاد"
+        title="اپ دکون"
+        text="سریع‌تر سفارش بده."
+        stores={[]}
+        more={{ label: 'راهنمای نصب', href: '/#install' }}
+      />,
+    );
+    expect(screen.getByRole('link', { name: /^نصب روی اندروید/ })).toHaveAttribute('href', '/#install');
+    expect(screen.getByRole('link', { name: /^نصب روی آیفون/ })).toHaveAttribute('href', '/#install');
     expect(await axeViolations(container)).toEqual([]);
   });
 });

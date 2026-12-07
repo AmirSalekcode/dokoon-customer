@@ -1,11 +1,15 @@
 .card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
   block-size: 100%;
   padding: var(--sp-6);
   border-radius: var(--r-xl);
-  background: linear-gradient(160deg, var(--primary-strong), var(--primary));
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--warning) 45%, transparent), transparent 40%),
+    linear-gradient(160deg, var(--primary-strong), var(--primary));
   color: var(--white);
   box-shadow: var(--sh-cta);
 }
@@ -64,4 +68,21 @@
 .note {
   font-size: var(--fs-13);
   text-align: center;
+}
+.address {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: calc(var(--touch) + var(--sp-1));
+  padding-inline: var(--sp-4);
+  border: 1px solid color-mix(in srgb, var(--white) 45%, transparent);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--white) 14%, transparent);
+  color: var(--white);
+  font-size: var(--fs-14);
+  text-decoration: none;
+  transition: background var(--t-fast);
+}
+.address:hover {
+  background: color-mix(in srgb, var(--white) 24%, transparent);
 }
