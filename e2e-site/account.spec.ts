@@ -42,7 +42,7 @@ test('editing the name changes the header greeting', async ({ page }) => {
   await signIn(page, '/account');
   expect(await noOverflow(page)).toBeLessThanOrEqual(0);
   expect(await axe(page)).toEqual([]);
-  await page.getByRole('button', { name: /ویرایش پروفایل/ }).click();
+  await page.getByRole('button', { name: 'ویرایش', exact: true }).click();
   await expect(page).toHaveURL(/\/account\/edit$/);
   // The server's 422 field message is shown beside the field.
   await page.getByLabel('نام و نام خانوادگی').fill('سارا ۲');
@@ -55,13 +55,18 @@ test('editing the name changes the header greeting', async ({ page }) => {
   await expect(page.getByRole('banner').getByRole('link', { name: 'سارا احمدی', exact: true })).toBeVisible();
 });
 
-// The site's theme switch is in the footer (D-188, KAN-182); the settings' «نمایش» row comes with KAN-187.
-test('settings have no theme switch', async ({ page }) => {
+// KAN-187: the design's «نمایش» row switches the same theme as the footer (D-188); «عمومی» picks the city.
+test('settings switch to dark mode and pick the city', async ({ page }) => {
   await signIn(page, '/account/settings');
   const main = page.getByRole('main');
   await expect(main.getByRole('switch', { name: 'وضعیت سفارش' })).toBeVisible();
-  await expect(main.getByText(/تیره|حالت شب/)).toHaveCount(0);
-  expect(await main.locator('[data-theme-switch], [aria-label*="تم"]').count()).toBe(0);
+  expect(await axe(page)).toEqual([]);
+  await main.getByRole('switch', { name: /حالت تیره/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(main.getByRole('group', { name: 'شهر' }).getByRole('button').first()).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   expect(await axe(page)).toEqual([]);
 });
 

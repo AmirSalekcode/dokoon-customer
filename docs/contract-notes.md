@@ -358,3 +358,22 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     matches by substring. **Backend:** implement `q` (normalise Persian/Arabic letters and digits, as the
     apps do, before matching), reject longer values with `400`, and keep the same paging.
 
+
+56. **Birthday on the profile (KAN-187, proposal).** The design's «ویرایش پروفایل» has an optional
+    «تاریخ تولد (اختیاری، برای کد تخفیف تولد)» field. `User` and `PATCH /me` have no such field, so the site
+    does not show it. **Proposal:** optional `birthDate` (`string`, `format: date`, Gregorian, stored as a
+    date without time) on `User` and the `PATCH /me` body; the client converts from and to the Persian
+    calendar. Backend decides whether a birthday code exists at all; until this is in the contract the field
+    stays out.
+
+57. **Adding a promo code (KAN-187, proposal).** The design's «کدهای تخفیف» page has «ثبت کد جدید» with a
+    code input that adds a code to «کدهای من». The contract only lists codes (`GET /promos`) and checks a code
+    inside the checkout quote, so the site keeps applying codes in the cart and checkout. **Proposal:**
+    `POST /promos` `{code}` (`string`, 3–32 characters) → `201` with the `Promo`, `404` for an unknown code,
+    `409` when it is already in the list, `422` when it is expired, each with a Persian `message`;
+    rate-limited (`429`).
+
+58. **Rating the app (KAN-187, proposal).** The design's «امتیاز دادن به دکون» page has a star picker, a text
+    and «ثبت امتیاز». There is no endpoint, so the site keeps sending customers to the app stores.
+    **Proposal:** `POST /feedback/app` `{stars: 1–5, text?: ≤ 500}` → `204`, one rating per user (a second
+    one replaces the first), signed-in customers only.

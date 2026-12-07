@@ -39,10 +39,10 @@ export default function FavoritesPage() {
         state={data}
         isEmpty={(d) => d.filter((r) => !removed.includes(r.id ?? '')).length === 0}
         empty={{
-          art: 'dk-mix',
-          title: 'هنوز رستورانی را نشان نکرده‌اید',
-          text: 'در صفحه‌ی هر رستوران با قلب آن را به این فهرست اضافه کنید.',
-          action: <Button onClick={() => go('restaurants')}>رفتن به رستوران‌ها</Button>,
+          art: 'dk-all',
+          title: 'هنوز علاقه‌مندی ندارید',
+          text: 'با زدن قلب روی رستوران‌ها، آن‌ها را اینجا نگه می‌دارید.',
+          action: <Button onClick={() => go('restaurants')}>دیدن رستوران‌ها</Button>,
         }}
       >
         {(list) => (
