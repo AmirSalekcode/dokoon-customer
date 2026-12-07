@@ -94,7 +94,7 @@ export default function RestaurantPage() {
 
   return (
     <PageContainer>
-      <AsyncView state={data} empty={{ title: 'رستوران پیدا نشد' }}>
+      <AsyncView loading="restaurant" state={data} empty={{ title: 'رستوران پیدا نشد' }}>
         {(d) => <Menu {...d} />}
       </AsyncView>
     </PageContainer>

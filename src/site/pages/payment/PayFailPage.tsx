@@ -52,7 +52,7 @@ export default function PayFailPage() {
 
   return (
     <PageContainer>
-      <AsyncView state={order} empty={{ title: 'سفارش پیدا نشد' }}>
+      <AsyncView loading="detail" state={order} empty={{ title: 'سفارش پیدا نشد' }}>
         {() => (
           <div className={s.page}>
             <Art src="dk-all" className={s.art} />

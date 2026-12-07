@@ -17,7 +17,6 @@ import { useSiteDemo } from '../../config/useSiteDemo';
 import { HOME } from '../../content/home';
 import { useSiteCity } from '../../lib/city';
 import { useCities, useSupportInfo } from '../../lib/publicData';
-import { Reveal } from '../../motion/Reveal';
 import { buildPath } from '../../router/routes';
 import { RouteLine } from './RouteLine';
 import { Suggested } from './Suggested';
@@ -48,7 +47,7 @@ function Hero({ cityId, onCity }: { cityId?: string; onCity: (id: string) => voi
   const city = list.find((c) => c.id === cityId) ?? (list.length === 1 ? list[0] : undefined);
   return (
     <PageContainer className={s.hero}>
-      <Reveal index={0} count={3}>
+      <div>
         <div className={s.heroHead}>
           <span className={s.eyebrow}>{HOME.hero.eyebrow}</span>
           <h1 className={s.title}>
@@ -83,8 +82,8 @@ function Hero({ cityId, onCity }: { cityId?: string; onCity: (id: string) => voi
             </svg>
           ))}
         </div>
-      </Reveal>
-      <Reveal index={1} count={3}>
+      </div>
+      <div>
         <div className={s.pair}>
           <HeroOrderCard
             eyebrow={HOME.order.eyebrow}
@@ -108,10 +107,10 @@ function Hero({ cityId, onCity }: { cityId?: string; onCity: (id: string) => voi
             more={{ label: HOME.app.more, href: `${buildPath('home')}#install` }}
           />
         </div>
-      </Reveal>
-      <Reveal index={2} count={3}>
+      </div>
+      <div>
         <p className={s.hint}>{HOME.hero.hint}</p>
-      </Reveal>
+      </div>
     </PageContainer>
   );
 }

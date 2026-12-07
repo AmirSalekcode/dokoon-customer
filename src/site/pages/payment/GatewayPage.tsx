@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Button } from '@/components/base/Button';
-import { LoadingState } from '@/components/library/LoadingState';
+import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { siteApi } from '../../auth/session';
 import { usePendingPayment } from '../../checkout/pendingPayment';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
@@ -58,7 +58,7 @@ export default function GatewayPage() {
 
   if (state.kind === 'mock' && MockGateway)
     return (
-      <Suspense fallback={<LoadingState variant="list" />}>
+      <Suspense fallback={<Skeleton variant="detail" inset={false} />}>
         <MockGateway orderId={state.orderId} />
       </Suspense>
     );
@@ -68,7 +68,7 @@ export default function GatewayPage() {
         {state.kind === 'leaving' ? (
           <>
             <h1 className={s.h}>در حال انتقال به درگاه پرداخت…</h1>
-            <LoadingState variant="list" />
+            <Skeleton variant="detail" inset={false} />
           </>
         ) : (
           <>

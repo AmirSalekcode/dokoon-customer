@@ -35,7 +35,7 @@ export default function SupportPage() {
     <StaticPage title="ارتباط با ما">
       <p className={s.intro}>هر سؤال یا مشکلی داشتید، از این راه‌ها با ما در تماس باشید.</p>
       <h2 className={s.heading}>راه‌های ارتباطی</h2>
-      <AsyncView state={info} empty={EMPTY}>
+      <AsyncView loading="page" state={info} empty={EMPTY}>
         {(data) => {
           const contacts = ((data.contacts ?? []) as Contact[]).flatMap((c) =>
             c.title && safeUrl(c.href) ? [{ title: c.title, sub: c.sub, href: c.href! }] : [],

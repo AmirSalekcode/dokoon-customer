@@ -2,8 +2,8 @@ import { useEffect, type ReactNode } from 'react';
 import { ApiError } from '@/api/errors';
 import { EmptyState, type EmptyStateProps } from '@/components/library/EmptyState';
 import { ErrorState } from '@/components/library/ErrorState';
-import { LoadingState, type LoadingStateProps } from '@/components/library/LoadingState';
 import { SiteErrorPage } from '../../errors/SiteErrorPage';
+import { Skeleton, type SkeletonVariant } from '../Skeleton/Skeleton';
 import type { SiteQuery } from '../../lib/useSiteQuery';
 import { replaceUrl } from '../../router/router';
 import { buildPath } from '../../router/routes';
@@ -12,7 +12,8 @@ export interface AsyncViewProps<T> {
   state: SiteQuery<T>;
   isEmpty?: (data: T) => boolean;
   empty: EmptyStateProps;
-  loading?: LoadingStateProps['variant'];
+  /** Shape of the loading skeleton (KAN-239). */
+  loading?: SkeletonVariant;
   children: (data: T) => ReactNode;
 }
 
@@ -29,7 +30,7 @@ export function AsyncView<T>({ state, isEmpty, empty, loading = 'list', children
     replaceUrl(buildPath('login', {}, { after: window.location.pathname + window.location.search }));
   }, [kind]);
 
-  if (state.status === 'loading' || kind === 'e401') return <LoadingState variant={loading} />;
+  if (state.status === 'loading' || kind === 'e401') return <Skeleton variant={loading} inset={false} />;
   if (state.status === 'error') {
     return kind ? (
       <SiteErrorPage kind={kind} onRetry={state.reload} />

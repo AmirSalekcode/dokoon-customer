@@ -10,7 +10,7 @@ import { ScrollProgress } from './components/ScrollProgress/ScrollProgress';
 import { SiteFooter } from './components/SiteFooter/SiteFooter';
 import { SiteHeader } from './components/SiteHeader/SiteHeader';
 import { SiteErrorBoundary } from './errors/SiteErrorBoundary';
-import { Reveal } from './motion/Reveal';
+import { useEntryCascade } from './motion/useEntryCascade';
 import { followInternalLink } from './router/links';
 import { initRouter, useRouter } from './router/router';
 import { scrollToInitialHash } from './router/section';
@@ -40,6 +40,8 @@ export function SiteApp({ extra }: { extra?: ReactNode }) {
   }, []);
   // The restaurant panel brings its own shell (KAN-119).
   const panel = useRouter((st) => !!st.match?.name.startsWith('panel'));
+  // The page fills from the top down on entry and on every page change (KAN-239).
+  useEntryCascade(useRouter((st) => st.match?.name));
   return (
     <div data-app="site" onClick={followInternalLink}>
       <ArtSprite />
@@ -50,11 +52,9 @@ export function SiteApp({ extra }: { extra?: ReactNode }) {
       <CursorGlow />
       {panel ? <OfflineBanner /> : <SiteHeader />}
       <main id="site-main" tabIndex={-1}>
-        <Reveal index={0} count={1}>
-          <SiteErrorBoundary>
-            <RouterView />
-          </SiteErrorBoundary>
-        </Reveal>
+        <SiteErrorBoundary>
+          <RouterView />
+        </SiteErrorBoundary>
       </main>
       {panel ? null : <SiteFooter />}
       {panel ? null : (

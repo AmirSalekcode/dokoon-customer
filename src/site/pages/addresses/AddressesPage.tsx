@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Button } from '@/components/base/Button';
 import { EmptyState } from '@/components/library/EmptyState';
-import { LoadingState } from '@/components/library/LoadingState';
+import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { SelectCard } from '@/components/library/SelectCard';
 import { Icon, ICONS } from '@/components/primitives/Icon';
 import { toast } from '@/ui/toast';
@@ -33,7 +33,7 @@ export default function AddressesPage() {
     <PageContainer className={s.page}>
       <h1 className={s.title}>آدرس‌های من</h1>
       {!loaded ? (
-        <LoadingState variant="list" />
+        <Skeleton variant="list" inset={false} />
       ) : failed ? (
         <SiteErrorPage kind="e500" onRetry={() => void load()} />
       ) : list.length === 0 ? (

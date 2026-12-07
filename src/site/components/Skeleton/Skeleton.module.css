@@ -1,0 +1,243 @@
+/* Page-shaped loading skeletons (KAN-239): the shapes of the real page, one soft shimmer. */
+.sk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  inline-size: 100%;
+  padding-block: var(--sp-4) var(--sp-8);
+  box-sizing: border-box;
+}
+/* outside a page container (router): the site frame and gutters of its own */
+.inset {
+  max-inline-size: var(--site-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.bone {
+  display: block;
+  border-radius: var(--r-md);
+  background: linear-gradient(90deg, var(--ln) 25%, var(--soft) 50%, var(--ln) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.line {
+  block-size: 12px;
+  inline-size: 80%;
+  border-radius: var(--r-pill);
+}
+.long {
+  inline-size: 100%;
+}
+.short {
+  inline-size: 55%;
+}
+.tiny {
+  inline-size: 30%;
+}
+.title {
+  block-size: 26px;
+  inline-size: 40%;
+  border-radius: var(--r-pill);
+}
+.block {
+  block-size: 160px;
+  border-radius: var(--r-xl);
+}
+
+/* grid: hero band, filter pills, image-led cards */
+.band {
+  block-size: 140px;
+  border-radius: var(--r-xl);
+}
+.pills {
+  display: flex;
+  gap: var(--sp-2);
+  overflow: hidden;
+}
+.pill {
+  flex: none;
+  inline-size: 96px;
+  block-size: var(--touch);
+  border-radius: var(--r-pill);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.cover {
+  block-size: 150px;
+  border-radius: 0;
+}
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+}
+.chips {
+  display: flex;
+  gap: var(--sp-2);
+}
+.chip {
+  inline-size: 72px;
+  block-size: 28px;
+  border-radius: var(--r-pill);
+}
+
+/* list and detail: rows with a round picture and two lines */
+.list,
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  inline-size: 100%;
+  max-inline-size: var(--site-text-max);
+  margin-inline: auto;
+}
+.page {
+  gap: var(--sp-4);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+}
+.avatar {
+  flex: none;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: var(--r-circle);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.steps {
+  display: flex;
+  justify-content: space-between;
+  margin-block-end: var(--sp-2);
+}
+.dot {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--r-circle);
+}
+
+/* restaurant: cover, info card, chips, food cards; the cart column from 1100px */
+.restaurant {
+  display: grid;
+  gap: var(--sp-6);
+}
+.restMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-inline-size: 0;
+}
+.banner {
+  block-size: 200px;
+  border-radius: var(--r-xl);
+}
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  margin-block-start: calc(-1 * var(--sp-8));
+  margin-inline: var(--sp-4);
+  padding: var(--sp-4);
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.info .row {
+  padding: 0;
+  box-shadow: none;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+.stat {
+  block-size: 44px;
+}
+.foods {
+  display: grid;
+  gap: var(--sp-3);
+}
+.food {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.thumb {
+  flex: none;
+  inline-size: 88px;
+  block-size: 88px;
+  border-radius: var(--r-lg);
+}
+.cartCol {
+  display: none;
+}
+
+@media (min-width: 480px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 768px) {
+  .foods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-5);
+  }
+}
+@media (min-width: 1100px) {
+  .restaurant {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+  }
+  .cartCol {
+    display: block;
+    block-size: 320px;
+    border-radius: var(--r-xl);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
+}

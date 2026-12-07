@@ -36,6 +36,7 @@ export default function FavoritesPage() {
     <PageContainer className={s.page}>
       <h1 className={s.title}>علاقه‌مندی‌ها</h1>
       <AsyncView
+        loading="grid"
         state={data}
         isEmpty={(d) => d.filter((r) => !removed.includes(r.id ?? '')).length === 0}
         empty={{

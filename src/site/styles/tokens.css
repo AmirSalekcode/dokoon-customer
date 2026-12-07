@@ -15,7 +15,7 @@
   --site-section: 56px;
   /* section titles */
   --site-fs-title: 28px;
-  /* easing of the staggered entrance (design system §8, spring) */
+  /* site easing for entrances and drops (design system §8, spring) */
   --site-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* filled orange under white text: --pr2 is light in the dark theme, so dark uses the strong orange (D-188) */
   --site-fill: var(--pr2);

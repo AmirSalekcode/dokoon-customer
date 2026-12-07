@@ -221,6 +221,7 @@ export default function RestaurantsPage() {
         ) : null}
 
         <AsyncView
+          loading="grid"
           state={list.first}
           isEmpty={() => list.items.length === 0}
           empty={{

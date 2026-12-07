@@ -49,7 +49,7 @@ export default function TrackPage() {
   return (
     <PageContainer className={s.page}>
       <h1 className={s.title}>پیگیری سفارش</h1>
-      <AsyncView state={order} empty={{ title: 'سفارش پیدا نشد' }}>
+      <AsyncView loading="detail" state={order} empty={{ title: 'سفارش پیدا نشد' }}>
         {(o) => {
           const step = o.step ?? 0;
           const active = ACTIVE_STATUSES.has(o.status ?? '');

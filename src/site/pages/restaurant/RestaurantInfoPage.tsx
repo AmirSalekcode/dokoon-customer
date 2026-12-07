@@ -16,7 +16,7 @@ export default function RestaurantInfoPage() {
   const data = useSiteQuery(() => unwrap(siteApi().GET('/restaurants/{id}', { params: { path: { id } } })), [id]);
   return (
     <PageContainer>
-      <AsyncView state={data} empty={{ title: 'رستوران پیدا نشد' }}>
+      <AsyncView loading="page" state={data} empty={{ title: 'رستوران پیدا نشد' }}>
         {(r) => (
           <div className={s.body}>
             <div className={s.row}>

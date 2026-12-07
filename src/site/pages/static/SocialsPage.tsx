@@ -26,7 +26,7 @@ export default function SocialsPage() {
   const info = useSupportInfo();
   return (
     <StaticPage title="شبکه‌های اجتماعی">
-      <AsyncView state={info} isEmpty={(data) => !usable(data.socials).length} empty={EMPTY}>
+      <AsyncView loading="page" state={info} isEmpty={(data) => !usable(data.socials).length} empty={EMPTY}>
         {(data) =>
           usable(data.socials).map((x) => (
             <SocialLink key={x.url} title={x.title} handle={x.handle} d={socialIcon(x.url)} href={x.url} />

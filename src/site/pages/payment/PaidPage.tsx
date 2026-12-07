@@ -24,7 +24,7 @@ export default function PaidPage() {
 
   return (
     <PageContainer>
-      <AsyncView state={order} empty={{ title: 'سفارش پیدا نشد' }}>
+      <AsyncView loading="detail" state={order} empty={{ title: 'سفارش پیدا نشد' }}>
         {(o) => (
           <div className={s.page}>
             <Art src="dk-mix" className={s.art} />

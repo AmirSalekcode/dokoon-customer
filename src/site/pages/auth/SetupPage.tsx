@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
-import { LoadingState } from '@/components/library/LoadingState';
+import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { SelectCard } from '@/components/library/SelectCard';
 import { useLoginFlow } from '../../auth/loginFlow';
 import { loadSession, siteApi, updateUser, useSiteSession } from '../../auth/session';
@@ -147,7 +147,7 @@ export default function SetupPage() {
   if (customer === 'unknown' || (customer === 'out' && owner === 'unknown' && !failed))
     return (
       <AuthFrame title="انتخاب نقش">
-        <LoadingState variant="list" />
+        <Skeleton variant="page" inset={false} />
       </AuthFrame>
     );
   return customer === 'in' && !named ? <ProfileForm after={after} /> : <RoleChooser />;

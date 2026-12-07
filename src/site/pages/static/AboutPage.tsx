@@ -62,7 +62,7 @@ export default function AboutPage() {
         <Logo height={32} />
         <small>نسخه {toFaDigits(__APP_VERSION__)}</small>
       </div>
-      <AsyncView state={content} isEmpty={(data) => !data.body} empty={EMPTY}>
+      <AsyncView loading="page" state={content} isEmpty={(data) => !data.body} empty={EMPTY}>
         {(data) => <ContentBody body={data.body ?? ''} />}
       </AsyncView>
       <ul className={s.rows} aria-label="بیشتر">
