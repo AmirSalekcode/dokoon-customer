@@ -94,7 +94,7 @@ test('desktop: city picker, inline search and home-section links', async ({ page
 
   await banner.getByRole('searchbox', { name: 'جست‌وجو' }).fill('کباب');
   await banner.getByRole('button', { name: 'جست‌وجو', exact: true }).click();
-  await expect(page).toHaveURL(/\/search\?q=/);
+  await expect(page).toHaveURL(/\/restaurants\?q=/);
 
   await banner.getByRole('navigation').getByRole('link', { name: 'سؤالات پرتکرار' }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -110,7 +110,7 @@ test('phone panel: search and city chips', async ({ page }) => {
   await expect(menu.getByRole('list', { name: 'شهرها' })).toBeVisible();
   await menu.getByRole('searchbox', { name: 'جست‌وجو' }).fill('پیتزا');
   await menu.getByRole('button', { name: 'جست‌وجو', exact: true }).click();
-  await expect(page).toHaveURL(/\/search\?q=/);
+  await expect(page).toHaveURL(/\/restaurants\?q=/);
   await expect(menu).toBeHidden();
 });
 

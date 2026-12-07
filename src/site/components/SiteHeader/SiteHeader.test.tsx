@@ -97,13 +97,14 @@ describe('SiteHeader', () => {
     expect(screen.getByRole('button', { name: 'منو' })).toBeInTheDocument();
   });
 
-  it('sends the header search to the search page', async () => {
+  // D-191 (KAN-185): the owner approved q on GET /restaurants, so the search lands on the list as in the design.
+  it('sends the header search to the restaurant list', async () => {
     fakeMedia(DESKTOP);
     open();
     render(<SiteHeader />);
     await userEvent.type(screen.getByRole('searchbox', { name: 'جست‌وجو' }), 'کباب');
     await userEvent.click(screen.getByRole('button', { name: 'جست‌وجو' }));
-    expect(useRouter.getState().match).toMatchObject({ name: 'search', query: { q: 'کباب' } });
+    expect(useRouter.getState().match).toMatchObject({ name: 'restaurants', query: { q: 'کباب' } });
   });
 
   it('does not search for an empty query', async () => {

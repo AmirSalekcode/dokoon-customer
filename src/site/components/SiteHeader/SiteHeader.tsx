@@ -143,8 +143,8 @@ function CityChips() {
 }
 
 /**
- * «جست‌وجوی رستوران یا غذا» + «جست‌وجو». The restaurant list has no text filter in the contract, so the
- * query opens the search page (restaurants and foods).
+ * «جست‌وجوی رستوران یا غذا» + «جست‌وجو»: opens the restaurant list filtered by the text, as in the design
+ * (D-191, `GET /restaurants?q=`, contract note 55).
  */
 function HeaderSearch({ inMenu }: { inMenu?: boolean }) {
   const [text, setText] = useState('');
@@ -153,9 +153,9 @@ function HeaderSearch({ inMenu }: { inMenu?: boolean }) {
     const q = text.trim();
     if (!q) return;
     if (inMenu) {
-      replaceUrl(buildPath('search', {}, { q }));
+      replaceUrl(buildPath('restaurants', {}, { q }));
       window.scrollTo?.(0, 0);
-    } else go('search', {}, { q });
+    } else go('restaurants', {}, { q });
     setText('');
   };
   return (

@@ -13,9 +13,12 @@ interface More {
   failed: boolean;
 }
 
-/** GET /restaurants with cursor paging, built on the same `toQuery` as the customer app (KAN-146). */
-export function useSiteRestaurantList(category: string, filters: Filters) {
-  const query = toQuery(category, filters);
+/**
+ * GET /restaurants with cursor paging, built on the same `toQuery` as the customer app (KAN-146), plus the
+ * site's text search `q` (D-191, contract note 55).
+ */
+export function useSiteRestaurantList(category: string, filters: Filters, q?: string) {
+  const query = { ...toQuery(category, filters), ...(q ? { q } : {}) };
   const key = JSON.stringify(query);
   const first = useSiteQuery(() => unwrap(siteApi().GET('/restaurants', { params: { query } })), [key]);
   const [more, setMore] = useState<More | null>(null);

@@ -1,6 +1,7 @@
 import { unwrap } from '@/api/useApi';
 import { ContactRow } from '@/components/library/ContactRow';
 import { InfoList } from '@/components/library/InfoList';
+import { Art } from '@/components/primitives/Art';
 import { formatDecimal, formatMoney, formatNumber, toFaDigits } from '@/lib/format';
 import { siteApi } from '../../auth/session';
 import { AsyncView } from '../../components/AsyncView/AsyncView';
@@ -9,7 +10,7 @@ import { useSiteQuery } from '../../lib/useSiteQuery';
 import { useRouter } from '../../router/router';
 import s from './RestaurantInfoPage.module.css';
 
-/** `/r/:id/info` (KAN-148): address, hours, rating, delivery terms and contact of one restaurant. */
+/** `/r/:id/info` (KAN-148; design restaurant row KAN-185; no minimum order, D-151): address, hours, rating, delivery terms and contact of one restaurant. */
 export default function RestaurantInfoPage() {
   const id = useRouter((st) => st.match?.params.id ?? '');
   const data = useSiteQuery(() => unwrap(siteApi().GET('/restaurants/{id}', { params: { path: { id } } })), [id]);
@@ -18,7 +19,13 @@ export default function RestaurantInfoPage() {
       <AsyncView state={data} empty={{ title: 'رستوران پیدا نشد' }}>
         {(r) => (
           <div className={s.body}>
-            <h1 className={s.name}>{r.name}</h1>
+            <div className={s.row}>
+              <Art src={r.coverUrl} className={s.logo} />
+              <div className={s.titles}>
+                <h1 className={s.name}>{r.name}</h1>
+                {r.sub ? <p className={s.sub}>{r.sub}</p> : null}
+              </div>
+            </div>
             {r.open === false ? (
               <p className={s.closed} role="status">
                 بسته است — بازشدن بعدی: {r.opensNext || 'نامشخص'}

@@ -349,3 +349,12 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     the same `{title, body, version}` answer as `terms` and `privacy`; the mock serves the design's draft text.
     **Backend:** add the `cookies` key; the final text is the owner's (release checklist). The visitor's
     cookie choice (`all` / `necessary`) stays in the browser only and is never sent to the server.
+
+55. **Restaurant list text search (KAN-185, D-191, owner-approved).** The design filters the restaurant list
+    by text, and the site header search lands there. `GET /restaurants` now takes an optional
+    `q` (`string`, `maxLength: 80`) next to the existing filters: it matches the restaurant name, its subtitle
+    and the dish names of its menu, and combines with `category`, `sort`, `openNow`, `hasDiscount`,
+    `minRating`, `tags` and `cursor` paging. The site trims it and sends nothing for an empty text; the mock
+    matches by substring. **Backend:** implement `q` (normalise Persian/Arabic letters and digits, as the
+    apps do, before matching), reject longer values with `400`, and keep the same paging.
+

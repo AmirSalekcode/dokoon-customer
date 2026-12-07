@@ -279,8 +279,16 @@ export const handlers = [
     const category = q.get('category');
     const tags = q.getAll('tags');
     const minRating = Number(q.get('minRating') ?? 0);
+    // Contract note 55: text in the name, subtitle or a dish of the menu.
+    const text = (q.get('q') ?? '').trim();
+    const matches = (r: (typeof D.restaurantCards)[number]) =>
+      !text ||
+      !!r.name?.includes(text) ||
+      !!r.sub?.includes(text) ||
+      (D.menus[r.id!] ?? []).some((c) => (c.foods ?? []).some((f) => f.title?.includes(text)));
     let items = D.restaurantCards.filter((r) => {
       const meta = D.restaurantMeta[r.id!];
+      if (!matches(r)) return false;
       if (category && meta.category !== category) return false;
       if (q.get('openNow') === 'true' && !r.open) return false;
       if (q.get('hasDiscount') === 'true' && !r.offer && !D.maxFoodDiscount(r.id!)) return false;
