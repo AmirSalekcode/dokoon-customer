@@ -1,0 +1,48 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scrim);
+  background: var(--scrim);
+}
+.dlg {
+  position: fixed;
+  z-index: var(--z-dialog);
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(50%, -50%);
+  width: min(480px, calc(100% - var(--sp-6)));
+  max-height: calc(100vh - var(--sp-6));
+  overflow-y: auto;
+  padding: var(--sp-5);
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  box-shadow: var(--sh-sheet);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.title {
+  margin: 0;
+  font-size: var(--fs-20);
+  font-weight: var(--fw-xbold);
+}
+.text {
+  margin: 0;
+  color: var(--mu);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  justify-content: flex-end;
+}
+.er {
+  margin: 0;
+  color: var(--danger);
+  font-weight: var(--fw-bold);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}

@@ -1,8 +1,78 @@
-/** Admin panel shell (KAN-207). Sign-in (KAN-209) and the panel shell (KAN-211) replace this placeholder. */
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { ApiError, type ErrorKind } from '@/api/errors';
+import { Button } from '@/components/base/Button';
+import { ToastHost } from '@/components/base/Toast';
+import { ErrorPage } from '@/components/library/ErrorPage';
+import { LoadingState } from '@/components/library/LoadingState';
+import { ArtSprite } from '@/components/primitives/ArtSprite';
+import { ERROR_CONTENT } from '@/errors/errorContent';
+import d from './components/AdminDialog.module.css';
+import { AdminDialog } from './components/AdminDialog';
+import { loadMe, signOut, startIdleTimer, useAdminSession } from './auth/session';
+import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import { goUrl, initAdminRouter, pathOf, ROUTES, safeAfter, useAdminRouter } from './router/router';
+
+function errorPage(kind: ErrorKind, retry: () => void) {
+  const c = ERROR_CONTENT[kind];
+  return <ErrorPage code={c.code} title={c.title} text={c.text} d={c.d} cta={c.cta} onPrimary={retry} />;
+}
+
+/** Admin panel shell (KAN-207/209): session, sign-in guard, idle expiry. The panel shell arrives in KAN-211. */
 export function AdminApp() {
+  const { route, url, query } = useAdminRouter();
+  const status = useAdminSession((st) => st.status);
+  const [failed, setFailed] = useState<ErrorKind | null>(null);
+
+  const load = () =>
+    loadMe().catch((e: unknown) => setFailed(e instanceof ApiError && e.kind ? e.kind : 'e500'));
+  const retry = () => {
+    setFailed(null);
+    void load();
+  };
+  useLayoutEffect(() => {
+    const stopRouter = initAdminRouter();
+    const stopIdle = startIdleTimer();
+    void load();
+    return () => {
+      stopRouter();
+      stopIdle();
+    };
+  }, []);
+
+  const guarded = route !== null && ROUTES[route].roles !== null;
+  useEffect(() => {
+    if (status === 'signedOut' && guarded) goUrl(pathOf('login', { after: url }), 'replace');
+    if (status === 'signedIn' && route === 'login') goUrl(safeAfter(query.get('after')), 'replace');
+  }, [status, guarded, route, url, query]);
+
+  let page;
+  if (failed) page = errorPage(failed, retry);
+  else if (status === 'unknown') page = <LoadingState variant="list" />;
+  else if (route === null) page = errorPage('e404', () => goUrl('/'));
+  else if (route === 'login') page = status === 'signedIn' ? null : <LoginPage />;
+  else page = <HomePage />;
+
   return (
-    <main className="admin-placeholder">
-      <h1>پنل مدیریت دکون</h1>
-    </main>
+    <div data-app="admin">
+      <ArtSprite />
+      {page}
+      {status === 'expired' ? (
+        <AdminDialog title="نشست شما منقضی شد" role="alertdialog">
+          <p className={d.text}>برای امنیت، پس از ۱۵ دقیقه بی‌فعالیتی از حساب خارج شدید. دوباره وارد شوید.</p>
+          <div className={d.actions}>
+            <Button
+              onClick={() => {
+                signOut();
+                goUrl(pathOf('login', { after: url }), 'replace');
+              }}
+            >
+              ورود دوباره
+            </Button>
+          </div>
+        </AdminDialog>
+      ) : null}
+      <ToastHost />
+    </div>
   );
 }
