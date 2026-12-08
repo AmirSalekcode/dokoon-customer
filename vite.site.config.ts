@@ -70,7 +70,8 @@ export default defineConfig({
         navigateFallback: '/site.html',
         // API and live socket are network-only: never serve stale prices or orders from cache.
         navigateFallbackDenylist: [/^\/api\//, /^\/mockServiceWorker\.js$/],
-        globIgnores: ['mockServiceWorker.js'],
+        // The share-preview image is for crawlers, not for offline use (KAN-243).
+        globIgnores: ['mockServiceWorker.js', 'og-image.png'],
       },
       devOptions: { enabled: false },
     }),

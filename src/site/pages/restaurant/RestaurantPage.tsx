@@ -19,7 +19,9 @@ import { useOverlay } from '../../overlay/useOverlay';
 import { back, go, goUrl, openOverlay, useRouter } from '../../router/router';
 import { buildPath } from '../../router/routes';
 import { CartColumn } from '../../cart/CartColumn';
-import { usePageTitle } from '../../seo/usePageMeta';
+import { SITE_ORIGIN } from '../../seo/pageMeta';
+import { restaurantSeo } from '../../seo/pageSeo';
+import { usePageSeo } from '../../seo/usePageMeta';
 import { CartReplaceDialog } from './CartReplaceDialog';
 import { FoodOverlay } from './FoodOverlay';
 import s from './RestaurantPage.module.css';
@@ -102,9 +104,9 @@ export default function RestaurantPage() {
 }
 
 function Menu({ r, menu }: Loaded) {
-  usePageTitle(r.name);
   const cart = useCart();
   const { overlay } = useOverlay();
+  usePageSeo(restaurantSeo(r, menu, overlay?.kind === 'food' ? overlay.value : undefined, SITE_ORIGIN));
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<string | null>(null);
 
