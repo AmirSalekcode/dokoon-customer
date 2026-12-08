@@ -15,6 +15,8 @@ import { buildPath } from '../../router/routes';
 import { FilterPanel, SORTS } from './FilterPanel';
 import { listStats } from './listStats';
 import { parseListQuery, Q_MAX, serializeListQuery, type ListState } from './filterQuery';
+import { restaurantListSeo } from '../../seo/pageSeo';
+import { usePageSeo } from '../../seo/usePageMeta';
 import s from './RestaurantsPage.module.css';
 import { useSiteRestaurantList } from './useSiteRestaurantList';
 
@@ -97,6 +99,14 @@ export default function RestaurantsPage() {
   const cityList = cities.status === 'success' ? cities.data : [];
   const city = cityList.find((c) => c.id === cityId) ?? (cityList.length === 1 ? cityList[0] : undefined);
   const plain = state.category === 'all' && filterCount === 0 && !state.q;
+  usePageSeo(
+    restaurantListSeo({
+      categoryTitle: cats.find((c) => c.id === state.category)?.title,
+      cityName: city?.name,
+      q: state.q,
+      filtered: filterCount > 0,
+    }),
+  );
   const spot =
     home.status === 'success' ? home.data.sections?.find((x) => (x.restaurants?.length ?? 0) > 0) : undefined;
   const stats = list.first.status === 'success' ? listStats(list.items, !list.hasMore) : null;

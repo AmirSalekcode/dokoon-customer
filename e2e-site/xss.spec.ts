@@ -72,8 +72,19 @@ async function go(page: Page, path: string) {
 /** Injected markup that would only exist if a payload had been parsed as HTML. */
 async function injected(page: Page) {
   return page.evaluate(() => {
+    // JSON-LD data blocks (KAN-243) never run; they are only safe if they hold JSON with every `<` escaped.
+    const unsafeData = [...document.querySelectorAll('script[type="application/ld+json"]')].filter((s) => {
+      const text = s.textContent ?? '';
+      try {
+        JSON.parse(text);
+      } catch {
+        return true;
+      }
+      return text.includes('<');
+    });
     const bad = [
-      ...document.querySelectorAll('script:not([src])'),
+      ...document.querySelectorAll('script:not([src]):not([type="application/ld+json"])'),
+      ...unsafeData,
       ...document.querySelectorAll('img[src="x"], iframe, svg[onload]'),
       ...document.querySelectorAll('[onerror], [onload], [onclick]'),
       ...[...document.querySelectorAll('a[href]')].filter((a) =>

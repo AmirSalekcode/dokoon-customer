@@ -1,8 +1,17 @@
-import { defineConfig, type Connect, type Plugin } from 'vite';
+import { defineConfig, loadEnv, runnerImport, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { readOrigin } from './src/site/seo/pageMeta';
+import {
+  pageEntries,
+  restaurantEntries,
+  robotsTxt,
+  securityTxt,
+  sitemapIndex,
+  urlset,
+} from './src/site/seo/seoFiles';
 
 /**
  * Public website (customer + restaurant owner, KAN-111) — the fourth entry of this repo (KAN-126).
@@ -34,11 +43,87 @@ function siteShell(): Plugin {
   };
 }
 
+type RestaurantRef = { id?: string; updatedAt?: string };
+
+/** Every restaurant of the API (`SITE_SITEMAP_API_URL` = the API base), paged with the list's cursor. */
+async function apiRestaurants(base: string): Promise<RestaurantRef[]> {
+  const out: RestaurantRef[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < 200; page += 1) {
+    const url = new URL(`${base.replace(/\/$/, '')}/restaurants`);
+    url.searchParams.set('limit', '100');
+    if (cursor) url.searchParams.set('cursor', cursor);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`sitemap: GET ${url.pathname} answered ${res.status}`);
+    const body = (await res.json()) as { items?: RestaurantRef[]; nextCursor?: string | null };
+    out.push(...(body.items ?? []));
+    cursor = body.nextCursor ?? null;
+    if (!cursor) break;
+  }
+  return out;
+}
+
+/** The mock data's restaurants (demo and e2e builds). */
+async function mockRestaurants(): Promise<RestaurantRef[]> {
+  const { module } = await runnerImport<{ restaurants: RestaurantRef[] }>('/src/mocks/data.ts', {
+    configFile: false,
+    logLevel: 'silent',
+    resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  });
+  return module.restaurants;
+}
+
+/**
+ * SEO files of the build (KAN-241): robots.txt, the sitemap index (static pages + restaurants), security.txt,
+ * all on `VITE_SITE_ORIGIN`. Restaurants come from the API at `SITE_SITEMAP_API_URL` when it is set, from the
+ * mock data in mock builds, otherwise the restaurants sitemap is empty (note 61 proposes a server-side one).
+ * `VITE_SITE_NOINDEX=true` (the mock/demo build) writes `Disallow: /` and a noindex meta into the shell.
+ */
+function siteSeo(): Plugin {
+  let env: Record<string, string> = {};
+  let mode = 'production';
+  const origin = () => readOrigin(env.VITE_SITE_ORIGIN);
+  const noindex = () => env.VITE_SITE_NOINDEX?.trim() === 'true';
+  return {
+    name: 'dokoon-site-seo',
+    apply: 'build',
+    configResolved(config) {
+      mode = config.mode;
+      env = { ...loadEnv(config.mode, process.cwd(), ''), ...(process.env as Record<string, string>) };
+    },
+    transformIndexHtml(html) {
+      const own = html.replaceAll('https://dokoonapp.ir', origin());
+      return noindex()
+        ? own.replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow" />')
+        : own;
+    },
+    async generateBundle() {
+      const api = env.SITE_SITEMAP_API_URL?.trim();
+      const restaurants = api ? await apiRestaurants(api) : mode === 'mock' ? await mockRestaurants() : [];
+      if (!api && mode !== 'mock')
+        this.warn(
+          'SITE_SITEMAP_API_URL is not set: sitemap-restaurants.xml is empty (see contract note 61).',
+        );
+      const contact = env.SITE_SECURITY_CONTACT?.trim() || 'mailto:security@dokoonapp.ir';
+      const files: Record<string, string> = {
+        'robots.txt': robotsTxt(origin(), noindex()),
+        'sitemap.xml': sitemapIndex(origin()),
+        'sitemap-pages.xml': urlset(origin(), pageEntries()),
+        'sitemap-restaurants.xml': urlset(origin(), restaurantEntries(restaurants)),
+        '.well-known/security.txt': securityTxt(origin(), contact, new Date()),
+      };
+      for (const [fileName, source] of Object.entries(files))
+        this.emitFile({ type: 'asset', fileName, source });
+    },
+  };
+}
+
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   publicDir: 'public-site',
   plugins: [
     siteShell(),
+    siteSeo(),
     react(),
     VitePWA({
       registerType: 'prompt',
@@ -70,7 +155,8 @@ export default defineConfig({
         navigateFallback: '/site.html',
         // API and live socket are network-only: never serve stale prices or orders from cache.
         navigateFallbackDenylist: [/^\/api\//, /^\/mockServiceWorker\.js$/],
-        globIgnores: ['mockServiceWorker.js'],
+        // The share-preview image is for crawlers, not for offline use (KAN-243).
+        globIgnores: ['mockServiceWorker.js', 'og-image.png'],
       },
       devOptions: { enabled: false },
     }),

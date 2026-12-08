@@ -1,14 +1,25 @@
 import { ROUTES, type RouteName } from '../router/routes';
 
+/** The production origin (D-153); a build may set another with `VITE_SITE_ORIGIN` (KAN-243). */
+export const DEFAULT_ORIGIN = 'https://dokoonapp.ir';
+/** `VITE_SITE_ORIGIN` when it is a safe http(s) origin, else the production one; never a trailing slash. */
+export function readOrigin(raw: unknown): string {
+  const text = String(raw ?? '').trim();
+  if (!/^https?:\/\/[^/\s?#]+/i.test(text)) return DEFAULT_ORIGIN;
+  try {
+    return new URL(text).origin;
+  } catch {
+    return DEFAULT_ORIGIN;
+  }
+}
+export const BRAND = 'دکون';
+const PANEL = 'پنل رستوران';
+
 /**
  * Title, description and indexing of every site page (KAN-179). Only public content pages are indexed; the
  * panel, account, cart, sign-in, payment and search pages are `noindex`. `public-site/sitemap.xml` lists the
  * indexed pages without parameters (a test keeps the two in step).
  */
-export const SITE_ORIGIN = 'https://dokoonapp.ir'; // D-153
-const BRAND = 'دکون';
-const PANEL = 'پنل رستوران';
-
 export interface PageMeta {
   title: string;
   description?: string;
@@ -77,29 +88,6 @@ export const PAGE_META: Record<RouteName, PageMeta> = {
   panelSettlements: panel('تسویه‌ها'),
   panelSettlement: panel('جزئیات تسویه'),
 };
-
-const NOT_FOUND: PageMeta = hidden('صفحه پیدا نشد');
-
-function metaTag(doc: Document, name: string): HTMLMetaElement {
-  let tag = doc.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
-  if (!tag) {
-    tag = doc.createElement('meta');
-    tag.name = name;
-    doc.head.append(tag);
-  }
-  return tag;
-}
-
-/**
- * Writes the page's meta into the document (`null` = the 404 page). `title` overrides the route title with the
- * page's own name (a restaurant, a campaign) once it is loaded.
- */
-export function applyPageMeta(doc: Document, name: RouteName | null, title?: string): void {
-  const meta = name ? PAGE_META[name] : NOT_FOUND;
-  doc.title = `${title || meta.title} | ${BRAND}`;
-  if (meta.description) metaTag(doc, 'description').content = meta.description;
-  metaTag(doc, 'robots').content = meta.index ? 'index, follow' : 'noindex, nofollow';
-}
 
 /** Indexed pages without parameters, in the order of the route table: the sitemap. */
 export const sitemapPaths = (): string[] =>

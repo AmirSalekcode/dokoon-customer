@@ -21,7 +21,9 @@ describe('site entry (site.html)', () => {
 
   it('is a public page that search engines may index', () => {
     expect(html()).not.toMatch(/name="robots"/);
-    expect(read('public-site/robots.txt')).toMatch(/Allow: \//);
+    // robots.txt and the sitemaps are written at build time on the build's origin (KAN-241, seoFiles.ts).
+    expect(exists('public-site/robots.txt')).toBe(false);
+    expect(read('vite.site.config.ts')).toContain('siteSeo()');
   });
 
   it('boots src/site/main.tsx with its title and the customer brand icons (same «دکون» mark)', () => {
