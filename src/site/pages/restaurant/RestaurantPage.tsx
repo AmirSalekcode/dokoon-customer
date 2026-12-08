@@ -19,7 +19,7 @@ import { useOverlay } from '../../overlay/useOverlay';
 import { back, go, goUrl, openOverlay, useRouter } from '../../router/router';
 import { buildPath } from '../../router/routes';
 import { CartColumn } from '../../cart/CartColumn';
-import { SITE_ORIGIN } from '../../seo/pageMeta';
+import { SITE_ORIGIN } from '../../seo/siteEnv';
 import { restaurantSeo } from '../../seo/pageSeo';
 import { usePageSeo } from '../../seo/usePageMeta';
 import { CartReplaceDialog } from './CartReplaceDialog';

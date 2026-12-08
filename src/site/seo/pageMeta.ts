@@ -1,4 +1,3 @@
-import { siteEnv } from '@/config/env';
 import { ROUTES, type RouteName } from '../router/routes';
 
 /** The production origin (D-153); a build may set another with `VITE_SITE_ORIGIN` (KAN-243). */
@@ -13,9 +12,6 @@ export function readOrigin(raw: unknown): string {
     return DEFAULT_ORIGIN;
   }
 }
-export const SITE_ORIGIN = readOrigin(siteEnv.VITE_SITE_ORIGIN);
-/** A demo or preview build (`VITE_SITE_NOINDEX=true`, set by the mock build): no page is indexed. */
-export const SITE_NOINDEX = String(siteEnv.VITE_SITE_NOINDEX ?? '').trim() === 'true';
 export const BRAND = 'دکون';
 const PANEL = 'پنل رستوران';
 

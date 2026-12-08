@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { useRouter } from '../router/router';
 import type { RouteMatch } from '../router/routes';
 import { applyHead, buildHead, type PageSeo } from './head';
-import { SITE_NOINDEX, SITE_ORIGIN } from './pageMeta';
+import { SITE_NOINDEX, SITE_ORIGIN } from './siteEnv';
 
 /** What the open page said about itself, for the path it said it about. */
 const usePageSeoStore = create<{ path: string; seo: PageSeo | null }>(() => ({ path: '', seo: null }));
