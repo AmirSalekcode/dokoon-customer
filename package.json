@@ -69,7 +69,7 @@
     "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.2",
+    "@capacitor/android": "^9.1.0",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.2",
     "openapi-fetch": "^0.17.0",
