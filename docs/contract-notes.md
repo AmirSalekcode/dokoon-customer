@@ -420,3 +420,69 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
 
     Until then the production build lists the restaurants of build time, without `lastmod`; nothing calls the
     proposed endpoint.
+
+62. **Delivery method (KAN-259, D-207, D-208, D-213, D-214).** All four contracts.
+    - Restaurant: `RestaurantSettings.deliveryProvider` (`RESTAURANT | DOKOON | null`), `ownCourierFee`,
+      `ownCourierRadiusKm`, read-only `ownCourierLimits`; `RegistrationRequest` gets the same fields (the server
+      requires `deliveryProvider`; it is left out of the schema's `required` only until KAN-261 adds the step).
+      `PUT /r/settings` → 422 for a missing fee/radius or values above the limits; the change is audited and
+      affects new orders only.
+    - Customer: `OrderDraft.fulfillmentType` (`DELIVERY | PICKUP`, omitted = DELIVERY), conditional `addressId`
+      (DELIVERY) / `recipient.name + phone` (PICKUP), `quoteId`. `Quote` returns `fulfillmentOptions` (both, with
+      `available` and the reason), `pickup`, `quoteId`. `POST /orders` → 409 `FULFILLMENT_CHANGED` with
+      `details.quote`; 422 `OUT_OF_DELIVERY_RANGE | DELIVERY_UNAVAILABLE | CASH_NOT_ALLOWED`. `RestaurantCard`
+      gains `deliveryProvider`, `deliveryAvailable`, `pickupAvailable`. `Order` gains `fulfillmentType`,
+      `deliveryProvider`, `stages[]` (replaces `step`), `pickup`, `urgentCallUntil`; `courier` only for DOKOON.
+      Reorder reads the restaurant's current settings.
+    - Restaurant orders: `fulfillmentType`, `deliveryProvider`, `deliveryFee`, `allowedActions[]`,
+      `recipient`, `grossTotal`, `finance`; new `POST /r/orders/{id}/ship` and `/deliver`; `ready` and
+      `handover` limited per method; 409 `INVALID_TRANSITION`; `Idempotency-Key` on every transition;
+      reject reasons with `appliesTo`; list filter `fulfillmentType`.
+    - Naming: courier code's stage `pickup` (collecting at the restaurant) is not `PICKUP` (customer collects).
+
+63. **Commission, cash and settlement (KAN-259, D-209, D-210, D-215..D-219).** Server-only numbers.
+    - `Order.finance` (restaurant): `itemsTotal, restaurantDiscount, dokoonDiscount, deliveryFee, grossTotal,
+      customerPays, commissionRate, commission, dokoonCourierFee, restaurantShare, cashReceivedByRestaurant,
+      restaurantDue, adjustments[]` (`REFUND_ADJUSTMENT` «اصلاح بازگشت وجه», `CANCEL_REVERSAL`, with `payer`).
+    - `Settlement` gains `grossTotal, dokoonCourierFees, cashReceivedByRestaurant, adjustments, debtCarriedIn,
+      debtCarriedOut, net, netKind`; `note` is deprecated.
+    - Debt: `RestaurantProfile.debtLimit`, `RestaurantSettings.cashEnabled/cashDisabledReason`,
+      `GET /r/debt` (`outstanding, cap, warnAt, level, cashDisabled, cashDisabledReason, lastOffsets`),
+      `POST /r/debt/payment {amount}` → gateway redirect; realtime `debt.updated`.
+    - Customer: `Promo.kind = personal_refund` (+ `amount`, `refundOrderId`, `ticketId`), `Order.refundCode`,
+      `totals.refunded`. Commission never appears in the customer contract.
+    - Reference rows: `contract/finance-examples.json`, tested by `scripts/finance-examples.test.ts`.
+
+64. **Customer phone for restaurants (KAN-259, D-211).** `Order.recipient {name, phone, phoneFull, address,
+    lat, lng}`; `phoneFull = true` only for DELIVERY + RESTAURANT from acceptance until done/cancelled, decided
+    by the server. `customerPhoneMasked` is deprecated. `call_customer` in `allowedActions` only then;
+    `call_courier` only for DOKOON.
+
+65. **Courier sees only Dokoon deliveries (KAN-259, D-208).** The courier API filters on the server;
+    `Offer`, `ActiveOrder` and the new `HistoryItem` (now typed: `id, no, rest, toArea, deliveredAt, km, earn,
+    cash, cashCollected`) carry `fulfillmentType: DELIVERY` and `deliveryProvider: DOKOON`.
+
+66. **Support tickets (KAN-259, D-212, D-220, D-222).**
+    - Customer: `GET /support/info` = `SupportInfo` (`SupportSettings` + FAQs + socials; with a token also
+      `activeOrder`), `GET /support/reasons`, `GET|POST /support/tickets`, `GET /support/tickets/{id}`,
+      `POST /support/tickets/{id}/messages`. `POST /support/messages` deprecated until KAN-268.
+    - Restaurant: `GET /r/support/settings` (adds `restaurantPriorityPhone`), `/r/support/reasons`,
+      `/r/support/tickets…`, `GET /r/faq`; `POST /r/support/messages` deprecated until KAN-269.
+    - Courier: `/c/support/settings`, `/c/support/reasons`, `/c/support/tickets…`.
+    - `SupportSettings {phone|null, restaurantPriorityPhone|null, workingHours|null (days, ranges, holidays),
+      isOpenNow, nextOpenAt, activeOrderGraceMinutes, attachments {maxCount, maxBytes, types}}`. Ticket:
+      `status SUBMITTED | IN_REVIEW | ANSWERED`, server-set `priority ACTIVE_ORDER | NORMAL`, 404 for someone
+      else's ticket, 429 `RATE_LIMITED` with `retryAfterSec`, `Idempotency-Key` on writes. Photos via
+      `POST /uploads` with `purpose=ticket`. Notification `target {screen: ticket, id}`; realtime
+      `ticket.answered`.
+    - Until KAN-260 the panel and courier mock tests list the new operations in `PENDING_KAN_260`.
+
+67. **Admin contract for this model (KAN-259 → KAN-218/223/228/229/234/244).** `GET|PUT
+    /admin/restaurants/{id}/delivery` (audited history), `PUT /admin/restaurants/{id}/finance-overrides`
+    (commission rate, debt cap), `GET|PUT /admin/settings/finance` (defaults, `debtWarnPercent`,
+    `ownCourierLimits`), `GET /admin/reports/commission` (by delivery method), `GET /admin/restaurant-debts`,
+    `POST /admin/orders/{id}/refunds` (`payer`, card or personal code), `GET /admin/support/tickets` (+ `{id}`,
+    `messages`, `notes`, `archive`), `GET|PUT /admin/support/settings` (phones, hours, grace, attachments,
+    reasons per role, reject reasons with `appliesTo`, restaurant FAQ). Filter parameters
+    `FulfillmentTypeFilter` / `DeliveryProviderFilter` for the order list of KAN-218. The admin epics may
+    rename or split these paths in their own PRs; the fields stay.
