@@ -20,7 +20,7 @@ info:
         403 FORBIDDEN_ROLE to a city admin;
       - commands that change money, accounts or permissions take `Idempotency-Key` and a `RiskConfirm` body part
         (KAN-213); the server writes an `AuditEntry` (who, when, before/after, IP, reason) and answers 409/412 on
-        a concurrent change.
+        a concurrent change; a wrong confirm password is 400 CONFIRM_PASSWORD_INVALID (D-223).
 servers:
   - url: https://api.dokoon.example/v1
 security:
@@ -373,10 +373,15 @@ components:
         ip: {type: string}
     RiskConfirm:
       type: object
-      description: Added to the body of every high-risk command (KAN-213), with the Idempotency-Key header.
+      description: >-
+        Added to the body of every high-risk command (KAN-213, D-223), with the Idempotency-Key header (one key per
+        open confirm dialog; a repeated key gets the first result). The server trims `reason`, checks the password
+        and answers 400 CONFIRM_PASSWORD_INVALID (counts toward the lock; never 401, which means «session over»),
+        423 LOCKED after 5 failures, 409 CONFLICT / 412 when the object changed meanwhile; on success it writes the
+        AuditEntry (who, when, before/after, IP, reason).
       required: [reason, password]
       properties:
-        reason: {type: string, minLength: 3, maxLength: 500}
+        reason: {type: string, minLength: 10, maxLength: 500}
         password: {type: string, minLength: 1, maxLength: 128}
     LoginRequest:
       type: object
