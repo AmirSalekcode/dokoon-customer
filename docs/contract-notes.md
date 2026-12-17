@@ -408,3 +408,15 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     Until this is in the contract, the panel shows no cover upload and the site keeps rendering whatever
     `coverUrl` says.
 
+
+61. **Restaurant sitemap from the server (KAN-241, proposal).** The site's build writes
+    `sitemap-restaurants.xml` from `GET /restaurants` (paged) when `SITE_SITEMAP_API_URL` is set. A build-time
+    list goes stale as restaurants join or leave, and `Restaurant` has no change date for `<lastmod>`.
+    **Proposal**:
+    - `GET /sitemap/restaurants` (public, cacheable) → `{items: [{id, updatedAt}]}` with every listed (not
+      suspended) restaurant, so the site can serve a fresh sitemap; or the backend serves
+      `/sitemap-restaurants.xml` itself behind the same domain.
+    - `updatedAt` (date-time of the last menu or profile change) on `RestaurantCard`, used as `<lastmod>`.
+
+    Until then the production build lists the restaurants of build time, without `lastmod`; nothing calls the
+    proposed endpoint.
