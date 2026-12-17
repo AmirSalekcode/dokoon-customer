@@ -38,8 +38,13 @@ test('history: 7 days by default, «همه» pages with infinite scroll', async 
 
   await chips.getByRole('button', { name: 'همه' }).click();
   await expect(page.getByTestId('order-tile')).toHaveCount(10);
-  await page.getByRole('button', { name: 'نمایش سفارش‌های قدیمی‌تر' }).scrollIntoViewIfNeeded();
-  await expect(page.getByText('پایان فهرست')).toBeVisible();
+  // Infinite scroll: each time the «more» row comes into view the next page loads, until the end.
+  const more = page.getByRole('button', { name: 'نمایش سفارش‌های قدیمی‌تر' });
+  const end = page.getByText('پایان فهرست');
+  await expect(async () => {
+    if (await more.isVisible()) await more.scrollIntoViewIfNeeded();
+    await expect(end).toBeVisible({ timeout: 1000 });
+  }).toPass();
   expect(await page.getByTestId('order-tile').count()).toBeGreaterThan(10);
 });
 

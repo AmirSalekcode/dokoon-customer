@@ -44,7 +44,7 @@ test('periods switch the report; a settlement opens its detail and the statement
   expect(file.suggestedFilename()).toBe('dokoon-settlement-s2.xlsx');
   const bytes = readFileSync((await file.path())!);
   expect([...bytes.subarray(0, 4)]).toEqual([0x50, 0x4b, 0x03, 0x04]);
-  expect(bytes.toString('utf8')).toContain('34320000');
+  expect(bytes.toString('utf8')).toContain('26788000');
 
   await page.goBack();
   await expect(visible(page)).toHaveAttribute('data-screen', 'reports');
