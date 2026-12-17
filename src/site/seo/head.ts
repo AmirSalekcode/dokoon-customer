@@ -1,4 +1,4 @@
-import { normalizeDigits } from '@/lib/format';
+import { normalizeDigits } from '../../lib/format';
 import { buildPath, ROUTES, type Params, type RouteName } from '../router/routes';
 import { BRAND, PAGE_META } from './pageMeta';
 

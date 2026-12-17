@@ -21,9 +21,13 @@ describe('nginx config of the site (docker/nginx.site.conf)', () => {
   const parts = () => conf().split(/\n\s*location /);
   const csp = () => conf().match(/Content-Security-Policy "([^"]+)"/)![1];
 
-  it('serves the site shell for every URL path (SPA fallback) and revalidates the shell and SW', () => {
-    expect(conf()).toMatch(/index site\.html;/);
-    expect(conf()).toMatch(/try_files \$uri \$uri\/ \/site\.html;/);
+  it('serves prerendered pages, the shell for known routes and a real 404 otherwise (KAN-242); revalidates HTML and SW', () => {
+    expect(conf()).toMatch(/index index\.html;/);
+    expect(conf()).toMatch(/try_files \$uri \$uri\.html \$uri\/ @spa;/);
+    expect(conf()).toMatch(
+      /location @spa \{[\s\S]*?error_page 404 \/site\.html;[\s\S]*?return 404;[\s\S]*?rewrite \^ \/site\.html last;/,
+    );
+    expect(conf()).toMatch(/location \/ \{[\s\S]*?Cache-Control "no-cache"/);
     expect(conf()).toMatch(/location = \/site\.html[\s\S]*?no-cache/);
     expect(conf()).toMatch(/location = \/sw\.js[\s\S]*?no-cache/);
     expect(conf()).toMatch(/location \/assets\/[\s\S]*?immutable/);

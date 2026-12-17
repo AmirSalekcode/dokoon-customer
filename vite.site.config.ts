@@ -2,7 +2,8 @@ import { defineConfig, loadEnv, runnerImport, type Connect, type Plugin } from '
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { readOrigin } from './src/site/seo/pageMeta';
 import {
   pageEntries,
@@ -12,6 +13,7 @@ import {
   sitemapIndex,
   urlset,
 } from './src/site/seo/seoFiles';
+import { fallbackShell, fileOf, isSitePath, prerenderPages } from './src/site/seo/prerender';
 
 /**
  * Public website (customer + restaurant owner, KAN-111) — the fourth entry of this repo (KAN-126).
@@ -26,20 +28,49 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 
 const SHELL = '/site.html';
 
-/** Dev/preview: every page navigation gets site.html (Vite's own SPA fallback would serve index.html). */
+const isPageRequest = (req: Connect.IncomingMessage, pathname: string) => {
+  const wantsHtml = (req.headers.accept ?? '').includes('text/html');
+  return (
+    req.method === 'GET' &&
+    (pathname === '/' || wantsHtml) &&
+    !/\.\w+$/.test(pathname) &&
+    !pathname.startsWith('/@')
+  );
+};
+
+/**
+ * Dev: every page navigation gets site.html (Vite's own SPA fallback would serve index.html).
+ * Preview (e2e) behaves like nginx (KAN-242): a prerendered page (`/about` → about.html, `/` → index.html),
+ * else the shell for a known route, else the shell with a real 404.
+ */
 function siteShell(): Plugin {
-  const rewrite: Connect.NextHandleFunction = (req, _res, next) => {
-    const url = req.url ?? '/';
-    const pathname = url.split('?')[0];
-    const wantsHtml = (req.headers.accept ?? '').includes('text/html');
-    const isPage = req.method === 'GET' && (pathname === '/' || wantsHtml);
-    if (isPage && !/\.\w+$/.test(pathname) && !pathname.startsWith('/@')) req.url = SHELL;
+  const devRewrite: Connect.NextHandleFunction = (req, _res, next) => {
+    const pathname = (req.url ?? '/').split('?')[0];
+    if (isPageRequest(req, pathname)) req.url = SHELL;
     next();
   };
   return {
     name: 'dokoon-site-shell',
-    configureServer: (server) => void server.middlewares.use(rewrite),
-    configurePreviewServer: (server) => void server.middlewares.use(rewrite),
+    configureServer: (server) => void server.middlewares.use(devRewrite),
+    configurePreviewServer(server) {
+      const dir = path.resolve(server.config.root, server.config.build.outDir);
+      server.middlewares.use((req, res, next) => {
+        const [pathname, query = ''] = (req.url ?? '/').split('?');
+        if (!isPageRequest(req, pathname)) return next();
+        const own = fileOf(pathname.replace(/\/$/, '') || '/');
+        if (existsSync(path.join(dir, own))) {
+          req.url = `/${own}${query ? `?${query}` : ''}`;
+          return next();
+        }
+        if (isSitePath(pathname)) {
+          req.url = SHELL;
+          return next();
+        }
+        res.statusCode = 404;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end(readFileSync(path.join(dir, 'site.html')));
+      });
+    },
   };
 }
 
@@ -91,29 +122,35 @@ function siteSeo(): Plugin {
       mode = config.mode;
       env = { ...loadEnv(config.mode, process.cwd(), ''), ...(process.env as Record<string, string>) };
     },
-    transformIndexHtml(html) {
-      const own = html.replaceAll('https://dokoonapp.ir', origin());
-      return noindex()
-        ? own.replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow" />')
-        : own;
-    },
-    async generateBundle() {
-      const api = env.SITE_SITEMAP_API_URL?.trim();
-      const restaurants = api ? await apiRestaurants(api) : mode === 'mock' ? await mockRestaurants() : [];
-      if (!api && mode !== 'mock')
-        this.warn(
-          'SITE_SITEMAP_API_URL is not set: sitemap-restaurants.xml is empty (see contract note 61).',
-        );
-      const contact = env.SITE_SECURITY_CONTACT?.trim() || 'mailto:security@dokoonapp.ir';
-      const files: Record<string, string> = {
-        'robots.txt': robotsTxt(origin(), noindex()),
-        'sitemap.xml': sitemapIndex(origin()),
-        'sitemap-pages.xml': urlset(origin(), pageEntries()),
-        'sitemap-restaurants.xml': urlset(origin(), restaurantEntries(restaurants)),
-        '.well-known/security.txt': securityTxt(origin(), contact, new Date()),
-      };
-      for (const [fileName, source] of Object.entries(files))
-        this.emitFile({ type: 'asset', fileName, source });
+    // After Vite has written site.html: the static public pages get their own prerendered head (KAN-242) and
+    // site.html becomes the generic fallback shell (no canonical, no og:url; noindex in a demo build).
+    generateBundle: {
+      order: 'post',
+      async handler(_options, bundle) {
+        const shell = bundle['site.html'];
+        if (shell?.type === 'asset') {
+          const html = String(shell.source);
+          for (const page of prerenderPages(html, origin(), noindex()))
+            this.emitFile({ type: 'asset', fileName: page.fileName, source: page.source });
+          shell.source = fallbackShell(html, origin(), noindex());
+        }
+        const api = env.SITE_SITEMAP_API_URL?.trim();
+        const restaurants = api ? await apiRestaurants(api) : mode === 'mock' ? await mockRestaurants() : [];
+        if (!api && mode !== 'mock')
+          this.warn(
+            'SITE_SITEMAP_API_URL is not set: sitemap-restaurants.xml is empty (see contract note 61).',
+          );
+        const contact = env.SITE_SECURITY_CONTACT?.trim() || 'mailto:security@dokoonapp.ir';
+        const files: Record<string, string> = {
+          'robots.txt': robotsTxt(origin(), noindex()),
+          'sitemap.xml': sitemapIndex(origin()),
+          'sitemap-pages.xml': urlset(origin(), pageEntries()),
+          'sitemap-restaurants.xml': urlset(origin(), restaurantEntries(restaurants)),
+          '.well-known/security.txt': securityTxt(origin(), contact, new Date()),
+        };
+        for (const [fileName, source] of Object.entries(files))
+          this.emitFile({ type: 'asset', fileName, source });
+      },
     },
   };
 }
