@@ -6,9 +6,12 @@ info:
     Draft contract derived from the restaurant-app prototype v7. Complements dokoon-openapi.yaml (customer).
     Conventions: JSON, UTF-8. Money = integer TOMAN. Times = ISO-8601 UTC. IDs = opaque strings. ASCII digits on the wire; the app formats Persian digits.
     Auth = same phone+OTP flow as customers but under /r/auth with role=restaurant. Every endpoint is scoped to the restaurant of the token (never accept a restaurantId from the client for authorization).
-    Customer phone and restaurant Sheba are ALWAYS masked in responses. All writes validate server-side (do not trust client validation).
+    Restaurant Sheba is ALWAYS masked. The customer phone is masked EXCEPT in an own-courier order (fulfillmentType DELIVERY + deliveryProvider RESTAURANT) from acceptance until delivered/cancelled, where the server sends the full number in `recipient.phone` with `recipient.phoneFull = true` (D-211, contract note 64); the client never unmasks anything itself. All writes validate server-side (do not trust client validation).
+    Delivery method (D-207, D-208, note 62): the restaurant picks ONE deliveryProvider (RESTAURANT or DOKOON) in settings/registration; every order carries its own snapshot. Order buttons come ONLY from `Order.allowedActions`; an illegal transition answers 409 INVALID_TRANSITION. Transition writes (accept, ready, ship, deliver, handover, reject) take `Idempotency-Key`.
+    Finance (D-209, D-210, note 63): every number is a server value from one shared finance module (examples: contract/finance-examples.json). The client never multiplies, adds or rounds money.
+    Every changeable operational value (support phones/hours, grace minutes, upload limits, ticket reasons, FAQ, commission rate, debt cap, own-courier limits) comes from the admin panel through this API; the client keeps no defaults in code (D-221).
     Realtime: WebSocket wss://api.dokoon.example/v1/r/stream (auth by short-lived ticket from POST /r/stream/ticket). Events listed under x-realtime.
-    Commission is a server value (default 12 percent, admin-editable, overridable per restaurant); the restaurant only reads it. Each settlement stores the commission rate used at that time.
+    Commission is a server value (default 12 percent of the WHOLE order incl. delivery fee, all three methods; admin-editable, overridable per restaurant by admins only); the restaurant only reads it. Each order and each settlement stores the commission rate used at that time.
 x-realtime:
   events:
     - {name: order.created, payload: Order}
@@ -17,6 +20,8 @@ x-realtime:
     - {name: order.expired, payload: {orderId: string}}
     - {name: notification.created, payload: Notification}
     - {name: doc.required, payload: DocType}
+    - {name: ticket.answered, payload: {ticketId: string}, description: 'support replied (D-212); the notification target opens the ticket'}
+    - {name: debt.updated, payload: DebtBalance, description: 'balance crossed warnAt (80 percent) or the cap, or fell below it (D-219)'}
 servers:
   - url: https://api.dokoon.example/v1
 security:
@@ -73,6 +78,7 @@ paths:
       responses:
         '201': {description: submitted, content: {application/json: {schema: {type: object, properties: {status: {type: string, enum: [pending]}}}}}}
         '400': {$ref: '#/components/responses/Error'}
+        '422': {description: 'VALIDATION — deliveryProvider missing, or RESTAURANT without ownCourierFee/ownCourierRadiusKm, or values above ownCourierLimits (fields map)', content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
   /r/registration/status:
     get:
       tags: [settings]
@@ -134,9 +140,13 @@ paths:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RestaurantSettings'}}}}
     put:
       tags: [settings]
+      description: |
+        Changing deliveryProvider/ownCourierFee/ownCourierRadiusKm affects NEW orders only (the app confirms «این تغییر فقط روی سفارش‌های جدید اعمال می‌شود.» first).
+        The server writes an audit entry (who, when, before/after) that admins see (KAN-223). Read-only fields in the body are ignored.
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/RestaurantSettings'}}}}
       responses:
-        '200': {description: ok}
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RestaurantSettings'}}}}
+        '422': {description: 'VALIDATION — RESTAURANT without fee/radius, above ownCourierLimits, or deliveryProvider set back to null (fields map)', content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
   /r/orders:
     get:
       tags: [orders]
@@ -146,6 +156,7 @@ paths:
         - {name: cursor, in: query, schema: {type: string}}
         - {name: from, in: query, schema: {type: string, format: date}}
         - {name: to, in: query, schema: {type: string, format: date}}
+        - {name: fulfillmentType, in: query, schema: {type: string, enum: [DELIVERY, PICKUP]}}
       responses:
         '200': {description: ok, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/Order'}}, nextCursor: {type: string}}}}}}
   /r/orders/{id}:
@@ -158,7 +169,7 @@ paths:
     post:
       tags: [orders]
       summary: Accept with preparation minutes (customer sees the estimate)
-      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
       requestBody: {required: true, content: {application/json: {schema: {type: object, required: [prepMinutes], properties: {prepMinutes: {type: integer, minimum: 5, maximum: 120}}}}}}
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
@@ -175,7 +186,8 @@ paths:
     post:
       tags: [orders]
       summary: Reject (new) or cancel (preparing) with a reason; online payments are refunded automatically
-      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      description: 'reasonId must apply to the order''s fulfillmentType (reject-reasons appliesTo), else 422. A full cancel reverses commission/debt entries (D-210).'
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
       requestBody: {required: true, content: {application/json: {schema: {type: object, required: [reasonId], properties: {reasonId: {type: string}}}}}}
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
@@ -183,21 +195,41 @@ paths:
   /r/orders/{id}/ready:
     post:
       tags: [orders]
-      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      summary: 'prep → ready. DOKOON: «آماده تحویل به پیک» (courier is notified). PICKUP: «آمادهٔ تحویل» (customer gets «سفارش شما آمادهٔ تحویل است»). Not allowed for RESTAURANT (409 INVALID_TRANSITION).'
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
+        '409': {$ref: '#/components/responses/Error'}
   /r/orders/{id}/handover:
     post:
       tags: [orders]
-      summary: Handed to courier
-      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      summary: 'Handed to the Dokoon courier (DOKOON only: ready → way). Other methods: 409 INVALID_TRANSITION.'
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
+        '409': {$ref: '#/components/responses/Error'}
+  /r/orders/{id}/ship:
+    post:
+      tags: [orders]
+      summary: '«ارسال شد» — own courier left (RESTAURANT only: prep → way). Other methods: 409 INVALID_TRANSITION.'
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
+        '409': {$ref: '#/components/responses/Error'}
+  /r/orders/{id}/deliver:
+    post:
+      tags: [orders]
+      summary: '«تحویل داده شد» (RESTAURANT: way → done) or «تحویل مشتری شد» (PICKUP: ready → done). DOKOON: 409 INVALID_TRANSITION (the courier delivers).'
+      description: 'For a cash order this records that the restaurant received the cash: the finance module writes the restaurant debt entry (idempotent per order, D-210). After done the customer phone is masked again (D-211).'
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
+        '409': {$ref: '#/components/responses/Error'}
   /r/reject-reasons:
     get:
       tags: [orders]
       responses:
-        '200': {description: ok, content: {application/json: {schema: {type: array, items: {type: object, properties: {id: {type: string}, label: {type: string}}}}}}}
+        '200': {description: ok, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/RejectReason'}}}}}
   /r/menu:
     get:
       tags: [menu]
@@ -277,6 +309,23 @@ paths:
       parameters: [{name: id, in: path, required: true, schema: {type: string}}]
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Settlement'}}}}
+  /r/debt:
+    get:
+      tags: [reports]
+      summary: Outstanding debt to Dokoon, cap and cash state (D-219)
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/DebtBalance'}}}}
+  /r/debt/payment:
+    post:
+      tags: [reports]
+      summary: '«پرداخت بدهی» — online payment of the debt through the same PaymentProvider gateway (D-219)'
+      description: 'Returns the gateway redirect. The gateway callback (server) verifies, then writes a DEBT_PAYMENT ledger entry (idempotent per gateway reference). When the balance falls below the cap, cash is enabled again for new orders.'
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [amount], properties: {amount: {type: integer, minimum: 1, description: 'toman; at most DebtBalance.outstanding (422 AMOUNT_INVALID otherwise)'}}}}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/PaymentInit'}}}}
+        '409': {description: 'NO_DEBT — nothing to pay', content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
+        '422': {$ref: '#/components/responses/Error'}
   /r/settlements/{id}/invoice:
     get:
       tags: [reports]
@@ -295,9 +344,67 @@ paths:
       requestBody: {content: {application/json: {schema: {type: object, properties: {ids: {type: array, items: {type: string}, description: 'omit for all'}}}}}}
       responses:
         '204': {description: ok}
+  /r/faq:
+    get:
+      tags: [support]
+      summary: Restaurant FAQ, managed in the admin panel (replaces FAQ texts in code)
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {type: array, items: {type: object, required: [q, a], properties: {q: {type: string}, a: {type: string}}}}}}}
+  /r/support/settings:
+    get:
+      tags: [support]
+      summary: 'Support phone, priority line, hours, grace minutes, attachment rules (admin KAN-244; nullable, D-220)'
+      description: 'In-order «تماس فوری» uses restaurantPriorityPhone, falling back to phone; both null → no call button, ticket instead.'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/SupportSettings'}}}}
+  /r/support/reasons:
+    get:
+      tags: [support]
+      summary: Ticket reasons for restaurants (order, settlement, menu, account, other — from data)
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/TicketReason'}}}}}
+  /r/support/tickets:
+    get:
+      tags: [support]
+      summary: This restaurant's tickets
+      parameters: [{name: cursor, in: query, schema: {type: string}}]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/SupportTicketPage'}}}}
+    post:
+      tags: [support]
+      summary: Open a ticket (replaces POST /r/support/messages); from an order the client sends orderId
+      description: 'The server checks the order belongs to this restaurant (404 ORDER_NOT_FOUND), the reason, the attachments (owner, type, size, count) and rate limits (429 RATE_LIMITED with retryAfterSec). Priority is set by the server.'
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/TicketCreate'}}}}
+      responses:
+        '201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/SupportTicketDetail'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /r/support/tickets/{id}:
+    get:
+      tags: [support]
+      summary: One ticket with messages; 404 when it is not this restaurant's
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/SupportTicketDetail'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+  /r/support/tickets/{id}/messages:
+    post:
+      tags: [support]
+      summary: Add a message; after ANSWERED the ticket goes back to IN_REVIEW
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/TicketMessageInput'}}}}
+      responses:
+        '201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/SupportTicketDetail'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
   /r/support/messages:
     post:
       tags: [support]
+      deprecated: true
+      summary: 'Old one-way message (D-122 subjects). Extended into tickets: use POST /r/support/tickets (D-212); kept until KAN-269 moves the panel, the server stores it as a ticket (category → reasonCode).'
       requestBody: {required: true, content: {application/json: {schema: {type: object, required: [category, text], properties: {category: {type: string, enum: [order, settle, tech, other]}, text: {type: string, minLength: 10}}}}}}
       responses:
         '201': {description: ok}
@@ -311,6 +418,13 @@ paths:
 components:
   securitySchemes:
     bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: 'A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment.'
+      schema: {type: string, maxLength: 64}
   responses:
     Error:
       description: error
@@ -319,7 +433,7 @@ components:
     ApiError:
       type: object
       required: [code, message]
-      properties: {code: {type: string}, message: {type: string, description: Persian message safe to show}, fields: {type: object, additionalProperties: {type: string}}}
+      properties: {code: {type: string, description: 'e.g. VALIDATION, INVALID_TRANSITION, ORDER_NOT_FOUND, REASON_INVALID, ATTACHMENT_INVALID, RATE_LIMITED, NO_DEBT, AMOUNT_INVALID, DISCOUNT_INVALID'}, message: {type: string, description: Persian message safe to show}, fields: {type: object, additionalProperties: {type: string}}, retryAfterSec: {type: integer, minimum: 0, description: '429 only'}}
     RestaurantAuth:
       type: object
       properties:
@@ -328,7 +442,10 @@ components:
         status: {type: string, enum: [pending, needs_docs, rejected, active]}
     RegistrationRequest:
       type: object
-      required: [name, address, lat, lng, sheba]
+      required: [name, address, lat, lng, sheba, deliveryProvider]
+      description: 'Step «ارسال و تسویه»: choosing a delivery provider is required (D-207 [default]).'
+      if: {properties: {deliveryProvider: {const: RESTAURANT}}}
+      then: {required: [ownCourierFee, ownCourierRadiusKm], properties: {ownCourierFee: {type: integer}, ownCourierRadiusKm: {type: number}}}
       properties:
         name: {type: string, minLength: 2}
         address: {type: string, minLength: 8}
@@ -336,6 +453,9 @@ components:
         lng: {type: number}
         sheba: {type: string, pattern: '^IR\d{24}$'}
         allowCash: {type: boolean}
+        deliveryProvider: {$ref: '#/components/schemas/DeliveryProvider'}
+        ownCourierFee: {type: [integer, 'null'], minimum: 0, description: 'required when deliveryProvider = RESTAURANT'}
+        ownCourierRadiusKm: {type: [number, 'null'], exclusiveMinimum: 0, description: 'required when deliveryProvider = RESTAURANT (D-214)'}
         docs: {type: array, items: {type: object, properties: {docTypeId: {type: string}, uploadId: {type: string}}}}
     RegistrationStatus:
       type: object
@@ -368,7 +488,8 @@ components:
         rating: {type: number}
         reviewCount: {type: integer}
         open: {type: boolean}
-        commissionPercent: {type: number, description: read-only; set by admin}
+        commissionPercent: {type: number, description: 'read-only; set by admin (default 12 percent of the whole order incl. delivery fee, D-209/D-215)'}
+        debtLimit: {type: [integer, 'null'], description: 'read-only debt cap in toman (admin, D-219); null = none set'}
         pendingShebaChange: {type: boolean}
     DayHours:
       type: object
@@ -378,14 +499,36 @@ components:
         on: {type: boolean}
         from: {type: string, pattern: '^\d{2}:\d{2}$'}
         to: {type: string, pattern: '^\d{2}:\d{2}$', description: may be after midnight}
+    DeliveryProvider:
+      type: string
+      enum: [RESTAURANT, DOKOON]
+      description: 'RESTAURANT = «پیک رستوران», DOKOON = «پیک دکون» (D-207)'
+    FulfillmentType:
+      type: string
+      enum: [DELIVERY, PICKUP]
     RestaurantSettings:
       type: object
+      description: 'deliveryProvider null = not chosen yet (only pickup is offered to customers; the app shows a prompt to choose). RESTAURANT needs ownCourierFee + ownCourierRadiusKm (422 otherwise).'
+      if: {properties: {deliveryProvider: {const: RESTAURANT}}, required: [deliveryProvider]}
+      then: {required: [ownCourierFee, ownCourierRadiusKm], properties: {ownCourierFee: {type: integer}, ownCourierRadiusKm: {type: number}}}
       properties:
-        allowCash: {type: boolean}
+        allowCash: {type: boolean, description: 'the restaurant''s own choice; the effective state is cashEnabled'}
         allowExtras: {type: boolean}
-        etaMin: {type: integer, minimum: 5, maximum: 120}
+        etaMin: {type: integer, minimum: 5, maximum: 120, description: 'DELIVERY: delivery estimate; PICKUP orders use the preparation estimate'}
         etaMax: {type: integer, minimum: 5, maximum: 120}
         acceptTimeoutSec: {type: integer, readOnly: true, example: 180}
+        deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}]}
+        ownCourierFee: {type: [integer, 'null'], minimum: 0, description: 'toman, fixed per order (D-214); only for RESTAURANT'}
+        ownCourierRadiusKm: {type: [number, 'null'], exclusiveMinimum: 0, description: 'radius from the restaurant pin (D-214); only for RESTAURANT'}
+        ownCourierLimits:
+          readOnly: true
+          description: 'admin limits for the two fields above; null = no limit set (validate only on the server)'
+          oneOf:
+            - {type: object, required: [maxFee, maxRadiusKm], properties: {maxFee: {type: integer, minimum: 0}, maxRadiusKm: {type: number, exclusiveMinimum: 0}}}
+            - {type: 'null'}
+        commissionPercent: {type: number, readOnly: true}
+        cashEnabled: {type: boolean, readOnly: true, description: 'false when allowCash is off or the debt cap is reached (D-219)'}
+        cashDisabledReason: {type: [string, 'null'], readOnly: true, enum: [DEBT_CAP, null], description: 'shown with a Persian explanation and the «پرداخت بدهی» link'}
     OrderItem:
       type: object
       properties:
@@ -393,24 +536,82 @@ components:
         name: {type: string}
         optionsText: {type: string}
         price: {type: integer}
+    OrderAction:
+      type: string
+      enum: [accept, reject, extend, ready, handover, ship, deliver, call_courier, call_customer]
+      description: |
+        Server-allowed actions for this order now (D-208). Per method:
+          DOKOON: new→accept/reject, prep→ready/extend/reject, ready→handover; call_courier while a courier is assigned.
+          RESTAURANT: new→accept/reject, prep→ship/extend/reject, way→deliver; call_customer while phoneFull.
+          PICKUP: new→accept/reject, prep→ready/extend/reject, ready→deliver.
+    Recipient:
+      type: object
+      required: [name, phone, phoneFull]
+      properties:
+        name: {type: string}
+        phone: {type: string, description: 'masked (e.g. 0912***6789) unless phoneFull'}
+        phoneFull: {type: boolean, description: 'true only for RESTAURANT delivery from acceptance until done/cancelled (D-211)'}
+        address: {type: [string, 'null'], description: 'full address for RESTAURANT delivery while active; null for PICKUP; otherwise area only (see areaText)'}
+        lat: {type: [number, 'null']}
+        lng: {type: [number, 'null']}
+    OrderFinance:
+      type: object
+      description: 'Server numbers only (D-209, D-210); fixture: contract/finance-examples.json. The panel formats, never computes.'
+      required: [grossTotal, commissionRate, commission, dokoonCourierFee, restaurantShare, cashReceivedByRestaurant, restaurantDue]
+      properties:
+        itemsTotal: {type: integer}
+        restaurantDiscount: {type: integer, minimum: 0}
+        dokoonDiscount: {type: integer, minimum: 0, description: 'paid by Dokoon; never reduces restaurantShare'}
+        deliveryFee: {type: integer, minimum: 0}
+        grossTotal: {type: integer, description: 'items − restaurant discount + delivery fee (after refunds: minus refunded)'}
+        customerPays: {type: integer}
+        commissionRate: {type: number, description: 'percent stored on the order at placement, e.g. 12'}
+        commission: {type: integer, description: 'floor(grossTotal × rate / 100)'}
+        dokoonCourierFee: {type: integer, minimum: 0, description: 'DOKOON only (= deliveryFee, D-216); 0 otherwise'}
+        restaurantShare: {type: integer}
+        cashReceivedByRestaurant: {type: integer, minimum: 0, description: 'cash orders of RESTAURANT/PICKUP once delivered'}
+        restaurantDue: {type: integer, description: '> 0 = Dokoon owes the restaurant («طلب»), < 0 = restaurant owes Dokoon («بدهی»)'}
+        adjustments: {type: array, items: {$ref: '#/components/schemas/FinanceAdjustment'}}
+    FinanceAdjustment:
+      type: object
+      required: [kind, label, amount, at]
+      properties:
+        kind: {type: string, enum: [REFUND_ADJUSTMENT, CANCEL_REVERSAL]}
+        label: {type: string, description: 'e.g. «اصلاح بازگشت وجه» (D-217)'}
+        amount: {type: integer, description: 'signed change of restaurantDue'}
+        payer: {type: [string, 'null'], enum: [RESTAURANT, DOKOON, null]}
+        at: {type: string, format: date-time}
+    RejectReason:
+      type: object
+      properties:
+        id: {type: string}
+        label: {type: string}
+        appliesTo: {type: array, items: {$ref: '#/components/schemas/FulfillmentType'}, description: 'e.g. «آدرس خارج از محدوده است» = [DELIVERY]; hide the reason when the order''s type is not listed'}
     Order:
       type: object
       properties:
         id: {type: string}
         no: {type: string}
-        status: {type: string, enum: [new, prep, ready, way, done, rejected, expired, cancelled]}
+        status: {type: string, enum: [new, prep, ready, way, done, rejected, expired, cancelled], description: 'meaning per method: ready = «آماده تحویل به پیک» (DOKOON) / «آمادهٔ تحویل» (PICKUP), never used by RESTAURANT; way never used by PICKUP; done = «تحویل شد» / «تحویل مشتری شد»'}
+        fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
+        deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}], description: 'snapshot at placement; null for PICKUP'}
+        deliveryFee: {type: integer, minimum: 0, description: '0 for PICKUP'}
+        allowedActions: {type: array, items: {$ref: '#/components/schemas/OrderAction'}}
+        recipient: {$ref: '#/components/schemas/Recipient'}
+        grossTotal: {type: integer}
+        finance: {$ref: '#/components/schemas/OrderFinance'}
         placedAt: {type: string, format: date-time}
         customerName: {type: string}
-        customerPhoneMasked: {type: string}
+        customerPhoneMasked: {type: string, deprecated: true, description: 'use recipient.phone'}
         areaText: {type: string}
         items: {type: array, items: {$ref: '#/components/schemas/OrderItem'}}
         note: {type: string}
         foodsTotal: {type: integer}
-        payment: {type: string, enum: [online, cash]}
+        payment: {type: string, enum: [online, cash], description: 'who collects cash follows the method: DOKOON courier, the restaurant''s own courier, or at the counter (PICKUP)'}
         prepMinutes: {type: integer}
         acceptDeadline: {type: string, format: date-time}
         rejectReason: {type: string}
-        courier: {type: object, nullable: true, properties: {name: {type: string}, statusText: {type: string}, canCall: {type: boolean}}}
+        courier: {type: object, nullable: true, description: 'DOKOON only; null for RESTAURANT and PICKUP', properties: {name: {type: string}, statusText: {type: string}, canCall: {type: boolean}}}
     MenuCategory:
       type: object
       properties: {id: {type: string}, label: {type: string}, sort: {type: integer}}
@@ -486,12 +687,97 @@ components:
         status: {type: string, enum: [open, pending, paid]}
         onlineSales: {type: integer}
         cashSales: {type: integer}
-        commissionPercent: {type: number, description: rate used for THIS settlement}
+        commissionPercent: {type: number, description: 'rate used for THIS settlement (orders keep their own stored rate)'}
         commissionAmount: {type: integer}
-        netPayable: {type: integer}
+        grossTotal: {type: integer, description: 'sum of order grossTotal (incl. delivery fees)'}
+        dokoonCourierFees: {type: integer, minimum: 0}
+        cashReceivedByRestaurant: {type: integer, minimum: 0}
+        adjustments: {type: integer, description: 'sum of refund adjustments and reversals'}
+        debtCarriedIn: {type: integer, minimum: 0, description: 'debt from earlier periods offset here'}
+        debtCarriedOut: {type: integer, minimum: 0, description: 'debt left after this settlement (moves to the next period)'}
+        net: {type: integer, description: '> 0 payable to the restaurant, < 0 debt'}
+        netKind: {type: string, enum: [due, debt, zero]}
+        netPayable: {type: integer, description: 'max(net, 0); kept for older clients'}
         shebaMasked: {type: string}
         paidAt: {type: string, format: date-time}
-        note: {type: string, description: cash settlement rule text once decided}
+        note: {type: string, deprecated: true, description: 'was the placeholder for the undecided cash rule (now D-210)'}
+    DebtBalance:
+      type: object
+      required: [outstanding, cap, warnAt, cashDisabled]
+      properties:
+        outstanding: {type: integer, minimum: 0, description: 'toman owed to Dokoon now'}
+        cap: {type: [integer, 'null'], description: 'admin debt cap (global default or per-restaurant override); null = none'}
+        warnAt: {type: [integer, 'null'], description: 'amount at which the warning shows (80 percent of cap, server-computed)'}
+        level: {type: string, enum: [ok, warn, capped]}
+        cashDisabled: {type: boolean}
+        cashDisabledReason: {type: [string, 'null'], enum: [DEBT_CAP, null]}
+        lastOffsets: {type: array, description: 'how the debt was offset in recent settlements', items: {type: object, properties: {settlementId: {type: string}, amount: {type: integer}, at: {type: string, format: date-time}}}}
+    PaymentInit:
+      type: object
+      properties:
+        provider: {type: string, enum: [zibal, zarinpal]}
+        redirectUrl: {type: string}
+        expiresAt: {type: string, format: date-time}
+    TicketReason:
+      type: object
+      required: [code, label]
+      properties: {code: {type: string}, label: {type: string}, orderRequired: {type: boolean}}
+    TicketAttachmentRules:
+      type: object
+      required: [maxCount, maxBytes, types]
+      properties: {maxCount: {type: integer, minimum: 0}, maxBytes: {type: integer, minimum: 1}, types: {type: array, items: {type: string}}}
+    SupportSettings:
+      type: object
+      description: same shape as the customer contract SupportSettings (D-212, D-220)
+      required: [phone, workingHours, activeOrderGraceMinutes, attachments]
+      properties:
+        phone: {type: [string, 'null']}
+        restaurantPriorityPhone: {type: [string, 'null'], description: 'null → use phone'}
+        workingHours:
+          oneOf:
+            - {type: object, properties: {days: {type: array, items: {type: object, properties: {day: {type: integer, minimum: 0, maximum: 6}, ranges: {type: array, items: {type: object, properties: {from: {type: string}, to: {type: string}}}}}}}, timezone: {type: string}}}
+            - {type: 'null'}
+        isOpenNow: {type: [boolean, 'null']}
+        nextOpenAt: {type: [string, 'null'], format: date-time}
+        activeOrderGraceMinutes: {type: integer, minimum: 0}
+        attachments: {$ref: '#/components/schemas/TicketAttachmentRules'}
+    TicketAttachment: {type: object, required: [id, url], properties: {id: {type: string}, url: {type: string}, mime: {type: string}, bytes: {type: integer}}}
+    TicketMessage:
+      type: object
+      required: [id, author, text, createdAt]
+      properties: {id: {type: string}, author: {type: string, enum: [me, support]}, text: {type: string, description: plain text}, attachments: {type: array, items: {$ref: '#/components/schemas/TicketAttachment'}}, createdAt: {type: string, format: date-time}}
+    SupportTicket:
+      type: object
+      required: [id, number, requesterRole, orderId, reasonCode, status, priority, createdAt]
+      properties:
+        id: {type: string}
+        number: {type: string}
+        requesterRole: {type: string, enum: [CUSTOMER, RESTAURANT, COURIER]}
+        orderId: {type: [string, 'null']}
+        orderNumber: {type: [string, 'null']}
+        reasonCode: {type: string}
+        reasonLabel: {type: string}
+        status: {type: string, enum: [SUBMITTED, IN_REVIEW, ANSWERED]}
+        priority: {type: string, enum: [ACTIVE_ORDER, NORMAL], description: server-set}
+        lastMessagePreview: {type: string}
+        unread: {type: boolean}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    SupportTicketDetail:
+      allOf:
+        - $ref: '#/components/schemas/SupportTicket'
+        - {type: object, properties: {messages: {type: array, items: {$ref: '#/components/schemas/TicketMessage'}}}}
+    SupportTicketPage: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/SupportTicket'}}, nextCursor: {type: [string, 'null']}}}
+    TicketMessageInput:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, minLength: 1, maxLength: 1000, pattern: '\S'}
+        attachmentIds: {type: array, maxItems: 10, uniqueItems: true, items: {type: string}, description: 'POST /uploads purpose=ticket (customer contract); real limit = attachments.maxCount'}
+    TicketCreate:
+      allOf:
+        - $ref: '#/components/schemas/TicketMessageInput'
+        - {type: object, required: [reasonCode], properties: {reasonCode: {type: string, minLength: 1, maxLength: 40}, orderId: {type: [string, 'null']}}}
     Notification:
       type: object
-      properties: {id: {type: string}, title: {type: string}, text: {type: string}, createdAt: {type: string, format: date-time}, unread: {type: boolean}}
+      properties: {id: {type: string}, title: {type: string}, text: {type: string}, createdAt: {type: string, format: date-time}, unread: {type: boolean}, target: {type: object, description: 'deep link {screen, id}: ticket, order, finance (debt warning)', properties: {screen: {type: string}, id: {type: string}}}}
