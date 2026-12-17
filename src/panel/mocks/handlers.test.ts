@@ -34,7 +34,14 @@ interface Op {
   url: string;
   body?: unknown;
   status: number;
+  /** Runs after the reset (e.g. the own-courier/pickup sample orders, `dk-mock-methods`). */
+  setup?: () => void;
 }
+const withMethods = () => {
+  localStorage.setItem('dk-mock-methods', '1');
+  resetPanelMockDb();
+};
+const ticket = { reasonCode: 'other', text: 'سؤال درباره‌ی تسویه‌ی این هفته' };
 const food = { name: 'کباب ترش', price: 310000, categoryId: 'kebab', available: true };
 const OPS: Op[] = [
   {
@@ -133,6 +140,14 @@ const OPS: Op[] = [
   },
   { method: 'post', path: '/r/orders/{id}/ready', url: '/r/orders/o3/ready', status: 200 },
   { method: 'post', path: '/r/orders/{id}/handover', url: '/r/orders/o4/handover', status: 200 },
+  { method: 'post', path: '/r/orders/{id}/ship', url: '/r/orders/o8/ship', status: 200, setup: withMethods },
+  {
+    method: 'post',
+    path: '/r/orders/{id}/deliver',
+    url: '/r/orders/o11/deliver',
+    status: 200,
+    setup: withMethods,
+  },
   { method: 'get', path: '/r/reject-reasons', url: '/r/reject-reasons', status: 200 },
   { method: 'get', path: '/r/menu', url: '/r/menu', status: 200 },
   { method: 'post', path: '/r/categories', url: '/r/categories', body: { label: 'دسر' }, status: 201 },
@@ -165,6 +180,21 @@ const OPS: Op[] = [
   { method: 'get', path: '/r/settlements', url: '/r/settlements', status: 200 },
   { method: 'get', path: '/r/settlements/{id}', url: '/r/settlements/s2', status: 200 },
   { method: 'get', path: '/r/settlements/{id}/invoice', url: '/r/settlements/s2/invoice', status: 200 },
+  { method: 'get', path: '/r/debt', url: '/r/debt', status: 200 },
+  { method: 'post', path: '/r/debt/payment', url: '/r/debt/payment', body: { amount: 50000 }, status: 200 },
+  { method: 'get', path: '/r/faq', url: '/r/faq', status: 200 },
+  { method: 'get', path: '/r/support/settings', url: '/r/support/settings', status: 200 },
+  { method: 'get', path: '/r/support/reasons', url: '/r/support/reasons', status: 200 },
+  { method: 'get', path: '/r/support/tickets', url: '/r/support/tickets', status: 200 },
+  { method: 'post', path: '/r/support/tickets', url: '/r/support/tickets', body: ticket, status: 201 },
+  { method: 'get', path: '/r/support/tickets/{id}', url: '/r/support/tickets/tk-r1', status: 200 },
+  {
+    method: 'post',
+    path: '/r/support/tickets/{id}/messages',
+    url: '/r/support/tickets/tk-r1/messages',
+    body: { text: 'ممنون، حل شد.' },
+    status: 201,
+  },
   { method: 'get', path: '/r/notifications', url: '/r/notifications', status: 200 },
   { method: 'post', path: '/r/notifications/read', url: '/r/notifications/read', body: {}, status: 204 },
   {
@@ -183,33 +213,17 @@ const OPS: Op[] = [
   },
 ];
 
-/** New contract operations (KAN-259, delivery/commission/support) whose mocks come with KAN-260. */
-const PENDING_KAN_260 = [
-  'get /r/debt',
-  'post /r/debt/payment',
-  'get /r/faq',
-  'get /r/support/settings',
-  'get /r/support/reasons',
-  'get /r/support/tickets',
-  'post /r/support/tickets',
-  'get /r/support/tickets/{id}',
-  'post /r/support/tickets/{id}/messages',
-  'post /r/orders/{id}/ship',
-  'post /r/orders/{id}/deliver',
-];
-
 describe('restaurant mock API ↔ contract', () => {
   it('covers every operation of the contract', () => {
     const contractOps = Object.entries(contract.paths).flatMap(([p, ops]) =>
       Object.keys(ops).map((m) => `${m} ${p}`),
     );
     const mocked = OPS.map((o) => `${o.method} ${o.path}`);
-    // Operations added by KAN-259 are mocked in KAN-260; none of them may be mocked twice or forgotten.
-    for (const op of PENDING_KAN_260) expect(mocked, op).not.toContain(op);
-    expect([...mocked, ...PENDING_KAN_260].sort()).toEqual(contractOps.sort());
+    expect(mocked.sort()).toEqual(contractOps.sort());
   });
 
   it.each(OPS)('$method $url → $status with a body that matches the contract', async (op) => {
+    op.setup?.();
     const res = await call(op.method.toUpperCase(), op.url, op.body);
     expect(res.status).toBe(op.status);
     const declared = contract.paths[op.path][op.method].responses[String(op.status)];

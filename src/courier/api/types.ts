@@ -15,6 +15,14 @@ export type Offer = S['Offer'];
 export type ActiveOrder = S['ActiveOrder'];
 export type OrderStage = NonNullable<ActiveOrder['stage']>;
 export type OrderItem = NonNullable<ActiveOrder['items']>[number];
+// Support (D-212, D-220).
+export type SupportSettings = S['SupportSettings'];
+export type TicketReason = S['TicketReason'];
+export type SupportTicket = S['SupportTicket'];
+export type SupportTicketDetail = S['SupportTicketDetail'];
+export type SupportTicketPage = S['SupportTicketPage'];
+export type TicketCreate = S['TicketCreate'];
+export type TicketMessageInput = S['TicketMessageInput'];
 
 /** `POST /c/auth/verify` body as the native app receives it (token in the body, contract-notes 30). */
 export type VerifyResult = Me & { accessToken?: string };
@@ -41,20 +49,8 @@ export interface MeProfile extends Me {
 
 // ---- Proposed shapes for responses the contract leaves untyped (contract-notes 34) ----
 
-/** One finished trip (`GET /c/orders/history`). */
-export interface HistoryItem {
-  id: string;
-  no: number;
-  rest: string;
-  toArea: string;
-  /** date-time */
-  deliveredAt: string;
-  km: number;
-  earn: number;
-  cash: boolean;
-  /** Cash the courier entered on delivery (cash orders only). */
-  cashCollected?: number;
-}
+/** One finished trip (`GET /c/orders/history`, DELIVERY + DOKOON only, D-208). */
+export type HistoryItem = S['HistoryItem'];
 export interface HistoryPage {
   items: HistoryItem[];
   /** Absent on the last page. */

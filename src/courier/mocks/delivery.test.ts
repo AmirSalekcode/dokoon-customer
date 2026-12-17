@@ -1,0 +1,97 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { server } from '@/mocks/node';
+import * as D from './data';
+import * as S from './db';
+import { courierHandlers, resetCourierMockDb } from './handlers';
+
+// KAN-260 / KAN-265: the courier API serves only DELIVERY + DOKOON orders (server filter, D-208, note 65)
+// and the courier's own support tickets (D-212).
+const BASE = 'http://courier.test/v1';
+const as = (phone: string) => (method: string, p: string, body?: unknown) =>
+  fetch(`${BASE}${p}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer c-1-${phone}` },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+const call = as(D.DEMO_PHONE);
+type Json = Record<string, unknown>;
+const json = async (res: Response) => (await res.json()) as Json;
+
+beforeEach(() => {
+  server.use(...courierHandlers);
+  resetCourierMockDb();
+  localStorage.clear();
+});
+
+describe('server filter: only DELIVERY + DOKOON', () => {
+  it('the server pool has own-courier and pickup orders, the offers never do', async () => {
+    expect(D.serverOfferPool.some((s) => !D.courierVisible(s.method))).toBe(true);
+    S.setOnline(true);
+    for (let i = 0; i < 5; i++) S.addOffer();
+    const offers = (await (await call('GET', '/c/offers')).json()) as Json[];
+    expect(offers.length).toBe(8);
+    for (const o of offers) {
+      expect(o).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' });
+      expect(D.HIDDEN_IDS).not.toContain(o.id);
+    }
+    expect((await call('POST', '/c/offers/of-own/accept')).status).toBe(404);
+  });
+
+  it('active order and history carry the method; hidden orders are never in the history', async () => {
+    S.setOnline(true);
+    await call('POST', '/c/offers/of2/accept');
+    expect(await json(await call('GET', '/c/orders/active'))).toMatchObject({
+      fulfillmentType: 'DELIVERY',
+      deliveryProvider: 'DOKOON',
+    });
+    const all: Json[] = [];
+    let cursor: unknown;
+    do {
+      const page = await json(await call('GET', `/c/orders/history${cursor ? `?cursor=${cursor}` : ''}`));
+      all.push(...(page.items as Json[]));
+      cursor = page.nextCursor;
+    } while (cursor);
+    expect(all.length).toBe(45);
+    expect(all.every((h) => h.fulfillmentType === 'DELIVERY' && h.deliveryProvider === 'DOKOON')).toBe(true);
+    expect(all.map((h) => h.id)).not.toContain('h-own');
+    expect(all.map((h) => h.id)).not.toContain('h-pickup');
+    expect(D.serverHistory().length).toBe(47);
+  });
+});
+
+describe('courier support tickets', () => {
+  it('a courier sees only their own tickets; another courier’s ticket is 404', async () => {
+    expect(((await json(await call('GET', '/c/support/tickets'))).items as Json[]).map((t) => t.id)).toEqual([
+      'tk-c1',
+    ]);
+    const other = as('09135550000');
+    expect((await json(await other('GET', '/c/support/tickets'))).items).toEqual([]);
+    expect((await other('GET', '/c/support/tickets/tk-c1')).status).toBe(404);
+    expect((await call('GET', '/c/support/tickets/tk-c-other')).status).toBe(404);
+    expect((await fetch(`${BASE}/c/support/tickets`)).status).toBe(401);
+  });
+
+  it('a ticket about the active order is ACTIVE_ORDER; about a past trip NORMAL; unknown order 404', async () => {
+    S.setOnline(true);
+    await call('POST', '/c/offers/of1/accept');
+    const active = await json(
+      await call('POST', '/c/support/tickets', { reasonCode: 'order', orderId: 'ord-of1', text: 'آدرس پیدا نمی‌شود' }),
+    );
+    expect(active).toMatchObject({ priority: 'ACTIVE_ORDER', orderNumber: '4821', requesterRole: 'COURIER' });
+    const past = await json(await call('POST', '/c/support/tickets', { reasonCode: 'order', orderId: 'h2', text: 'x' }));
+    expect(past.priority).toBe('NORMAL');
+    expect((await call('POST', '/c/support/tickets', { reasonCode: 'order', orderId: 'h-own', text: 'x' })).status).toBe(
+      404,
+    );
+  });
+
+  it('settings: admin phone and hours, null when the admin has not set them', async () => {
+    expect(await json(await call('GET', '/c/support/settings'))).toMatchObject({ phone: '03153000000' });
+    localStorage.setItem('dkc-mock-support', JSON.stringify({ phone: null, workingHours: null }));
+    expect(await json(await call('GET', '/c/support/settings'))).toMatchObject({
+      phone: null,
+      workingHours: null,
+      isOpenNow: null,
+    });
+  });
+});

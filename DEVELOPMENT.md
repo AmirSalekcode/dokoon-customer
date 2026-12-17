@@ -129,6 +129,20 @@ built by `vite.panel.config.ts` into `dist-panel/` with its own PWA manifest («
   | `dk-mock-neworder-ms` = `30000` (`0` = off, default 90 s) | demo new order on the live stream |
   | `__dkPanelMocks.stream.dropAll()` | every device loses the live connection |
   | OTP `1234`; phones `09130000001/2/3` | pending / needs_docs / rejected registration |
+  | `dk-mock-methods` = `1` | adds active own-courier (`o8`, `o9`) and pickup (`o10`, `o11`) orders (KAN-260) |
+  | `dk-mock-debt` = `2500000` / `3000000` | debt balance → warning / cap (cash off, `DEBT_CAP`) |
+  | `dk-mock-support` = `{"phone":null,"workingHours":null}` | support settings without phone/hours (D-220) |
+- **Delivery / finance / support mocks (KAN-260):** every order carries `fulfillmentType`, `deliveryProvider`,
+  `allowedActions` and `recipient` (full phone only for an active own-courier order, D-211); ship/deliver/
+  handover follow the method (409 `INVALID_TRANSITION`). Finance numbers are rows of
+  `contract/finance-examples.json` (orders `f1`…`f8`, settlements = sums of rows; the mock never applies a
+  rate). Tickets for all three apps come from the shared `src/sharedMocks/support.ts` (owner-only access →
+  404, 422/429 rules, Idempotency-Key replay). The customer/site mock: `dk-mock-delivery` (JSON per
+  restaurant id, e.g. `{"naghsh":{"deliveryProvider":"RESTAURANT","fee":30000}}`) changes a restaurant's
+  delivery settings so a seen quote goes stale (409 `FULFILLMENT_CHANGED`); `naghsh` = legacy → DOKOON,
+  `burger` = own courier (3 km), `cafe` = not chosen (pickup only); refund code `REFUND-7Q2K` (D-218). The
+  courier mock keeps own-courier/pickup orders in its "server" pool and filters them out (D-208);
+  `dkc-mock-support` = the courier's support override.
 - **Shell (KAN-58):** `src/panel/shell/` — `RHeader` (dark business header, open/closed switch), `RBottomNav`
   (bottom bar < 720, 104px side rail ≥ 720 via CSS), stack navigation from the shared `createStackNav`
   (`src/panel/nav/nav.ts`: tabs orders/menu/reports/account, exact back, Android back + «press again to exit»),

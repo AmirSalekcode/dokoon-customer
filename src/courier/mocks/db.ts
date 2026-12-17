@@ -71,7 +71,10 @@ function open(seed: D.OfferSeed, id: string, expiresAt: number): Offer {
 
 /** Going online: the three seed offers arrive with staggered 30 s windows. */
 export function seedOffers(now = Date.now()): Offer[] {
-  return D.offerSeeds.map((s, i) => open(s, s.offer.id!, now + D.OFFER_TTL_MS + i * 15_000));
+  // Server filter (D-208): only DELIVERY + DOKOON orders become courier offers.
+  return D.serverOfferPool
+    .filter((s) => D.courierVisible(s.method))
+    .map(({ method: _m, ...s }, i) => open(s, s.offer.id!, now + D.OFFER_TTL_MS + i * 15_000));
 }
 
 /** A new nearby offer (demo stream while online). */
@@ -207,6 +210,8 @@ export function deliver(
     toArea: order.custAddress!,
     deliveredAt: iso(now),
     km: 2,
+    fulfillmentType: 'DELIVERY',
+    deliveryProvider: 'DOKOON',
     earn: order.earn!,
     cash: !!order.cash,
     ...(collected !== undefined ? { cashCollected: collected } : {}),

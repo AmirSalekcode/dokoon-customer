@@ -1,5 +1,6 @@
 import { delay, http, HttpResponse } from 'msw';
 import { isActive, validateDiscount } from '@/lib/discount';
+import { createSupportMock, supportSettings } from '@/sharedMocks/support';
 import type {
   ApiErrorBody,
   DayHours,
@@ -10,9 +11,39 @@ import type {
   RestaurantSettings,
 } from '../api/types';
 import * as D from './data';
-import { db, expireDue, listOrders, resetPanelMockDb, transition, type Transition } from './db';
+import {
+  db,
+  expireDue,
+  listOrders,
+  present,
+  resetPanelMockDb as resetDb,
+  setDebt,
+  transition,
+  type Transition,
+} from './db';
 
-export { resetPanelMockDb };
+/** Tickets of this restaurant (D-212); one restaurant per mock session. */
+export const panelSupport = createSupportMock({
+  prefix: '/r',
+  role: 'RESTAURANT',
+  reasons: () => D.ticketReasons,
+  attachments: () => panelSupportSettings().attachments,
+  owner: () => D.OWNER,
+  order: (_owner, orderId) => {
+    const o = db.orders.find((x) => x.id === orderId);
+    return o ? { number: o.no!, active: ['new', 'prep', 'ready', 'way'].includes(o.status!) } : null;
+  },
+  seed: D.seedTickets,
+  retryAfterIn: 'top',
+});
+/** Admin support settings; localStorage `dk-mock-support` (JSON) overrides them, e.g. `{"phone":null}`. */
+export const panelSupportSettings = () => supportSettings(D.supportBase, 'dk-mock-support');
+
+/** Tests: start every case from the seed data. */
+export function resetPanelMockDb() {
+  resetDb();
+  panelSupport.reset();
+}
 
 /**
  * MSW handlers for the restaurant contract (restaurant/dokoon-restaurant-openapi.yaml). Mock/demo builds
@@ -80,6 +111,10 @@ const orderAction = (action: Transition) =>
     expireDue();
     const order = findOrder(String(params.id));
     if (!order) return err(404, 'NOT_FOUND', 'سفارش پیدا نشد');
+    // Idempotency-Key: a repeated key returns the first result, never a second transition.
+    const key = request.headers.get('Idempotency-Key');
+    const replayKey = key ? `${action}:${order.id}:${key}` : null;
+    if (replayKey && db.transitions[replayKey]) return HttpResponse.json(present(order));
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
     const arg: { prepMinutes?: number; addMinutes?: number; reason?: string } = {};
     if (action === 'accept') {
@@ -97,6 +132,9 @@ const orderAction = (action: Transition) =>
     if (action === 'reject') {
       const reason = D.rejectReasons.find((r) => r.id === body.reasonId);
       if (!reason) return err(400, 'REASON_INVALID', 'دلیل را انتخاب کنید');
+      // A reason must apply to the order's method (D-208): «آدرس خارج از محدوده» never for PICKUP.
+      if (!reason.appliesTo.includes(order.fulfillmentType ?? 'DELIVERY'))
+        return err(422, 'REASON_INVALID', 'این دلیل برای این سفارش نیست');
       arg.reason = reason.label;
     }
     const result = transition(order, action, arg);
@@ -104,8 +142,33 @@ const orderAction = (action: Transition) =>
       return result.code === 'ALREADY_ANSWERED'
         ? err(409, 'ALREADY_ANSWERED', 'این سفارش در دستگاه دیگری پاسخ داده شد')
         : err(409, 'INVALID_TRANSITION', 'وضعیت این سفارش تغییر کرده است؛ صفحه را تازه کنید');
-    return HttpResponse.json(order);
+    if (replayKey) db.transitions[replayKey] = order.id!;
+    return HttpResponse.json(present(order));
   });
+
+/** Settings rules of the server (422 VALIDATION with a fields map). */
+function deliveryErrors(s: Partial<RestaurantSettings>, current: RestaurantSettings | null) {
+  const fields: Record<string, string> = {};
+  if ('deliveryProvider' in s && s.deliveryProvider === null && current?.deliveryProvider)
+    fields.deliveryProvider = 'روش ارسال را انتخاب کنید';
+  if (s.deliveryProvider === 'RESTAURANT') {
+    const limits = current?.ownCourierLimits ?? D.settings.ownCourierLimits ?? null;
+    const fee = s.ownCourierFee;
+    const km = s.ownCourierRadiusKm;
+    if (typeof fee !== 'number' || !Number.isInteger(fee) || fee < 0)
+      fields.ownCourierFee = 'هزینه‌ی ارسال را بنویسید';
+    else if (limits && fee > limits.maxFee) fields.ownCourierFee = 'هزینه‌ی ارسال از سقف مجاز بیشتر است';
+    if (typeof km !== 'number' || !(km > 0)) fields.ownCourierRadiusKm = 'محدوده‌ی ارسال را بنویسید';
+    else if (limits && km > limits.maxRadiusKm)
+      fields.ownCourierRadiusKm = 'محدوده‌ی ارسال از سقف مجاز بیشتر است';
+  }
+  return Object.keys(fields).length
+    ? HttpResponse.json<ApiErrorBody>(
+        { code: 'VALIDATION', message: 'تنظیمات ارسال کامل نیست', fields },
+        { status: 422 },
+      )
+    : null;
+}
 
 export const panelHandlers = [
   // Failure injection first, for GETs only (writes keep working so the demo can recover).
@@ -163,7 +226,14 @@ export const panelHandlers = [
   // ---- registration ----
   http.post(p('/r/registration'), async ({ request }) => {
     await latency();
-    const b = (await request.json()) as { name?: string; address?: string; sheba?: string };
+    const b = (await request.json()) as {
+      name?: string;
+      address?: string;
+      sheba?: string;
+    } & Partial<RestaurantSettings>;
+    // deliveryProvider becomes required (422) once the panel sends it (KAN-261); its rules apply already.
+    const bad = deliveryErrors(b, null);
+    if (bad) return bad;
     if (
       !b.name ||
       b.name.length < 2 ||
@@ -229,10 +299,25 @@ export const panelHandlers = [
   }),
   http.get(p('/r/settings'), () => HttpResponse.json(db.settings)),
   http.put(p('/r/settings'), async ({ request }) => {
-    const s = (await request.json()) as RestaurantSettings;
+    // Read-only fields in the body are ignored (the server owns them).
+    const {
+      acceptTimeoutSec: _t,
+      ownCourierLimits: _l,
+      commissionPercent: _c,
+      cashEnabled: _e,
+      cashDisabledReason: _r,
+      ...s
+    } = (await request.json()) as RestaurantSettings;
     if (s.etaMin !== undefined && s.etaMax !== undefined && s.etaMax < s.etaMin)
       return err(400, 'ETA_INVALID', 'حداکثر زمان باید از حداقل بیشتر باشد');
-    db.settings = { ...db.settings, ...s, acceptTimeoutSec: D.ACCEPT_TIMEOUT_SEC };
+    const provider = 'deliveryProvider' in s ? s.deliveryProvider : db.settings.deliveryProvider;
+    const merged = { ...db.settings, ...s, deliveryProvider: provider };
+    const bad = deliveryErrors(merged, db.settings);
+    if (bad) return bad;
+    // Own-courier fields only exist for RESTAURANT; changes apply to new orders only (orders keep snapshots).
+    if (provider !== 'RESTAURANT') Object.assign(merged, { ownCourierFee: null, ownCourierRadiusKm: null });
+    db.settings = merged;
+    setDebt(db.debt.outstanding);
     return new HttpResponse(null, { status: 200 });
   }),
 
@@ -246,15 +331,18 @@ export const panelHandlers = [
       cursor: q.get('cursor'),
       from: q.get('from'),
       to: q.get('to'),
+      fulfillmentType: q.get('fulfillmentType'),
     });
     return page ? HttpResponse.json(page) : err(400, 'TAB_INVALID', 'تب نامعتبر است');
   }),
   http.get(p('/r/orders/:id'), ({ params }) => {
     expireDue();
     const order = findOrder(String(params.id));
-    return order ? HttpResponse.json(order) : err(404, 'NOT_FOUND', 'سفارش پیدا نشد');
+    return order ? HttpResponse.json(present(order)) : err(404, 'NOT_FOUND', 'سفارش پیدا نشد');
   }),
   orderAction('accept'),
+  orderAction('ship'),
+  orderAction('deliver'),
   orderAction('extend'),
   orderAction('reject'),
   orderAction('ready'),
@@ -351,6 +439,30 @@ export const panelHandlers = [
     const s = db.settlements.find((x) => x.id === params.id);
     return s ? HttpResponse.json(s) : err(404, 'NOT_FOUND', 'تسویه پیدا نشد');
   }),
+  // ---- debt (D-210, D-219) ----
+  http.get(p('/r/debt'), () => HttpResponse.json(db.debt)),
+  http.post(p('/r/debt/payment'), async ({ request }) => {
+    await latency();
+    const key = request.headers.get('Idempotency-Key');
+    const seen = key ? db.debtPayments[key] : undefined;
+    const init = (r: { redirectUrl: string; expiresAt: string }) =>
+      HttpResponse.json({ provider: 'zibal' as const, redirectUrl: r.redirectUrl, expiresAt: r.expiresAt });
+    if (seen) return init(seen);
+    if (db.debt.outstanding <= 0) return err(409, 'NO_DEBT', 'بدهی‌ای برای پرداخت ندارید');
+    const { amount } = (await request.json().catch(() => ({}))) as { amount?: unknown };
+    if (typeof amount !== 'number' || !Number.isInteger(amount) || amount < 1 || amount > db.debt.outstanding)
+      return err(422, 'AMOUNT_INVALID', 'مبلغ پرداخت درست نیست');
+    db.seq += 1;
+    const r = {
+      amount,
+      redirectUrl: `mock-gateway://debt-${db.seq}`,
+      expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+    };
+    if (key) db.debtPayments[key] = r;
+    // Mock only: the gateway callback succeeds at once and writes the DEBT_PAYMENT entry.
+    setDebt(db.debt.outstanding - amount);
+    return init(r);
+  }),
   http.get(p('/r/settlements/:id/invoice'), ({ params }) =>
     db.settlements.some((x) => x.id === params.id)
       ? new HttpResponse(D.INVOICE_PDF, { headers: { 'Content-Type': 'application/pdf' } })
@@ -364,6 +476,9 @@ export const panelHandlers = [
     for (const n of db.notifications) if (!ids || ids.includes(n.id!)) n.unread = false;
     return noContent();
   }),
+  http.get(p('/r/faq'), () => HttpResponse.json(D.faq)),
+  http.get(p('/r/support/settings'), () => HttpResponse.json(panelSupportSettings())),
+  ...panelSupport.handlers,
   http.post(p('/r/support/messages'), async ({ request }) => {
     const { text } = (await request.json()) as { text?: string };
     if (!text || text.trim().length < 10) return err(400, 'VALIDATION', 'متن پیام حداقل ۱۰ حرف باشد');

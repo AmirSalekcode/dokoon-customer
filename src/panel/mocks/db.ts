@@ -1,4 +1,5 @@
 import type {
+  DebtBalance,
   DayHours,
   Food,
   MenuCategory,
@@ -23,6 +24,11 @@ export interface PanelMockDb {
   settings: RestaurantSettings;
   settlements: Settlement[];
   notifications: Notification[];
+  debt: DebtBalance;
+  /** Idempotency-Key → result of a debt payment (a repeated key returns the first result). */
+  debtPayments: Record<string, { amount: number; redirectUrl: string; expiresAt: string }>;
+  /** Idempotency-Key of an order transition → order id (replays answer 200 with the current order). */
+  transitions: Record<string, string>;
   docsUploaded: string[];
   /** phone → ms epoch of the last OTP request (429 inside the resend window). */
   otpSentAt: Record<string, number>;
@@ -32,17 +38,25 @@ export interface PanelMockDb {
 }
 
 const clone = <T>(v: T): T => structuredClone(v);
+/** Orders whose cash entry was already written (the server's entry is idempotent per order). */
+const debited = new Set<string>();
 
 function fresh(now = Date.now()): PanelMockDb {
+  debited.clear();
+  const debt = D.seedDebt(now);
+  const settings = cashState(clone(D.settings), debt);
   return {
     profile: clone(D.profile),
     orders: D.seedOrders(now),
     categories: clone(D.categories),
     foods: clone(D.foods),
     hours: clone(D.hours),
-    settings: clone(D.settings),
+    settings,
     settlements: D.seedSettlements(now),
     notifications: D.seedNotifications(now),
+    debt,
+    debtPayments: {},
+    transitions: {},
     docsUploaded: [],
     otpSentAt: {},
     registrations: {},
@@ -57,7 +71,7 @@ export function resetPanelMockDb() {
   db = fresh();
 }
 
-export type Transition = 'accept' | 'reject' | 'ready' | 'handover' | 'extend';
+export type Transition = 'accept' | 'reject' | 'ready' | 'handover' | 'extend' | 'ship' | 'deliver';
 
 /** Server-side order state machine (contract: invalid transition → 409). */
 export function transition(
@@ -67,6 +81,12 @@ export function transition(
 ): { ok: true } | { ok: false; code: 'ALREADY_ANSWERED' | 'INVALID_TRANSITION' } {
   const s = order.status;
   const answered = s !== 'new';
+  // Method rules (D-208): ready/handover/ship/deliver exist only for some methods.
+  if (
+    (action === 'ready' || action === 'handover' || action === 'ship' || action === 'deliver') &&
+    !D.allowedActions(order).includes(action)
+  )
+    return { ok: false, code: 'INVALID_TRANSITION' };
   switch (action) {
     case 'accept':
       if (answered) return { ok: false, code: 'ALREADY_ANSWERED' };
@@ -90,12 +110,19 @@ export function transition(
       order.prepMinutes = (order.prepMinutes ?? 0) + (arg.addMinutes ?? 0);
       return { ok: true };
     case 'ready':
-      if (s !== 'prep') return { ok: false, code: 'INVALID_TRANSITION' };
       order.status = 'ready';
-      order.courier = { name: 'حسین جعفری', statusText: 'در راه رستوران', canCall: false };
+      if (order.deliveryProvider === 'DOKOON')
+        order.courier = { name: 'حسین جعفری', statusText: 'در راه رستوران', canCall: false };
+      return { ok: true };
+    case 'ship':
+      order.status = 'way';
+      return { ok: true };
+    case 'deliver':
+      order.status = 'done';
+      // Cash the restaurant received becomes debt to Dokoon (finance module, idempotent per order, D-210).
+      if (order.payment === 'cash') addDebtOf(order);
       return { ok: true };
     case 'handover':
-      if (s !== 'ready') return { ok: false, code: 'INVALID_TRANSITION' };
       order.status = 'way';
       order.courier = {
         name: order.courier?.name ?? 'حسین جعفری',
@@ -104,6 +131,52 @@ export function transition(
       };
       return { ok: true };
   }
+}
+
+/**
+ * The server's own-courier/pickup cash entry: the order's commission (and nothing else) becomes debt.
+ * Mock orders outside the finance fixture take the fixture row of their method (food 500,000), so the
+ * mock never applies a rate itself.
+ */
+function addDebtOf(order: Order) {
+  if (debited.has(order.id!)) return;
+  debited.add(order.id!);
+  const row = order.fulfillmentType === 'PICKUP' ? 'cash-pickup' : 'cash-restaurant-courier';
+  const due = order.finance?.restaurantDue ?? D.financeDue(row);
+  if (due < 0) setDebt(db.debt.outstanding - due);
+}
+
+/** Sets the balance; level and cash state follow it, and so does the restaurant's effective cash switch. */
+export function setDebt(outstanding: number) {
+  db.debt = D.debtState(Math.max(0, outstanding), db.debt.lastOffsets);
+  db.settings = cashState(db.settings, db.debt);
+}
+
+/** Effective cash switch (server-owned, read-only for the restaurant): off by choice or at the debt cap. */
+function cashState(s: RestaurantSettings, debt: DebtBalance): RestaurantSettings {
+  return {
+    ...s,
+    cashEnabled: !!s.allowCash && !debt.cashDisabled,
+    cashDisabledReason: debt.cashDisabled ? 'DEBT_CAP' : null,
+  };
+}
+
+/** An order as the API sends it: allowed actions and the recipient (full phone only when D-211 allows). */
+export function present(order: Order): Order {
+  const secret = D.orderSecrets[order.id!] ?? {};
+  const full = D.revealsPhone(order) && !!secret.phoneFull;
+  const shown: Order = {
+    ...order,
+    recipient: {
+      name: order.customerName ?? '',
+      phone: full ? secret.phoneFull! : (order.customerPhoneMasked ?? ''),
+      phoneFull: full,
+      address: order.fulfillmentType === 'PICKUP' ? null : full ? (secret.address ?? null) : null,
+      lat: null,
+      lng: null,
+    },
+  };
+  return { ...shown, allowedActions: D.allowedActions(shown) };
 }
 
 /** New orders nobody answered before `acceptDeadline` expire (server rule); returns the expired ones. */
@@ -141,16 +214,19 @@ export function listOrders(q: {
   cursor?: string | null;
   from?: string | null;
   to?: string | null;
+  fulfillmentType?: string | null;
 }) {
   const statuses = TAB_STATUSES[q.tab];
   if (!statuses) return null;
-  let items = db.orders.filter((o) => statuses.includes(o.status!));
-  if (q.tab !== 'history') return { items };
+  let items = db.orders.filter(
+    (o) => statuses.includes(o.status!) && (!q.fulfillmentType || o.fulfillmentType === q.fulfillmentType),
+  );
+  if (q.tab !== 'history') return { items: items.map(present) };
   items = items
     .filter((o) => (!q.from || localDate(o.placedAt!) >= q.from) && (!q.to || localDate(o.placedAt!) <= q.to))
     .sort((a, b) => Date.parse(b.placedAt!) - Date.parse(a.placedAt!));
   const start = q.cursor ? Number(q.cursor.replace(/^c/, '')) || 0 : 0;
   const page = items.slice(start, start + HISTORY_PAGE);
   const next = start + HISTORY_PAGE < items.length ? `c${start + HISTORY_PAGE}` : undefined;
-  return { items: page, ...(next ? { nextCursor: next } : {}) };
+  return { items: page.map(present), ...(next ? { nextCursor: next } : {}) };
 }

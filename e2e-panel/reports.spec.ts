@@ -30,7 +30,7 @@ test('periods switch the report; a settlement opens its detail and the statement
     .click();
   await expect(visible(page)).toHaveAttribute('data-screen', 'settle');
   await expect(visible(page).getByText('کمیسیون دکون (۱۲٪)')).toBeVisible();
-  await expect(visible(page).getByText('۳۴٬۳۲۰٬۰۰۰ تومان')).toBeVisible();
+  await expect(visible(page).getByText('۲۶٬۷۸۸٬۰۰۰ تومان')).toBeVisible();
   await expect(nav(page)).toHaveCount(0);
 
   const pdf = page.waitForEvent('download');

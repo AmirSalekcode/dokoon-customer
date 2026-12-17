@@ -11,6 +11,14 @@ import type {
   Offer,
   Settlement,
 } from '../api/types';
+import {
+  OTHER_OWNER,
+  SAMPLE_ATTACHMENTS,
+  SAMPLE_HOURS,
+  seedTicket,
+  type StoredTicket,
+  type TicketReasonData,
+} from '@/sharedMocks/support';
 
 /**
  * Seed data of the courier mock (sample names and numbers from prototype-courier/App.dc.html). Mock/demo
@@ -76,7 +84,24 @@ export interface OfferSeed {
   order: Omit<ActiveOrder, 'id' | 'stage'>;
 }
 
-export const offerSeeds: OfferSeed[] = [
+/**
+ * Delivery method of an order on the server (D-207). The courier API only ever sees DELIVERY + DOKOON
+ * (server filter, D-208, contract note 65): the mock keeps other methods in its "server" pool and filters
+ * them out exactly where the server does, so the app never filters anything itself.
+ */
+export interface ServerMethod {
+  fulfillmentType: 'DELIVERY' | 'PICKUP';
+  deliveryProvider: 'DOKOON' | 'RESTAURANT' | null;
+}
+export const courierVisible = (m: ServerMethod) =>
+  m.fulfillmentType === 'DELIVERY' && m.deliveryProvider === 'DOKOON';
+const DOKOON = { fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' } as const;
+const dokoon = (s: OfferSeed): OfferSeed => ({
+  offer: { ...DOKOON, ...s.offer },
+  order: { ...DOKOON, ...s.order },
+});
+
+const RAW_OFFERS: OfferSeed[] = [
   {
     offer: {
       id: 'of1',
@@ -170,8 +195,31 @@ export const offerSeeds: OfferSeed[] = [
   },
 ];
 
+export const offerSeeds: OfferSeed[] = RAW_OFFERS.map(dokoon);
+
+/** Orders of other methods placed at the same time; the server never offers them to couriers. */
+const HIDDEN_OFFERS: (OfferSeed & { method: ServerMethod })[] = [
+  {
+    method: { fulfillmentType: 'DELIVERY', deliveryProvider: 'RESTAURANT' },
+    offer: { ...RAW_OFFERS[0].offer, id: 'of-own', rest: 'برگر لاین' },
+    order: { ...RAW_OFFERS[0].order, no: 4824, rest: 'برگر لاین' },
+  },
+  {
+    method: { fulfillmentType: 'PICKUP', deliveryProvider: null },
+    offer: { ...RAW_OFFERS[1].offer, id: 'of-pickup', rest: 'کافه گلستان' },
+    order: { ...RAW_OFFERS[1].order, no: 4825, rest: 'کافه گلستان' },
+  },
+];
+/** Everything the server has ready for pickup by a courier, before its filter. */
+export const serverOfferPool: (OfferSeed & { method: ServerMethod })[] = [
+  ...offerSeeds.map((s) => ({ ...s, method: { ...DOKOON } as ServerMethod })),
+  ...HIDDEN_OFFERS,
+];
+/** Ids of orders the courier must never see (tests). */
+export const HIDDEN_IDS = HIDDEN_OFFERS.map((s) => s.offer.id!);
+
 /** Offers the demo stream adds while the courier is online (ids and numbers are assigned on arrival). */
-export const extraSeeds: OfferSeed[] = [
+const RAW_EXTRA: OfferSeed[] = [
   {
     offer: {
       id: 'x',
@@ -231,16 +279,41 @@ export const extraSeeds: OfferSeed[] = [
   },
 ];
 
+export const extraSeeds: OfferSeed[] = RAW_EXTRA.map(dokoon);
+
 /** Offers stay open 30 s (screen-specs: offer alert timer). */
 export const OFFER_TTL_MS = 30_000;
 
+/** The courier's trips as the server stores them, incl. two non-courier orders the filter drops. */
+export function serverHistory(now = Date.now()): (HistoryItem & { method: ServerMethod })[] {
+  const hidden = (id: string, method: ServerMethod) => ({
+    ...seedTrips(now)[0],
+    id,
+    no: 4900,
+    method,
+  });
+  return [
+    hidden('h-own', { fulfillmentType: 'DELIVERY', deliveryProvider: 'RESTAURANT' }),
+    ...seedTrips(now).map((t) => ({ ...t, method: { ...DOKOON } as ServerMethod })),
+    hidden('h-pickup', { fulfillmentType: 'PICKUP', deliveryProvider: null }),
+  ];
+}
+
+/** History after the server filter (DELIVERY + DOKOON only), as GET /c/orders/history serves it. */
 export function seedHistory(now = Date.now()): HistoryItem[] {
+  return serverHistory(now)
+    .filter((h) => courierVisible(h.method))
+    .map(({ method: _m, ...h }) => h);
+}
+
+function seedTrips(now: number): HistoryItem[] {
   const rests = ['کبابی سنتی زاگرس', 'پیتزا ماهان', 'کافه پاتوق', 'ساندویچ نارنج', 'سفره‌خانه باغ'];
   const areas = ['خیابان شریعتی', 'خیابان ارم', 'کوی معلم', 'خیابان وحدت', 'خیابان کاشانی'];
   // 45 trips over the last ~3 weeks → pages of 20, 20 and 5.
   return Array.from({ length: 45 }, (_, i) => {
     const cash = i % 3 === 0;
     return {
+      ...DOKOON,
       id: `h${i + 1}`,
       no: 4820 - i,
       rest: rests[i % rests.length],
@@ -330,3 +403,50 @@ export function seedSettlements(now = Date.now()): Settlement[] {
     },
   ];
 }
+
+// ---- support (D-212, D-220): admin data served by the mock server ----
+export const supportBase = {
+  phone: '03153000000',
+  workingHours: SAMPLE_HOURS,
+  activeOrderGraceMinutes: 15,
+  attachments: SAMPLE_ATTACHMENTS,
+};
+export const ticketReasons: TicketReasonData[] = [
+  { code: 'order', label: 'مشکل یک سفارش', orderRequired: true },
+  { code: 'earnings', label: 'درآمد و تسویه' },
+  { code: 'account', label: 'حساب کاربری' },
+  { code: 'other', label: 'سایر' },
+];
+/** The demo courier's phone (E2E signs in with it); tickets belong to the signed-in phone. */
+export const DEMO_PHONE = '09131234567';
+export const seedTickets = (now: number): StoredTicket[] => [
+  seedTicket(DEMO_PHONE, {
+    id: 'tk-c1',
+    number: '5031',
+    requesterRole: 'COURIER',
+    orderId: 'h3',
+    orderNumber: '4818',
+    reasonCode: 'order',
+    reasonLabel: 'مشکل یک سفارش',
+    priority: 'NORMAL',
+    createdAt: new Date(now - 26 * 3_600_000).toISOString(),
+    text: 'رستوران غذا را ۲۰ دقیقه دیر تحویل داد.',
+    reply: 'به رستوران اطلاع داده شد. ممنون از گزارش شما.',
+    minutesAgo: 26 * 60,
+    now,
+  }),
+  seedTicket(OTHER_OWNER, {
+    id: 'tk-c-other',
+    number: '5030',
+    requesterRole: 'COURIER',
+    orderId: null,
+    orderNumber: null,
+    reasonCode: 'other',
+    reasonLabel: 'سایر',
+    priority: 'NORMAL',
+    createdAt: new Date(now - 30 * 3_600_000).toISOString(),
+    text: 'تیکت پیک دیگر',
+    minutesAgo: 30 * 60,
+    now,
+  }),
+];

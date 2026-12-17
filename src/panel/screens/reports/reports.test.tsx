@@ -84,8 +84,8 @@ describe('settlements', () => {
     await screen.findByRole('heading', { name: 'واریز شد' });
     const list = screen.getByText('مبلغ قابل واریز').closest('dl')!;
     expect(within(list).getByText('کمیسیون دکون (۱۲٪)')).toBeInTheDocument();
-    expect(within(list).getByText('− ۴٬۶۸۰٬۰۰۰ تومان')).toBeInTheDocument();
-    expect(within(list).getByText('۳۴٬۳۲۰٬۰۰۰ تومان')).toBeInTheDocument();
+    expect(within(list).getByText('− ۴٬۲۱۲٬۰۰۰ تومان')).toBeInTheDocument();
+    expect(within(list).getByText('۲۶٬۷۸۸٬۰۰۰ تومان')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'بازگشت' }));
     expect(route().screen).toBe('reports');
   });
