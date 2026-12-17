@@ -1,9 +1,32 @@
 import { delay, http, HttpResponse, type HttpResponseResolver } from 'msw';
 import type { ApiErrorBody, CourierStatus, EarningsPeriod, HistoryPage, VerifyResult } from '../api/types';
+import { createSupportMock, supportSettings } from '@/sharedMocks/support';
 import * as D from './data';
 import * as S from './db';
 
-export { resetCourierMockDb } from './db';
+/** Tickets of the signed-in courier (D-212): owner = the session's phone. */
+export const courierSupport = createSupportMock({
+  prefix: '/c',
+  role: 'COURIER',
+  reasons: () => D.ticketReasons,
+  attachments: () => courierSupportSettings().attachments,
+  owner: ({ request, cookies }) => sessionPhone(request, cookies),
+  order: (_owner, orderId) => {
+    if (S.db.active?.id === orderId) return { number: String(S.db.active.no), active: true };
+    const h = S.db.history.find((x) => x.id === orderId);
+    return h ? { number: String(h.no), active: false } : null;
+  },
+  seed: D.seedTickets,
+  retryAfterIn: 'top',
+});
+/** Admin support settings; localStorage `dkc-mock-support` (JSON) overrides them, e.g. `{"phone":null}`. */
+export const courierSupportSettings = () => supportSettings(D.supportBase, 'dkc-mock-support');
+
+/** Tests: start every case from the seed data. */
+export function resetCourierMockDb() {
+  S.resetCourierMockDb();
+  courierSupport.reset();
+}
 
 /**
  * MSW handlers for the courier contract (courier/dokoon-courier-openapi.yaml). Mock/demo builds and tests
@@ -300,4 +323,11 @@ export const courierHandlers = [
     p('/c/settlements'),
     authed(() => HttpResponse.json(db().settlements)),
   ),
+
+  // ---- support (D-212): tickets + phone from admin settings ----
+  http.get(
+    p('/c/support/settings'),
+    authed(() => HttpResponse.json(courierSupportSettings())),
+  ),
+  ...courierSupport.handlers,
 ];

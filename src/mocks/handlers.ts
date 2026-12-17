@@ -6,17 +6,26 @@ import type {
   AuthResult,
   CreateOrderResult,
   Order,
+  FulfillmentOption,
   OrderDraft,
   Quote,
+  Restaurant,
   User,
 } from '@/api/types';
 import * as D from './data';
+import { createSupportMock, supportSettings } from '@/sharedMocks/support';
 
 /** Matches any origin/base, e.g. http://localhost:5173/api/v1/home or https://api.dokoon.example/v1/home */
 const p = (path: string) => `*/v1${path}`;
 
 const err = (status: number, code: string, message: string) =>
   HttpResponse.json<ApiErrorBody>({ code, message }, { status });
+/** 422 VALIDATION with a field map (docs/contract-notes.md 51). */
+const validation = (fields: Record<string, string>) =>
+  HttpResponse.json(
+    { code: 'VALIDATION', message: 'اطلاعات سفارش کامل نیست', details: { fields } },
+    { status: 422 },
+  );
 
 /**
  * Dev-only failure injection: set localStorage `dk-mock-status` to e.g. "503" and every GET
@@ -65,6 +74,8 @@ interface MockDb {
   settings: { notifyOrders: boolean; notifyPromos: boolean; notifyNews: boolean };
   /** The user who logged in last (the mock has one user at a time). null = the demo user. */
   me: User | null;
+  /** Personal refund codes already used (single use, D-218). */
+  usedCodes?: string[];
 }
 const freshDb = (): MockDb => ({
   addresses: [],
@@ -91,9 +102,27 @@ function saveDb() {
     /* ignore */
   }
 }
+/** The customer's tickets (D-212); the mock has one signed-in customer. */
+export const customerSupport = createSupportMock({
+  prefix: '',
+  role: 'CUSTOMER',
+  reasons: () => D.ticketReasons,
+  attachments: () => customerSupportSettings().attachments,
+  owner: () => D.CUSTOMER,
+  order: (_owner, orderId) => {
+    const o = allOrders().find((x) => x.id === orderId);
+    return o ? { number: o.number ?? '', active: !FINAL_STATUSES.includes(o.status ?? '') } : null;
+  },
+  seed: D.seedTickets,
+  retryAfterIn: 'details',
+});
+/** Admin support settings; localStorage `dk-mock-support` (JSON) overrides them, e.g. `{"phone":null}`. */
+export const customerSupportSettings = () => supportSettings(D.supportBase, 'dk-mock-support');
+
 /** Tests: start every case from an empty mock database. */
 export function resetMockDb() {
   db = freshDb();
+  customerSupport.reset();
 }
 
 const inZone = (p: { lat: number; lng: number }) => {
@@ -112,22 +141,34 @@ function stepMs(): number {
     return 30_000;
   }
 }
-const STATUS_BY_STEP = ['PLACED', 'ACCEPTED', 'PREPARING', 'ON_THE_WAY', 'DELIVERED'] as const;
 const COURIER = { name: 'رضا محمدی', phone: '09130000000' };
 
+/**
+ * Live status: one stage of the order's method every step (D-208). DOKOON has six stages, RESTAURANT and
+ * PICKUP five; the courier is shown only for DOKOON once on the way. `step` (deprecated) still follows.
+ */
 function liveOrder(m: MockOrder): Order {
   const o = m.order;
   if (o.status === 'PENDING_PAYMENT' || o.status === 'CANCELED_BY_CUSTOMER' || m.placedMs == null)
-    return { ...o, canCancel: false, canRate: false };
-  const step = Math.min(4, Math.floor((Date.now() - m.placedMs) / stepMs()));
+    return { ...o, canCancel: false, canRate: false, urgentCallUntil: null };
+  const method = D.methodOf(o);
+  const keys = D.stageKeys(method);
+  const ms = stepMs();
+  const i = Math.min(keys.length - 1, Math.floor((Date.now() - m.placedMs) / ms));
+  const key = keys[i];
+  const delivered = key === 'DELIVERED';
+  const graceMs = customerSupportSettings().activeOrderGraceMinutes * 60_000;
+  const end = delivered ? m.placedMs + i * ms : Date.now();
   return {
     ...o,
-    step,
-    status: STATUS_BY_STEP[step],
-    courier: step >= 3 ? COURIER : null,
-    paymentStatus: o.payMethod === 'cash' ? (step === 4 ? 'cash_collected' : 'cash_due') : o.paymentStatus,
-    canCancel: step === 0,
-    canRate: step === 4 && !m.rated,
+    step: D.STEP_OF[key],
+    status: key,
+    stages: D.stagesFor(method, key, m.placedMs, ms),
+    courier: method === 'DOKOON' && (key === 'ON_THE_WAY' || delivered) ? COURIER : null,
+    paymentStatus: o.payMethod === 'cash' ? (delivered ? 'cash_collected' : 'cash_due') : o.paymentStatus,
+    urgentCallUntil: new Date(end + graceMs).toISOString(),
+    canCancel: i === 0,
+    canRate: delivered && !m.rated,
   };
 }
 const findOrder = (id: unknown) => db.orders.find((m) => m.order.id === id);
@@ -136,6 +177,46 @@ const unread = () => D.notifications.filter((n) => !db.read.includes(n.id)).leng
 /** Every order the mock knows, with live status (newest first). */
 const allOrders = (): Order[] => [...db.orders.map(liveOrder).reverse(), ...D.orders];
 const FINAL_STATUSES = ['DELIVERED', 'CANCELED_BY_CUSTOMER', 'REJECTED', 'EXPIRED', 'PAYMENT_FAILED'];
+
+/**
+ * The restaurant's current delivery settings as the server knows them. Dev/E2E: localStorage
+ * `dk-mock-delivery` (JSON per restaurant id, e.g. `{"naghsh":{"deliveryProvider":"RESTAURANT","fee":30000}}`)
+ * changes them, so a quote the customer saw can go stale (409 FULFILLMENT_CHANGED).
+ */
+function deliveryOf(r: Restaurant | undefined) {
+  let o: Partial<{
+    deliveryProvider: Restaurant['deliveryProvider'];
+    fee: number;
+    radiusKm: number;
+    allowCash: boolean;
+  }> = {};
+  try {
+    o =
+      (JSON.parse(globalThis.localStorage?.getItem('dk-mock-delivery') ?? '{}') as Record<string, typeof o>)[
+        r?.id ?? ''
+      ] ?? {};
+  } catch {
+    /* ignore */
+  }
+  return {
+    provider: (o.deliveryProvider !== undefined ? o.deliveryProvider : r?.deliveryProvider) ?? null,
+    fee: o.fee ?? r?.fee ?? 0,
+    radiusKm: o.radiusKm ?? D.OWN_COURIER_RADIUS_KM[r?.id ?? ''] ?? null,
+    allowCash: o.allowCash ?? !!r?.allowCash,
+  };
+}
+
+/** Great-circle distance in km (the server's own-courier range check, D-214). */
+function km(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const h =
+    Math.sin(rad(b.lat - a.lat) / 2) ** 2 +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+const refundUsable = (code: string | undefined) =>
+  !!code && code === D.refundPromo.code && !(db.usedCodes ?? []).includes(code);
 
 function quote(draft: OrderDraft): Quote {
   const r = D.restaurants.find((x) => x.id === draft.restaurantId);
@@ -156,25 +237,77 @@ function quote(draft: OrderDraft): Quote {
     };
   });
   const itemsTotal = lines.reduce((s, l) => s + l.total, 0);
-  const promoOk = draft.promoCode === 'DOKOON10' || draft.promoCode === 'FIRST20';
-  const discount = promoOk
-    ? Math.min(Math.round(itemsTotal * (draft.promoCode === 'FIRST20' ? 0.2 : 0.1)), 50000)
-    : 0;
-  const deliveryFee = r?.fee ?? 0;
+  const refund = refundUsable(draft.promoCode);
+  const promoOk = draft.promoCode === 'DOKOON10' || draft.promoCode === 'FIRST20' || refund;
+  const discount = refund
+    ? Math.min(D.refundPromo.amount ?? 0, itemsTotal)
+    : promoOk
+      ? Math.min(Math.round(itemsTotal * (draft.promoCode === 'FIRST20' ? 0.2 : 0.1)), 50000)
+      : 0;
+
+  // Both options, always (D-207): DELIVERY with the restaurant's provider, PICKUP without a fee.
+  const d = deliveryOf(r);
+  const address = db.addresses.find((a) => a.id === draft.addressId);
+  const outOfRange =
+    d.provider === 'RESTAURANT' &&
+    !!address?.location &&
+    !!r?.location &&
+    d.radiusKm !== null &&
+    km(address.location, r.location as { lat: number; lng: number }) > d.radiusKm;
+  const deliveryOption: FulfillmentOption = {
+    fulfillmentType: 'DELIVERY',
+    deliveryProvider: d.provider,
+    available: d.provider !== null && !outOfRange,
+    unavailableCode:
+      d.provider === null ? 'DELIVERY_UNAVAILABLE' : outOfRange ? 'OUT_OF_DELIVERY_RANGE' : null,
+    unavailableMessage:
+      d.provider === null
+        ? 'این رستوران فعلاً ارسال ندارد؛ می‌توانید حضوری تحویل بگیرید'
+        : outOfRange
+          ? 'خارج از محدودهٔ ارسال این رستوران'
+          : null,
+    deliveryFee: d.fee,
+    total: itemsTotal + d.fee - discount,
+    etaMin: r?.etaMin,
+    etaMax: r?.etaMax,
+  };
+  const prep = D.PICKUP_ETA[r?.id ?? ''] ?? [r?.etaMin ?? 0, r?.etaMax ?? 0];
+  const pickupOption: FulfillmentOption = {
+    fulfillmentType: 'PICKUP',
+    deliveryProvider: null,
+    available: true,
+    unavailableCode: null,
+    unavailableMessage: null,
+    deliveryFee: 0,
+    total: itemsTotal - discount,
+    etaMin: prep[0],
+    etaMax: prep[1],
+  };
+  const type = draft.fulfillmentType ?? 'DELIVERY';
+  const chosen = type === 'PICKUP' ? pickupOption : deliveryOption;
   return {
     lines,
     itemsTotal,
-    deliveryFee,
+    deliveryFee: chosen.deliveryFee,
     discount,
-    total: itemsTotal + deliveryFee - discount,
+    total: chosen.total,
     promo: draft.promoCode
       ? promoOk
         ? { status: 'ok', message: 'کد تخفیف اعمال شد' }
         : { status: 'err', message: 'کد تخفیف معتبر نیست' }
       : { status: 'none', message: '' },
-    etaMin: r?.etaMin,
-    etaMax: r?.etaMax,
-    payMethods: r?.allowCash ? ['online', 'cash'] : ['online'],
+    etaMin: chosen.etaMin,
+    etaMax: chosen.etaMax,
+    payMethods: d.allowCash ? ['online', 'cash'] : ['online'],
+    // The fulfillment state the customer saw (POST /orders answers 409 FULFILLMENT_CHANGED when it moved).
+    quoteId: `q-${r?.id}-${type}-${d.provider}-${chosen.deliveryFee}-${chosen.available ? 1 : 0}`,
+    fulfillmentType: type,
+    deliveryProvider: type === 'PICKUP' ? null : d.provider,
+    fulfillmentOptions: [deliveryOption, pickupOption],
+    pickup:
+      type === 'PICKUP' && r
+        ? { address: r.address, location: r.location, restaurantPhone: r.phone ?? null }
+        : null,
   };
 }
 
@@ -393,7 +526,10 @@ export const handlers = [
     const c = D.campaigns.find((x) => x.id === params.id);
     return c ? HttpResponse.json(c) : err(404, 'NOT_FOUND', 'کمپین پیدا نشد');
   }),
-  http.get(p('/promos'), () => HttpResponse.json(D.promos)),
+  // Public codes plus the user's own unused refund codes (D-218).
+  http.get(p('/promos'), () =>
+    HttpResponse.json([...D.promos, ...(refundUsable(D.refundPromo.code) ? [D.refundPromo] : [])]),
+  ),
 
   http.post(p('/checkout/quote'), async ({ request }) =>
     HttpResponse.json(quote((await request.json()) as OrderDraft)),
@@ -403,6 +539,28 @@ export const handlers = [
       return err(400, 'IDEMPOTENCY_KEY_REQUIRED', 'کلید یکتایی ارسال نشد');
     const draft = (await request.json()) as OrderDraft;
     const q = quote(draft);
+    const type = draft.fulfillmentType ?? 'DELIVERY';
+    // Conditional fields (OrderDraft if/then): PICKUP needs name + phone, DELIVERY an address.
+    if (type === 'PICKUP' && !(draft.recipient?.name && /^09\d{9}$/.test(draft.recipient.phone ?? '')))
+      return validation({ recipient: 'نام و شماره‌ی تحویل‌گیرنده را بنویسید' });
+    if (type === 'DELIVERY' && !draft.addressId) return validation({ addressId: 'آدرس را انتخاب کنید' });
+    // The restaurant's method, fee or range changed since the quote the customer confirmed (D-207).
+    if (draft.quoteId && draft.quoteId !== q.quoteId)
+      return HttpResponse.json(
+        {
+          code: 'FULFILLMENT_CHANGED',
+          message: 'روش یا هزینه‌ی ارسال این رستوران تغییر کرده است؛ دوباره بررسی و تأیید کنید',
+          details: { quote: q },
+        },
+        { status: 409 },
+      );
+    const option = q.fulfillmentOptions!.find((f) => f.fulfillmentType === type)!;
+    if (!option.available)
+      return err(422, option.unavailableCode ?? 'DELIVERY_UNAVAILABLE', option.unavailableMessage ?? '');
+    // Cash off for this restaurant (also at its debt cap, D-219) — the reason is never told to customers.
+    if (draft.payMethod === 'cash' && !q.payMethods?.includes('cash'))
+      return err(422, 'CASH_NOT_ALLOWED', 'پرداخت نقدی برای این سفارش ممکن نیست');
+    if (refundUsable(draft.promoCode)) db.usedCodes = [...(db.usedCodes ?? []), draft.promoCode!];
     const online = draft.payMethod === 'online';
     const number = String(10300 + ++db.seq);
     const order: Order = {
@@ -410,10 +568,14 @@ export const handlers = [
       number,
       status: online ? 'PENDING_PAYMENT' : 'PLACED',
       step: 0,
+      fulfillmentType: type,
+      deliveryProvider: type === 'PICKUP' ? null : q.deliveryProvider,
+      pickup: q.pickup,
+      urgentCallUntil: null,
       restaurant: D.restaurantCards.find((r) => r.id === draft.restaurantId),
       courier: null,
       lines: q.lines as unknown as Order['lines'],
-      address: db.addresses.find((a) => a.id === draft.addressId),
+      address: type === 'PICKUP' ? undefined : db.addresses.find((a) => a.id === draft.addressId),
       recipient: (draft.recipient ?? { mode: 'self' }) as Order['recipient'],
       note: draft.note ?? '',
       payMethod: draft.payMethod,
@@ -550,7 +712,31 @@ export const handlers = [
     saveDb();
     return new HttpResponse(null, { status: 204 });
   }),
-  http.get(p('/support/info'), () => HttpResponse.json(D.supportInfo)),
+  http.get(p('/support/info'), () => {
+    // Signed in: the order the urgent-call card is for (active, or finished within the grace window).
+    const now = Date.now();
+    const o = allOrders().find(
+      (x) =>
+        x.status !== 'PENDING_PAYMENT' &&
+        !!x.urgentCallUntil &&
+        Date.parse(x.urgentCallUntil) > now &&
+        x.status !== 'CANCELED_BY_CUSTOMER',
+    );
+    return HttpResponse.json({
+      ...customerSupportSettings(),
+      ...D.supportInfo,
+      activeOrder: o
+        ? {
+            id: o.id,
+            number: o.number,
+            status: o.status,
+            fulfillmentType: o.fulfillmentType,
+            urgentCallUntil: o.urgentCallUntil,
+          }
+        : null,
+    });
+  }),
+  ...customerSupport.handlers,
   http.get(p('/content/:key'), ({ params }) => {
     const c = D.content[String(params.key)];
     return c ? HttpResponse.json(c) : err(404, 'NOT_FOUND', 'صفحه پیدا نشد');

@@ -11,6 +11,7 @@ import type {
   Home,
   MenuCategory,
   Order,
+  OrderStage,
   Promo,
   Restaurant,
   RestaurantCard,
@@ -19,6 +20,14 @@ import type {
 } from '@/api/types';
 import { isActive } from '@/lib/discount';
 import { toFaDigits } from '@/lib/format';
+import {
+  OTHER_OWNER,
+  SAMPLE_ATTACHMENTS,
+  SAMPLE_HOURS,
+  seedTicket,
+  type StoredTicket,
+  type TicketReasonData,
+} from '@/sharedMocks/support';
 
 export const appConfig: AppConfig = {
   minVersion: '0.1.0',
@@ -53,7 +62,24 @@ const card = (r: Restaurant): RestaurantCard => {
   return c;
 };
 
-export const restaurants: Restaurant[] = [
+/**
+ * Delivery method per restaurant (D-207). A restaurant without the field is a legacy one and defaults to
+ * «پیک دکون» (DOKOON); `null` = not chosen yet → pickup only. `burger` delivers with its own courier
+ * inside `OWN_COURIER_RADIUS_KM` (D-214, a restaurant setting the server checks).
+ */
+const withDeliveryDefaults = (r: Restaurant): Restaurant => {
+  const deliveryProvider = r.deliveryProvider === undefined ? 'DOKOON' : r.deliveryProvider;
+  return { ...r, deliveryProvider, deliveryAvailable: deliveryProvider !== null, pickupAvailable: true };
+};
+export const OWN_COURIER_RADIUS_KM: Record<string, number> = { burger: 3 };
+/** Preparation estimate (minutes) the restaurant set; a PICKUP quote shows it instead of delivery time. */
+export const PICKUP_ETA: Record<string, [number, number]> = {
+  naghsh: [15, 20],
+  burger: [10, 15],
+  cafe: [10, 15],
+};
+
+const RAW_RESTAURANTS: Restaurant[] = [
   {
     id: 'naghsh',
     name: 'کباب‌سرای نقش‌جهان',
@@ -101,6 +127,7 @@ export const restaurants: Restaurant[] = [
     allowExtras: false,
     allowCash: false,
     hasMenu: true,
+    deliveryProvider: 'RESTAURANT',
   },
   {
     id: 'cafe',
@@ -125,8 +152,10 @@ export const restaurants: Restaurant[] = [
     allowExtras: true,
     allowCash: true,
     hasMenu: true,
+    deliveryProvider: null,
   },
 ];
+export const restaurants: Restaurant[] = RAW_RESTAURANTS.map(withDeliveryDefaults);
 
 export const restaurantCards: RestaurantCard[] = restaurants.map(card);
 
@@ -376,12 +405,62 @@ export const reviewPage: ReviewPage = {
 
 export const REVIEW_PAGE_SIZE = 5;
 
+// ---- order stages per delivery method (D-208): the server sends them, the StepBar renders them ----
+export type Method = 'DOKOON' | 'RESTAURANT' | 'PICKUP';
+type StageKey = OrderStage['key'];
+const STAGE_KEYS: Record<Method, StageKey[]> = {
+  DOKOON: ['PLACED', 'ACCEPTED', 'PREPARING', 'READY', 'ON_THE_WAY', 'DELIVERED'],
+  RESTAURANT: ['PLACED', 'ACCEPTED', 'PREPARING', 'ON_THE_WAY', 'DELIVERED'],
+  PICKUP: ['PLACED', 'ACCEPTED', 'PREPARING', 'READY', 'DELIVERED'],
+};
+const STAGE_LABELS: Record<StageKey, string> = {
+  PLACED: 'ثبت شد',
+  ACCEPTED: 'تأیید رستوران',
+  PREPARING: 'در حال آماده‌سازی',
+  READY: 'آمادهٔ تحویل',
+  ON_THE_WAY: 'در راه',
+  DELIVERED: 'تحویل شد',
+};
+export const stageKeys = (m: Method) => STAGE_KEYS[m];
+export function methodOf(o: Pick<Order, 'fulfillmentType' | 'deliveryProvider'>): Method {
+  return o.fulfillmentType === 'PICKUP'
+    ? 'PICKUP'
+    : o.deliveryProvider === 'RESTAURANT'
+      ? 'RESTAURANT'
+      : 'DOKOON';
+}
+/** Stages up to `current` are done (DELIVERED is done when reached), the rest todo. */
+export function stagesFor(m: Method, current: StageKey, startMs: number, stepMs: number): OrderStage[] {
+  const keys = STAGE_KEYS[m];
+  const at = keys.indexOf(current);
+  return keys.map((key, i) => ({
+    key,
+    label: key === 'READY' && m === 'DOKOON' ? 'آمادهٔ تحویل به پیک' : STAGE_LABELS[key],
+    state: i < at || (i === at && key === 'DELIVERED') ? 'done' : i === at ? 'current' : 'todo',
+    at: i <= at ? new Date(startMs + i * stepMs).toISOString() : null,
+  }));
+}
+/** Old 5-step index (deprecated `step`) for screens that still read it until KAN-264. */
+export const STEP_OF: Record<StageKey, number> = {
+  PLACED: 0,
+  ACCEPTED: 1,
+  PREPARING: 2,
+  READY: 2,
+  ON_THE_WAY: 3,
+  DELIVERED: 4,
+};
+
 export const orders: Order[] = [
   {
     id: 'o1',
     number: '10254',
     status: 'PREPARING',
     step: 2,
+    fulfillmentType: 'DELIVERY',
+    deliveryProvider: 'DOKOON',
+    stages: stagesFor('DOKOON', 'PREPARING', Date.parse('2026-11-18T09:30:00Z'), 5 * 60_000),
+    pickup: null,
+    urgentCallUntil: null,
     restaurant: restaurantCards[0],
     courier: null,
     // Contract gap: Order.lines items are untyped ({type: object}) — see docs/contract-notes.md.
@@ -402,6 +481,12 @@ export const orders: Order[] = [
     number: '10198',
     status: 'DELIVERED',
     step: 4,
+    // Own courier (D-207): no courier info for the customer; cash refund → personal code (D-218).
+    fulfillmentType: 'DELIVERY',
+    deliveryProvider: 'RESTAURANT',
+    stages: stagesFor('RESTAURANT', 'DELIVERED', Date.parse('2026-11-12T18:10:00Z'), 8 * 60_000),
+    pickup: null,
+    urgentCallUntil: null,
     restaurant: restaurantCards[1],
     courier: null,
     lines: [
@@ -409,7 +494,7 @@ export const orders: Order[] = [
     ] as unknown as Order['lines'],
     payMethod: 'cash',
     paymentStatus: 'cash_collected',
-    totals: { items: 310000, fee: 0, discount: 0, total: 310000 },
+    totals: { items: 310000, fee: 0, discount: 0, total: 310000, refunded: 45000 },
     etaMin: 30,
     etaMax: 40,
     placedAt: '2026-11-12T18:10:00Z',
@@ -417,6 +502,20 @@ export const orders: Order[] = [
     canRate: false,
   },
 ];
+
+/** A cash refund as a single-use personal code (D-218): this user only, any restaurant, 90 days. */
+export const refundPromo: Promo = {
+  code: 'REFUND-7Q2K',
+  title: 'کد بازگشت وجه سفارش ۱۰۱۹۸',
+  sub: 'یک‌بار مصرف، در همه‌ی رستوران‌ها',
+  badge: toFaDigits('45,000'),
+  expiresAt: '2027-02-10T18:10:00Z',
+  kind: 'personal_refund',
+  amount: 45000,
+  refundOrderId: 'o0',
+  ticketId: 'tk-u2',
+};
+orders[1].refundCode = refundPromo;
 
 export const notifications = [
   {
@@ -443,6 +542,75 @@ export const notifications = [
 ];
 
 // ---- support, content, invite (texts from the prototype; payment wording updated for cash, D-38/v48) ----
+/**
+ * Support settings are admin data (KAN-244, D-220) served by the mock server; `contacts` is the deprecated
+ * free list the current screens still read (until KAN-267/268).
+ */
+export const supportBase = {
+  phone: '03153000000',
+  workingHours: SAMPLE_HOURS,
+  activeOrderGraceMinutes: 15,
+  attachments: SAMPLE_ATTACHMENTS,
+};
+export const ticketReasons: TicketReasonData[] = [
+  { code: 'late', label: 'سفارش دیر رسید', orderRequired: true },
+  { code: 'missing_or_wrong', label: 'غذا کم یا اشتباه بود', orderRequired: true },
+  { code: 'quality', label: 'کیفیت غذا', orderRequired: true },
+  { code: 'payment_refund', label: 'پرداخت و بازگشت وجه' },
+  { code: 'other', label: 'سایر' },
+];
+/** The mock has one signed-in customer at a time. */
+export const CUSTOMER = 'me';
+export const seedTickets = (now: number): StoredTicket[] => {
+  const refund = seedTicket(CUSTOMER, {
+    id: 'tk-u2',
+    number: '5012',
+    requesterRole: 'CUSTOMER',
+    orderId: 'o0',
+    orderNumber: '10198',
+    reasonCode: 'missing_or_wrong',
+    reasonLabel: 'غذا کم یا اشتباه بود',
+    priority: 'NORMAL',
+    createdAt: new Date(now - 5 * 86_400_000).toISOString(),
+    text: 'نوشابه‌ی سفارش نرسید.',
+    reply: 'مبلغ نوشابه به‌صورت کد تخفیف شخصی برایتان صادر شد.',
+    minutesAgo: 5 * 24 * 60,
+    now,
+  });
+  refund.ticket.refundCode = refundPromo as Record<string, unknown>;
+  return [
+    seedTicket(CUSTOMER, {
+      id: 'tk-u1',
+      number: '5011',
+      requesterRole: 'CUSTOMER',
+      orderId: null,
+      orderNumber: null,
+      reasonCode: 'other',
+      reasonLabel: 'سایر',
+      priority: 'NORMAL',
+      createdAt: new Date(now - 2 * 3_600_000).toISOString(),
+      text: 'آیا امکان سفارش برای فردا هست؟',
+      minutesAgo: 120,
+      now,
+    }),
+    refund,
+    seedTicket(OTHER_OWNER, {
+      id: 'tk-u-other',
+      number: '5010',
+      requesterRole: 'CUSTOMER',
+      orderId: null,
+      orderNumber: null,
+      reasonCode: 'other',
+      reasonLabel: 'سایر',
+      priority: 'NORMAL',
+      createdAt: new Date(now - 86_400_000).toISOString(),
+      text: 'تیکت کاربر دیگر',
+      minutesAgo: 24 * 60,
+      now,
+    }),
+  ];
+};
+
 export const supportInfo = {
   contacts: [
     { title: 'تماس تلفنی با پشتیبانی', sub: 'همه‌ی روزها از ۹ صبح تا ۱۱ شب', href: 'tel:+983100000000' },

@@ -119,10 +119,13 @@ describe('orders list', () => {
 
     await user.click(within(chips).getByRole('button', { name: 'همه' }));
     await waitFor(() => expect(tiles()).toHaveLength(10));
-    await user.click(screen.getByRole('button', { name: 'نمایش سفارش‌های قدیمی‌تر' }));
     const finished = db.orders.filter((o) => !['new', 'prep', 'ready', 'way'].includes(o.status!)).length;
-    expect(finished).toBeGreaterThan(10);
-    await waitFor(() => expect(tiles()).toHaveLength(finished));
+    expect(finished).toBeGreaterThan(20);
+    // Pages of 10 until the end of the list.
+    for (let shown = 10; shown < finished; shown += 10) {
+      await user.click(screen.getByRole('button', { name: 'نمایش سفارش‌های قدیمی‌تر' }));
+      await waitFor(() => expect(tiles()).toHaveLength(Math.min(shown + 10, finished)));
+    }
     expect(screen.getByText('پایان فهرست')).toBeInTheDocument();
     expect(screen.getAllByText('لغو شد').length).toBeGreaterThan(0);
   });

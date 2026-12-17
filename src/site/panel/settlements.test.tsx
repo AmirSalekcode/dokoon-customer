@@ -41,7 +41,7 @@ describe('settlements list', () => {
     const row = await screen.findByRole('button', { name: /هفته‌ی ۴ آبان/ });
     expect(row).toHaveTextContent('واریز شد');
     expect(row).toHaveTextContent('کمیسیون ۱۲٪');
-    expect(row).toHaveTextContent('۳۴٬۳۲۰٬۰۰۰ تومان');
+    expect(row).toHaveTextContent('۲۶٬۷۸۸٬۰۰۰ تومان');
     expect(screen.getAllByRole('button', { name: /هفته/ }).length).toBeGreaterThanOrEqual(3);
     expect(screen.getByText(/اعداد تسویه در این نسخه نمونه‌اند/)).toBeInTheDocument();
   });

@@ -24,7 +24,20 @@ export type FoodDiscount = S['FoodDiscount'];
 export type Report = S['Report'];
 export type Settlement = S['Settlement'];
 export type Notification = S['Notification'];
-export interface RejectReason {
-  id?: string;
-  label?: string;
-}
+export type RejectReason = S['RejectReason'];
+// Delivery method, finance, debt and support (KAN-249, D-207..D-222).
+export type DeliveryProvider = S['DeliveryProvider'];
+export type FulfillmentType = S['FulfillmentType'];
+export type OrderAction = S['OrderAction'];
+export type Recipient = S['Recipient'];
+export type OrderFinance = S['OrderFinance'];
+export type FinanceAdjustment = S['FinanceAdjustment'];
+export type DebtBalance = S['DebtBalance'];
+export type PaymentInit = S['PaymentInit'];
+export type SupportSettings = S['SupportSettings'];
+export type TicketReason = S['TicketReason'];
+export type SupportTicket = S['SupportTicket'];
+export type SupportTicketDetail = S['SupportTicketDetail'];
+export type SupportTicketPage = S['SupportTicketPage'];
+export type TicketCreate = S['TicketCreate'];
+export type TicketMessageInput = S['TicketMessageInput'];

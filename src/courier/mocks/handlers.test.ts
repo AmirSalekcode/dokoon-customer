@@ -141,6 +141,24 @@ const OPS: Op[] = [
     setup: withOrder('handover'),
   },
   { method: 'get', path: '/c/orders/history', url: '/c/orders/history', status: 200 },
+  { method: 'get', path: '/c/support/settings', url: '/c/support/settings', status: 200 },
+  { method: 'get', path: '/c/support/reasons', url: '/c/support/reasons', status: 200 },
+  { method: 'get', path: '/c/support/tickets', url: '/c/support/tickets', status: 200 },
+  {
+    method: 'post',
+    path: '/c/support/tickets',
+    url: '/c/support/tickets',
+    body: { reasonCode: 'earnings', text: 'درآمد دیروز کم ثبت شده است.' },
+    status: 201,
+  },
+  { method: 'get', path: '/c/support/tickets/{id}', url: '/c/support/tickets/tk-c1', status: 200 },
+  {
+    method: 'post',
+    path: '/c/support/tickets/{id}/messages',
+    url: '/c/support/tickets/tk-c1/messages',
+    body: { text: 'ممنون' },
+    status: 201,
+  },
   { method: 'get', path: '/c/earnings', url: '/c/earnings?period=week', status: 200 },
   { method: 'get', path: '/c/settlements', url: '/c/settlements', status: 200 },
   { method: 'post', path: '/c/sheba-change', url: '/c/sheba-change', status: 202 },
@@ -156,25 +174,13 @@ const OPS: Op[] = [
 /** `Me` fields proposed in contract-notes 35 (masked profile for «اطلاعات من»). */
 const PROPOSED_ME = ['nationalIdMasked', 'plate', 'shebaMasked', 'shebaChangePending', 'city'];
 
-/** New contract operations (KAN-259, delivery/commission/support) whose mocks come with KAN-260. */
-const PENDING_KAN_260 = [
-  'get /c/support/settings',
-  'get /c/support/reasons',
-  'get /c/support/tickets',
-  'post /c/support/tickets',
-  'get /c/support/tickets/{id}',
-  'post /c/support/tickets/{id}/messages',
-];
-
 describe('courier mock API ↔ contract', () => {
   it('covers every operation of the contract', () => {
     const contractOps = Object.entries(contract.paths).flatMap(([p, ops]) =>
       Object.keys(ops).map((m) => `${m} ${p}`),
     );
     const mocked = OPS.map((o) => `${o.method} ${o.path}`);
-    // Operations added by KAN-259 are mocked in KAN-260; none of them may be mocked twice or forgotten.
-    for (const op of PENDING_KAN_260) expect(mocked, op).not.toContain(op);
-    expect([...mocked, ...PENDING_KAN_260].sort()).toEqual(contractOps.sort());
+    expect(mocked.sort()).toEqual(contractOps.sort());
   });
 
   it.each(OPS)('$method $url → $status with a body that matches the contract', async (op) => {

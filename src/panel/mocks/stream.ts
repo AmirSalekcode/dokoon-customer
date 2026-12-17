@@ -1,5 +1,5 @@
 import type { RealtimeMessage, SocketLike } from '../realtime/events';
-import { addIncomingOrder, expireDue } from './db';
+import { addIncomingOrder, expireDue, present } from './db';
 
 const CONNECTING = 0;
 const OPEN = 1;
@@ -64,7 +64,10 @@ export function createMockStream({ newOrderEveryMs = 0 }: MockStreamOptions = {}
     );
     if (newOrderEveryMs > 0)
       timers.push(
-        setInterval(() => emit({ event: 'order.created', data: addIncomingOrder() }), newOrderEveryMs),
+        setInterval(
+          () => emit({ event: 'order.created', data: present(addIncomingOrder()) }),
+          newOrderEveryMs,
+        ),
       );
   }
 

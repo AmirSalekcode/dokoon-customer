@@ -4,15 +4,26 @@ import type {
   Food,
   FoodDiscount,
   MenuCategory,
+  DebtBalance,
   Notification,
   OptionGroup,
   Order,
+  OrderAction,
   RejectReason,
   Report,
   RestaurantProfile,
   RestaurantSettings,
   Settlement,
 } from '../api/types';
+import { FINANCE_EXAMPLES, financeExample, orderFinance } from '@/sharedMocks/finance';
+import {
+  OTHER_OWNER,
+  SAMPLE_ATTACHMENTS,
+  SAMPLE_HOURS,
+  seedTicket,
+  type StoredTicket,
+  type TicketReasonData,
+} from '@/sharedMocks/support';
 
 /**
  * Sample data for the restaurant mock API, taken from the restaurant prototype
@@ -53,6 +64,8 @@ export const profile: RestaurantProfile = {
   reviewCount: 1240,
   open: true,
   commissionPercent: 12,
+  // Admin debt cap (D-219; [پیش‌فرض] 3,000,000 as server data, never a client default).
+  debtLimit: 3_000_000,
   pendingShebaChange: false,
 };
 
@@ -89,11 +102,12 @@ export const docTypes: DocType[] = [
   },
 ];
 
+/** `appliesTo` hides a reason by data (D-208): «آدرس خارج از محدوده است» never shows for PICKUP. */
 export const rejectReasons: Required<RejectReason>[] = [
-  { id: 'r1', label: 'مواد اولیه تمام شده' },
-  { id: 'r2', label: 'رستوران شلوغ است' },
-  { id: 'r3', label: 'نزدیک ساعت بسته شدن' },
-  { id: 'r4', label: 'آدرس خارج از محدوده است' },
+  { id: 'r1', label: 'مواد اولیه تمام شده', appliesTo: ['DELIVERY', 'PICKUP'] },
+  { id: 'r2', label: 'رستوران شلوغ است', appliesTo: ['DELIVERY', 'PICKUP'] },
+  { id: 'r3', label: 'نزدیک ساعت بسته شدن', appliesTo: ['DELIVERY', 'PICKUP'] },
+  { id: 'r4', label: 'آدرس خارج از محدوده است', appliesTo: ['DELIVERY'] },
 ];
 
 export const hours: DayHours[] = [
@@ -106,12 +120,23 @@ export const hours: DayHours[] = [
   { day: 6, on: false, from: '12:00', to: '23:00' },
 ];
 
+/**
+ * The sample restaurant is a legacy one: restaurants that existed before KAN-249 default to «پیک دکون»
+ * (DOKOON, D-207). Own-courier limits and the commission rate are admin data (D-221).
+ */
 export const settings: RestaurantSettings = {
   allowCash: true,
   allowExtras: true,
   etaMin: 30,
   etaMax: 45,
   acceptTimeoutSec: ACCEPT_TIMEOUT_SEC,
+  deliveryProvider: 'DOKOON',
+  ownCourierFee: null,
+  ownCourierRadiusKm: null,
+  ownCourierLimits: { maxFee: 100_000, maxRadiusKm: 10 },
+  commissionPercent: 12,
+  cashEnabled: true,
+  cashDisabledReason: null,
 };
 
 export const categories: MenuCategory[] = [
@@ -207,6 +232,7 @@ const item = (qty: number, name: string, optionsText: string, price: number) => 
   price,
 });
 
+type Method = 'DOKOON' | 'RESTAURANT' | 'PICKUP';
 interface Seed {
   id: string;
   no: string;
@@ -215,6 +241,14 @@ interface Seed {
   name: string;
   area: string;
   phone: string;
+  /** Delivery method snapshot of the order (D-207); omitted = DOKOON (legacy). */
+  method?: Method;
+  deliveryFee?: number;
+  /** Full number the server holds; sent only for an active own-courier order (D-211). */
+  phoneFull?: string;
+  address?: string;
+  /** Row of contract/finance-examples.json with this order's server finance numbers. */
+  finance?: string;
   items: ReturnType<typeof item>[];
   note?: string;
   payment: 'online' | 'cash';
@@ -311,6 +345,134 @@ const SEEDS: Seed[] = [
   },
 ];
 
+/**
+ * Orders for every method and payment, finance numbers straight from contract/finance-examples.json
+ * (food 500,000). Own-courier ones were placed before the restaurant switched to «پیک دکون»: every order
+ * keeps its own snapshot (D-207).
+ */
+const FINANCE_NAMES = ['کیان مرادی', 'الهام سلیمانی', 'یاسر فرهادی', 'مینا رستمی'];
+const FINANCE_ORDERS: Seed[] = FINANCE_EXAMPLES.map((row, i) => ({
+  id: `f${i + 1}`,
+  no: String(1230 - i),
+  status: 'done',
+  // Older than the 7-day history chip, so the default history page stays short.
+  min: 60 * 24 * 8 + i * 60 * 24 * 2,
+  name: FINANCE_NAMES[i % FINANCE_NAMES.length],
+  area: 'شهرضا، خیابان امام',
+  phone: '0913•••2288',
+  method: row.fulfillmentType === 'PICKUP' ? 'PICKUP' : (row.deliveryProvider ?? 'DOKOON'),
+  deliveryFee: row.deliveryFee,
+  items: [item(2, 'چلوکباب کوبیده', 'ته‌چین', row.itemsTotal)],
+  payment: row.payMethod,
+  prep: 20,
+  finance: row.id,
+}));
+
+/**
+ * Active own-courier and pickup orders. Not in the default demo (the panel's order buttons follow
+ * `allowedActions` only from KAN-262): localStorage `dk-mock-methods` = "1" adds them.
+ */
+const METHOD_ORDERS: Seed[] = [
+  {
+    id: 'o8',
+    no: '1249',
+    status: 'prep',
+    min: 12,
+    name: 'حامد کیانی',
+    area: 'شهرضا، خیابان طالقانی',
+    phone: '0913•••4410',
+    phoneFull: '09131234410',
+    address: 'شهرضا، خیابان طالقانی، کوچه‌ی 9، پلاک 21',
+    method: 'RESTAURANT',
+    deliveryFee: 30000,
+    items: [item(1, 'چلوکباب برگ', 'چلو ساده', 395000)],
+    payment: 'cash',
+    prep: 20,
+  },
+  {
+    id: 'o9',
+    no: '1250',
+    status: 'way',
+    min: 35,
+    name: 'شیما ابراهیمی',
+    area: 'شهرضا، کوی فرهنگیان',
+    phone: '0912•••7731',
+    phoneFull: '09125557731',
+    address: 'شهرضا، کوی فرهنگیان، بلوک 4، واحد 2',
+    method: 'RESTAURANT',
+    deliveryFee: 30000,
+    items: [item(2, 'جوجه‌کباب با استخوان', 'چلو ساده', 530000)],
+    payment: 'online',
+    prep: 20,
+  },
+  {
+    id: 'o10',
+    no: '1251',
+    status: 'new',
+    min: 1,
+    name: 'بابک نیک‌نام',
+    area: 'مراجعهٔ حضوری',
+    phone: '0935•••6120',
+    method: 'PICKUP',
+    deliveryFee: 0,
+    items: [item(1, 'قورمه‌سبزی', 'چلو ساده', 240000)],
+    payment: 'cash',
+  },
+  {
+    id: 'o11',
+    no: '1252',
+    status: 'ready',
+    min: 22,
+    name: 'فرزانه داوری',
+    area: 'مراجعهٔ حضوری',
+    phone: '0919•••3305',
+    method: 'PICKUP',
+    deliveryFee: 0,
+    items: [item(1, 'چلوکباب کوبیده', 'چلو ساده', 320000)],
+    payment: 'online',
+    prep: 15,
+  },
+];
+
+export function withMethodOrders(): boolean {
+  try {
+    return globalThis.localStorage?.getItem('dk-mock-methods') === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Server rule (D-208, OrderAction): the actions allowed for this order now, per method and status. */
+export function allowedActions(o: Order): OrderAction[] {
+  const dokoon = o.fulfillmentType === 'DELIVERY' && o.deliveryProvider === 'DOKOON';
+  const own = o.fulfillmentType === 'DELIVERY' && o.deliveryProvider === 'RESTAURANT';
+  const a: OrderAction[] = [];
+  switch (o.status) {
+    case 'new':
+      a.push('accept', 'reject');
+      break;
+    case 'prep':
+      a.push(own ? 'ship' : 'ready', 'extend', 'reject');
+      break;
+    case 'ready':
+      if (dokoon) a.push('handover');
+      else if (o.fulfillmentType === 'PICKUP') a.push('deliver');
+      break;
+    case 'way':
+      if (own) a.push('deliver');
+      break;
+  }
+  if (dokoon && o.courier && (o.status === 'ready' || o.status === 'way')) a.push('call_courier');
+  if (o.recipient?.phoneFull) a.push('call_customer');
+  return a;
+}
+
+/** The customer's full number is shown only for an own-courier order between acceptance and the end (D-211). */
+export const revealsPhone = (o: Order) =>
+  o.fulfillmentType === 'DELIVERY' &&
+  o.deliveryProvider === 'RESTAURANT' &&
+  (o.status === 'prep' || o.status === 'ready' || o.status === 'way');
+
 /** Older history (spread over ~30 days) so infinite scroll and the date chips have something to show. */
 const HISTORY_NAMES = ['حمید رحیمی', 'لیلا کاظمی', 'بهروز اکبری', 'سمیه نوروزی', 'کاوه شریفی', 'نرگس جلالی'];
 const HISTORY: Seed[] = Array.from({ length: 18 }, (_, i) => ({
@@ -329,11 +491,29 @@ const HISTORY: Seed[] = Array.from({ length: 18 }, (_, i) => ({
   reason: i % 7 === 3 ? 'رستوران شلوغ است' : undefined,
 }));
 
-export function seedOrders(now: number): Order[] {
-  return [...SEEDS, ...HISTORY].map((s) => {
+/** Server-side extras of an order the API never sends as such (full phone, full address). */
+export interface OrderSecrets {
+  phoneFull?: string;
+  address?: string;
+}
+export const orderSecrets: Record<string, OrderSecrets> = Object.fromEntries(
+  [...METHOD_ORDERS].map((s) => [s.id, { phoneFull: s.phoneFull, address: s.address }]),
+);
+
+export function seedOrders(now: number, methods = withMethodOrders()): Order[] {
+  const seeds = [...(methods ? METHOD_ORDERS : []), ...SEEDS, ...FINANCE_ORDERS, ...HISTORY];
+  return seeds.map((s) => {
     const placed = now - s.min * MIN;
     const total = s.items.reduce((a, x) => a + x.price, 0);
+    const method = s.method ?? 'DOKOON';
+    const delivery = method !== 'PICKUP';
     return {
+      fulfillmentType: delivery ? ('DELIVERY' as const) : ('PICKUP' as const),
+      deliveryProvider: delivery ? method : null,
+      deliveryFee: s.deliveryFee ?? (delivery ? 45000 : 0),
+      ...(s.finance
+        ? { finance: orderFinance(s.finance), grossTotal: financeExample(s.finance).grossTotal }
+        : {}),
       id: s.id,
       no: s.no,
       status: s.status,
@@ -348,7 +528,7 @@ export function seedOrders(now: number): Order[] {
       prepMinutes: s.prep ?? 0,
       ...(s.status === 'new' ? { acceptDeadline: iso(now + ACCEPT_TIMEOUT_SEC * 1000 - s.min * MIN) } : {}),
       ...(s.reason ? { rejectReason: s.reason } : {}),
-      courier: s.courier ? { ...s.courier, canCall: false } : null,
+      courier: method === 'DOKOON' && s.courier ? { ...s.courier, canCall: false } : null,
     };
   });
 }
@@ -359,6 +539,9 @@ export function demoOrder(now: number, seq: number): Order {
     id: `n${seq}`,
     no: String(1248 + seq),
     status: 'new',
+    fulfillmentType: 'DELIVERY',
+    deliveryProvider: 'DOKOON',
+    deliveryFee: 45000,
     placedAt: iso(now),
     customerName: 'زهرا نوری',
     customerPhoneMasked: '0913•••6614',
@@ -462,36 +645,165 @@ export const reports: Record<'today' | 'week' | 'month', Report> = {
   ),
 };
 
-/** Server-computed settlement numbers (D-94/D-95): the panel never calculates them. */
+/**
+ * Settlements as the server's settlement job makes them (D-209, D-210): the sum of each order's finance
+ * row of contract/finance-examples.json. The mock never applies a commission rate itself.
+ */
+type Counts = Partial<Record<string, number>>;
 function settlement(
   id: string,
   title: string,
   status: 'open' | 'pending' | 'paid',
-  onlineSales: number,
-  cashSales: number,
+  counts: Counts,
   paidDaysAgo: number | null,
   now: number,
+  debtCarriedIn = 0,
 ): Settlement {
-  const commissionPercent = 12;
-  const commissionAmount = Math.round(((onlineSales + cashSales) * commissionPercent) / 100);
+  const rows = Object.entries(counts).map(([rowId, n]) => ({ r: financeExample(rowId), n: n ?? 0 }));
+  const sum = (pick: (r: ReturnType<typeof financeExample>) => number, only?: 'online' | 'cash') =>
+    rows.filter(({ r }) => !only || r.payMethod === only).reduce((a, { r, n }) => a + pick(r) * n, 0);
+  const net = sum((r) => r.restaurantDue) - debtCarriedIn;
   return {
     id,
     title,
     status,
-    onlineSales,
-    cashSales,
-    commissionPercent,
-    commissionAmount,
-    netPayable: onlineSales + cashSales - commissionAmount,
+    onlineSales: sum((r) => r.grossTotal, 'online'),
+    cashSales: sum((r) => r.grossTotal, 'cash'),
+    // Every fixture row stores the same rate; the settlement shows the rate of its orders.
+    commissionPercent: rows[0].r.commissionRate,
+    commissionAmount: sum((r) => r.commission),
+    grossTotal: sum((r) => r.grossTotal),
+    dokoonCourierFees: sum((r) => r.dokoonCourierFee),
+    cashReceivedByRestaurant: sum((r) => r.cashReceivedByRestaurant),
+    adjustments: 0,
+    debtCarriedIn,
+    debtCarriedOut: net < 0 ? -net : 0,
+    net,
+    netKind: net > 0 ? 'due' : net < 0 ? 'debt' : 'zero',
+    netPayable: net > 0 ? net : 0,
     shebaMasked: profile.shebaMasked,
     ...(paidDaysAgo === null ? {} : { paidAt: iso(now - paidDaysAgo * 24 * 60 * MIN) }),
   };
 }
 
+/** The open week holds exactly the f1..f8 orders above (one per fixture row). */
+const OPEN_WEEK: Counts = Object.fromEntries(FINANCE_EXAMPLES.map((r) => [r.id, 1]));
+const WEEK_S2: Counts = { 'dokoon-courier': 40, 'cash-dokoon-courier': 12, pickup: 10, 'cash-pickup': 3 };
+const WEEK_S3: Counts = {
+  'dokoon-courier': 35,
+  'cash-dokoon-courier': 10,
+  pickup: 8,
+  'cash-pickup': 2,
+  'restaurant-courier': 4,
+  'cash-restaurant-courier': 2,
+};
+
 export const seedSettlements = (now: number): Settlement[] => [
-  settlement('s1', 'هفته‌ی جاری', 'open', 3100000, 1250000, null, now),
-  settlement('s2', 'هفته‌ی 4 آبان', 'paid', 31000000, 8000000, 9, now),
-  settlement('s3', 'هفته‌ی 28 مهر', 'paid', 27500000, 6500000, 16, now),
+  settlement('s1', 'هفته‌ی جاری', 'open', OPEN_WEEK, null, now),
+  settlement('s2', 'هفته‌ی 4 آبان', 'paid', WEEK_S2, 9, now),
+  settlement('s3', 'هفته‌ی 28 مهر', 'paid', WEEK_S3, 16, now),
+];
+
+/**
+ * Debt to Dokoon now (D-210, D-219): the cash the restaurant itself received this week (own courier and
+ * pickup, the negative `restaurantDue` rows) until the next settlement offsets it. Cap and warning level are
+ * admin data. localStorage `dk-mock-debt` (toman) sets the balance to see the warning/cap states.
+ */
+export const financeDue = (rowId: string) => financeExample(rowId).restaurantDue;
+export const DEBT_CAP = 3_000_000;
+export const DEBT_WARN_AT = 2_400_000;
+export function seedDebt(now: number): DebtBalance {
+  let outstanding = FINANCE_EXAMPLES.filter((r) => r.restaurantDue < 0).reduce(
+    (a, r) => a - r.restaurantDue,
+    0,
+  );
+  try {
+    const forced = Number(globalThis.localStorage?.getItem('dk-mock-debt'));
+    if (Number.isInteger(forced) && forced > 0) outstanding = forced;
+  } catch {
+    /* ignore */
+  }
+  const s2 = WEEK_S2;
+  const offsetS2 = Object.entries(s2).reduce((a, [id, n]) => {
+    const due = financeExample(id).restaurantDue;
+    return due < 0 ? a - due * (n ?? 0) : a;
+  }, 0);
+  return debtState(outstanding, [{ settlementId: 's2', amount: offsetS2, at: iso(now - 9 * 24 * 60 * MIN) }]);
+}
+/** Level and cash state follow the balance (server rule, D-219). */
+export function debtState(outstanding: number, lastOffsets: DebtBalance['lastOffsets'] = []): DebtBalance {
+  const capped = outstanding >= DEBT_CAP;
+  return {
+    outstanding,
+    cap: DEBT_CAP,
+    warnAt: DEBT_WARN_AT,
+    level: capped ? 'capped' : outstanding >= DEBT_WARN_AT ? 'warn' : 'ok',
+    cashDisabled: capped,
+    cashDisabledReason: capped ? 'DEBT_CAP' : null,
+    lastOffsets,
+  };
+}
+
+// ---- support (D-212, D-220): admin data served by the mock server ----
+export const supportBase = {
+  phone: '03153000000',
+  restaurantPriorityPhone: '03153000001',
+  workingHours: SAMPLE_HOURS,
+  activeOrderGraceMinutes: 15,
+  attachments: SAMPLE_ATTACHMENTS,
+};
+export const ticketReasons: TicketReasonData[] = [
+  { code: 'order', label: 'مشکل یک سفارش', orderRequired: true },
+  { code: 'settlement', label: 'تسویه و مالی' },
+  { code: 'menu', label: 'منو و غذاها' },
+  { code: 'account', label: 'حساب کاربری' },
+  { code: 'other', label: 'سایر' },
+];
+export const faq = [
+  {
+    q: 'کمیسیون دکون چطور حساب می‌شود؟',
+    a: 'کمیسیون از کل مبلغ سفارش، همراه هزینه‌ی ارسال، برداشته می‌شود. عدد دقیق هر سفارش در جزئیات آن آمده است.',
+  },
+  {
+    q: 'پول نقدی که خودم گرفته‌ام چه می‌شود؟',
+    a: 'سهم دکون از آن در تسویه‌ی بعدی کم می‌شود. اگر بدهی به سقف برسد، پرداخت نقدی موقتاً بسته می‌شود.',
+  },
+  {
+    q: 'روش ارسال را کجا عوض کنم؟',
+    a: 'در «تنظیمات سفارش» بخش «روش ارسال». تغییر فقط روی سفارش‌های جدید اعمال می‌شود.',
+  },
+];
+export const OWNER = 'rest-zagros';
+export const seedTickets = (now: number): StoredTicket[] => [
+  seedTicket(OWNER, {
+    id: 'tk-r1',
+    number: '5021',
+    requesterRole: 'RESTAURANT',
+    orderId: 'h1',
+    orderNumber: '1241',
+    reasonCode: 'order',
+    reasonLabel: 'مشکل یک سفارش',
+    priority: 'NORMAL',
+    createdAt: new Date(now - 2 * 24 * 60 * MIN).toISOString(),
+    text: 'پیک دیر رسید و مشتری غذا را سرد تحویل گرفت.',
+    reply: 'پیگیری شد؛ به پیک تذکر داده شد. از گزارش شما ممنونیم.',
+    minutesAgo: 2 * 24 * 60,
+    now,
+  }),
+  seedTicket(OTHER_OWNER, {
+    id: 'tk-r-other',
+    number: '5020',
+    requesterRole: 'RESTAURANT',
+    orderId: null,
+    orderNumber: null,
+    reasonCode: 'other',
+    reasonLabel: 'سایر',
+    priority: 'NORMAL',
+    createdAt: new Date(now - 3 * 24 * 60 * MIN).toISOString(),
+    text: 'تیکت رستوران دیگر',
+    minutesAgo: 3 * 24 * 60,
+    now,
+  }),
 ];
 
 export const seedNotifications = (now: number): Notification[] => [
