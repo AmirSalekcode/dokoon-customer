@@ -296,9 +296,15 @@ jobs:
           docker run -d --name site -p 8083:8080 --read-only --tmpfs /tmp dokoon-site:ci
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8083/healthz && break; sleep 1; done
           uid=$(docker exec site id -u); echo "uid=$uid"; [ "$uid" != 0 ] || { echo "runs as root"; exit 1; }
-          curl -fsS http://127.0.0.1:8083/restaurants/some-place | grep -q 'data-app="site"'
+          curl -fsS http://127.0.0.1:8083/r/some-place | grep -q 'data-app="site"'
+          # KAN-242: a static page is prerendered with its own head; an unknown path is a real 404 (with the shell).
+          curl -fsS http://127.0.0.1:8083/about | grep -q '<link rel="canonical" href="https://dokoonapp.ir/about" />'
+          code=$(curl -sS -o notfound.html -w '%{http_code}' http://127.0.0.1:8083/restaurants/some-place)
+          [ "$code" = 404 ] || { echo "unknown path answered $code, want 404"; exit 1; }
+          grep -q 'data-app="site"' notfound.html
+          curl -sSI http://127.0.0.1:8083/restaurants/some-place | grep -qi '^content-security-policy:' || { echo "missing CSP on 404"; exit 1; }
           if curl -fsS http://127.0.0.1:8083/ | grep -q '<script>'; then echo "inline script in site.html"; exit 1; fi
-          for path in / /restaurants/some-place /site.html /sw.js /manifest.webmanifest; do
+          for path in / /about /r/some-place /site.html /sw.js /manifest.webmanifest; do
             headers=$(curl -fsSI "http://127.0.0.1:8083$path")
             for h in X-Content-Type-Options X-Frame-Options Referrer-Policy Permissions-Policy Strict-Transport-Security Content-Security-Policy; do
               echo "$headers" | grep -qi "^$h:" || { echo "missing $h on $path"; echo "$headers"; exit 1; }
