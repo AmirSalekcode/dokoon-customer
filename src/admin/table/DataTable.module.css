@@ -1,0 +1,231 @@
+/* Admin DataTable (KAN-212, prototype `.tbl` / `.fbar`): table ≥768, cards below. Light only. */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Search and filters */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: 1 1 240px;
+  max-width: 360px;
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border: 2px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+}
+.search:focus-within {
+  border-color: var(--primary);
+}
+.search svg,
+.sort svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.search svg {
+  color: var(--primary);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.chip {
+  min-height: var(--touch);
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--white);
+  font-weight: var(--fw-bold);
+}
+.sel {
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border: 2px solid var(--ln);
+  border-radius: var(--r-md);
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+}
+
+/* Table (≥768) */
+.tw {
+  overflow-x: auto;
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.tbl {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+.tbl th,
+.tbl td {
+  padding: var(--sp-3) var(--sp-4);
+  border-block-end: 1px solid var(--ln);
+  text-align: start;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.tbl tbody tr:last-child td {
+  border-block-end: 0;
+}
+.tbl th {
+  background: var(--soft);
+  color: var(--mu);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-xbold);
+}
+.tbl tbody tr:hover {
+  background: color-mix(in srgb, var(--soft) 40%, transparent);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.tbl th.num,
+.tbl td.num {
+  text-align: end;
+}
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sort svg[data-dir='none'] {
+  opacity: 0.4;
+}
+.sort svg[data-dir='asc'],
+.sort svg[data-dir='desc'] {
+  color: var(--primary);
+}
+.act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  justify-content: flex-end;
+}
+
+/* Cards (<768) */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-2);
+  font-weight: var(--fw-xbold);
+  overflow-wrap: anywhere;
+}
+.dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2) var(--sp-3);
+  margin: 0;
+}
+.dl dt {
+  font-size: var(--fs-12);
+  color: var(--mu);
+}
+.dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.card .act {
+  justify-content: flex-start;
+}
+
+/* Pager */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+.count {
+  color: var(--mu);
+}
+.tsp {
+  flex: 1;
+}
+.pb {
+  min-height: var(--touch);
+  min-width: var(--touch);
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.pb:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
