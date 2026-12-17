@@ -486,3 +486,11 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     reasons per role, reject reasons with `appliesTo`, restaurant FAQ). Filter parameters
     `FulfillmentTypeFilter` / `DeliveryProviderFilter` for the order list of KAN-218. The admin epics may
     rename or split these paths in their own PRs; the fields stay.
+
+68. **High-risk confirm (KAN-213, D-223).** Every command that changes money, accounts or permissions takes
+    `Idempotency-Key` (one UUID per open confirm dialog; a repeated key gets the first result) and a
+    `RiskConfirm` body part: `reason` (trimmed, 10–500 characters, was 3) and `password`. A wrong confirm password
+    is **400 `CONFIRM_PASSWORD_INVALID`** (counts toward the 5-failure lock, then 423 `LOCKED`), never 401 — 401
+    means the session is over and makes the panel sign in again. 409 `CONFLICT` / 412 when the object changed
+    since it was read (optimistic concurrency); the panel shows «این مورد هم‌زمان تغییر کرد» and reloads. On
+    success the server writes the `AuditEntry` (who, when, before/after masked, IP, reason).

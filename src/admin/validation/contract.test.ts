@@ -4,6 +4,7 @@ import Ajv2020 from 'ajv/dist/2020';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { changePasswordSchema, codeSchema, identifierSchema, loginPasswordSchema } from './auth';
+import { riskConfirmSchema } from './risk';
 
 /**
  * KAN-208: every rule of the admin zod schemas (src/admin/validation) is also written in
@@ -65,5 +66,19 @@ describe('POST /admin/auth/password', () => {
   ])('new password %s', (next) => {
     const z = changePasswordSchema.safeParse({ current: 'old', next, repeat: next });
     expect(change({ current: 'old', next })).toBe(z.success);
+  });
+});
+
+describe('RiskConfirm (KAN-213)', () => {
+  const ajv = new Ajv2020({ strict: false, allErrors: true });
+  const confirm = ajv.compile(doc.components.schemas.RiskConfirm as object);
+  // The server trims the reason first, so boundary values are given without outer spaces.
+  it.each(['a'.repeat(9), 'a'.repeat(10), 'a'.repeat(500), 'a'.repeat(501)])('reason of %#', (reason) => {
+    const body = { reason, password: 'p' };
+    expect(confirm(body)).toBe(riskConfirmSchema.safeParse(body).success);
+  });
+  it.each(['', 'p', 'x'.repeat(128), 'x'.repeat(129)])('password %#', (password) => {
+    const body = { reason: 'a'.repeat(10), password };
+    expect(confirm(body)).toBe(riskConfirmSchema.safeParse(body).success);
   });
 });
