@@ -79,7 +79,7 @@ Stop only for: usage limit, CI red after two attempts, missing prototype, or som
 | 2 | KAN-201 Orders (track A) | 217 → 218 → 219 | 200 |
 | 3 | KAN-202 Payments (track A) | 220 → 221 → 222 | 201 |
 | 4 | KAN-203 Partners (track B) | 223 → 224 → 225 → 226 → 227 | 200 |
-| 5 | KAN-204 Finance (track B) | 228 → 229 → 230 → 231 | 203 |
+| 5 | KAN-204 Finance (track B) | 228 → 229 → 230 (231 dropped, D-213) | 203 |
 | 6 | KAN-205 Marketing & support (track B) | 232 → 233 → 234 → 244 | 204 |
 | 7 | KAN-206 Admin & hardening | 235 → 236 → 237 → 238 | 202, 205 |
 
@@ -88,11 +88,12 @@ contract file and the same nav config: on conflict, rebase on `origin/main` and 
 
 ## 5. Open topics (owner decides; never decide in code)
 
-Dokoon-courier delivery-fee formula · Dokoon-courier income and cash settlement · restaurant debt cap and
-what happens after it · commission correction on partial refund · refund method for cash orders · support
-numbers and answering hours · gateway provider and partial-refund support · discount codes created in the
-restaurant app · two-person approval for large payouts. Until decided: show server numbers only, no client
-formula, hide partial refund unless the gateway capability says yes.
+Dokoon-courier income and cash settlement · gateway provider and partial-refund support · discount codes
+created in the restaurant app · two-person approval for large payouts. Until decided: show server numbers
+only, hide partial refund unless the gateway capability says yes. (Restaurant cash settlement, the commission
+base with discounts, the delivery fee per method, refund payer, cash-order refunds, the debt cap and support
+phones/hours were decided in D-207..D-222 — see §7.)
+
 
 ## 6. Prompt v2 rules (2026-12-17; win over prototype and contract — D-203..D-206)
 
@@ -138,3 +139,26 @@ them, keep them easy to change. Contract: each epic adds the fields below to `co
 - Contact settings (KAN-244): support phone, restaurant priority line, answering hours, urgent-call window after delivery **[default 15 min]**, ticket reasons. **[default]** one global setting; a city's «تلفن پشتیبانی», if filled, overrides it. Empty number → call button hidden in apps (say so next to the field). No fake number in code. No live chat in v1.
 
 **E. Acceptance (checked in KAN-238 smoke + each task's tests)**: every row of table B has a display test; changing courier type or rate does not change a past order; «تعیین پیک» only for `DOKOON`; a debtor restaurant has no payout button; a city admin cannot reach another city's tickets or debts (server 403/404, UI mirrors).
+
+## 7. Delivery method, commission, support (epic KAN-249, D-207..D-222, 2026-12-17)
+
+**Newer than §6: where they differ, this section wins.** Contract names: §6 `courierType` = `deliveryProvider`; §6 `deliveryMethod` = `fulfillmentType` + `deliveryProvider` (PICKUP ↔ provider null); the commission is floored (D-209); §6.A «providers» is replaced by D-213. Admin UI is not built in that epic; these are the specs the admin tasks build against (contract paths in
+`contract/dokoon-admin-openapi.yaml`, contract note 67). Every value below is edited only here, never in app
+code (D-221).
+
+- **KAN-223 restaurant profile:** «روش ارسال» view/edit (`GET|PUT /admin/restaurants/{id}/delivery`), risky
+  action with reason + password, history list with user and time; RESTAURANT needs fee + radius (km).
+- **KAN-218 orders:** «روش تحویل» column, filter and export (`fulfillmentType` + `deliveryProvider`, read from
+  the order). «تعیین پیک» / «پیک پیدا نشد» only for DOKOON.
+- **KAN-228 settlements/debts:** restaurant debts list (`GET /admin/restaurant-debts`), offset of debt in
+  the next settlement, «بدهکار» without payout button; refunds with payer «رستوران / دکون»
+  (`POST /admin/orders/{id}/refunds`), cash orders refunded as a personal code (D-218).
+- **KAN-229 commission & fees:** global default 12 % and per-restaurant override, debt cap default + override,
+  warning percent, own-courier limits (`/admin/settings/finance`, `/finance-overrides`); Dokoon courier fee
+  rules; commission report by delivery method (`GET /admin/reports/commission`).
+- **KAN-231 delivery providers:** dropped (D-213) — Dokoon courier is Dokoon's own fleet.
+- **KAN-234 tickets:** one inbox for the three roles, ACTIVE_ORDER first, filters role/status/reason, search
+  by ticket or order number, order summary + method + payment beside the thread, internal notes.
+- **KAN-244 support settings:** phone, restaurant priority line, hours + holidays, urgent-call grace,
+  attachment rules, ticket reasons per role, reject reasons with `appliesTo`, restaurant FAQ. Empty phone →
+  call buttons hidden in every app (say so next to the field).

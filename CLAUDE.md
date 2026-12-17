@@ -39,8 +39,8 @@ Wallet (open decision), live courier map, favorite foods, restaurant reviews, re
 Scope: restaurant app + web panel (`panel.` subdomain), same codebase/backend/design system as the customer app. Docs in `restaurant/`: screen-specs, component-library, design-system (delta), openapi (contract), security-checklist. Visual reference: `prototype-restaurant/` (unverified Claude Design prototype).
 Rules specific to this app:
 1. **No green** anywhere (on = orange `#E4501E`, off = grey). Status colors per `restaurant/dokoon-restaurant-design-system.md`.
-2. Customer phone and restaurant Sheba are always **masked** (server masks). Sheba change = fresh OTP + admin review.
-3. Commission is **read-only** for restaurants (default 12%, admin-editable, stored per settlement). Commission is 12% of the whole order incl. delivery fee, stored on the order, computed only by the server (D-204); restaurant cash settlement/debt per D-205. Dokoon-courier cash settlement is still undecided.
+2. Restaurant Sheba is always **masked**; the customer phone is masked too, except in an own-courier order (DELIVERY + RESTAURANT) from acceptance until delivered/cancelled, when the server sends it in full (`recipient.phoneFull`, D-211). Never in exports, logs or offline storage. Sheba change = fresh OTP + admin review.
+3. Commission is **read-only** for restaurants: default 12% of the whole order incl. delivery fee in all three delivery methods, admin-only per-restaurant override, stored on each order (D-209, D-215). Cash held by the restaurant (own courier, pickup) becomes debt offset in the next settlement, with an admin debt cap (D-210, D-219). The client shows server numbers only (`contract/finance-examples.json`), never computes money.
 4. Registration documents are **data-driven** (`GET /r/doc-types`); never hardcode the list.
 5. Dish photos need admin approval (`pending/approved/rejected`); show default art until approved.
 6. New orders arrive over WebSocket with a full-screen alert, 3-minute timer, repeating sound. Browsers need a user gesture for audio → the «شروع شیفت» screen. iOS PWA cannot guarantee loud alerts (recommend Android for restaurants).
@@ -48,6 +48,11 @@ Rules specific to this app:
 8. Formerly open items are decided in `.cloud/decisions.md` D-90…D-104 (domain `panel.dokoonapp.ir`, Android `ir.dokoonapp.restaurant`, ETA, cash settlement, multi-device, printing, sound/push, uploads, courier call, holidays, history filter, wallet, load testing). Still open: D-49, D-50, D-51, D-54. Do not decide anything else silently.
 9. Work is run **epic by epic** (D-105): one chat per Jira epic (KAN-50..54); inside it, tasks in dependency order, each on its own `feature/KAN-xxx-…` branch with its own PR, and stop after each PR for the owner to review/merge. Order and which epics may run in parallel: `TASKS.md`.
 10. Per-food discounts / festival (D-131, Epic KAN-107, plan `TASKS-DISCOUNT.md`): base `price` + `discount {price, label special|festival, endsAt}`; the restaurant writes the new price, customers see the struck old price and a «X٪ تخفیف» badge. Only the server decides the final price (quote).
+
+## Delivery method, commission, support (epic KAN-249, all apps)
+1. Each restaurant picks ONE courier type (`RESTAURANT` own courier / `DOKOON`); customers see it plus «مراجعهٔ حضوری» (PICKUP). Orders keep their own snapshot; stages and buttons come from the server (`stages`, `allowedActions`). D-207, D-208. This replaces «cash is always collected by the courier» (D-26/D-94).
+2. Support = tickets (with photos) + phone; no live chat (D-212).
+3. **Every value Dokoon enters by hand and may change** (support phones, hours/holidays, urgent-call grace, ticket reasons, photo limits, FAQ, commission rate, Dokoon courier fee, debt cap, own-courier limits, reject reasons) comes from the admin panel through the API; no defaults in frontend code; a missing value shows the fallback state (e.g. no phone → ticket). [پیش‌فرض] numbers are only initial server/mock data (D-221, D-222).
 
 ## graphify
 
@@ -67,7 +72,7 @@ Rules specific to this app:
 2. Customer phone/exact address are visible **only after accepting** and only until delivery; offers show the neighbourhood only. Sheba always masked; Sheba change = fresh OTP + admin review.
 3. Location is tracked **only while online or with an active order**, always shown in the UI; no tracking when offline. Cannot go offline during an active order.
 4. Offer acceptance is **atomic on the server** (first courier wins); the client must handle "already taken".
-5. Cash orders: courier enters collected amount (`cash_collected`); mismatch with order total is allowed but reported. Cash settlement rule is **undecided** — show sample numbers only.
+5. The courier app gets only DELIVERY + DOKOON orders (server filter, D-208). Cash orders: courier enters collected amount (`cash_collected`); mismatch with order total is allowed but reported. Courier cash settlement rule is **undecided** — show sample numbers only.
 6. Registration documents are **data-driven** (`GET /c/doc-types`); expiring documents (e.g. insurance) show a renew action.
 7. iOS PWA cannot track location in background → couriers are told to prefer Android. Android needs a foreground location service, notification permission and battery-optimisation exemption (Capacitor plugins).
 8. Maps: Neshan or Balad via deep link (user picks, fallback to the other). The prototype's map is a stylized SVG, not a real map.

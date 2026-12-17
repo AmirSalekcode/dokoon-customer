@@ -109,3 +109,57 @@ ACCEPTED ▶ PREPARING ▶ READY ▶ ON_THE_WAY (پیک برداشت) ▶ DELIVE
 
 ## ۱۴. فهرست «تصمیم لازم»
 میزبانی/دامنه · ارائه‌دهنده‌ی پیامک · پوش در ایران · درگاه (زیبال/زرین‌پال) و نرخ/تسویه · نقشه (شرایط نشان و بلد) · سیاست لغو/بازپرداخت · مهلت پذیرش رستوران · تخصیص پیک · تسویه‌ی نقدی · محدودیت نظر · پاداش دعوت · مدت نگهداری داده‌ی حذف‌شده · دسترسی مهمان (مرور بدون ورود).
+
+
+## ۱۵. روش تحویل، کمیسیون، تسویه و پشتیبانی (اپیک KAN-249، D-207..D-222)
+
+> این بخش بر متن قدیمی‌تر §۶، §۷ و §۸ (پیک همیشه نقد می‌گیرد، کمیسیون فقط روی غذا، StepBar پنج‌مرحله‌ای) مقدم است. قرارداد: یادداشت‌های ۶۲ تا ۶۷ در `docs/contract-notes.md`. نمونه‌های معیار مالی: `contract/finance-examples.json` (هر ردیف را در تست بک‌اند هم بیاورید).
+
+### ۱۵.۱ روش تحویل
+- `restaurant.delivery_provider ∈ {RESTAURANT, DOKOON, null}` + برای پیک رستوران `own_courier_fee` (تومان، ثابت) و `own_courier_radius_km` (شعاع از پین رستوران). سقف این دو از تنظیمات ادمین (`ownCourierLimits`). تغییرش فقط سفارش‌های جدید را عوض می‌کند و در `audit` (چه کسی، کی، قبل/بعد) ثبت می‌شود.
+- مهاجرت داده: رستوران‌های موجود ← `DOKOON` ([پیش‌فرض]). رستوران جدید بدون انتخاب ثبت‌نام نمی‌شود (۴۲۲). `null` ← فقط حضوری.
+- سفارش snapshot دارد: `fulfillment_type`، `delivery_provider` (در PICKUP خالی)، `delivery_fee` (در PICKUP صفر)، `commission_rate` و همه‌ی اعداد مالی. هیچ گزارشی روش را از تنظیمات فعلی رستوران نمی‌خواند.
+- `POST /checkout/quote` همیشه هر دو گزینه را با `available` و دلیل برمی‌گرداند و `quoteId` می‌دهد (پیش‌فاکتور را با روش/هزینه/شعاع آن لحظه ذخیره کنید). `POST /orders` دوباره حساب می‌کند؛ اگر روش، هزینه یا دسترس‌پذیری با `quoteId` فرق کند ← ۴۰۹ `FULFILLMENT_CHANGED` با `details.quote` تازه.
+- فاصله را سرور با PostGIS می‌سنجد؛ خارج از شعاع ← گزینه‌ی ارسال `OUT_OF_DELIVERY_RANGE` و ثبت سفارش ۴۲۲ با همین کد. حضوری همیشه فعال است.
+
+### ۱۵.۲ گذرهای وضعیت (گارد سمت سرور)
+| روش | گذرهای رستوران | گذرهای پیک دکون |
+|---|---|---|
+| DOKOON | accept، ready، handover، reject | stageها و deliver (بدون تغییر) |
+| RESTAURANT | accept، ship (prep→way)، deliver (way→done)، reject | ندارد |
+| PICKUP | accept، ready، deliver (ready→done)، reject | ندارد |
+
+- هر گذر دیگر ← ۴۰۹ `INVALID_TRANSITION`. `Order.allowedActions` را از همین جدول بسازید؛ کلاینت فقط همان را نشان می‌دهد.
+- `Order.stages` مشتری از همین جدول ساخته می‌شود (RESTAURANT بدون READY؛ PICKUP بدون ON_THE_WAY). اعلان PICKUP در READY: «سفارش شما آمادهٔ تحویل است».
+- همه‌ی گذرها `Idempotency-Key` دارند و تکرار همان نتیجه را می‌دهد.
+
+### ۱۵.۳ فیلتر پیک
+همه‌ی پرس‌وجوهای اپ پیک (پیشنهاد، سفارش فعال، اعلان، تاریخچه، درآمد، تسویه، WebSocket) شرط `fulfillment_type = DELIVERY AND delivery_provider = DOKOON` دارند. این شرط در لایه‌ی داده است، نه در کلاینت.
+
+### ۱۵.۴ شماره‌ی مشتری برای رستوران
+فقط وقتی `DELIVERY + RESTAURANT` و وضعیت بین پذیرش و تحویل/لغو است، `recipient.phone` کامل و `phoneFull = true` و آدرس کامل برمی‌گردد؛ در بقیه‌ی حالت‌ها ماسک. شماره‌ی کامل در خروجی اکسل/PDF، لاگ یا کش نمی‌آید.
+
+### ۱۵.۵ ماژول مالی مشترک (تنها جای محاسبه)
+```
+grossTotal       = itemsTotal − restaurantDiscount + deliveryFee
+commission       = floor(grossTotal × commissionRate / 100)
+customerPays     = grossTotal − dokoonDiscount
+dokoonCourierFee = deliveryFee  (فقط DELIVERY + DOKOON، وگرنه ۰؛ تخفیف دکون آن را کم نمی‌کند)
+restaurantShare  = grossTotal − commission − dokoonCourierFee
+restaurantDue    = restaurantShare − cashReceivedByRestaurant
+```
+- عدد صحیح تومان؛ کمیسیون به پایین گرد ([پیش‌فرض]). نرخ پیش‌فرض ۱۲ و استثنای هر رستوران فقط از ادمین؛ روی سفارش ذخیره می‌شود.
+- **دفتر (ledger) فقط‌افزودنی:** هر رویداد مالی یک سند با کلید یکتای `(order_id, kind, version)` یا مرجع درگاه؛ تکرار درخواست سند دوم نمی‌سازد. انواع: `ORDER_SETTLED`، `CASH_DEBT`، `REFUND_ADJUSTMENT`، `CANCEL_REVERSAL`، `DEBT_OFFSET`، `DEBT_PAYMENT`. سند هرگز پاک یا ویرایش نمی‌شود؛ اصلاح = سند معکوس + سند تازه.
+- **لغو کامل:** سند معکوس کمیسیون و بدهی.
+- **بازگشت بخشی:** `commission = floor((grossTotal − refunded) × rate)`؛ سند قبلی معکوس و سند تازه با `payer ∈ {RESTAURANT, DOKOON}` که ادمین انتخاب کرده. رستوران ردیف «اصلاح بازگشت وجه» می‌بیند.
+- **بازگشت وجه:** آنلاین فقط به همان کارت از درگاه؛ نقدی = کد تخفیف شخصی یک‌بارمصرف به همان مبلغ، ۹۰ روز، هر رستوران (`Promo.kind = personal_refund`)، پیوند به تیکت.
+- **تسویه:** بدهی (`restaurantDue < 0`) از تسویه‌ی بعدی کم می‌شود؛ کافی نبود ← مانده به دوره‌ی بعد (`debtCarriedIn/Out`). خالص منفی = «بدهکار»، بدون واریز.
+- **سقف بدهی:** پیش‌فرض سراسری + استثنای هر رستوران (مقدار اولیه‌ی ۳٬۰۰۰٬۰۰۰ تومان در داده). در `debtWarnPercent` (۸۰) اعلان درون‌اپ و رویداد `debt.updated`؛ در سقف `cashEnabled = false` برای سفارش‌های جدید (quote نقد را نمی‌دهد، `POST /orders` نقدی ← ۴۲۲ `CASH_NOT_ALLOWED`) تا وقتی تهاتر یا `POST /r/debt/payment` آن را زیر سقف ببرد. رستوران تعلیق نمی‌شود.
+
+### ۱۵.۶ پشتیبانی
+- جدول‌ها: `support_ticket(id, number, requester_role, requester_id, city_id, order_id, reason_code, status, priority, archived, …)`، `support_message(ticket_id, author, text, created_at)`، `support_attachment(message_id, upload_id)`، `support_note` (داخلی).
+- دسترسی: هر کاربر فقط تیکت و عکس خودش (در غیر این صورت ۴۰۴)؛ ادمین شهر فقط شهر خودش. عکس با URL امضاشده‌ی کوتاه‌عمر.
+- اولویت `ACTIVE_ORDER` وقتی سفارش جاری است (از ثبت تا تحویل/لغو + `activeOrderGraceMinutes`)، وگرنه `NORMAL`؛ کلاینت نمی‌فرستد.
+- وضعیت: ایجاد ← `SUBMITTED`؛ باز کردن یا پاسخ ادمین ← `IN_REVIEW`/`ANSWERED`؛ پیام کاربر بعد از `ANSWERED` ← `IN_REVIEW`. هر پاسخ اعلان با `target {screen: ticket, id}` و برای رستوران رویداد `ticket.answered`.
+- امنیت: متن ساده (هرگز HTML)، نوع واقعی فایل (magic bytes) و حجم و تعداد طبق `attachments`، فقط upload خود کاربر با `purpose=ticket`، محدودیت تعداد ثبت تیکت و پیام برای هر کاربر و IP (۴۲۹ با `retryAfterSec`؛ مقدار در تنظیمات سرور).
+- تنظیمات (شماره، خط اولویت‌دار رستوران، ساعت و تعطیلات، مهلت تماس فوری، قواعد عکس، دلیل‌های تیکت هر نقش، دلیل‌های رد با `appliesTo`، پرسش‌های پرتکرار پنل) فقط از پنل ادمین؛ هر کدام می‌تواند خالی باشد و API آن را `null` برمی‌گرداند. هیچ مقدار ساختگی در seed تولید نگذارید.

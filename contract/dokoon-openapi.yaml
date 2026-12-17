@@ -7,6 +7,8 @@ info:
     Conventions: JSON, UTF-8. Money = integer TOMAN (no decimals). Times = ISO-8601 UTC. IDs = opaque strings.
     Numbers are sent as normal ASCII digits; the app formats to Persian digits. Persian/Arabic digits in phone input are normalized by the client AND the server.
     Every mutating POST that creates money/orders accepts `Idempotency-Key`.
+    Delivery method (D-207, D-208, contract note 62): each restaurant has ONE `deliveryProvider` (RESTAURANT = its own courier, DOKOON = Dokoon's fleet, null = not chosen yet → pickup only). The customer chooses `fulfillmentType` DELIVERY (with the restaurant's provider) or PICKUP. The order stores a snapshot (fulfillmentType, deliveryProvider, deliveryFee) that later setting changes never alter.
+    Commission is never shown to customers and never added to their total (D-209). Support = tickets + phone (D-212, note 66); phone/hours come only from admin settings and may be null (D-220).
 servers:
   - url: https://api.dokoon.example/v1
 security:
@@ -17,6 +19,7 @@ tags:
   - {name: discovery}
   - {name: orders}
   - {name: content}
+  - {name: support}
 paths:
   /app/config:
     get:
@@ -165,11 +168,16 @@ paths:
   /checkout/quote:
     post:
       tags: [orders]
-      summary: Server-side price check of the client cart (authoritative totals, availability, min order, promo, allowed payment methods)
+      summary: Server-side price check of the client cart (authoritative totals, availability, min order, promo, allowed payment methods, both fulfillment options)
+      description: |
+        Called again on every change of fulfillmentType, address, lines or promo (the client keeps cart, note and selected address when the method changes).
+        A DELIVERY draft whose address is outside the restaurant's range (own courier: radius, D-214) or whose restaurant has no provider still answers 200: `fulfillmentOptions[DELIVERY].available = false` with the reason, and PICKUP stays available.
+        `quoteId` is returned so POST /orders can detect a stale quote (409 FULFILLMENT_CHANGED).
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/OrderDraft'}}}}
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Quote'}}}}
         '409': {description: items changed / restaurant closed, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'VALIDATION — e.g. DELIVERY without addressId, PICKUP without recipient name/phone', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /orders:
     get:
       tags: [orders]
@@ -179,10 +187,17 @@ paths:
       tags: [orders]
       summary: Create order. payMethod=cash -> order PLACED immediately. payMethod=online -> order PENDING_PAYMENT and `payment.redirectUrl` returned.
       parameters: [{name: Idempotency-Key, in: header, required: true, schema: {type: string}}]
+      description: |
+        The server re-quotes the draft. 409 codes:
+          - PRICE_CHANGED / items unavailable (as before);
+          - FULFILLMENT_CHANGED — the restaurant's deliveryProvider, delivery fee, range or pickup/delivery availability differs from the quote `quoteId` the customer saw (D-207). `details.quote` holds the new Quote; the client shows the new method and amount and asks to confirm again (new POST with the new quoteId).
+        422 codes: VALIDATION (conditional addressId / recipient), OUT_OF_DELIVERY_RANGE, DELIVERY_UNAVAILABLE (provider null), CASH_NOT_ALLOWED (cash off for the restaurant, e.g. debt cap D-219 — the customer is never told why).
+        The created order stores fulfillmentType, deliveryProvider (null for PICKUP), deliveryFee (0 for PICKUP), commissionRate and the finance snapshot (server only, never returned to the customer).
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/OrderDraft'}}}}
       responses:
         '201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/CreateOrderResult'}}}}
-        '409': {description: price/availability changed, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'PRICE_CHANGED / FULFILLMENT_CHANGED (details.quote = new Quote)', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'VALIDATION / OUT_OF_DELIVERY_RANGE / DELIVERY_UNAVAILABLE / CASH_NOT_ALLOWED', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /orders/{id}:
     parameters: [{name: id, in: path, required: true, schema: {type: string}}]
     get: {tags: [orders], responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}}}
@@ -211,7 +226,7 @@ paths:
       responses: {'201': {description: created}, '409': {$ref: '#/components/responses/Error'}}
   /orders/{id}/reorder:
     parameters: [{name: id, in: path, required: true, schema: {type: string}}]
-    get: {tags: [orders], summary: Lines of an old order with CURRENT price/availability, responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Quote'}}}}}}
+    get: {tags: [orders], summary: 'Lines of an old order with CURRENT price/availability and the restaurant''s CURRENT delivery settings (never the old order''s method or fee)', responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Quote'}}}}}}
   /orders/{id}/payment/retry:
     parameters: [{name: id, in: path, required: true, schema: {type: string}}]
     post: {tags: [orders], summary: New payment attempt for a PENDING_PAYMENT order (within expiry), responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/PaymentInit'}}}}}}
@@ -230,9 +245,58 @@ paths:
     parameters: [{name: key, in: path, required: true, schema: {enum: [about, terms, privacy, cookies]}}]
     get: {tags: [content], security: [], responses: {'200': {description: ok, content: {application/json: {schema: {type: object, properties: {title: {type: string}, body: {type: string}, version: {type: string}}}}}}}}
   /support/info:
-    get: {tags: [content], security: [], summary: contacts + FAQs + social links, responses: {'200': {description: ok, content: {application/json: {schema: {type: object, properties: {contacts: {type: array, items: {type: object}}, faqs: {type: array, items: {type: object, properties: {q: {type: string}, a: {type: string}}}}, socials: {type: array, items: {type: object, properties: {title: {type: string}, handle: {type: string}, url: {type: string}}}}}}}}}}}
+    get:
+      tags: [support]
+      security: [{}, {bearer: []}]
+      summary: Support settings (phone, hours — nullable), FAQs, social links; with a token also the order the urgent-call card is for
+      description: 'Guests get FAQs + phone; tickets need sign-in (D-212). Phone/hours come only from admin settings (KAN-244, D-220): null phone → hide call buttons and offer a ticket; null hours → hide the hours row. Never a fallback number in the client.'
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/SupportInfo'}}}}}
+  /support/reasons:
+    get:
+      tags: [support]
+      summary: Ticket reasons for the caller's role (customer), managed in the admin panel
+      responses: {'200': {description: ok, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/TicketReason'}}}}}}
+  /support/tickets:
+    get:
+      tags: [support]
+      summary: The caller's own tickets, newest activity first
+      parameters: [{name: cursor, in: query, schema: {type: string}}]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/SupportTicketPage'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+    post:
+      tags: [support]
+      summary: Open a ticket (first message included). From an order the client sends orderId; the server checks the order is the caller's and sets priority.
+      parameters: [{name: Idempotency-Key, in: header, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/TicketCreate'}}}}
+      responses:
+        '201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/SupportTicketDetail'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {description: 'ORDER_NOT_FOUND — orderId is not the caller''s', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'VALIDATION / REASON_INVALID / ATTACHMENT_INVALID (type, size, count, not the caller''s upload)', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '429': {description: 'RATE_LIMITED (details.retryAfterSec)', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /support/tickets/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      tags: [support]
+      summary: One ticket with its messages; 404 when it is not the caller's (never 403, to not reveal it exists)
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/SupportTicketDetail'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+  /support/tickets/{id}/messages:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    post:
+      tags: [support]
+      summary: Add a message; a message after ANSWERED moves the ticket back to IN_REVIEW
+      parameters: [{name: Idempotency-Key, in: header, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/TicketMessageInput'}}}}
+      responses:
+        '201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/SupportTicketDetail'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
   /support/messages:
-    post: {tags: [content], requestBody: {content: {application/json: {schema: {type: object, required: [text], properties: {text: {type: string, minLength: 1, maxLength: 1000, pattern: '\S'}, orderId: {type: string}}}}}}, responses: {'201': {description: created}}}
+    post: {tags: [content], deprecated: true, summary: 'Old free-text form (site D-186). Replaced by POST /support/tickets (D-212); removed when KAN-268 moves the site.', requestBody: {content: {application/json: {schema: {type: object, required: [text], properties: {text: {type: string, minLength: 1, maxLength: 1000, pattern: '\S'}, orderId: {type: string}}}}}}, responses: {'201': {description: created}}}
   /partner-requests:
     post:
       tags: [content]
@@ -268,7 +332,26 @@ paths:
                       properties: {vehicle: {enum: [موتورسیکلت, خودرو, دوچرخه]}, area: {type: string, minLength: 2, maxLength: 120}}
       responses: {'201': {description: created}}
   /uploads:
-    post: {tags: [content], summary: image upload (multipart; jpeg/png/webp, max 5MB; server re-encodes + strips EXIF), responses: {'201': {description: ok, content: {application/json: {schema: {type: object, properties: {id: {type: string}, url: {type: string}}}}}}}}
+    post:
+      tags: [content]
+      summary: image upload (multipart; jpeg/png/webp, max 5MB; server re-encodes + strips EXIF)
+      description: |
+        Shared by the customer, restaurant and courier apps (each with its own token). Multipart fields: `file`, `purpose`.
+        purpose=ticket (D-212): count/size/types come from SupportInfo.attachments (admin setting; [default] 3 × 5 MB, JPG/PNG/WebP); the server checks the real type (magic bytes) and size again. The upload belongs to the uploader; only that user and support admins can read it (short-lived signed URL), and it can be attached only by its owner.
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+                purpose: {enum: [report, ticket, doc, food, cover], default: report}
+      responses:
+        '201': {description: ok, content: {application/json: {schema: {type: object, properties: {id: {type: string}, url: {type: string}}}}}}
+        '413': {description: 'FILE_TOO_LARGE', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '415': {description: 'FILE_TYPE_NOT_ALLOWED', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '429': {$ref: '#/components/responses/Error'}
 components:
   securitySchemes:
     bearer: {type: http, scheme: bearer, bearerFormat: JWT}
@@ -279,7 +362,7 @@ components:
       type: object
       required: [code, message]
       properties:
-        code: {type: string, description: 'machine code e.g. OTP_INVALID, RATE_LIMITED, OUT_OF_ZONE, RESTAURANT_CLOSED, PRICE_CHANGED, MIN_ORDER, PROMO_INVALID, CANCEL_NOT_ALLOWED'}
+        code: {type: string, description: 'machine code e.g. OTP_INVALID, RATE_LIMITED, OUT_OF_ZONE, RESTAURANT_CLOSED, PRICE_CHANGED, MIN_ORDER, PROMO_INVALID, CANCEL_NOT_ALLOWED, FULFILLMENT_CHANGED, OUT_OF_DELIVERY_RANGE, DELIVERY_UNAVAILABLE, CASH_NOT_ALLOWED, REASON_INVALID, ATTACHMENT_INVALID, ORDER_NOT_FOUND'}
         message: {type: string, description: Persian user-facing text}
         details: {type: object}
     AppConfig:
@@ -324,7 +407,10 @@ components:
         reviews: {type: integer}
         etaMin: {type: integer, description: set by restaurant owner}
         etaMax: {type: integer}
-        fee: {type: integer}
+        fee: {type: integer, description: 'delivery fee for the given location with the restaurant''s provider; only meaningful when deliveryAvailable is true'}
+        deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}], description: 'D-207; null = not chosen yet → pickup only'}
+        deliveryAvailable: {type: boolean, description: 'false when provider is null or (with lat/lng) the point is outside the range'}
+        pickupAvailable: {type: boolean, description: 'always true for an active restaurant in v1'}
         minOrder: {type: integer}
         distanceKm: {type: number}
         open: {type: boolean}
@@ -342,7 +428,7 @@ components:
             hours: {type: string}
             phone: {type: string}
             allowExtras: {type: boolean}
-            allowCash: {type: boolean}
+            allowCash: {type: boolean, description: 'false also while the restaurant is at its debt cap (D-219; reason never shown to customers)'}
             hasMenu: {type: boolean}
     RestaurantPage: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/RestaurantCard'}}, nextCursor: {type: [string, 'null']}}}
     MenuCategory: {type: object, properties: {id: {type: string}, title: {type: string}, foods: {type: array, items: {$ref: '#/components/schemas/Food'}}}}
@@ -367,19 +453,64 @@ components:
     Review: {type: object, properties: {id: {type: string}, userName: {type: string}, stars: {type: integer}, text: {type: string}, createdAt: {type: string, format: date-time}}}
     ReviewPage: {type: object, properties: {average: {type: number}, count: {type: integer}, distribution: {type: array, items: {type: integer}, description: 'count for 5..1 stars'}, items: {type: array, items: {$ref: '#/components/schemas/Review'}}, nextCursor: {type: [string, 'null']}}}
     Campaign: {type: object, properties: {id: {type: string}, title: {type: string}, text: {type: string}, imageUrl: {type: string}, restaurantIds: {type: array, items: {type: string}}}}
-    Promo: {type: object, properties: {code: {type: string}, title: {type: string}, sub: {type: string}, badge: {type: string}, expiresAt: {type: string, format: date-time}}}
+    Promo:
+      type: object
+      properties:
+        code: {type: string}
+        title: {type: string}
+        sub: {type: string}
+        badge: {type: string}
+        expiresAt: {type: string, format: date-time}
+        kind: {enum: [public, personal_refund], description: 'omitted = public. personal_refund = refund of a cash order (D-218): single use, this user only, any restaurant, exact amount, valid 90 days'}
+        amount: {type: [integer, 'null'], description: 'fixed toman amount (personal_refund)'}
+        refundOrderId: {type: [string, 'null']}
+        ticketId: {type: [string, 'null'], description: 'ticket where the code was given'}
     OrderLineInput: {type: object, required: [foodId, qty], properties: {foodId: {type: string}, qty: {type: integer, minimum: 1}, optionIds: {type: array, items: {type: string}}, clientUnitPrice: {type: integer, description: for mismatch detection only; server price wins}}}
+    DeliveryProvider:
+      type: string
+      enum: [RESTAURANT, DOKOON]
+      description: 'D-207: RESTAURANT = «پیک رستوران» (own courier), DOKOON = «پیک دکون»'
+    FulfillmentType:
+      type: string
+      enum: [DELIVERY, PICKUP]
+      description: 'DELIVERY = «ارسال با پیک …», PICKUP = «مراجعهٔ حضوری»'
     OrderDraft:
       type: object
-      required: [restaurantId, lines, addressId, payMethod]
+      required: [restaurantId, lines, payMethod]
+      description: |
+        fulfillmentType omitted = DELIVERY (older clients). addressId is required for DELIVERY and ignored for PICKUP (the client may keep it in state).
+        PICKUP needs recipient.name + recipient.phone (no address to take them from). quoteId: the Quote the customer confirmed (409 FULFILLMENT_CHANGED when stale).
       properties:
         restaurantId: {type: string}
         lines: {type: array, items: {$ref: '#/components/schemas/OrderLineInput'}}
+        fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
         addressId: {type: string}
-        recipient: {type: object, properties: {mode: {enum: [self, other]}, name: {type: string}, phone: {type: string}}}
+        recipient: {type: object, properties: {mode: {enum: [self, other]}, name: {type: string, minLength: 2, maxLength: 60}, phone: {type: string, pattern: '^09\d{9}$'}}}
         promoCode: {type: string}
         note: {type: string, maxLength: 300}
         payMethod: {enum: [online, cash]}
+        quoteId: {type: string, maxLength: 64}
+      if:
+        required: [fulfillmentType]
+        properties: {fulfillmentType: {const: PICKUP}}
+      then:
+        required: [recipient]
+        properties: {recipient: {required: [name, phone]}}
+      else:
+        required: [addressId]
+    FulfillmentOption:
+      type: object
+      required: [fulfillmentType, available]
+      properties:
+        fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
+        deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}], description: 'null for PICKUP'}
+        available: {type: boolean}
+        unavailableCode: {type: [string, 'null'], enum: [OUT_OF_DELIVERY_RANGE, DELIVERY_UNAVAILABLE, null]}
+        unavailableMessage: {type: [string, 'null'], description: 'Persian, e.g. «خارج از محدودهٔ ارسال این رستوران»'}
+        deliveryFee: {type: integer, minimum: 0, description: '0 for PICKUP'}
+        total: {type: integer, description: 'what the customer would pay with this option'}
+        etaMin: {type: integer, description: 'DELIVERY: delivery estimate; PICKUP: preparation estimate (both set by the restaurant)'}
+        etaMax: {type: integer}
     Quote:
       type: object
       properties:
@@ -391,9 +522,14 @@ components:
         minOrder: {type: integer}
         belowMinBy: {type: integer}
         promo: {type: object, properties: {status: {enum: [none, ok, err]}, message: {type: string}}}
-        etaMin: {type: integer}
+        etaMin: {type: integer, description: 'for the selected fulfillmentType: delivery estimate, or preparation estimate for PICKUP'}
         etaMax: {type: integer}
-        payMethods: {type: array, items: {enum: [online, cash]}}
+        payMethods: {type: array, items: {enum: [online, cash]}, description: 'cash label: DELIVERY = «پرداخت نقدی به پیک», PICKUP = «پرداخت نقدی در رستوران»'}
+        quoteId: {type: string, description: 'echo in POST /orders'}
+        fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
+        deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}]}
+        fulfillmentOptions: {type: array, items: {$ref: '#/components/schemas/FulfillmentOption'}, description: 'always both DELIVERY and PICKUP, so the selector can show the disabled reason'}
+        pickup: {$ref: '#/components/schemas/PickupInfo'}
     PaymentInit: {type: object, properties: {provider: {enum: [zibal, zarinpal]}, redirectUrl: {type: string}, expiresAt: {type: string, format: date-time}}}
     CreateOrderResult: {type: object, properties: {order: {$ref: '#/components/schemas/Order'}, payment: {oneOf: [{$ref: '#/components/schemas/PaymentInit'}, {type: 'null'}]}}}
     OrderStatus:
@@ -405,20 +541,138 @@ components:
         id: {type: string}
         number: {type: string}
         status: {$ref: '#/components/schemas/OrderStatus'}
-        step: {type: integer, minimum: 0, maximum: 4, description: '0 placed, 1 confirmed, 2 preparing, 3 on the way, 4 delivered (for StepBar)'}
+        step: {type: integer, minimum: 0, maximum: 4, deprecated: true, description: 'old 5-step index; use stages (D-208)'}
+        fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
+        deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}], description: 'snapshot at placement; null for PICKUP'}
+        stages: {type: array, items: {$ref: '#/components/schemas/OrderStage'}, description: 'per-method steps from the server (D-208); the StepBar renders exactly these'}
+        pickup: {$ref: '#/components/schemas/PickupInfo'}
+        urgentCallUntil: {type: [string, 'null'], format: date-time, description: 'show «تماس فوری» until this time (active order + activeOrderGraceMinutes after delivery); null = hidden'}
         restaurant: {$ref: '#/components/schemas/RestaurantCard'}
-        courier: {type: [object, 'null'], properties: {name: {type: string}, phone: {type: string}}}
+        courier: {type: [object, 'null'], description: 'DOKOON orders only; always null for RESTAURANT and PICKUP (no live courier info)', properties: {name: {type: string}, phone: {type: string}}}
         lines: {type: array, items: {type: object}}
         address: {$ref: '#/components/schemas/Address'}
         recipient: {type: object}
         note: {type: string}
         payMethod: {enum: [online, cash]}
         paymentStatus: {enum: [none, pending, paid, failed, refunded, cash_due, cash_collected]}
-        totals: {type: object, properties: {items: {type: integer}, fee: {type: integer}, discount: {type: integer}, total: {type: integer}}}
+        totals: {type: object, properties: {items: {type: integer}, fee: {type: integer, description: '0 for PICKUP (row hidden)'}, discount: {type: integer}, total: {type: integer}, refunded: {type: integer, minimum: 0}}}
+        refundCode: {oneOf: [{$ref: '#/components/schemas/Promo'}, {type: 'null'}], description: 'cash-order refund as a personal code (D-218)'}
         etaMin: {type: integer}
         etaMax: {type: integer}
         placedAt: {type: string, format: date-time}
         canCancel: {type: boolean}
         canRate: {type: boolean}
+    OrderStage:
+      type: object
+      required: [key, label, state]
+      properties:
+        key: {enum: [PLACED, ACCEPTED, PREPARING, READY, ON_THE_WAY, DELIVERED]}
+        label: {type: string, description: 'Persian, per method: READY = «آمادهٔ تحویل به پیک» (DOKOON) or «آمادهٔ تحویل» (PICKUP); RESTAURANT has no READY stage; PICKUP has no ON_THE_WAY and DELIVERED = «تحویل شد»'}
+        state: {enum: [done, current, todo]}
+        at: {type: [string, 'null'], format: date-time}
+    PickupInfo:
+      type: [object, 'null']
+      description: 'PICKUP only: where to collect (routing via Neshan/Balad, MapProvider)'
+      properties:
+        address: {type: string}
+        location: {$ref: '#/components/schemas/LatLng'}
+        restaurantPhone: {type: [string, 'null']}
+    SupportHours:
+      type: object
+      description: 'weekly answering hours (admin, KAN-244); day 0 = Saturday; several ranges per day allowed'
+      properties:
+        days: {type: array, items: {type: object, required: [day, ranges], properties: {day: {type: integer, minimum: 0, maximum: 6}, ranges: {type: array, items: {type: object, required: [from, to], properties: {from: {type: string, pattern: '^\d{2}:\d{2}$'}, to: {type: string, pattern: '^\d{2}:\d{2}$'}}}}}}}
+        timezone: {type: string, example: Asia/Tehran}
+        holidays: {type: array, items: {type: string, format: date}, description: 'closed dates (admin); isOpenNow/nextOpenAt already account for them'}
+    TicketAttachmentRules:
+      type: object
+      required: [maxCount, maxBytes, types]
+      description: 'admin setting; [default] 3 files × 5 MB, JPG/PNG/WebP (D-222). The server enforces it again.'
+      properties:
+        maxCount: {type: integer, minimum: 0}
+        maxBytes: {type: integer, minimum: 1}
+        types: {type: array, items: {type: string, example: image/jpeg}}
+    SupportSettings:
+      type: object
+      description: 'Shared support settings (admin KAN-244, D-212, D-220). Every phone/hours field may be null: null phone → no call button, ticket instead; null hours → no hours row.'
+      required: [phone, workingHours, activeOrderGraceMinutes, attachments]
+      properties:
+        phone: {type: [string, 'null'], description: 'E.164-free local digits as entered by the admin, e.g. for tel:'}
+        restaurantPriorityPhone: {type: [string, 'null'], description: 'restaurant app only; null → use phone'}
+        workingHours: {oneOf: [{$ref: '#/components/schemas/SupportHours'}, {type: 'null'}]}
+        isOpenNow: {type: [boolean, 'null'], description: 'null when workingHours is null'}
+        nextOpenAt: {type: [string, 'null'], format: date-time, description: 'outside hours: next start (shown with «ثبت تیکت»)'}
+        activeOrderGraceMinutes: {type: integer, minimum: 0, description: '[default] 15 (D-222)'}
+        attachments: {$ref: '#/components/schemas/TicketAttachmentRules'}
+    SupportInfo:
+      allOf:
+        - $ref: '#/components/schemas/SupportSettings'
+        - type: object
+          properties:
+            contacts: {type: array, deprecated: true, items: {type: object}, description: 'old free list; use phone/workingHours'}
+            faqs: {type: array, items: {type: object, properties: {q: {type: string}, a: {type: string}}}}
+            socials: {type: array, items: {type: object, properties: {title: {type: string}, handle: {type: string}, url: {type: string}}}}
+            activeOrder:
+              type: [object, 'null']
+              description: 'signed in only: the order the urgent-call card is for (active, or delivered/cancelled within the grace window)'
+              properties: {id: {type: string}, number: {type: string}, status: {$ref: '#/components/schemas/OrderStatus'}, fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}, urgentCallUntil: {type: [string, 'null'], format: date-time}}
+    TicketReason:
+      type: object
+      required: [code, label]
+      properties:
+        code: {type: string, description: 'stable id, e.g. late, missing_or_wrong, quality, payment_refund, other (customer)'}
+        label: {type: string}
+        orderRequired: {type: boolean, description: 'true = only offered from an order'}
+    TicketStatus: {type: string, enum: [SUBMITTED, IN_REVIEW, ANSWERED], description: 'ثبت شد / در حال بررسی / پاسخ داده شد'}
+    TicketPriority: {type: string, enum: [ACTIVE_ORDER, NORMAL], description: set by the server only}
+    TicketAttachment: {type: object, required: [id, url], properties: {id: {type: string}, url: {type: string, description: short-lived signed URL}, mime: {type: string}, bytes: {type: integer}}}
+    TicketMessage:
+      type: object
+      required: [id, author, text, createdAt]
+      properties:
+        id: {type: string}
+        author: {enum: [me, support], description: 'support = an admin reply (name not shown)'}
+        text: {type: string, description: 'plain text; render as text, never HTML'}
+        attachments: {type: array, items: {$ref: '#/components/schemas/TicketAttachment'}}
+        createdAt: {type: string, format: date-time}
+    SupportTicket:
+      type: object
+      required: [id, number, requesterRole, orderId, reasonCode, status, priority, createdAt]
+      properties:
+        id: {type: string}
+        number: {type: string, description: shown to the user and searchable by admins}
+        requesterRole: {enum: [CUSTOMER, RESTAURANT, COURIER]}
+        orderId: {type: [string, 'null']}
+        orderNumber: {type: [string, 'null']}
+        reasonCode: {type: string}
+        reasonLabel: {type: string}
+        status: {$ref: '#/components/schemas/TicketStatus'}
+        priority: {$ref: '#/components/schemas/TicketPriority'}
+        lastMessagePreview: {type: string}
+        unread: {type: boolean, description: support answered since the user last opened it}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    SupportTicketDetail:
+      allOf:
+        - $ref: '#/components/schemas/SupportTicket'
+        - type: object
+          properties:
+            messages: {type: array, items: {$ref: '#/components/schemas/TicketMessage'}}
+            refundCode: {oneOf: [{$ref: '#/components/schemas/Promo'}, {type: 'null'}], description: 'D-218'}
+    SupportTicketPage: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/SupportTicket'}}, nextCursor: {type: [string, 'null']}}}
+    TicketMessageInput:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, minLength: 1, maxLength: 1000, pattern: '\S'}
+        attachmentIds: {type: array, maxItems: 10, uniqueItems: true, items: {type: string}, description: 'upload ids (purpose=ticket) of the caller; the real limit is attachments.maxCount (server)'}
+    TicketCreate:
+      allOf:
+        - $ref: '#/components/schemas/TicketMessageInput'
+        - type: object
+          required: [reasonCode]
+          properties:
+            reasonCode: {type: string, minLength: 1, maxLength: 40}
+            orderId: {type: [string, 'null'], description: 'set automatically when opened from an order'}
     OrderPage: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/Order'}}, nextCursor: {type: [string, 'null']}}}
-    NotificationPage: {type: object, properties: {items: {type: array, items: {type: object, properties: {id: {type: string}, title: {type: string}, body: {type: string}, read: {type: boolean}, createdAt: {type: string, format: date-time}, target: {type: object, description: 'deep link: {screen, id}'}}}}, nextCursor: {type: [string, 'null']}}}
+    NotificationPage: {type: object, properties: {items: {type: array, items: {type: object, properties: {id: {type: string}, title: {type: string}, body: {type: string}, read: {type: boolean}, createdAt: {type: string, format: date-time}, target: {type: object, description: 'deep link: {screen, id}; screen=ticket opens that ticket (D-212), screen=order for «سفارش شما آمادهٔ تحویل است» (PICKUP)'}}}}, nextCursor: {type: [string, 'null']}}}

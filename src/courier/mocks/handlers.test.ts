@@ -156,12 +156,25 @@ const OPS: Op[] = [
 /** `Me` fields proposed in contract-notes 35 (masked profile for «اطلاعات من»). */
 const PROPOSED_ME = ['nationalIdMasked', 'plate', 'shebaMasked', 'shebaChangePending', 'city'];
 
+/** New contract operations (KAN-259, delivery/commission/support) whose mocks come with KAN-260. */
+const PENDING_KAN_260 = [
+  'get /c/support/settings',
+  'get /c/support/reasons',
+  'get /c/support/tickets',
+  'post /c/support/tickets',
+  'get /c/support/tickets/{id}',
+  'post /c/support/tickets/{id}/messages',
+];
+
 describe('courier mock API ↔ contract', () => {
   it('covers every operation of the contract', () => {
     const contractOps = Object.entries(contract.paths).flatMap(([p, ops]) =>
       Object.keys(ops).map((m) => `${m} ${p}`),
     );
-    expect(OPS.map((o) => `${o.method} ${o.path}`).sort()).toEqual(contractOps.sort());
+    const mocked = OPS.map((o) => `${o.method} ${o.path}`);
+    // Operations added by KAN-259 are mocked in KAN-260; none of them may be mocked twice or forgotten.
+    for (const op of PENDING_KAN_260) expect(mocked, op).not.toContain(op);
+    expect([...mocked, ...PENDING_KAN_260].sort()).toEqual(contractOps.sort());
   });
 
   it.each(OPS)('$method $url → $status with a body that matches the contract', async (op) => {
