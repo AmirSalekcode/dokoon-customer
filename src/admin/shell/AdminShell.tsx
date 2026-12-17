@@ -19,7 +19,7 @@ const DRAWER_ID = 'admin-nav';
 export function AdminShell({ children }: { children: ReactNode }) {
   const me = useAdminSession((st) => st.me);
   const { route } = useAdminRouter();
-  const drawer = useDrawer();
+  const { open, ref, openDrawer, close, navigate } = useDrawer();
   const [changing, setChanging] = useState(false);
   if (!me) return null;
 
@@ -27,21 +27,21 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const follow = (url: string) => (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    drawer.navigate(url);
+    navigate(url);
   };
   const cityLabel = me.role === 'super' ? 'همه‌ی شهرها' : (me.city?.name ?? '');
 
   return (
     <div className={s.shell}>
       <div
-        ref={drawer.ref}
+        ref={ref}
         id={DRAWER_ID}
-        className={`${s.sb} ${drawer.open ? s.open : ''}`}
-        {...(drawer.open ? { role: 'dialog', 'aria-modal': true, 'aria-label': 'منوی اصلی' } : {})}
+        className={`${s.sb} ${open ? s.open : ''}`}
+        {...(open ? { role: 'dialog', 'aria-modal': true, 'aria-label': 'منوی اصلی' } : {})}
       >
         <div className={s.sbh}>
           <Logo className={s.logo} height={26} />
-          <button type="button" className={s.x} aria-label="بستن منو" onClick={drawer.close}>
+          <button type="button" className={s.x} aria-label="بستن منو" onClick={close}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
@@ -76,17 +76,17 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <span className={s.mu2}>{cityLabel}</span>
         </div>
       </div>
-      <div className={`${s.scrim} ${drawer.open ? s.open : ''}`} onClick={drawer.close} aria-hidden="true" />
+      <div className={`${s.scrim} ${open ? s.open : ''}`} onClick={close} aria-hidden="true" />
 
-      <div className={s.mn} inert={drawer.open}>
+      <div className={s.mn} inert={open}>
         <header className={s.top}>
           <button
             type="button"
             className={s.hb}
             aria-label="باز کردن منو"
-            aria-expanded={drawer.open}
+            aria-expanded={open}
             aria-controls={DRAWER_ID}
-            onClick={drawer.openDrawer}
+            onClick={openDrawer}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 7h16M4 12h16M4 17h16" />
