@@ -40,7 +40,7 @@ Scope: restaurant app + web panel (`panel.` subdomain), same codebase/backend/de
 Rules specific to this app:
 1. **No green** anywhere (on = orange `#E4501E`, off = grey). Status colors per `restaurant/dokoon-restaurant-design-system.md`.
 2. Customer phone and restaurant Sheba are always **masked** (server masks). Sheba change = fresh OTP + admin review.
-3. Commission is **read-only** for restaurants (default 12%, admin-editable, stored per settlement). Cash-settlement rule is still undecided: show sample numbers only, never invent final logic.
+3. Commission is **read-only** for restaurants (default 12%, admin-editable, stored per settlement). Commission is 12% of the whole order incl. delivery fee, stored on the order, computed only by the server (D-204); restaurant cash settlement/debt per D-205. Dokoon-courier cash settlement is still undecided.
 4. Registration documents are **data-driven** (`GET /r/doc-types`); never hardcode the list.
 5. Dish photos need admin approval (`pending/approved/rejected`); show default art until approved.
 6. New orders arrive over WebSocket with a full-screen alert, 3-minute timer, repeating sound. Browsers need a user gesture for audio → the «شروع شیفت» screen. iOS PWA cannot guarantee loud alerts (recommend Android for restaurants).
