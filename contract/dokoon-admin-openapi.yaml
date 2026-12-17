@@ -29,6 +29,9 @@ tags:
   - {name: auth}
   - {name: me}
   - {name: cities}
+  - {name: restaurants}
+  - {name: finance}
+  - {name: support}
 paths:
   /admin/auth/login:
     post:
@@ -115,6 +118,189 @@ paths:
       responses:
         '200': {description: ok, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/AdminCity'}}}}}
         '401': {$ref: '#/components/responses/Problem'}
+  /admin/restaurants/{id}/delivery:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    get:
+      tags: [restaurants]
+      summary: Delivery provider, own-courier fee/radius and the audit history of changes (KAN-223, D-207)
+      x-city-scoped: true
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminRestaurantDelivery'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+    put:
+      tags: [restaurants]
+      summary: Change the provider (risky, audited with user + time; affects new orders only)
+      description: 'RESTAURANT needs ownCourierFee + ownCourierRadiusKm (400 VALIDATION). The audit entry is also shown in the restaurant''s history list.'
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/DeliverySettingsInput'}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminRestaurantDelivery'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/restaurants/{id}/finance-overrides:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    put:
+      tags: [finance]
+      summary: Per-restaurant commission rate and debt cap (null = global default; D-215, D-219). Past orders keep their stored rate.
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/FinanceOverrides'}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/FinanceOverrides'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/settings/finance:
+    get:
+      tags: [finance]
+      summary: Global finance settings (commission default, debt cap default, warning percent, own-courier limits)
+      x-roles: [super]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/FinanceSettings'}}}}
+    put:
+      tags: [finance]
+      summary: Change global finance settings (risky, audited; never changes stored orders)
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/FinanceSettings'}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/FinanceSettings'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/reports/commission:
+    get:
+      tags: [finance]
+      summary: Commission report grouped by delivery method (KAN-229, D-209)
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - {name: from, in: query, required: true, schema: {type: string, format: date}}
+        - {name: to, in: query, required: true, schema: {type: string, format: date}}
+        - {name: restaurantId, in: query, schema: {type: string, maxLength: 64}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/CommissionReport'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+  /admin/restaurant-debts:
+    get:
+      tags: [finance]
+      summary: Restaurants with outstanding debt (KAN-228, D-210, D-219), largest first
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - {name: level, in: query, schema: {type: string, enum: [any, warn, capped]}}
+        - {name: q, in: query, schema: {type: string, maxLength: 80}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RestaurantDebtPage'}}}}
+  /admin/orders/{id}/refunds:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [finance]
+      summary: Full or partial refund with the payer (D-217, D-218)
+      description: |
+        Online order: back to the same card through the gateway (D-196). Cash order: a single-use personal discount code for the exact amount, 90 days, any restaurant (D-218); shown in the linked ticket.
+        The finance module reverses the old commission entry and writes a new one on grossTotal − refunded (floor); the restaurant sees «اصلاح بازگشت وجه». payer default: RESTAURANT for missing/wrong items or food quality, DOKOON for late delivery or a Dokoon courier problem (the panel preselects from the reason; the admin can change it).
+        409 REFUND_EXCEEDS (amount above what is left), 409 GATEWAY_NO_PARTIAL (gateway cannot refund partially).
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/RefundRequest'}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '201': {description: done, content: {application/json: {schema: {$ref: '#/components/schemas/RefundResult'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/support/tickets:
+    get:
+      tags: [support]
+      summary: Shared inbox of customer, restaurant and courier tickets (KAN-234); ACTIVE_ORDER first, then newest activity
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - {name: role, in: query, schema: {type: string, enum: [CUSTOMER, RESTAURANT, COURIER]}}
+        - {name: status, in: query, schema: {$ref: '#/components/schemas/TicketStatus'}}
+        - {name: reasonCode, in: query, schema: {type: string, maxLength: 40}}
+        - {name: q, in: query, description: 'ticket number or order number', schema: {type: string, maxLength: 40}}
+        - {name: archived, in: query, schema: {type: boolean, default: false}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminTicketPage'}}}}
+  /admin/support/tickets/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    get:
+      tags: [support]
+      summary: Thread with photos, the order summary, delivery method and payment state; opening it moves SUBMITTED to IN_REVIEW
+      x-city-scoped: true
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminTicketDetail'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /admin/support/tickets/{id}/messages:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [support]
+      summary: Reply → ANSWERED, notification to the requester (target = this ticket)
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/AdminTicketReply'}}}
+      responses:
+        '201': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminTicketDetail'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/support/tickets/{id}/notes:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [support]
+      summary: Internal note, never shown to the requester (e.g. refund code refused, handled outside the app — D-218)
+      x-city-scoped: true
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [text], properties: {text: {type: string, minLength: 1, maxLength: 1000}}}}}
+      responses:
+        '201': {description: ok}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/support/tickets/{id}/archive:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [support]
+      summary: '[default] internal archive (D-206); the requester does not see it; a new message unarchives'
+      x-city-scoped: true
+      requestBody: {content: {application/json: {schema: {type: object, required: [archived], properties: {archived: {type: boolean}}}}}}
+      responses:
+        '204': {description: ok}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/support/settings:
+    get:
+      tags: [support]
+      summary: Support phones, hours/holidays, urgent-call grace, attachment rules, ticket reasons per role, reject reasons, restaurant FAQ (KAN-244, D-220, D-221)
+      x-roles: [super]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminSupportSettings'}}}}
+    put:
+      tags: [support]
+      summary: Save support settings (audited). An empty phone hides the call buttons in every app.
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/AdminSupportSettings'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminSupportSettings'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
 components:
   securitySchemes:
     session: {type: apiKey, in: cookie, name: dk_admin_session}
@@ -136,6 +322,17 @@ components:
       in: query
       required: false
       schema: {type: integer, minimum: 1, default: 1}
+    FulfillmentTypeFilter:
+      name: fulfillmentType
+      in: query
+      required: false
+      description: 'Delivery-method filter for order lists, reports and exports (D-207; KAN-218 uses it on its order list)'
+      schema: {type: string, enum: [DELIVERY, PICKUP]}
+    DeliveryProviderFilter:
+      name: deliveryProvider
+      in: query
+      required: false
+      schema: {type: string, enum: [RESTAURANT, DOKOON]}
     PageSize:
       name: pageSize
       in: query
@@ -236,3 +433,188 @@ components:
         id: {type: string}
         name: {type: string}
         active: {type: boolean, description: 'false = «به‌زودی»'}
+    DeliveryProvider:
+      type: string
+      enum: [RESTAURANT, DOKOON]
+      description: 'D-207. «روش تحویل» of an order = fulfillmentType + deliveryProvider: DOKOON, RESTAURANT or PICKUP (deliveryProvider null).'
+    FulfillmentType:
+      type: string
+      enum: [DELIVERY, PICKUP]
+    DeliverySettingsInput:
+      type: object
+      required: [deliveryProvider]
+      properties:
+        deliveryProvider: {$ref: '#/components/schemas/DeliveryProvider'}
+        ownCourierFee: {type: [integer, 'null'], minimum: 0}
+        ownCourierRadiusKm: {type: [number, 'null'], exclusiveMinimum: 0}
+      if: {properties: {deliveryProvider: {const: RESTAURANT}}}
+      then: {required: [ownCourierFee, ownCourierRadiusKm], properties: {ownCourierFee: {type: integer}, ownCourierRadiusKm: {type: number}}}
+    AdminRestaurantDelivery:
+      type: object
+      required: [deliveryProvider, history]
+      properties:
+        deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}]}
+        ownCourierFee: {type: [integer, 'null']}
+        ownCourierRadiusKm: {type: [number, 'null']}
+        history: {type: array, items: {$ref: '#/components/schemas/AuditEntry'}, description: 'every change with who and when (by the restaurant or an admin)'}
+    FinanceOverrides:
+      type: object
+      required: [commissionRate, debtCap]
+      properties:
+        commissionRate: {type: [number, 'null'], minimum: 0, maximum: 100, description: 'percent; null = global default'}
+        debtCap: {type: [integer, 'null'], minimum: 0, description: 'toman; null = global default'}
+    FinanceSettings:
+      type: object
+      required: [defaultCommissionRate, defaultDebtCap, debtWarnPercent, ownCourierLimits]
+      description: 'Initial server values (never in code): commission 12, debt cap 3,000,000, warning 80 (D-215, D-219).'
+      properties:
+        defaultCommissionRate: {type: number, minimum: 0, maximum: 100}
+        defaultDebtCap: {type: [integer, 'null'], minimum: 0}
+        debtWarnPercent: {type: integer, minimum: 1, maximum: 100}
+        ownCourierLimits:
+          oneOf:
+            - {type: object, required: [maxFee, maxRadiusKm], properties: {maxFee: {type: integer, minimum: 0}, maxRadiusKm: {type: number, exclusiveMinimum: 0}}}
+            - {type: 'null'}
+    CommissionReport:
+      type: object
+      required: [from, to, rows, total]
+      properties:
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        rows:
+          type: array
+          items:
+            type: object
+            required: [fulfillmentType, deliveryProvider, orders, grossTotal, commission]
+            properties:
+              fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
+              deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}]}
+              orders: {type: integer, minimum: 0}
+              grossTotal: {type: integer}
+              commission: {type: integer}
+              dokoonCourierFees: {type: integer}
+              refundAdjustments: {type: integer}
+        total: {type: object, properties: {orders: {type: integer}, grossTotal: {type: integer}, commission: {type: integer}}}
+    RestaurantDebt:
+      type: object
+      required: [restaurantId, name, outstanding, cap, level, cashDisabled]
+      properties:
+        restaurantId: {type: string}
+        name: {type: string}
+        cityId: {type: string}
+        outstanding: {type: integer, minimum: 0}
+        cap: {type: [integer, 'null']}
+        level: {type: string, enum: [ok, warn, capped]}
+        cashDisabled: {type: boolean}
+        lastOffsetAt: {type: [string, 'null'], format: date-time}
+    RestaurantDebtPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/RestaurantDebt'}}}}
+    RefundPayer:
+      type: string
+      enum: [RESTAURANT, DOKOON]
+    RefundRequest:
+      type: object
+      required: [amount, payer, reasonCode]
+      properties:
+        amount: {type: integer, minimum: 1, description: toman}
+        payer: {$ref: '#/components/schemas/RefundPayer'}
+        reasonCode: {type: string, enum: [missing_or_wrong, quality, late, courier_issue, other]}
+        ticketId: {type: [string, 'null'], maxLength: 64}
+    RefundResult:
+      type: object
+      required: [method, amount, payer]
+      properties:
+        method: {type: string, enum: [CARD, PERSONAL_CODE]}
+        amount: {type: integer}
+        payer: {$ref: '#/components/schemas/RefundPayer'}
+        personalCode: {type: [object, 'null'], properties: {code: {type: string}, amount: {type: integer}, expiresAt: {type: string, format: date-time}}}
+        newCommission: {type: integer, description: 'floor((grossTotal − refunded) × rate)'}
+    TicketStatus: {type: string, enum: [SUBMITTED, IN_REVIEW, ANSWERED]}
+    AdminTicket:
+      type: object
+      required: [id, number, requesterRole, requesterName, orderId, reasonCode, status, priority, createdAt]
+      properties:
+        id: {type: string}
+        number: {type: string}
+        requesterRole: {type: string, enum: [CUSTOMER, RESTAURANT, COURIER]}
+        requesterName: {type: string}
+        orderId: {type: [string, 'null']}
+        orderNumber: {type: [string, 'null']}
+        reasonCode: {type: string}
+        reasonLabel: {type: string}
+        status: {$ref: '#/components/schemas/TicketStatus'}
+        priority: {type: string, enum: [ACTIVE_ORDER, NORMAL]}
+        archived: {type: boolean}
+        cityId: {type: string}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    AdminTicketPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/AdminTicket'}}}}
+    AdminTicketDetail:
+      allOf:
+        - $ref: '#/components/schemas/AdminTicket'
+        - type: object
+          properties:
+            messages:
+              type: array
+              items:
+                type: object
+                required: [id, author, text, createdAt]
+                properties:
+                  id: {type: string}
+                  author: {type: string, enum: [requester, support, note]}
+                  authorName: {type: string}
+                  text: {type: string, description: plain text}
+                  attachments: {type: array, items: {type: object, properties: {id: {type: string}, url: {type: string}, mime: {type: string}, bytes: {type: integer}}}}
+                  createdAt: {type: string, format: date-time}
+            order:
+              type: [object, 'null']
+              description: summary beside the thread
+              properties:
+                number: {type: string}
+                status: {type: string}
+                fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
+                deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}]}
+                payMethod: {type: string, enum: [online, cash]}
+                paymentStatus: {type: string}
+                total: {type: integer}
+                restaurantName: {type: string}
+    AdminTicketReply:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, minLength: 1, maxLength: 2000}
+        attachmentIds: {type: array, maxItems: 10, items: {type: string}}
+    AdminTicketReason:
+      type: object
+      required: [code, label, active]
+      properties:
+        code: {type: string, pattern: '^[a-z0-9_]{1,40}$'}
+        label: {type: string, minLength: 1, maxLength: 60}
+        active: {type: boolean}
+        orderRequired: {type: boolean}
+    AdminSupportSettings:
+      type: object
+      required: [phone, restaurantPriorityPhone, workingHours, activeOrderGraceMinutes, attachments, reasons]
+      description: 'Every value here is edited by admins only (D-221); null phone/hours → hidden in apps (D-220). Initial values: grace 15, attachments 3 × 5 MB JPG/PNG/WebP (D-222).'
+      properties:
+        phone: {type: [string, 'null'], pattern: '^0[0-9]{2,10}$'}
+        restaurantPriorityPhone: {type: [string, 'null'], pattern: '^0[0-9]{2,10}$'}
+        workingHours:
+          oneOf:
+            - {type: object, properties: {days: {type: array, items: {type: object, properties: {day: {type: integer, minimum: 0, maximum: 6}, ranges: {type: array, items: {type: object, properties: {from: {type: string, pattern: '^\d{2}:\d{2}$'}, to: {type: string, pattern: '^\d{2}:\d{2}$'}}}}}}}, timezone: {type: string}, holidays: {type: array, items: {type: string, format: date}}}}
+            - {type: 'null'}
+        activeOrderGraceMinutes: {type: integer, minimum: 0, maximum: 240}
+        attachments: {type: object, required: [maxCount, maxBytes, types], properties: {maxCount: {type: integer, minimum: 0, maximum: 10}, maxBytes: {type: integer, minimum: 1}, types: {type: array, items: {type: string, enum: [image/jpeg, image/png, image/webp]}}}}
+        reasons:
+          type: object
+          properties:
+            CUSTOMER: {type: array, items: {$ref: '#/components/schemas/AdminTicketReason'}}
+            RESTAURANT: {type: array, items: {$ref: '#/components/schemas/AdminTicketReason'}}
+            COURIER: {type: array, items: {$ref: '#/components/schemas/AdminTicketReason'}}
+        rejectReasons: {type: array, items: {type: object, required: [id, label, appliesTo], properties: {id: {type: string}, label: {type: string}, appliesTo: {type: array, items: {$ref: '#/components/schemas/FulfillmentType'}}}}}
+        restaurantFaq: {type: array, items: {type: object, required: [q, a], properties: {q: {type: string, maxLength: 200}, a: {type: string, maxLength: 2000}}}}

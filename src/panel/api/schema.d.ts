@@ -244,6 +244,15 @@ export interface paths {
                     };
                 };
                 400: components["responses"]["Error"];
+                /** @description VALIDATION — deliveryProvider missing, or RESTAURANT without ownCourierFee/ownCourierRadiusKm, or values above ownCourierLimits (fields map) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -597,6 +606,10 @@ export interface paths {
                 };
             };
         };
+        /**
+         * @description Changing deliveryProvider/ownCourierFee/ownCourierRadiusKm affects NEW orders only (the app confirms «این تغییر فقط روی سفارش‌های جدید اعمال می‌شود.» first).
+         *     The server writes an audit entry (who, when, before/after) that admins see (KAN-223). Read-only fields in the body are ignored.
+         */
         put: {
             parameters: {
                 query?: never;
@@ -610,12 +623,21 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description ok */
+                /** @description ok (the client reads GET /r/settings again) */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description VALIDATION — RESTAURANT without fee/radius, above ownCourierLimits, or deliveryProvider set back to null (fields map) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
                 };
             };
         };
@@ -641,6 +663,7 @@ export interface paths {
                     cursor?: string;
                     from?: string;
                     to?: string;
+                    fulfillmentType?: "DELIVERY" | "PICKUP";
                 };
                 header?: never;
                 path?: never;
@@ -720,7 +743,10 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path: {
                     id: string;
                 };
@@ -805,11 +831,17 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reject (new) or cancel (preparing) with a reason; online payments are refunded automatically */
+        /**
+         * Reject (new) or cancel (preparing) with a reason; online payments are refunded automatically
+         * @description reasonId must apply to the order's fulfillmentType (reject-reasons appliesTo), else 422. A full cancel reverses commission/debt entries (D-210).
+         */
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path: {
                     id: string;
                 };
@@ -850,10 +882,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** prep → ready. DOKOON: «آماده تحویل به پیک» (courier is notified). PICKUP: «آمادهٔ تحویل» (customer gets «سفارش شما آمادهٔ تحویل است»). Not allowed for RESTAURANT (409 INVALID_TRANSITION). */
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path: {
                     id: string;
                 };
@@ -870,6 +906,7 @@ export interface paths {
                         "application/json": components["schemas"]["Order"];
                     };
                 };
+                409: components["responses"]["Error"];
             };
         };
         delete?: never;
@@ -887,11 +924,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Handed to courier */
+        /** Handed to the Dokoon courier (DOKOON only: ready → way). Other methods: 409 INVALID_TRANSITION. */
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path: {
                     id: string;
                 };
@@ -908,6 +948,94 @@ export interface paths {
                         "application/json": components["schemas"]["Order"];
                     };
                 };
+                409: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/orders/{id}/ship": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** «ارسال شد» — own courier left (RESTAURANT only: prep → way). Other methods: 409 INVALID_TRANSITION. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Order"];
+                    };
+                };
+                409: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/orders/{id}/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * «تحویل داده شد» (RESTAURANT: way → done) or «تحویل مشتری شد» (PICKUP: ready → done). DOKOON: 409 INVALID_TRANSITION (the courier delivers).
+         * @description For a cash order this records that the restaurant received the cash: the finance module writes the restaurant debt entry (idempotent per order, D-210). After done the customer phone is masked again (D-211).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Order"];
+                    };
+                };
+                409: components["responses"]["Error"];
             };
         };
         delete?: never;
@@ -938,10 +1066,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            id?: string;
-                            label?: string;
-                        }[];
+                        "application/json": components["schemas"]["RejectReason"][];
                     };
                 };
             };
@@ -1392,6 +1517,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/r/debt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Outstanding debt to Dokoon, cap and cash state (D-219) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DebtBalance"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/debt/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * «پرداخت بدهی» — online payment of the debt through the same PaymentProvider gateway (D-219)
+         * @description Returns the gateway redirect. The gateway callback (server) verifies, then writes a DEBT_PAYMENT ledger entry (idempotent per gateway reference). When the balance falls below the cap, cash is enabled again for new orders.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description toman; at most DebtBalance.outstanding (422 AMOUNT_INVALID otherwise) */
+                        amount: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentInit"];
+                    };
+                };
+                /** @description NO_DEBT — nothing to pay */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                422: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/r/settlements/{id}/invoice": {
         parameters: {
             query?: never;
@@ -1505,6 +1725,278 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/r/faq": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Restaurant FAQ, managed in the admin panel (replaces FAQ texts in code) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            q: string;
+                            a: string;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/support/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Support phone, priority line, hours, grace minutes, attachment rules (admin KAN-244; nullable, D-220)
+         * @description In-order «تماس فوری» uses restaurantPriorityPhone, falling back to phone; both null → no call button, ticket instead.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportSettings"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/support/reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ticket reasons for restaurants (order, settlement, menu, account, other — from data) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketReason"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/support/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** This restaurant's tickets */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Open a ticket (replaces POST /r/support/messages); from an order the client sends orderId
+         * @description The server checks the order belongs to this restaurant (404 ORDER_NOT_FOUND), the reason, the attachments (owner, type, size, count) and rate limits (429 RATE_LIMITED with retryAfterSec). Priority is set by the server.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TicketCreate"];
+                };
+            };
+            responses: {
+                /** @description created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketDetail"];
+                    };
+                };
+                404: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+                429: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/support/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One ticket with messages; 404 when it is not this restaurant's */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketDetail"];
+                    };
+                };
+                404: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/support/tickets/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a message; after ANSWERED the ticket goes back to IN_REVIEW */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TicketMessageInput"];
+                };
+            };
+            responses: {
+                /** @description created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketDetail"];
+                    };
+                };
+                404: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+                429: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/r/support/messages": {
         parameters: {
             query?: never;
@@ -1514,6 +2006,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * Old one-way message (D-122 subjects). Extended into tickets: use POST /r/support/tickets (D-212); kept until KAN-269 moves the panel, the server stores it as a ticket (category → reasonCode).
+         * @deprecated
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1592,12 +2088,15 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         ApiError: {
+            /** @description e.g. VALIDATION, INVALID_TRANSITION, ORDER_NOT_FOUND, REASON_INVALID, ATTACHMENT_INVALID, RATE_LIMITED, NO_DEBT, AMOUNT_INVALID, DISCOUNT_INVALID */
             code: string;
             /** @description Persian message safe to show */
             message: string;
             fields?: {
                 [key: string]: string;
             };
+            /** @description 429 only */
+            retryAfterSec?: number;
         };
         RestaurantAuth: {
             accessToken?: string;
@@ -1605,6 +2104,7 @@ export interface components {
             /** @enum {string} */
             status?: "pending" | "needs_docs" | "rejected" | "active";
         };
+        /** @description Step «ارسال و تسویه»: deliveryProvider is REQUIRED by the server (422 VALIDATION when missing, D-207 [default]). It is left out of `required` here only so the current panel build compiles until KAN-261 adds the step. */
         RegistrationRequest: {
             name: string;
             address: string;
@@ -1612,6 +2112,11 @@ export interface components {
             lng: number;
             sheba: string;
             allowCash?: boolean;
+            deliveryProvider?: components["schemas"]["DeliveryProvider"];
+            /** @description required when deliveryProvider = RESTAURANT */
+            ownCourierFee?: number | null;
+            /** @description required when deliveryProvider = RESTAURANT (D-214) */
+            ownCourierRadiusKm?: number | null;
             docs?: {
                 docTypeId?: string;
                 uploadId?: string;
@@ -1648,8 +2153,10 @@ export interface components {
             rating?: number;
             reviewCount?: number;
             open?: boolean;
-            /** @description read-only; set by admin */
+            /** @description read-only; set by admin (default 12 percent of the whole order incl. delivery fee, D-209/D-215) */
             commissionPercent?: number;
+            /** @description read-only debt cap in toman (admin, D-219); null = none set */
+            debtLimit?: number | null;
             pendingShebaChange?: boolean;
         };
         DayHours: {
@@ -1660,13 +2167,41 @@ export interface components {
             /** @description may be after midnight */
             to?: string;
         };
+        /**
+         * @description RESTAURANT = «پیک رستوران», DOKOON = «پیک دکون» (D-207)
+         * @enum {string}
+         */
+        DeliveryProvider: "RESTAURANT" | "DOKOON";
+        /** @enum {string} */
+        FulfillmentType: "DELIVERY" | "PICKUP";
+        /** @description deliveryProvider null = not chosen yet (only pickup is offered to customers; the app shows a prompt to choose). RESTAURANT needs ownCourierFee + ownCourierRadiusKm (422 otherwise). */
         RestaurantSettings: {
+            /** @description the restaurant's own choice; the effective state is cashEnabled */
             allowCash?: boolean;
             allowExtras?: boolean;
+            /** @description DELIVERY: delivery estimate; PICKUP orders use the preparation estimate */
             etaMin?: number;
             etaMax?: number;
             /** @example 180 */
             readonly acceptTimeoutSec?: number;
+            deliveryProvider?: components["schemas"]["DeliveryProvider"] | null;
+            /** @description toman, fixed per order (D-214); only for RESTAURANT */
+            ownCourierFee?: number | null;
+            /** @description radius from the restaurant pin (D-214); only for RESTAURANT */
+            ownCourierRadiusKm?: number | null;
+            /** @description admin limits for the two fields above; null = no limit set (validate only on the server) */
+            readonly ownCourierLimits?: {
+                maxFee: number;
+                maxRadiusKm: number;
+            } | null;
+            readonly commissionPercent?: number;
+            /** @description false when allowCash is off or the debt cap is reached (D-219) */
+            readonly cashEnabled?: boolean;
+            /**
+             * @description shown with a Persian explanation and the «پرداخت بدهی» link
+             * @enum {string|null}
+             */
+            readonly cashDisabledReason?: "DEBT_CAP" | null;
         };
         OrderItem: {
             qty?: number;
@@ -1674,25 +2209,105 @@ export interface components {
             optionsText?: string;
             price?: number;
         };
+        /**
+         * @description Server-allowed actions for this order now (D-208). Per method:
+         *       DOKOON: new→accept/reject, prep→ready/extend/reject, ready→handover; call_courier while a courier is assigned.
+         *       RESTAURANT: new→accept/reject, prep→ship/extend/reject, way→deliver; call_customer while phoneFull.
+         *       PICKUP: new→accept/reject, prep→ready/extend/reject, ready→deliver.
+         * @enum {string}
+         */
+        OrderAction: "accept" | "reject" | "extend" | "ready" | "handover" | "ship" | "deliver" | "call_courier" | "call_customer";
+        Recipient: {
+            name: string;
+            /** @description masked (e.g. 0912***6789) unless phoneFull */
+            phone: string;
+            /** @description true only for RESTAURANT delivery from acceptance until done/cancelled (D-211) */
+            phoneFull: boolean;
+            /** @description full address for RESTAURANT delivery while active; null for PICKUP; otherwise area only (see areaText) */
+            address?: string | null;
+            lat?: number | null;
+            lng?: number | null;
+        };
+        /** @description Server numbers only (D-209, D-210); fixture: contract/finance-examples.json. The panel formats, never computes. */
+        OrderFinance: {
+            itemsTotal?: number;
+            restaurantDiscount?: number;
+            /** @description paid by Dokoon; never reduces restaurantShare */
+            dokoonDiscount?: number;
+            deliveryFee?: number;
+            /** @description items − restaurant discount + delivery fee (after refunds: minus refunded) */
+            grossTotal: number;
+            customerPays?: number;
+            /** @description percent stored on the order at placement, e.g. 12 */
+            commissionRate: number;
+            /** @description floor(grossTotal × rate / 100) */
+            commission: number;
+            /** @description DOKOON only (= deliveryFee, D-216); 0 otherwise */
+            dokoonCourierFee: number;
+            restaurantShare: number;
+            /** @description cash orders of RESTAURANT/PICKUP once delivered */
+            cashReceivedByRestaurant: number;
+            /** @description > 0 = Dokoon owes the restaurant («طلب»), < 0 = restaurant owes Dokoon («بدهی») */
+            restaurantDue: number;
+            adjustments?: components["schemas"]["FinanceAdjustment"][];
+        };
+        FinanceAdjustment: {
+            /** @enum {string} */
+            kind: "REFUND_ADJUSTMENT" | "CANCEL_REVERSAL";
+            /** @description e.g. «اصلاح بازگشت وجه» (D-217) */
+            label: string;
+            /** @description signed change of restaurantDue */
+            amount: number;
+            /** @enum {string|null} */
+            payer?: "RESTAURANT" | "DOKOON" | null;
+            /** Format: date-time */
+            at: string;
+        };
+        RejectReason: {
+            id?: string;
+            label?: string;
+            /** @description e.g. «آدرس خارج از محدوده است» = [DELIVERY]; hide the reason when the order's type is not listed */
+            appliesTo?: components["schemas"]["FulfillmentType"][];
+        };
         Order: {
             id?: string;
             no?: string;
-            /** @enum {string} */
+            /**
+             * @description meaning per method: ready = «آماده تحویل به پیک» (DOKOON) / «آمادهٔ تحویل» (PICKUP), never used by RESTAURANT; way never used by PICKUP; done = «تحویل شد» / «تحویل مشتری شد»
+             * @enum {string}
+             */
             status?: "new" | "prep" | "ready" | "way" | "done" | "rejected" | "expired" | "cancelled";
+            fulfillmentType?: components["schemas"]["FulfillmentType"];
+            /** @description snapshot at placement; null for PICKUP */
+            deliveryProvider?: components["schemas"]["DeliveryProvider"] | null;
+            /** @description 0 for PICKUP */
+            deliveryFee?: number;
+            allowedActions?: components["schemas"]["OrderAction"][];
+            recipient?: components["schemas"]["Recipient"];
+            grossTotal?: number;
+            finance?: components["schemas"]["OrderFinance"];
             /** Format: date-time */
             placedAt?: string;
             customerName?: string;
+            /**
+             * @deprecated
+             * @description use recipient.phone
+             */
             customerPhoneMasked?: string;
             areaText?: string;
             items?: components["schemas"]["OrderItem"][];
             note?: string;
             foodsTotal?: number;
-            /** @enum {string} */
+            /**
+             * @description who collects cash follows the method: DOKOON courier, the restaurant's own courier, or at the counter (PICKUP)
+             * @enum {string}
+             */
             payment?: "online" | "cash";
             prepMinutes?: number;
             /** Format: date-time */
             acceptDeadline?: string;
             rejectReason?: string;
+            /** @description DOKOON only; null for RESTAURANT and PICKUP */
             courier?: {
                 name?: string;
                 statusText?: string;
@@ -1795,15 +2410,147 @@ export interface components {
             status?: "open" | "pending" | "paid";
             onlineSales?: number;
             cashSales?: number;
-            /** @description rate used for THIS settlement */
+            /** @description rate used for THIS settlement (orders keep their own stored rate) */
             commissionPercent?: number;
             commissionAmount?: number;
+            /** @description sum of order grossTotal (incl. delivery fees) */
+            grossTotal?: number;
+            dokoonCourierFees?: number;
+            cashReceivedByRestaurant?: number;
+            /** @description sum of refund adjustments and reversals */
+            adjustments?: number;
+            /** @description debt from earlier periods offset here */
+            debtCarriedIn?: number;
+            /** @description debt left after this settlement (moves to the next period) */
+            debtCarriedOut?: number;
+            /** @description > 0 payable to the restaurant, < 0 debt */
+            net?: number;
+            /** @enum {string} */
+            netKind?: "due" | "debt" | "zero";
+            /** @description max(net, 0); kept for older clients */
             netPayable?: number;
             shebaMasked?: string;
             /** Format: date-time */
             paidAt?: string;
-            /** @description cash settlement rule text once decided */
+            /**
+             * @deprecated
+             * @description was the placeholder for the undecided cash rule (now D-210)
+             */
             note?: string;
+        };
+        DebtBalance: {
+            /** @description toman owed to Dokoon now */
+            outstanding: number;
+            /** @description admin debt cap (global default or per-restaurant override); null = none */
+            cap: number | null;
+            /** @description amount at which the warning shows (80 percent of cap, server-computed) */
+            warnAt: number | null;
+            /** @enum {string} */
+            level?: "ok" | "warn" | "capped";
+            cashDisabled: boolean;
+            /** @enum {string|null} */
+            cashDisabledReason?: "DEBT_CAP" | null;
+            /** @description how the debt was offset in recent settlements */
+            lastOffsets?: {
+                settlementId?: string;
+                amount?: number;
+                /** Format: date-time */
+                at?: string;
+            }[];
+        };
+        PaymentInit: {
+            /** @enum {string} */
+            provider?: "zibal" | "zarinpal";
+            redirectUrl?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+        };
+        TicketReason: {
+            code: string;
+            label: string;
+            orderRequired?: boolean;
+        };
+        TicketAttachmentRules: {
+            maxCount: number;
+            maxBytes: number;
+            types: string[];
+        };
+        /** @description same shape as the customer contract SupportSettings (D-212, D-220) */
+        SupportSettings: {
+            phone: string | null;
+            /** @description null → use phone */
+            restaurantPriorityPhone?: string | null;
+            workingHours: {
+                days?: {
+                    day?: number;
+                    ranges?: {
+                        from?: string;
+                        to?: string;
+                    }[];
+                }[];
+                timezone?: string;
+                holidays?: string[];
+            } | null;
+            isOpenNow?: boolean | null;
+            /** Format: date-time */
+            nextOpenAt?: string | null;
+            activeOrderGraceMinutes: number;
+            attachments: components["schemas"]["TicketAttachmentRules"];
+        };
+        TicketAttachment: {
+            id: string;
+            url: string;
+            mime?: string;
+            bytes?: number;
+        };
+        TicketMessage: {
+            id: string;
+            /** @enum {string} */
+            author: "me" | "support";
+            /** @description plain text */
+            text: string;
+            attachments?: components["schemas"]["TicketAttachment"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SupportTicket: {
+            id: string;
+            number: string;
+            /** @enum {string} */
+            requesterRole: "CUSTOMER" | "RESTAURANT" | "COURIER";
+            orderId: string | null;
+            orderNumber?: string | null;
+            reasonCode: string;
+            reasonLabel?: string;
+            /** @enum {string} */
+            status: "SUBMITTED" | "IN_REVIEW" | "ANSWERED";
+            /**
+             * @description server-set
+             * @enum {string}
+             */
+            priority: "ACTIVE_ORDER" | "NORMAL";
+            lastMessagePreview?: string;
+            unread?: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        SupportTicketDetail: components["schemas"]["SupportTicket"] & {
+            messages?: components["schemas"]["TicketMessage"][];
+        };
+        SupportTicketPage: {
+            items?: components["schemas"]["SupportTicket"][];
+            nextCursor?: string | null;
+        };
+        TicketMessageInput: {
+            text: string;
+            /** @description POST /uploads purpose=ticket (customer contract); real limit = attachments.maxCount */
+            attachmentIds?: string[];
+        };
+        TicketCreate: components["schemas"]["TicketMessageInput"] & {
+            reasonCode: string;
+            orderId?: string | null;
         };
         Notification: {
             id?: string;
@@ -1812,6 +2559,11 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
             unread?: boolean;
+            /** @description deep link {screen, id}: ticket, order, finance (debt warning) */
+            target?: {
+                screen?: string;
+                id?: string;
+            };
         };
     };
     responses: {
@@ -1825,7 +2577,10 @@ export interface components {
             };
         };
     };
-    parameters: never;
+    parameters: {
+        /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+        IdempotencyKey: string;
+    };
     requestBodies: never;
     headers: never;
     pathItems: never;

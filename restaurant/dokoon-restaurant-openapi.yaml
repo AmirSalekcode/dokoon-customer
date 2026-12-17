@@ -145,7 +145,7 @@ paths:
         The server writes an audit entry (who, when, before/after) that admins see (KAN-223). Read-only fields in the body are ignored.
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/RestaurantSettings'}}}}
       responses:
-        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RestaurantSettings'}}}}
+        '200': {description: 'ok (the client reads GET /r/settings again)'}
         '422': {description: 'VALIDATION — RESTAURANT without fee/radius, above ownCourierLimits, or deliveryProvider set back to null (fields map)', content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
   /r/orders:
     get:
@@ -442,8 +442,8 @@ components:
         status: {type: string, enum: [pending, needs_docs, rejected, active]}
     RegistrationRequest:
       type: object
-      required: [name, address, lat, lng, sheba, deliveryProvider]
-      description: 'Step «ارسال و تسویه»: choosing a delivery provider is required (D-207 [default]).'
+      required: [name, address, lat, lng, sheba]
+      description: 'Step «ارسال و تسویه»: deliveryProvider is REQUIRED by the server (422 VALIDATION when missing, D-207 [default]). It is left out of `required` here only so the current panel build compiles until KAN-261 adds the step.'
       if: {properties: {deliveryProvider: {const: RESTAURANT}}}
       then: {required: [ownCourierFee, ownCourierRadiusKm], properties: {ownCourierFee: {type: integer}, ownCourierRadiusKm: {type: number}}}
       properties:
@@ -735,7 +735,7 @@ components:
         restaurantPriorityPhone: {type: [string, 'null'], description: 'null → use phone'}
         workingHours:
           oneOf:
-            - {type: object, properties: {days: {type: array, items: {type: object, properties: {day: {type: integer, minimum: 0, maximum: 6}, ranges: {type: array, items: {type: object, properties: {from: {type: string}, to: {type: string}}}}}}}, timezone: {type: string}}}
+            - {type: object, properties: {days: {type: array, items: {type: object, properties: {day: {type: integer, minimum: 0, maximum: 6}, ranges: {type: array, items: {type: object, properties: {from: {type: string}, to: {type: string}}}}}}}, timezone: {type: string}, holidays: {type: array, items: {type: string, format: date}}}}
             - {type: 'null'}
         isOpenNow: {type: [boolean, 'null']}
         nextOpenAt: {type: [string, 'null'], format: date-time}

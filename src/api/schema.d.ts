@@ -1194,7 +1194,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Server-side price check of the client cart (authoritative totals, availability, min order, promo, allowed payment methods) */
+        /**
+         * Server-side price check of the client cart (authoritative totals, availability, min order, promo, allowed payment methods, both fulfillment options)
+         * @description Called again on every change of fulfillmentType, address, lines or promo (the client keeps cart, note and selected address when the method changes).
+         *     A DELIVERY draft whose address is outside the restaurant's range (own courier: radius, D-214) or whose restaurant has no provider still answers 200: `fulfillmentOptions[DELIVERY].available = false` with the reason, and PICKUP stays available.
+         *     `quoteId` is returned so POST /orders can detect a stale quote (409 FULFILLMENT_CHANGED).
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1219,6 +1224,15 @@ export interface paths {
                 };
                 /** @description items changed / restaurant closed */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description VALIDATION — e.g. DELIVERY without addressId, PICKUP without recipient name/phone */
+                422: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1265,7 +1279,14 @@ export interface paths {
             };
         };
         put?: never;
-        /** Create order. payMethod=cash -> order PLACED immediately. payMethod=online -> order PENDING_PAYMENT and `payment.redirectUrl` returned. */
+        /**
+         * Create order. payMethod=cash -> order PLACED immediately. payMethod=online -> order PENDING_PAYMENT and `payment.redirectUrl` returned.
+         * @description The server re-quotes the draft. 409 codes:
+         *       - PRICE_CHANGED / items unavailable (as before);
+         *       - FULFILLMENT_CHANGED — the restaurant's deliveryProvider, delivery fee, range or pickup/delivery availability differs from the quote `quoteId` the customer saw (D-207). `details.quote` holds the new Quote; the client shows the new method and amount and asks to confirm again (new POST with the new quoteId).
+         *     422 codes: VALIDATION (conditional addressId / recipient), OUT_OF_DELIVERY_RANGE, DELIVERY_UNAVAILABLE (provider null), CASH_NOT_ALLOWED (cash off for the restaurant, e.g. debt cap D-219 — the customer is never told why).
+         *     The created order stores fulfillmentType, deliveryProvider (null for PICKUP), deliveryFee (0 for PICKUP), commissionRate and the finance snapshot (server only, never returned to the customer).
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1290,8 +1311,17 @@ export interface paths {
                         "application/json": components["schemas"]["CreateOrderResult"];
                     };
                 };
-                /** @description price/availability changed */
+                /** @description PRICE_CHANGED / FULFILLMENT_CHANGED (details.quote = new Quote) */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description VALIDATION / OUT_OF_DELIVERY_RANGE / DELIVERY_UNAVAILABLE / CASH_NOT_ALLOWED */
+                422: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1533,7 +1563,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Lines of an old order with CURRENT price/availability */
+        /** Lines of an old order with CURRENT price/availability and the restaurant's CURRENT delivery settings (never the old order's method or fee) */
         get: {
             parameters: {
                 query?: never;
@@ -1767,7 +1797,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** contacts + FAQs + social links */
+        /**
+         * Support settings (phone, hours — nullable), FAQs, social links; with a token also the order the urgent-call card is for
+         * @description Guests get FAQs + phone; tickets need sign-in (D-212). Phone/hours come only from admin settings (KAN-244, D-220): null phone → hide call buttons and offer a ticket; null hours → hide the hours row. Never a fallback number in the client.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -1783,24 +1816,232 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            contacts?: Record<string, never>[];
-                            faqs?: {
-                                q?: string;
-                                a?: string;
-                            }[];
-                            socials?: {
-                                title?: string;
-                                handle?: string;
-                                url?: string;
-                            }[];
-                        };
+                        "application/json": components["schemas"]["SupportInfo"];
                     };
                 };
             };
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ticket reasons for the caller's role (customer), managed in the admin panel */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketReason"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own tickets, newest activity first */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketPage"];
+                    };
+                };
+                401: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        /** Open a ticket (first message included). From an order the client sends orderId; the server checks the order is the caller's and sets priority. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "Idempotency-Key": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TicketCreate"];
+                };
+            };
+            responses: {
+                /** @description created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketDetail"];
+                    };
+                };
+                401: components["responses"]["Error"];
+                /** @description ORDER_NOT_FOUND — orderId is not the caller's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description VALIDATION / REASON_INVALID / ATTACHMENT_INVALID (type, size, count, not the caller's upload) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description RATE_LIMITED (details.retryAfterSec) */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** One ticket with its messages; 404 when it is not the caller's (never 403, to not reveal it exists) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketDetail"];
+                    };
+                };
+                404: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/tickets/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a message; a message after ANSWERED moves the ticket back to IN_REVIEW */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "Idempotency-Key": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TicketMessageInput"];
+                };
+            };
+            responses: {
+                /** @description created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketDetail"];
+                    };
+                };
+                404: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+                429: components["responses"]["Error"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1816,6 +2057,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * Old free-text form (site D-186). Replaced by POST /support/tickets (D-212); removed when KAN-268 moves the site.
+         * @deprecated
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1919,7 +2164,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** image upload (multipart; jpeg/png/webp */
+        /**
+         * image upload (multipart; jpeg/png/webp, max 5MB; server re-encodes + strips EXIF)
+         * @description Shared by the customer, restaurant and courier apps (each with its own token). Multipart fields: `file`, `purpose`.
+         *     purpose=ticket (D-212): count/size/types come from SupportInfo.attachments (admin setting; [default] 3 × 5 MB, JPG/PNG/WebP); the server checks the real type (magic bytes) and size again. The upload belongs to the uploader; only that user and support admins can read it (short-lived signed URL), and it can be attached only by its owner.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1927,7 +2176,19 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        file: string;
+                        /**
+                         * @default report
+                         * @enum {unknown}
+                         */
+                        purpose?: "report" | "ticket" | "doc" | "food" | "cover";
+                    };
+                };
+            };
             responses: {
                 /** @description ok */
                 201: {
@@ -1941,6 +2202,25 @@ export interface paths {
                         };
                     };
                 };
+                /** @description FILE_TOO_LARGE */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description FILE_TYPE_NOT_ALLOWED */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                429: components["responses"]["Error"];
             };
         };
         delete?: never;
@@ -1954,7 +2234,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         Error: {
-            /** @description machine code e.g. OTP_INVALID, RATE_LIMITED, OUT_OF_ZONE, RESTAURANT_CLOSED, PRICE_CHANGED, MIN_ORDER, PROMO_INVALID, CANCEL_NOT_ALLOWED */
+            /** @description machine code e.g. OTP_INVALID, RATE_LIMITED, OUT_OF_ZONE, RESTAURANT_CLOSED, PRICE_CHANGED, MIN_ORDER, PROMO_INVALID, CANCEL_NOT_ALLOWED, FULFILLMENT_CHANGED, OUT_OF_DELIVERY_RANGE, DELIVERY_UNAVAILABLE, CASH_NOT_ALLOWED, REASON_INVALID, ATTACHMENT_INVALID, ORDER_NOT_FOUND */
             code: string;
             /** @description Persian user-facing text */
             message: string;
@@ -2035,7 +2315,14 @@ export interface components {
             /** @description set by restaurant owner */
             etaMin?: number;
             etaMax?: number;
+            /** @description delivery fee for the given location with the restaurant's provider; only meaningful when deliveryAvailable is true */
             fee?: number;
+            /** @description D-207; null = not chosen yet → pickup only */
+            deliveryProvider?: components["schemas"]["DeliveryProvider"] | null;
+            /** @description false when provider is null or (with lat/lng) the point is outside the range */
+            deliveryAvailable?: boolean;
+            /** @description always true for an active restaurant in v1 */
+            pickupAvailable?: boolean;
             minOrder?: number;
             distanceKm?: number;
             open?: boolean;
@@ -2054,6 +2341,7 @@ export interface components {
             hours?: string;
             phone?: string;
             allowExtras?: boolean;
+            /** @description false also while the restaurant is at its debt cap (D-219; reason never shown to customers) */
             allowCash?: boolean;
             hasMenu?: boolean;
         };
@@ -2128,6 +2416,16 @@ export interface components {
             badge?: string;
             /** Format: date-time */
             expiresAt?: string;
+            /**
+             * @description omitted = public. personal_refund = refund of a cash order (D-218): single use, this user only, any restaurant, exact amount, valid 90 days
+             * @enum {unknown}
+             */
+            kind?: "public" | "personal_refund";
+            /** @description fixed toman amount (personal_refund) */
+            amount?: number | null;
+            refundOrderId?: string | null;
+            /** @description ticket where the code was given */
+            ticketId?: string | null;
         };
         OrderLineInput: {
             foodId: string;
@@ -2136,10 +2434,25 @@ export interface components {
             /** @description for mismatch detection only; server price wins */
             clientUnitPrice?: number;
         };
+        /**
+         * @description D-207: RESTAURANT = «پیک رستوران» (own courier), DOKOON = «پیک دکون»
+         * @enum {string}
+         */
+        DeliveryProvider: "RESTAURANT" | "DOKOON";
+        /**
+         * @description DELIVERY = «ارسال با پیک …», PICKUP = «مراجعهٔ حضوری»
+         * @enum {string}
+         */
+        FulfillmentType: "DELIVERY" | "PICKUP";
+        /**
+         * @description fulfillmentType omitted = DELIVERY (older clients). addressId is required for DELIVERY and ignored for PICKUP (the client may keep it in state).
+         *     PICKUP needs recipient.name + recipient.phone (no address to take them from). quoteId: the Quote the customer confirmed (409 FULFILLMENT_CHANGED when stale).
+         */
         OrderDraft: {
             restaurantId: string;
             lines: components["schemas"]["OrderLineInput"][];
-            addressId: string;
+            fulfillmentType?: components["schemas"]["FulfillmentType"];
+            addressId?: string;
             recipient?: {
                 /** @enum {unknown} */
                 mode?: "self" | "other";
@@ -2150,6 +2463,24 @@ export interface components {
             note?: string;
             /** @enum {unknown} */
             payMethod: "online" | "cash";
+            quoteId?: string;
+        };
+        FulfillmentOption: {
+            fulfillmentType: components["schemas"]["FulfillmentType"];
+            /** @description null for PICKUP */
+            deliveryProvider?: components["schemas"]["DeliveryProvider"] | null;
+            available: boolean;
+            /** @enum {string|null} */
+            unavailableCode?: "OUT_OF_DELIVERY_RANGE" | "DELIVERY_UNAVAILABLE" | null;
+            /** @description Persian, e.g. «خارج از محدودهٔ ارسال این رستوران» */
+            unavailableMessage?: string | null;
+            /** @description 0 for PICKUP */
+            deliveryFee?: number;
+            /** @description what the customer would pay with this option */
+            total?: number;
+            /** @description DELIVERY: delivery estimate; PICKUP: preparation estimate (both set by the restaurant) */
+            etaMin?: number;
+            etaMax?: number;
         };
         Quote: {
             lines?: {
@@ -2171,9 +2502,18 @@ export interface components {
                 status?: "none" | "ok" | "err";
                 message?: string;
             };
+            /** @description for the selected fulfillmentType: delivery estimate, or preparation estimate for PICKUP */
             etaMin?: number;
             etaMax?: number;
+            /** @description cash label: DELIVERY = «پرداخت نقدی به پیک», PICKUP = «پرداخت نقدی در رستوران» */
             payMethods?: ("online" | "cash")[];
+            /** @description echo in POST /orders */
+            quoteId?: string;
+            fulfillmentType?: components["schemas"]["FulfillmentType"];
+            deliveryProvider?: components["schemas"]["DeliveryProvider"] | null;
+            /** @description always both DELIVERY and PICKUP, so the selector can show the disabled reason */
+            fulfillmentOptions?: components["schemas"]["FulfillmentOption"][];
+            pickup?: components["schemas"]["PickupInfo"];
         };
         PaymentInit: {
             /** @enum {unknown} */
@@ -2192,9 +2532,24 @@ export interface components {
             id?: string;
             number?: string;
             status?: components["schemas"]["OrderStatus"];
-            /** @description 0 placed, 1 confirmed, 2 preparing, 3 on the way, 4 delivered (for StepBar) */
+            /**
+             * @deprecated
+             * @description old 5-step index; use stages (D-208)
+             */
             step?: number;
+            fulfillmentType?: components["schemas"]["FulfillmentType"];
+            /** @description snapshot at placement; null for PICKUP */
+            deliveryProvider?: components["schemas"]["DeliveryProvider"] | null;
+            /** @description per-method steps from the server (D-208); the StepBar renders exactly these */
+            stages?: components["schemas"]["OrderStage"][];
+            pickup?: components["schemas"]["PickupInfo"];
+            /**
+             * Format: date-time
+             * @description show «تماس فوری» until this time (active order + activeOrderGraceMinutes after delivery); null = hidden
+             */
+            urgentCallUntil?: string | null;
             restaurant?: components["schemas"]["RestaurantCard"];
+            /** @description DOKOON orders only; always null for RESTAURANT and PICKUP (no live courier info) */
             courier?: {
                 name?: string;
                 phone?: string;
@@ -2209,16 +2564,175 @@ export interface components {
             paymentStatus?: "none" | "pending" | "paid" | "failed" | "refunded" | "cash_due" | "cash_collected";
             totals?: {
                 items?: number;
+                /** @description 0 for PICKUP (row hidden) */
                 fee?: number;
                 discount?: number;
                 total?: number;
+                refunded?: number;
             };
+            /** @description cash-order refund as a personal code (D-218) */
+            refundCode?: components["schemas"]["Promo"] | null;
             etaMin?: number;
             etaMax?: number;
             /** Format: date-time */
             placedAt?: string;
             canCancel?: boolean;
             canRate?: boolean;
+        };
+        OrderStage: {
+            /** @enum {unknown} */
+            key: "PLACED" | "ACCEPTED" | "PREPARING" | "READY" | "ON_THE_WAY" | "DELIVERED";
+            /** @description Persian, per method: READY = «آمادهٔ تحویل به پیک» (DOKOON) or «آمادهٔ تحویل» (PICKUP); RESTAURANT has no READY stage; PICKUP has no ON_THE_WAY and DELIVERED = «تحویل شد» */
+            label: string;
+            /** @enum {unknown} */
+            state: "done" | "current" | "todo";
+            /** Format: date-time */
+            at?: string | null;
+        };
+        /** @description PICKUP only: where to collect (routing via Neshan/Balad, MapProvider) */
+        PickupInfo: {
+            address?: string;
+            location?: components["schemas"]["LatLng"];
+            restaurantPhone?: string | null;
+        } | null;
+        /** @description weekly answering hours (admin, KAN-244); day 0 = Saturday; several ranges per day allowed */
+        SupportHours: {
+            days?: {
+                day: number;
+                ranges: {
+                    from: string;
+                    to: string;
+                }[];
+            }[];
+            /** @example Asia/Tehran */
+            timezone?: string;
+            /** @description closed dates (admin); isOpenNow/nextOpenAt already account for them */
+            holidays?: string[];
+        };
+        /** @description admin setting; [default] 3 files × 5 MB, JPG/PNG/WebP (D-222). The server enforces it again. */
+        TicketAttachmentRules: {
+            maxCount: number;
+            maxBytes: number;
+            types: string[];
+        };
+        /** @description Shared support settings (admin KAN-244, D-212, D-220). Every phone/hours field may be null: null phone → no call button, ticket instead; null hours → no hours row. */
+        SupportSettings: {
+            /** @description E.164-free local digits as entered by the admin, e.g. for tel: */
+            phone: string | null;
+            /** @description restaurant app only; null → use phone */
+            restaurantPriorityPhone?: string | null;
+            workingHours: components["schemas"]["SupportHours"] | null;
+            /** @description null when workingHours is null */
+            isOpenNow?: boolean | null;
+            /**
+             * Format: date-time
+             * @description outside hours: next start (shown with «ثبت تیکت»)
+             */
+            nextOpenAt?: string | null;
+            /** @description [default] 15 (D-222) */
+            activeOrderGraceMinutes: number;
+            attachments: components["schemas"]["TicketAttachmentRules"];
+        };
+        SupportInfo: components["schemas"]["SupportSettings"] & {
+            /**
+             * @deprecated
+             * @description old free list; use phone/workingHours
+             */
+            contacts?: Record<string, never>[];
+            faqs?: {
+                q?: string;
+                a?: string;
+            }[];
+            socials?: {
+                title?: string;
+                handle?: string;
+                url?: string;
+            }[];
+            /** @description signed in only: the order the urgent-call card is for (active, or delivered/cancelled within the grace window) */
+            activeOrder?: {
+                id?: string;
+                number?: string;
+                status?: components["schemas"]["OrderStatus"];
+                fulfillmentType?: components["schemas"]["FulfillmentType"];
+                /** Format: date-time */
+                urgentCallUntil?: string | null;
+            } | null;
+        };
+        TicketReason: {
+            /** @description stable id, e.g. late, missing_or_wrong, quality, payment_refund, other (customer) */
+            code: string;
+            label: string;
+            /** @description true = only offered from an order */
+            orderRequired?: boolean;
+        };
+        /**
+         * @description ثبت شد / در حال بررسی / پاسخ داده شد
+         * @enum {string}
+         */
+        TicketStatus: "SUBMITTED" | "IN_REVIEW" | "ANSWERED";
+        /**
+         * @description set by the server only
+         * @enum {string}
+         */
+        TicketPriority: "ACTIVE_ORDER" | "NORMAL";
+        TicketAttachment: {
+            id: string;
+            /** @description short-lived signed URL */
+            url: string;
+            mime?: string;
+            bytes?: number;
+        };
+        TicketMessage: {
+            id: string;
+            /**
+             * @description support = an admin reply (name not shown)
+             * @enum {unknown}
+             */
+            author: "me" | "support";
+            /** @description plain text; render as text, never HTML */
+            text: string;
+            attachments?: components["schemas"]["TicketAttachment"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SupportTicket: {
+            id: string;
+            /** @description shown to the user and searchable by admins */
+            number: string;
+            /** @enum {unknown} */
+            requesterRole: "CUSTOMER" | "RESTAURANT" | "COURIER";
+            orderId: string | null;
+            orderNumber?: string | null;
+            reasonCode: string;
+            reasonLabel?: string;
+            status: components["schemas"]["TicketStatus"];
+            priority: components["schemas"]["TicketPriority"];
+            lastMessagePreview?: string;
+            /** @description support answered since the user last opened it */
+            unread?: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        SupportTicketDetail: components["schemas"]["SupportTicket"] & {
+            messages?: components["schemas"]["TicketMessage"][];
+            /** @description D-218 */
+            refundCode?: components["schemas"]["Promo"] | null;
+        };
+        SupportTicketPage: {
+            items?: components["schemas"]["SupportTicket"][];
+            nextCursor?: string | null;
+        };
+        TicketMessageInput: {
+            text: string;
+            /** @description upload ids (purpose=ticket) of the caller; the real limit is attachments.maxCount (server) */
+            attachmentIds?: string[];
+        };
+        TicketCreate: components["schemas"]["TicketMessageInput"] & {
+            reasonCode: string;
+            /** @description set automatically when opened from an order */
+            orderId?: string | null;
         };
         OrderPage: {
             items?: components["schemas"]["Order"][];
@@ -2232,7 +2746,7 @@ export interface components {
                 read?: boolean;
                 /** Format: date-time */
                 createdAt?: string;
-                /** @description deep link: {screen, id} */
+                /** @description deep link: {screen, id}; screen=ticket opens that ticket (D-212), screen=order for «سفارش شما آمادهٔ تحویل است» (PICKUP) */
                 target?: Record<string, never>;
             }[];
             nextCursor?: string | null;

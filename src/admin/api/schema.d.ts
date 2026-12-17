@@ -328,6 +328,631 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/restaurants/{id}/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Delivery provider, own-courier fee/radius and the audit history of changes (KAN-223, D-207) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminRestaurantDelivery"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        /**
+         * Change the provider (risky, audited with user + time; affects new orders only)
+         * @description RESTAURANT needs ownCourierFee + ownCourierRadiusKm (400 VALIDATION). The audit entry is also shown in the restaurant's history list.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DeliverySettingsInput"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminRestaurantDelivery"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/restaurants/{id}/finance-overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Per-restaurant commission rate and debt cap (null = global default; D-215, D-219). Past orders keep their stored rate. */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FinanceOverrides"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FinanceOverrides"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settings/finance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Global finance settings (commission default, debt cap default, warning percent, own-courier limits) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FinanceSettings"];
+                    };
+                };
+            };
+        };
+        /** Change global finance settings (risky, audited; never changes stored orders) */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FinanceSettings"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FinanceSettings"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/commission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Commission report grouped by delivery method (KAN-229, D-209) */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                    from: string;
+                    to: string;
+                    restaurantId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommissionReport"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/restaurant-debts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Restaurants with outstanding debt (KAN-228, D-210, D-219), largest first */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                    level?: "any" | "warn" | "capped";
+                    q?: string;
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RestaurantDebtPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders/{id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Full or partial refund with the payer (D-217, D-218)
+         * @description Online order: back to the same card through the gateway (D-196). Cash order: a single-use personal discount code for the exact amount, 90 days, any restaurant (D-218); shown in the linked ticket.
+         *     The finance module reverses the old commission entry and writes a new one on grossTotal − refunded (floor); the restaurant sees «اصلاح بازگشت وجه». payer default: RESTAURANT for missing/wrong items or food quality, DOKOON for late delivery or a Dokoon courier problem (the panel preselects from the reason; the admin can change it).
+         *     409 REFUND_EXCEEDS (amount above what is left), 409 GATEWAY_NO_PARTIAL (gateway cannot refund partially).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RefundRequest"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description done */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RefundResult"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/support/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shared inbox of customer, restaurant and courier tickets (KAN-234); ACTIVE_ORDER first, then newest activity */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                    role?: "CUSTOMER" | "RESTAURANT" | "COURIER";
+                    status?: components["schemas"]["TicketStatus"];
+                    reasonCode?: string;
+                    /** @description ticket number or order number */
+                    q?: string;
+                    archived?: boolean;
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTicketPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/support/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Thread with photos, the order summary, delivery method and payment state; opening it moves SUBMITTED to IN_REVIEW */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTicketDetail"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/support/tickets/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply → ANSWERED, notification to the requester (target = this ticket) */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminTicketReply"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTicketDetail"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/support/tickets/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Internal note, never shown to the requester (e.g. refund code refused, handled outside the app — D-218) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        text: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description ok */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/support/tickets/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** [default] internal archive (D-206); the requester does not see it; a new message unarchives */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        archived: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description ok */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/support/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Support phones, hours/holidays, urgent-call grace, attachment rules, ticket reasons per role, reject reasons, restaurant FAQ (KAN-244, D-220, D-221) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminSupportSettings"];
+                    };
+                };
+            };
+        };
+        /** Save support settings (audited). An empty phone hides the call buttons in every app. */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminSupportSettings"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminSupportSettings"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -418,6 +1043,201 @@ export interface components {
             /** @description false = «به‌زودی» */
             active: boolean;
         };
+        /**
+         * @description D-207. «روش تحویل» of an order = fulfillmentType + deliveryProvider: DOKOON, RESTAURANT or PICKUP (deliveryProvider null).
+         * @enum {string}
+         */
+        DeliveryProvider: "RESTAURANT" | "DOKOON";
+        /** @enum {string} */
+        FulfillmentType: "DELIVERY" | "PICKUP";
+        DeliverySettingsInput: {
+            deliveryProvider: components["schemas"]["DeliveryProvider"];
+            ownCourierFee?: number | null;
+            ownCourierRadiusKm?: number | null;
+        };
+        AdminRestaurantDelivery: {
+            deliveryProvider: components["schemas"]["DeliveryProvider"] | null;
+            ownCourierFee?: number | null;
+            ownCourierRadiusKm?: number | null;
+            /** @description every change with who and when (by the restaurant or an admin) */
+            history: components["schemas"]["AuditEntry"][];
+        };
+        FinanceOverrides: {
+            /** @description percent; null = global default */
+            commissionRate: number | null;
+            /** @description toman; null = global default */
+            debtCap: number | null;
+        };
+        /** @description Initial server values (never in code): commission 12, debt cap 3,000,000, warning 80 (D-215, D-219). */
+        FinanceSettings: {
+            defaultCommissionRate: number;
+            defaultDebtCap: number | null;
+            debtWarnPercent: number;
+            ownCourierLimits: {
+                maxFee: number;
+                maxRadiusKm: number;
+            } | null;
+        };
+        CommissionReport: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            rows: {
+                fulfillmentType: components["schemas"]["FulfillmentType"];
+                deliveryProvider: components["schemas"]["DeliveryProvider"] | null;
+                orders: number;
+                grossTotal: number;
+                commission: number;
+                dokoonCourierFees?: number;
+                refundAdjustments?: number;
+            }[];
+            total: {
+                orders?: number;
+                grossTotal?: number;
+                commission?: number;
+            };
+        };
+        RestaurantDebt: {
+            restaurantId: string;
+            name: string;
+            cityId?: string;
+            outstanding: number;
+            cap: number | null;
+            /** @enum {string} */
+            level: "ok" | "warn" | "capped";
+            cashDisabled: boolean;
+            /** Format: date-time */
+            lastOffsetAt?: string | null;
+        };
+        RestaurantDebtPage: components["schemas"]["Page"] & {
+            items: components["schemas"]["RestaurantDebt"][];
+        };
+        /** @enum {string} */
+        RefundPayer: "RESTAURANT" | "DOKOON";
+        RefundRequest: {
+            /** @description toman */
+            amount: number;
+            payer: components["schemas"]["RefundPayer"];
+            /** @enum {string} */
+            reasonCode: "missing_or_wrong" | "quality" | "late" | "courier_issue" | "other";
+            ticketId?: string | null;
+        };
+        RefundResult: {
+            /** @enum {string} */
+            method: "CARD" | "PERSONAL_CODE";
+            amount: number;
+            payer: components["schemas"]["RefundPayer"];
+            personalCode?: {
+                code?: string;
+                amount?: number;
+                /** Format: date-time */
+                expiresAt?: string;
+            } | null;
+            /** @description floor((grossTotal − refunded) × rate) */
+            newCommission?: number;
+        };
+        /** @enum {string} */
+        TicketStatus: "SUBMITTED" | "IN_REVIEW" | "ANSWERED";
+        AdminTicket: {
+            id: string;
+            number: string;
+            /** @enum {string} */
+            requesterRole: "CUSTOMER" | "RESTAURANT" | "COURIER";
+            requesterName: string;
+            orderId: string | null;
+            orderNumber?: string | null;
+            reasonCode: string;
+            reasonLabel?: string;
+            status: components["schemas"]["TicketStatus"];
+            /** @enum {string} */
+            priority: "ACTIVE_ORDER" | "NORMAL";
+            archived?: boolean;
+            cityId?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        AdminTicketPage: components["schemas"]["Page"] & {
+            items: components["schemas"]["AdminTicket"][];
+        };
+        AdminTicketDetail: components["schemas"]["AdminTicket"] & {
+            messages?: {
+                id: string;
+                /** @enum {string} */
+                author: "requester" | "support" | "note";
+                authorName?: string;
+                /** @description plain text */
+                text: string;
+                attachments?: {
+                    id?: string;
+                    url?: string;
+                    mime?: string;
+                    bytes?: number;
+                }[];
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+            /** @description summary beside the thread */
+            order?: {
+                number?: string;
+                status?: string;
+                fulfillmentType?: components["schemas"]["FulfillmentType"];
+                deliveryProvider?: components["schemas"]["DeliveryProvider"] | null;
+                /** @enum {string} */
+                payMethod?: "online" | "cash";
+                paymentStatus?: string;
+                total?: number;
+                restaurantName?: string;
+            } | null;
+        };
+        AdminTicketReply: {
+            text: string;
+            attachmentIds?: string[];
+        };
+        AdminTicketReason: {
+            code: string;
+            label: string;
+            active: boolean;
+            orderRequired?: boolean;
+        };
+        /** @description Every value here is edited by admins only (D-221); null phone/hours → hidden in apps (D-220). Initial values: grace 15, attachments 3 × 5 MB JPG/PNG/WebP (D-222). */
+        AdminSupportSettings: {
+            phone: string | null;
+            restaurantPriorityPhone: string | null;
+            workingHours: {
+                days?: {
+                    day?: number;
+                    ranges?: {
+                        from?: string;
+                        to?: string;
+                    }[];
+                }[];
+                timezone?: string;
+                holidays?: string[];
+            } | null;
+            activeOrderGraceMinutes: number;
+            attachments: {
+                maxCount: number;
+                maxBytes: number;
+                types: ("image/jpeg" | "image/png" | "image/webp")[];
+            };
+            reasons: {
+                CUSTOMER?: components["schemas"]["AdminTicketReason"][];
+                RESTAURANT?: components["schemas"]["AdminTicketReason"][];
+                COURIER?: components["schemas"]["AdminTicketReason"][];
+            };
+            rejectReasons?: {
+                id: string;
+                label: string;
+                appliesTo: components["schemas"]["FulfillmentType"][];
+            }[];
+            restaurantFaq?: {
+                q: string;
+                a: string;
+            }[];
+        };
     };
     responses: {
         /** @description error */
@@ -436,6 +1256,9 @@ export interface components {
         /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
         CityId: string;
         Page: number;
+        /** @description Delivery-method filter for order lists, reports and exports (D-207; KAN-218 uses it on its order list) */
+        FulfillmentTypeFilter: "DELIVERY" | "PICKUP";
+        DeliveryProviderFilter: "RESTAURANT" | "DOKOON";
         PageSize: number;
     };
     requestBodies: never;

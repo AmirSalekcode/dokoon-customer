@@ -741,7 +741,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** تاریخچه */
+        /** تاریخچه (فقط DELIVERY + DOKOON) */
         get: {
             parameters: {
                 query?: {
@@ -758,7 +758,13 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            items?: components["schemas"]["HistoryItem"][];
+                            /** @description در صفحه‌ی آخر نیست */
+                            nextCursor?: string;
+                        };
+                    };
                 };
             };
         };
@@ -874,6 +880,273 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/c/support/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** شماره‌ی پشتیبانی، ساعت، مهلت تماس فوری و قواعد عکس (همه از ادمین؛ شماره و ساعت ممکن است null باشند) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportSettings"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/c/support/reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** دلیل‌های تیکت پیک (سفارش، درآمد و تسویه، حساب کاربری، سایر) از داده */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketReason"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/c/support/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** تیکت‌های همین پیک */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** ثبت تیکت؛ از داخل سفارش orderId خودکار. سرور مالکیت سفارش (۴۰۴)، دلیل و پیوست‌ها (۴۲۲) و محدودیت تعداد (۴۲۹ با retryAfterSec) را بررسی می‌کند و اولویت را خودش تعیین می‌کند. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "Idempotency-Key": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TicketCreate"];
+                };
+            };
+            responses: {
+                /** @description ثبت شد */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketDetail"];
+                    };
+                };
+                /** @description سفارش مال این پیک نیست */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description خطای اعتبارسنجی */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description درخواست زیاد */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/c/support/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** یک تیکت با پیام‌ها؛ تیکت دیگران ۴۰۴ */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketDetail"];
+                    };
+                };
+                /** @description پیدا نشد */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/c/support/tickets/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** پیام تازه؛ بعد از ANSWERED تیکت به IN_REVIEW برمی‌گردد */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "Idempotency-Key": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TicketMessageInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketDetail"];
+                    };
+                };
+                /** @description پیدا نشد */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description خطای اعتبارسنجی */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description درخواست زیاد */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/c/consent": {
         parameters: {
             query?: never;
@@ -939,6 +1212,10 @@ export interface components {
             required?: boolean;
         };
         Offer: {
+            /** @enum {string} */
+            fulfillmentType?: "DELIVERY";
+            /** @enum {string} */
+            deliveryProvider?: "DOKOON";
             id?: string;
             rest?: string;
             fromArea?: string;
@@ -952,6 +1229,10 @@ export interface components {
             expiresAt?: string;
         };
         ActiveOrder: {
+            /** @enum {string} */
+            fulfillmentType?: "DELIVERY";
+            /** @enum {string} */
+            deliveryProvider?: "DOKOON";
             id?: string;
             no?: number;
             /** @enum {string} */
@@ -972,6 +1253,106 @@ export interface components {
             cash?: boolean;
             due?: number;
             earn?: number;
+        };
+        /** @description فقط سفارش‌های DELIVERY + DOKOON (فیلتر سرور، D-208) */
+        HistoryItem: {
+            /** @enum {string} */
+            fulfillmentType?: "DELIVERY";
+            /** @enum {string} */
+            deliveryProvider?: "DOKOON";
+            id: string;
+            no: number;
+            rest: string;
+            toArea: string;
+            /** Format: date-time */
+            deliveredAt: string;
+            km: number;
+            earn: number;
+            cash: boolean;
+            /** @description مبلغ واردشده هنگام تحویل (فقط نقدی) */
+            cashCollected?: number;
+        };
+        TicketReason: {
+            code: string;
+            label: string;
+            orderRequired?: boolean;
+        };
+        /** @description تنظیم ادمین؛ [پیش‌فرض] ۳ عکس × ۵ مگابایت، JPG/PNG/WebP (D-222) */
+        TicketAttachmentRules: {
+            maxCount: number;
+            maxBytes: number;
+            types: string[];
+        };
+        /** @description همان شکل SupportSettings قرارداد مشتری؛ شماره‌ی null یعنی دکمه‌ی تماس پنهان و تیکت به جای آن (D-220) */
+        SupportSettings: {
+            phone: string | null;
+            workingHours: {
+                days?: {
+                    day?: number;
+                    ranges?: {
+                        from?: string;
+                        to?: string;
+                    }[];
+                }[];
+                timezone?: string;
+                holidays?: string[];
+            } | null;
+            isOpenNow?: boolean | null;
+            /** Format: date-time */
+            nextOpenAt?: string | null;
+            activeOrderGraceMinutes: number;
+            attachments: components["schemas"]["TicketAttachmentRules"];
+        };
+        TicketAttachment: {
+            id: string;
+            url: string;
+            mime?: string;
+            bytes?: number;
+        };
+        TicketMessage: {
+            id: string;
+            /** @enum {string} */
+            author: "me" | "support";
+            /** @description متن ساده */
+            text: string;
+            attachments?: components["schemas"]["TicketAttachment"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SupportTicket: {
+            id: string;
+            number: string;
+            /** @enum {string} */
+            requesterRole: "CUSTOMER" | "RESTAURANT" | "COURIER";
+            orderId: string | null;
+            orderNumber?: string | null;
+            reasonCode: string;
+            reasonLabel?: string;
+            /** @enum {string} */
+            status: "SUBMITTED" | "IN_REVIEW" | "ANSWERED";
+            /** @enum {string} */
+            priority: "ACTIVE_ORDER" | "NORMAL";
+            lastMessagePreview?: string;
+            unread?: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        SupportTicketDetail: components["schemas"]["SupportTicket"] & {
+            messages?: components["schemas"]["TicketMessage"][];
+        };
+        SupportTicketPage: {
+            items?: components["schemas"]["SupportTicket"][];
+            nextCursor?: string | null;
+        };
+        TicketMessageInput: {
+            text: string;
+            attachmentIds?: string[];
+        };
+        TicketCreate: components["schemas"]["TicketMessageInput"] & {
+            reasonCode: string;
+            orderId?: string | null;
         };
     };
     responses: never;

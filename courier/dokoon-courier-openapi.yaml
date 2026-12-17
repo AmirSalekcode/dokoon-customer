@@ -1,5 +1,5 @@
 openapi: 3.0.3
-info: { title: Dokoon Courier API, version: 0.1.0, description: "پیش‌نویس قرارداد اپ پیک (بک‌اند را دوست شما از روی این می‌سازد). مبالغ به تومان و عدد صحیح." }
+info: { title: Dokoon Courier API, version: 0.1.0, description: "پیش‌نویس قرارداد اپ پیک (بک‌اند را دوست شما از روی این می‌سازد). مبالغ به تومان و عدد صحیح. فیلتر سمت سرور (D-208، یادداشت ۶۵): پیک فقط سفارش‌های fulfillmentType=DELIVERY و deliveryProvider=DOKOON را می‌بیند؛ در پیشنهادها، سفارش فعال، اعلان، تاریخچه، درآمد و تسویه هیچ سفارش پیک رستوران یا حضوری نمی‌آید (کلاینت فیلتری ندارد). واژه‌ی stage=pickup (تحویل‌گرفتن از رستوران) با PICKUP (مراجعه‌ی حضوری مشتری) فرق دارد. پشتیبانی: تیکت + تماس مستقیم (D-212)؛ شماره و ساعت از تنظیمات ادمین و ممکن است null باشد (D-220). عکس تیکت با POST /uploads (purpose=ticket) قرارداد مشتری." }
 servers: [{ url: /api }]
 security: [{ bearer: [] }]
 paths:
@@ -20,15 +20,74 @@ paths:
   /c/orders/{id}/issue: { post: { summary: گزارش مشکل سفارش, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], requestBody: { content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string } } } } } }, responses: { '204': { description: OK } } } }
   /c/orders/{id}/unreachable: { post: { summary: مشتری در دسترس نیست (گزارش به مدیر شهر), parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { '204': { description: OK } } } }
   /c/orders/{id}/deliver: { post: { summary: تحویل شد, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], requestBody: { content: { application/json: { schema: { type: object, properties: { cashCollected: { type: integer, minimum: 0 } } } } } }, responses: { '200': { description: خلاصه, content: { application/json: { schema: { type: object, properties: { earn: { type: integer }, cashMismatch: { type: boolean } } } } } } } } }
-  /c/orders/history: { get: { summary: تاریخچه, parameters: [{ name: cursor, in: query, schema: { type: string } }], responses: { '200': { description: OK } } } }
+  /c/orders/history: { get: { summary: تاریخچه (فقط DELIVERY + DOKOON), parameters: [{ name: cursor, in: query, schema: { type: string } }], responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/HistoryItem' } }, nextCursor: { type: string, description: در صفحه‌ی آخر نیست } } } } } } } } }
   /c/earnings: { get: { summary: درآمد, parameters: [{ name: period, in: query, schema: { type: string, enum: [today, week, month] } }], responses: { '200': { description: 'total, trips, hours, avg, balance, cashHeld, chart' } } } }
   /c/settlements: { get: { summary: تسویه‌ها, responses: { '200': { description: OK } } } }
   /c/sheba-change: { post: { summary: درخواست تغییر شبا (OTP تازه + بررسی مدیر), responses: { '202': { description: OK } } } }
+  /c/support/settings: { get: { summary: 'شماره‌ی پشتیبانی، ساعت، مهلت تماس فوری و قواعد عکس (همه از ادمین؛ شماره و ساعت ممکن است null باشند)', responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SupportSettings' } } } } } } }
+  /c/support/reasons: { get: { summary: 'دلیل‌های تیکت پیک (سفارش، درآمد و تسویه، حساب کاربری، سایر) از داده', responses: { '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/TicketReason' } } } } } } } }
+  /c/support/tickets:
+    get: { summary: تیکت‌های همین پیک, parameters: [{ name: cursor, in: query, schema: { type: string } }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SupportTicketPage' } } } } } }
+    post: { summary: 'ثبت تیکت؛ از داخل سفارش orderId خودکار. سرور مالکیت سفارش (۴۰۴)، دلیل و پیوست‌ها (۴۲۲) و محدودیت تعداد (۴۲۹ با retryAfterSec) را بررسی می‌کند و اولویت را خودش تعیین می‌کند.', parameters: [{ name: Idempotency-Key, in: header, required: true, schema: { type: string } }], requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TicketCreate' } } } }, responses: { '201': { description: ثبت شد, content: { application/json: { schema: { $ref: '#/components/schemas/SupportTicketDetail' } } } }, '404': { description: سفارش مال این پیک نیست }, '422': { description: خطای اعتبارسنجی }, '429': { description: درخواست زیاد } } }
+  /c/support/tickets/{id}: { get: { summary: 'یک تیکت با پیام‌ها؛ تیکت دیگران ۴۰۴', parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SupportTicketDetail' } } } }, '404': { description: پیدا نشد } } } }
+  /c/support/tickets/{id}/messages: { post: { summary: 'پیام تازه؛ بعد از ANSWERED تیکت به IN_REVIEW برمی‌گردد', parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { name: Idempotency-Key, in: header, required: true, schema: { type: string } }], requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TicketMessageInput' } } } }, responses: { '201': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SupportTicketDetail' } } } }, '404': { description: پیدا نشد }, '422': { description: خطای اعتبارسنجی }, '429': { description: درخواست زیاد } } } }
   /c/consent: { put: { summary: ذخیره‌ی انتخاب کوکی, requestBody: { content: { application/json: { schema: { type: object, properties: { performance: { type: boolean }, analytics: { type: boolean } } } } } }, responses: { '204': { description: OK } } } }
 components:
   securitySchemes: { bearer: { type: http, scheme: bearer } }
   schemas:
     Me: { type: object, properties: { name: { type: string }, phone: { type: string }, status: { type: string, enum: [pending, approved, suspended] }, docs: { type: array, items: { type: object, properties: { type: { type: string }, status: { type: string, enum: [ok, wait, bad] }, expiresAt: { type: string, format: date } } } } } }
     DocType: { type: object, properties: { id: { type: string }, label: { type: string }, sub: { type: string }, required: { type: boolean } } }
-    Offer: { type: object, properties: { id: { type: string }, rest: { type: string }, fromArea: { type: string }, toArea: { type: string }, km: { type: number }, kmToRest: { type: number }, minutes: { type: integer }, earn: { type: integer }, cash: { type: boolean }, expiresAt: { type: string, format: date-time } } }
-    ActiveOrder: { type: object, properties: { id: { type: string }, no: { type: integer }, stage: { type: string, enum: [toRest, pickup, toCust, handover, done] }, rest: { type: string }, restAddress: { type: string }, restPhone: { type: string }, cust: { type: string }, custAddress: { type: string }, custPhone: { type: string }, note: { type: string }, items: { type: array, items: { type: object, properties: { id: { type: string }, q: { type: integer }, name: { type: string }, opt: { type: string } } } }, cash: { type: boolean }, due: { type: integer }, earn: { type: integer } } }
+    Offer: { type: object, properties: { fulfillmentType: { type: string, enum: [DELIVERY] }, deliveryProvider: { type: string, enum: [DOKOON] }, id: { type: string }, rest: { type: string }, fromArea: { type: string }, toArea: { type: string }, km: { type: number }, kmToRest: { type: number }, minutes: { type: integer }, earn: { type: integer }, cash: { type: boolean }, expiresAt: { type: string, format: date-time } } }
+    ActiveOrder: { type: object, properties: { fulfillmentType: { type: string, enum: [DELIVERY] }, deliveryProvider: { type: string, enum: [DOKOON] }, id: { type: string }, no: { type: integer }, stage: { type: string, enum: [toRest, pickup, toCust, handover, done] }, rest: { type: string }, restAddress: { type: string }, restPhone: { type: string }, cust: { type: string }, custAddress: { type: string }, custPhone: { type: string }, note: { type: string }, items: { type: array, items: { type: object, properties: { id: { type: string }, q: { type: integer }, name: { type: string }, opt: { type: string } } } }, cash: { type: boolean }, due: { type: integer }, earn: { type: integer } } }
+    HistoryItem:
+      type: object
+      description: 'فقط سفارش‌های DELIVERY + DOKOON (فیلتر سرور، D-208)'
+      required: [id, no, rest, toArea, deliveredAt, km, earn, cash]
+      properties:
+        fulfillmentType: { type: string, enum: [DELIVERY] }
+        deliveryProvider: { type: string, enum: [DOKOON] }
+        id: { type: string }
+        no: { type: integer }
+        rest: { type: string }
+        toArea: { type: string }
+        deliveredAt: { type: string, format: date-time }
+        km: { type: number }
+        earn: { type: integer }
+        cash: { type: boolean }
+        cashCollected: { type: integer, description: 'مبلغ واردشده هنگام تحویل (فقط نقدی)' }
+    TicketReason: { type: object, required: [code, label], properties: { code: { type: string }, label: { type: string }, orderRequired: { type: boolean } } }
+    TicketAttachmentRules: { type: object, required: [maxCount, maxBytes, types], description: 'تنظیم ادمین؛ [پیش‌فرض] ۳ عکس × ۵ مگابایت، JPG/PNG/WebP (D-222)', properties: { maxCount: { type: integer, minimum: 0 }, maxBytes: { type: integer, minimum: 1 }, types: { type: array, items: { type: string } } } }
+    SupportSettings:
+      type: object
+      description: 'همان شکل SupportSettings قرارداد مشتری؛ شماره‌ی null یعنی دکمه‌ی تماس پنهان و تیکت به جای آن (D-220)'
+      required: [phone, workingHours, activeOrderGraceMinutes, attachments]
+      properties:
+        phone: { type: string, nullable: true }
+        workingHours: { type: object, nullable: true, properties: { days: { type: array, items: { type: object, properties: { day: { type: integer, minimum: 0, maximum: 6 }, ranges: { type: array, items: { type: object, properties: { from: { type: string }, to: { type: string } } } } } } }, timezone: { type: string }, holidays: { type: array, items: { type: string, format: date } } } }
+        isOpenNow: { type: boolean, nullable: true }
+        nextOpenAt: { type: string, format: date-time, nullable: true }
+        activeOrderGraceMinutes: { type: integer, minimum: 0 }
+        attachments: { $ref: '#/components/schemas/TicketAttachmentRules' }
+    TicketAttachment: { type: object, required: [id, url], properties: { id: { type: string }, url: { type: string }, mime: { type: string }, bytes: { type: integer } } }
+    TicketMessage: { type: object, required: [id, author, text, createdAt], properties: { id: { type: string }, author: { type: string, enum: [me, support] }, text: { type: string, description: متن ساده }, attachments: { type: array, items: { $ref: '#/components/schemas/TicketAttachment' } }, createdAt: { type: string, format: date-time } } }
+    SupportTicket:
+      type: object
+      required: [id, number, requesterRole, orderId, reasonCode, status, priority, createdAt]
+      properties:
+        id: { type: string }
+        number: { type: string }
+        requesterRole: { type: string, enum: [CUSTOMER, RESTAURANT, COURIER] }
+        orderId: { type: string, nullable: true }
+        orderNumber: { type: string, nullable: true }
+        reasonCode: { type: string }
+        reasonLabel: { type: string }
+        status: { type: string, enum: [SUBMITTED, IN_REVIEW, ANSWERED] }
+        priority: { type: string, enum: [ACTIVE_ORDER, NORMAL] }
+        lastMessagePreview: { type: string }
+        unread: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    SupportTicketDetail: { allOf: [{ $ref: '#/components/schemas/SupportTicket' }, { type: object, properties: { messages: { type: array, items: { $ref: '#/components/schemas/TicketMessage' } } } }] }
+    SupportTicketPage: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/SupportTicket' } }, nextCursor: { type: string, nullable: true } } }
+    TicketMessageInput: { type: object, required: [text], properties: { text: { type: string, minLength: 1, maxLength: 1000, pattern: '\S' }, attachmentIds: { type: array, maxItems: 10, uniqueItems: true, items: { type: string } } } }
+    TicketCreate: { allOf: [{ $ref: '#/components/schemas/TicketMessageInput' }, { type: object, required: [reasonCode], properties: { reasonCode: { type: string, minLength: 1, maxLength: 40 }, orderId: { type: string, nullable: true } } }] }

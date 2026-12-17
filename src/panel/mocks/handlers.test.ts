@@ -183,12 +183,30 @@ const OPS: Op[] = [
   },
 ];
 
+/** New contract operations (KAN-259, delivery/commission/support) whose mocks come with KAN-260. */
+const PENDING_KAN_260 = [
+  'get /r/debt',
+  'post /r/debt/payment',
+  'get /r/faq',
+  'get /r/support/settings',
+  'get /r/support/reasons',
+  'get /r/support/tickets',
+  'post /r/support/tickets',
+  'get /r/support/tickets/{id}',
+  'post /r/support/tickets/{id}/messages',
+  'post /r/orders/{id}/ship',
+  'post /r/orders/{id}/deliver',
+];
+
 describe('restaurant mock API ↔ contract', () => {
   it('covers every operation of the contract', () => {
     const contractOps = Object.entries(contract.paths).flatMap(([p, ops]) =>
       Object.keys(ops).map((m) => `${m} ${p}`),
     );
-    expect(OPS.map((o) => `${o.method} ${o.path}`).sort()).toEqual(contractOps.sort());
+    const mocked = OPS.map((o) => `${o.method} ${o.path}`);
+    // Operations added by KAN-259 are mocked in KAN-260; none of them may be mocked twice or forgotten.
+    for (const op of PENDING_KAN_260) expect(mocked, op).not.toContain(op);
+    expect([...mocked, ...PENDING_KAN_260].sort()).toEqual(contractOps.sort());
   });
 
   it.each(OPS)('$method $url → $status with a body that matches the contract', async (op) => {

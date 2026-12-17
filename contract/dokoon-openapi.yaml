@@ -407,7 +407,7 @@ components:
         reviews: {type: integer}
         etaMin: {type: integer, description: set by restaurant owner}
         etaMax: {type: integer}
-        fee: {type: [integer, 'null'], description: 'delivery fee for the given location with the restaurant''s provider; null when delivery is not available (provider null or out of range)'}
+        fee: {type: integer, description: 'delivery fee for the given location with the restaurant''s provider; only meaningful when deliveryAvailable is true'}
         deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}], description: 'D-207; null = not chosen yet → pickup only'}
         deliveryAvailable: {type: boolean, description: 'false when provider is null or (with lat/lng) the point is outside the range'}
         pickupAvailable: {type: boolean, description: 'always true for an active restaurant in v1'}
@@ -461,7 +461,7 @@ components:
         sub: {type: string}
         badge: {type: string}
         expiresAt: {type: string, format: date-time}
-        kind: {enum: [public, personal_refund], default: public, description: 'personal_refund = refund of a cash order (D-218): single use, this user only, any restaurant, exact amount, valid 90 days'}
+        kind: {enum: [public, personal_refund], description: 'omitted = public. personal_refund = refund of a cash order (D-218): single use, this user only, any restaurant, exact amount, valid 90 days'}
         amount: {type: [integer, 'null'], description: 'fixed toman amount (personal_refund)'}
         refundOrderId: {type: [string, 'null']}
         ticketId: {type: [string, 'null'], description: 'ticket where the code was given'}
@@ -583,6 +583,7 @@ components:
       properties:
         days: {type: array, items: {type: object, required: [day, ranges], properties: {day: {type: integer, minimum: 0, maximum: 6}, ranges: {type: array, items: {type: object, required: [from, to], properties: {from: {type: string, pattern: '^\d{2}:\d{2}$'}, to: {type: string, pattern: '^\d{2}:\d{2}$'}}}}}}}
         timezone: {type: string, example: Asia/Tehran}
+        holidays: {type: array, items: {type: string, format: date}, description: 'closed dates (admin); isOpenNow/nextOpenAt already account for them'}
     TicketAttachmentRules:
       type: object
       required: [maxCount, maxBytes, types]
