@@ -8,12 +8,15 @@ import { AsyncView } from '../../components/AsyncView/AsyncView';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { useSiteQuery } from '../../lib/useSiteQuery';
 import { useRouter } from '../../router/router';
+import { restaurantInfoSeo } from '../../seo/pageSeo';
+import { usePageSeo } from '../../seo/usePageMeta';
 import s from './RestaurantInfoPage.module.css';
 
 /** `/r/:id/info` (KAN-148; design restaurant row KAN-185; no minimum order, D-151): address, hours, rating, delivery terms and contact of one restaurant. */
 export default function RestaurantInfoPage() {
   const id = useRouter((st) => st.match?.params.id ?? '');
   const data = useSiteQuery(() => unwrap(siteApi().GET('/restaurants/{id}', { params: { path: { id } } })), [id]);
+  usePageSeo(data.status === 'success' ? restaurantInfoSeo(data.data) : undefined);
   return (
     <PageContainer>
       <AsyncView loading="page" state={data} empty={{ title: 'رستوران پیدا نشد' }}>

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ROUTES, type RouteName } from '../router/routes';
-import { applyPageMeta, PAGE_META, SITE_ORIGIN, sitemapPaths } from './pageMeta';
+import { DEFAULT_ORIGIN, PAGE_META, readOrigin, SITE_ORIGIN, sitemapPaths } from './pageMeta';
 
 // KAN-179 (S13.3): every page has a title; only public pages are indexed; robots.txt and sitemap.xml agree.
 const root = path.resolve(import.meta.dirname, '../../..');
@@ -29,30 +29,11 @@ describe('page meta', () => {
     expect(new Set(indexed.map((n) => PAGE_META[n].description)).size).toBe(indexed.length);
   });
 
-  it('writes the title, description and robots tag into the document', () => {
-    applyPageMeta(document, 'about');
-    expect(document.title).toBe('درباره‌ی ما | دکون');
-    expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
-      'content',
-      PAGE_META.about.description,
-    );
-    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
-
-    applyPageMeta(document, 'panelMenu');
-    expect(document.title).toBe('منو | پنل رستوران | دکون');
-    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
-    expect(document.querySelectorAll('meta[name="robots"]')).toHaveLength(1);
-
-    // An unknown address is the 404 page: never indexed.
-    applyPageMeta(document, null);
-    expect(document.title).toBe('صفحه پیدا نشد | دکون');
-    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
-  });
-
-  it('a page can name itself (a restaurant by its name), keeping its robots rule', () => {
-    applyPageMeta(document, 'restaurant', 'کباب‌سرای نقش‌جهان');
-    expect(document.title).toBe('کباب‌سرای نقش‌جهان | دکون');
-    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+  it('the origin comes from the build, only when it is a plain http(s) origin', () => {
+    expect(readOrigin('https://staging.dokoonapp.ir/')).toBe('https://staging.dokoonapp.ir');
+    expect(readOrigin(' http://127.0.0.1:5180/x ')).toBe('http://127.0.0.1:5180');
+    for (const bad of ['', undefined, 'javascript:alert(1)', '//evil.test', '/path', 'ftp://x.test'])
+      expect(readOrigin(bad)).toBe(DEFAULT_ORIGIN);
   });
 });
 

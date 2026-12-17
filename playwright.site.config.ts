@@ -41,6 +41,8 @@ export default defineConfig({
   webServer: {
     // Built output (mock data) so the manifest, icons and SPA fallback are the real ones.
     command: `npx vite build --config vite.site.config.ts --mode mock && npx vite preview --config vite.site.config.ts --host 127.0.0.1 --port ${port} --strictPort`,
+    // The mock build is a demo and so noindex (KAN-243); the e2e checks the real per-page robots rules.
+    env: { VITE_SITE_NOINDEX: 'false' },
     url: baseURL,
     reuseExistingServer: true,
     timeout: 120_000,

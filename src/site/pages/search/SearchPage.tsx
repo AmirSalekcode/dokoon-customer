@@ -8,6 +8,8 @@ import { SEARCH_DEBOUNCE_MS, normalizeQuery, recentList, useSearch } from '@/fea
 import { foodDiscountVM } from '@/features/viewmodels';
 import { formatDecimal, formatMoney, formatNumber } from '@/lib/format';
 import { siteApi } from '../../auth/session';
+import { searchSeo } from '../../seo/pageSeo';
+import { usePageSeo } from '../../seo/usePageMeta';
 import { AsyncView } from '../../components/AsyncView/AsyncView';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { useSiteQuery } from '../../lib/useSiteQuery';
@@ -35,6 +37,7 @@ export default function SearchPage() {
   }, [typed, urlQ]);
 
   const q = normalizeQuery(urlQ);
+  usePageSeo(searchSeo(q));
   const suggestions = useSiteQuery(() => unwrap(siteApi().GET('/search/suggestions')), []);
   const results = useSiteQuery(
     () => (q ? unwrap(siteApi().GET('/search', { params: { query: { q } } })) : Promise.resolve(null)),
