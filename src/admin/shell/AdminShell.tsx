@@ -100,7 +100,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
           {me.role === 'super' ? <CityPicker /> : null}
           <AccountMenu me={me} onChangePassword={() => setChanging(true)} />
         </header>
-        <main className={s.pg} id="main">{children}</main>
+        <main className={s.pg} id="main">
+          {children}
+        </main>
       </div>
       {changing ? <ChangePasswordDialog onClose={() => setChanging(false)} /> : null}
     </div>
