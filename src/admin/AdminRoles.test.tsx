@@ -50,7 +50,8 @@ describe('roles and city in the app', () => {
     useAdminSession.setState({ status: 'unknown', me: null });
     signedInAs('a2');
     render(<AdminApp />);
-    expect(await screen.findByText(/نماینده‌ی شهرضا · ادمین شهر · شهرضا/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'حساب کاربری نماینده‌ی شهرضا' }));
+    expect(screen.getByText('ادمین شهر · shahreza@dokoon.app')).toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'شهر' })).toBeNull();
   });
 });

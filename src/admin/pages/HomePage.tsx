@@ -1,31 +1,13 @@
-import { useState } from 'react';
-import { Button } from '@/components/base/Button';
-import { logout, useAdminSession } from '../auth/session';
-import { CityPicker } from '../components/CityPicker';
-import { ChangePasswordDialog } from './ChangePasswordDialog';
+import { useAdminSession } from '../auth/session';
 import s from './HomePage.module.css';
 
-/** Signed-in landing until the panel shell and dashboard arrive (KAN-211): who is signed in + account actions. */
+/** Signed-in landing inside the shell until the dashboard arrives (KAN-216). */
 export default function HomePage() {
   const me = useAdminSession((st) => st.me);
-  const [changing, setChanging] = useState(false);
   if (!me) return null;
   return (
-    <main className={s.page}>
-      <h1 className={s.h1}>پنل مدیریت دکون</h1>
-      <p className={s.mu}>
-        {me.name} · {me.role === 'super' ? 'سوپر ادمین' : `ادمین شهر · ${me.city?.name ?? ''}`}
-      </p>
-      {me.role === 'super' ? <CityPicker /> : null}
-      <div className={s.actions}>
-        <Button variant="secondary" onClick={() => setChanging(true)}>
-          تغییر رمز عبور
-        </Button>
-        <Button variant="danger" onClick={() => void logout()}>
-          خروج از حساب
-        </Button>
-      </div>
-      {changing ? <ChangePasswordDialog onClose={() => setChanging(false)} /> : null}
-    </main>
+    <section className={s.page}>
+      <p className={s.hi}>سلام {me.name} عزیز</p>
+    </section>
   );
 }

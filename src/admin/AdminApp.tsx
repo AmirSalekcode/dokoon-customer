@@ -13,13 +13,14 @@ import { loadMe, signOut, startIdleTimer, useAdminSession } from './auth/session
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import { goUrl, initAdminRouter, pathOf, ROUTES, safeAfter, useAdminRouter } from './router/router';
+import { AdminShell } from './shell/AdminShell';
 
 function errorPage(kind: ErrorKind, retry: () => void) {
   const c = ERROR_CONTENT[kind];
   return <ErrorPage code={c.code} title={c.title} text={c.text} d={c.d} cta={c.cta} onPrimary={retry} />;
 }
 
-/** Admin panel shell (KAN-207/209): session, sign-in guard, idle expiry. The panel shell arrives in KAN-211. */
+/** Admin panel app (KAN-207/209/211): session, sign-in guard, idle expiry; signed-in pages live in the shell. */
 export function AdminApp() {
   const { route, url, query } = useAdminRouter();
   const { status, me } = useAdminSession();
@@ -52,13 +53,15 @@ export function AdminApp() {
   else if (status === 'unknown') page = <LoadingState variant="list" />;
   else if (route === null) page = errorPage('e404', () => goUrl('/'));
   else if (route === 'login') page = status === 'signedIn' ? null : <LoginPage />;
-  else if (access(ROUTES[route].roles, me) === 'forbidden') page = errorPage('e403', () => goUrl('/'));
+  else if (route === 'forbidden' || access(ROUTES[route].roles, me) === 'forbidden')
+    page = errorPage('e403', () => goUrl('/'));
   else page = <HomePage />;
+  const shelled = !failed && status === 'signedIn' && route !== 'login';
 
   return (
     <div data-app="admin">
       <ArtSprite />
-      {page}
+      {shelled ? <AdminShell>{page}</AdminShell> : page}
       {status === 'expired' ? (
         <AdminDialog title="نشست شما منقضی شد" role="alertdialog">
           <p className={d.text}>برای امنیت، پس از ۱۵ دقیقه بی‌فعالیتی از حساب خارج شدید. دوباره وارد شوید.</p>

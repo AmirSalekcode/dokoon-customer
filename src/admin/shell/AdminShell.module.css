@@ -1,0 +1,315 @@
+/* Admin shell (KAN-211, prototype `.shell`): ≥1024 fixed sidebar, below that a drawer. Light only. */
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar / drawer */
+.sb {
+  /* The prototype's white logo on the dark sidebar. */
+  --logo1: var(--white);
+  --logo2: var(--white);
+  width: 248px;
+  flex: none;
+  position: sticky;
+  inset-block-start: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--dock);
+  color: color-mix(in srgb, var(--white) 88%, transparent);
+  z-index: var(--z-nav);
+}
+.sbh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--h-topbar);
+  padding: var(--sp-4) var(--sp-4) var(--sp-2);
+}
+.logo {
+  display: block;
+}
+.x {
+  display: none;
+  width: var(--touch);
+  height: var(--touch);
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-circle);
+  background: color-mix(in srgb, var(--white) 12%, transparent);
+  color: var(--white);
+  cursor: pointer;
+}
+.x svg,
+.hb svg,
+.mi svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sbn {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-2) var(--sp-2) var(--sp-4);
+}
+.mg {
+  margin-block-start: var(--sp-3);
+}
+.mt {
+  display: block;
+  padding: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+  color: color-mix(in srgb, var(--white) 55%, transparent);
+}
+.mi {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-md);
+  color: inherit;
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.mi span {
+  flex: 1;
+}
+.mi:hover {
+  background: color-mix(in srgb, var(--white) 8%, transparent);
+}
+.mi[aria-current='page'] {
+  background: var(--primary);
+  color: var(--white);
+  font-weight: var(--fw-bold);
+}
+.mi:focus-visible,
+.x:focus-visible {
+  outline: var(--focus-ring);
+  outline-color: var(--white);
+  outline-offset: 2px;
+}
+.sbf {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  border-block-start: 1px solid var(--on-dock-line);
+}
+.rl {
+  padding: 2px var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--primary);
+  color: var(--white);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+}
+.rlCity {
+  background: var(--primary-strong);
+}
+.mu2 {
+  font-size: var(--fs-13);
+  color: color-mix(in srgb, var(--white) 65%, transparent);
+}
+.scrim {
+  display: none;
+}
+
+/* Main column */
+.mn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-sticky);
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-6);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-block-end: 1px solid var(--ln);
+}
+.hb {
+  display: none;
+  width: var(--touch);
+  height: var(--touch);
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-circle);
+  background: var(--soft);
+  color: var(--pr2);
+  cursor: pointer;
+}
+.crumb {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.mu {
+  font-size: var(--fs-12);
+  color: var(--mu);
+}
+.title {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-xbold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tsp {
+  flex: 1;
+}
+.pg {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--sp-5) var(--sp-6) var(--sp-8);
+}
+
+/* Header menus */
+.dw {
+  position: relative;
+}
+.tb {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.av {
+  padding-inline: var(--sp-1) var(--sp-3);
+}
+.av i {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-circle);
+  background: var(--primary);
+  color: var(--white);
+  font-style: normal;
+  font-size: var(--fs-13);
+}
+.dd {
+  position: absolute;
+  inset-block-start: calc(100% + var(--sp-2));
+  inset-inline-end: 0;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-2);
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  box-shadow: var(--sh-sheet);
+  z-index: var(--z-nav);
+}
+.dh {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-2) var(--sp-3);
+  border-block-end: 1px solid var(--ln);
+  margin-block-end: var(--sp-1);
+}
+.dh small {
+  color: var(--mu);
+  overflow-wrap: anywhere;
+}
+.ri {
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  text-align: start;
+  cursor: pointer;
+}
+.ri:hover,
+.ri:focus-visible {
+  background: var(--soft);
+}
+.dn {
+  color: var(--danger);
+}
+
+/* Below 1024: the sidebar becomes a drawer behind the header's menu button. */
+@media (max-width: 1023.98px) {
+  .sb {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: var(--z-dialog);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0.3s;
+    box-shadow: var(--sh-sheet);
+  }
+  .sb.open {
+    transform: none;
+    visibility: visible;
+  }
+  .x,
+  .hb {
+    display: grid;
+  }
+  .scrim.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-scrim);
+    background: var(--scrim);
+  }
+  .top {
+    padding: var(--sp-2) var(--sp-3);
+  }
+  .pg {
+    padding: var(--sp-4) var(--sp-3) var(--sp-8);
+  }
+  .hm {
+    display: none;
+  }
+}
+@media (max-width: 719.98px) {
+  .crumb .mu {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb,
+  .mi {
+    transition: none;
+  }
+}

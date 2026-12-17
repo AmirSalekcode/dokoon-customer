@@ -26,7 +26,7 @@ describe('AdminApp (mock API)', () => {
     document.cookie = 'dk_mock_admin=a1; Path=/';
     history.replaceState(null, '', '/');
     render(<AdminApp />);
-    expect(await screen.findByRole('heading', { level: 1, name: 'پنل مدیریت دکون' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'داشبورد' })).toBeInTheDocument();
     await vi.advanceTimersByTimeAsync(IDLE_MS);
     expect(await screen.findByRole('alertdialog', { name: 'نشست شما منقضی شد' })).toBeInTheDocument();
     vi.useRealTimers();

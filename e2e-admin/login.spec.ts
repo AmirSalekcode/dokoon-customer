@@ -16,11 +16,12 @@ test('mobile or email → password → SMS code → back to the page asked for',
   await expect(page.getByRole('button', { name: /ارسال دوباره‌ی کد تا/ })).toBeDisabled();
   await page.getByLabel('کد پیامک (۶ رقم)').fill('123456');
   await page.getByRole('button', { name: 'ورود' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'پنل مدیریت دکون' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'داشبورد' })).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText('امیر (مؤسس) · سوپر ادمین')).toBeVisible();
 
-  await page.getByRole('button', { name: 'خروج از حساب' }).click();
+  await page.getByRole('button', { name: 'حساب کاربری امیر (مؤسس)' }).click();
+  await expect(page.getByText('سوپر ادمین · founder@dokoon.app')).toBeVisible();
+  await page.getByRole('menuitem', { name: 'خروج از حساب' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'ورود به پنل مدیریت' })).toBeVisible();
 });
 
