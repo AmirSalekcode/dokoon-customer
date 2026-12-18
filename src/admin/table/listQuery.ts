@@ -16,8 +16,8 @@ export interface ListQuery {
 export interface ListQueryConfig {
   /** Columns the server may sort by. */
   sortable?: readonly string[];
-  /** Filter keys this list reads from the URL (each with its allowed values). */
-  filters?: Record<string, readonly string[]>;
+  /** Filter keys this list reads from the URL: the allowed values, or a pattern for open values (ids, days). */
+  filters?: Record<string, readonly string[] | RegExp>;
   sizes?: readonly number[];
 }
 
@@ -39,7 +39,7 @@ export function readListQuery(params: URLSearchParams, config: ListQueryConfig =
   for (const [key, allowed] of Object.entries(config.filters ?? {})) {
     if (RESERVED.has(key)) continue;
     const v = params.get(key);
-    if (v && allowed.includes(v)) filters[key] = v;
+    if (v && (allowed instanceof RegExp ? allowed.test(v) : allowed.includes(v))) filters[key] = v;
   }
   return { page, size, sort, dir, q, filters };
 }

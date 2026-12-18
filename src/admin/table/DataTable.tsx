@@ -41,6 +41,8 @@ export interface DataTableProps<Row> {
   /** Shows the search box with this placeholder. */
   searchPlaceholder?: string;
   filters?: readonly ListFilter[];
+  /** Extra controls in the list bar (selects, a date range, «خروجی اکسل»). */
+  toolbar?: ReactNode;
   /** Row actions (buttons/links), last column or the foot of a card. */
   actions?: (row: Row) => ReactNode;
 }
@@ -224,7 +226,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
 
   return (
     <section className={s.wrap} aria-label={label} aria-busy={status === 'loading'}>
-      {props.searchPlaceholder || props.filters?.length || (cards && sortable.length) ? (
+      {props.searchPlaceholder || props.filters?.length || props.toolbar || (cards && sortable.length) ? (
         <div className={s.bar}>
           {props.searchPlaceholder ? (
             <SearchBox
@@ -251,6 +253,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               })}
             </div>
           ))}
+          {props.toolbar}
           {cards && sortable.length ? (
             <select
               className={s.sel}
