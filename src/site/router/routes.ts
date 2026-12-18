@@ -55,6 +55,8 @@ const TABLE = {
   noowner: def('/setup/no-owner', 'login'),
   apply: def('/apply', 'home'),
   support: def('/support', 'home'),
+  newticket: customer('/support/new', 'support'),
+  ticket: customer('/support/tickets/:id', 'support'),
   about: def('/about', 'home'),
   terms: def('/terms', 'home'),
   privacy: def('/privacy', 'home'),

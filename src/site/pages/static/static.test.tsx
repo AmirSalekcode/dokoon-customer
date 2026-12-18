@@ -1,8 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useToast } from '@/ui/toast';
-import { initRouter } from '../../router/router';
+import { initRouter, setAccessCheck } from '../../router/router';
 import { axeViolations } from '../../test/axe';
 import AboutPage from './AboutPage';
 import FaqPage from './FaqPage';
@@ -18,19 +17,20 @@ const state = vi.hoisted(() => ({
   content: {} as Record<string, unknown>,
   fail: false,
   customer: 'out' as 'in' | 'out',
-  sent: [] as unknown[],
-  postError: undefined as unknown,
+  tickets: { items: [], nextCursor: null } as unknown,
+  order: null as unknown,
+  gets: [] as string[],
 }));
 vi.mock('../../config/demo', () => ({ loadSiteDemo: async () => (state.demo ? {} : null) }));
 vi.mock('../../auth/session', () => ({
   siteApi: () => ({
     GET: async (path: string, opts?: { params?: { path?: { key?: string } } }) => {
+      state.gets.push(path);
       if (state.fail) return { error: { code: 'X', message: 'خطا' } };
-      return { data: path === '/support/info' ? state.info : state.content[opts!.params!.path!.key!] };
-    },
-    POST: async (_path: string, opts: { body: unknown }) => {
-      state.sent.push(opts.body);
-      return state.postError === undefined ? { data: undefined } : { error: state.postError };
+      if (path === '/support/info') return { data: state.info };
+      if (path === '/support/tickets') return { data: state.tickets };
+      if (path === '/orders/{id}') return { data: state.order };
+      return { data: state.content[opts!.params!.path!.key!] };
     },
   }),
   useSiteSession: <T,>(pick: (st: { customer: string }) => T) => pick({ customer: state.customer }),
@@ -43,9 +43,9 @@ beforeEach(() => {
   state.info = {};
   state.content = {};
   state.customer = 'out';
-  state.sent = [];
-  state.postError = undefined;
-  useToast.setState({ toasts: [] });
+  state.tickets = { items: [], nextCursor: null };
+  state.order = null;
+  state.gets = [];
   window.history.replaceState(null, '', '/support');
   stop = initRouter();
 });
@@ -109,44 +109,63 @@ describe('support', () => {
   });
 });
 
-describe('support message (KAN-177)', () => {
-  const box = () => screen.findByLabelText('پیام شما');
-  const send = () => screen.getByRole('button', { name: 'ارسال پیام' });
-
-  it('sends the trimmed message of a signed-in customer and empties the box', async () => {
+describe('support tickets (KAN-268, D-212)', () => {
+  const signIn = () => {
     state.customer = 'in';
+    setAccessCheck(() => true);
+  };
+  const ticket = { id: 't1', number: '2001', status: 'IN_REVIEW', reasonLabel: 'تأخیر', unread: false };
+
+  it('a guest sees the FAQ and the phone; «ثبت تیکت جدید» goes to login and returns to the new ticket', async () => {
+    state.info = { phone: '03133330000', faqs: [{ q: 'پرسش؟', a: 'پاسخ.' }] };
     render(<SupportPage />);
-    await userEvent.type(await box(), '  سفارشم دیر رسید  ');
-    await userEvent.click(send());
-    expect(state.sent).toEqual([{ text: 'سفارشم دیر رسید' }]);
-    expect(await box()).toHaveValue('');
-    expect(useToast.getState().toasts[0]?.text).toBe('پیام شما ارسال شد');
+    expect(await screen.findByRole('button', { name: 'پرسش؟' })).toBeInTheDocument();
+    expect(screen.getByText('برای ثبت و پیگیری تیکت وارد حساب خود شوید.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'ثبت تیکت جدید' }));
+    expect(window.location.pathname + window.location.search).toBe('/login?after=%2Fsupport%2Fnew');
   });
 
-  it('keeps the button off while the box is blank', async () => {
-    state.customer = 'in';
-    render(<SupportPage />);
-    await userEvent.type(await box(), '   ');
-    expect(send()).toBeDisabled();
-  });
-
-  it('asks a guest to sign in first and comes back here after it', async () => {
-    render(<SupportPage />);
-    await userEvent.type(await box(), 'سلام');
-    await userEvent.click(send());
-    expect(state.sent).toEqual([]);
-    expect(window.location.pathname + window.location.search).toBe('/login?after=%2Fsupport');
-  });
-
-  it("shows the server's message when sending fails, and keeps the text", async () => {
-    state.customer = 'in';
-    state.postError = { code: 'RATE_LIMITED', message: 'تعداد درخواست‌ها زیاد است.' };
+  it('shows no call and offers a ticket when the phone is empty; no hours row when hours are empty', async () => {
+    state.info = { phone: null, workingHours: null, faqs: [] };
     const { container } = render(<SupportPage />);
-    await userEvent.type(await box(), 'سلام');
-    await userEvent.click(send());
-    expect(await screen.findByRole('alert')).toHaveTextContent('تعداد درخواست‌ها زیاد است.');
-    expect(await box()).toHaveValue('سلام');
-    expect(await axeViolations(container)).toEqual([]);
+    await screen.findByRole('heading', { name: 'تیکت‌های من' });
+    expect(container.querySelector('a[href^="tel:"]')).toBeNull();
+    expect(screen.queryByText(/ساعت پاسخگویی/)).toBeNull();
+  });
+
+  it('a signed-in customer sees their tickets and opens one', async () => {
+    signIn();
+    state.tickets = { items: [ticket], nextCursor: null };
+    render(<SupportPage />);
+    await userEvent.click(await screen.findByRole('button', { name: /تأخیر/ }));
+    expect(window.location.pathname).toBe('/support/tickets/t1');
+  });
+
+  it('a signed-in customer with no tickets is told so, and opens the new-ticket page directly', async () => {
+    signIn();
+    state.tickets = { items: [], nextCursor: null };
+    render(<SupportPage />);
+    expect(await screen.findByText('هنوز تیکتی ثبت نکرده‌اید.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'ثبت تیکت جدید' }));
+    expect(window.location.pathname + window.location.search).toBe('/support/new');
+  });
+
+  it('opened from an order (?order=) the card offers «مشکل این سفارش» with that order id', async () => {
+    signIn();
+    state.tickets = { items: [], nextCursor: null };
+    state.order = { id: 'o1', number: '10301', status: 'PREPARING' };
+    window.history.replaceState(null, '', '/support?order=o1');
+    stop();
+    stop = initRouter();
+    render(<SupportPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'مشکل این سفارش' }));
+    expect(window.location.pathname + window.location.search).toBe('/support/new?order=o1');
+  });
+
+  it('a guest never triggers a tickets request', async () => {
+    render(<SupportPage />);
+    await screen.findByRole('heading', { name: 'تیکت‌های من' });
+    expect(state.gets).not.toContain('/support/tickets');
   });
 });
 

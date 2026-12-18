@@ -133,10 +133,20 @@ export default function TrackPage() {
                       لغو سفارش
                     </Button>
                   ) : null}
-                  <Button size="lg" block variant="secondary" onClick={() => go('report', { id })}>
-                    گزارش مشکل سفارش
+                  <Button
+                    size="lg"
+                    block
+                    variant="secondary"
+                    onClick={() => go('newticket', {}, { order: id })}
+                  >
+                    مشکل این سفارش
                   </Button>
-                  <Button size="lg" block variant="secondary" onClick={() => go('support')}>
+                  <Button
+                    size="lg"
+                    block
+                    variant="secondary"
+                    onClick={() => go('support', {}, { order: id })}
+                  >
                     پشتیبانی سفارش
                   </Button>
                 </div>

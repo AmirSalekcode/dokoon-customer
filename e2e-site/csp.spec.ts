@@ -32,6 +32,8 @@ const CUSTOMER = [
   '/orders',
   '/addresses',
   '/addresses/new',
+  '/support/new',
+  '/support/tickets/tk-u1',
   '/promos',
   '/notifications',
   '/account',
