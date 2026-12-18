@@ -42,6 +42,95 @@ const ACCOUNTS: Record<string, Me> = {
   '09130000002': CITY,
 };
 
+type Audit = components['schemas']['AuditEntry'];
+const ACTIONS: Record<string, string> = {
+  PASSWORD_CHANGED: 'تغییر رمز عبور',
+  RESTAURANT_SUSPENDED: 'تعلیق رستوران',
+  FINANCE_SETTINGS_CHANGED: 'تغییر تنظیمات مالی',
+  CITY_CREATED: 'ساخت شهر',
+  EXPORT: 'خروجی اکسل',
+};
+const HOUR = 3_600_000;
+/** Demo log, newest first; values are masked as the server would send them. */
+function seedAudit(): Audit[] {
+  const base = Date.parse('2026-12-17T09:30:00Z');
+  const rows: Audit[] = [];
+  for (let i = 0; i < 26; i++) {
+    const who = i % 3 === 2 ? { id: 'a2', name: 'نماینده‌ی شهرضا' } : { id: 'a1', name: 'امیر (مؤسس)' };
+    const kind = i % 4;
+    const at = new Date(base - i * 7 * HOUR).toISOString();
+    const ip = `192.168.1.${20 + (i % 9)}`;
+    if (kind === 0)
+      rows.push({
+        id: `L${i}`,
+        at,
+        actor: who,
+        ip,
+        action: 'FINANCE_SETTINGS_CHANGED',
+        actionLabel: ACTIONS.FINANCE_SETTINGS_CHANGED,
+        target: 'settings:finance',
+        targetLabel: 'تنظیمات مالی',
+        before: { commissionPercent: 12, debtCap: 2_000_000 },
+        after: { commissionPercent: 10, debtCap: 2_000_000 },
+        reason: 'هماهنگی با قرارداد جدید رستوران‌ها',
+      });
+    else if (kind === 1)
+      rows.push({
+        id: `L${i}`,
+        at,
+        actor: who,
+        ip,
+        action: 'RESTAURANT_SUSPENDED',
+        actionLabel: ACTIONS.RESTAURANT_SUSPENDED,
+        target: 'restaurant:r2',
+        targetLabel: 'پیتزا ناپل',
+        before: 'فعال',
+        after: 'معلق',
+        reason: 'شکایت‌های پی‌درپی مشتری',
+      });
+    else if (kind === 2)
+      rows.push({
+        id: `L${i}`,
+        at,
+        actor: who,
+        ip,
+        action: 'EXPORT',
+        actionLabel: ACTIONS.EXPORT,
+        target: 'list:restaurants',
+        targetLabel: 'رستوران‌ها',
+        before: null,
+        after: '۴۲ ردیف (شماره‌ها پوشانده)',
+      });
+    else
+      rows.push({
+        id: `L${i}`,
+        at,
+        actor: who,
+        ip,
+        action: 'PASSWORD_CHANGED',
+        actionLabel: ACTIONS.PASSWORD_CHANGED,
+        target: `admin:${who.id}`,
+        targetLabel: who.name,
+      });
+  }
+  return rows;
+}
+let audit = seedAudit();
+const tehranDay = (iso: string) => new Date(Date.parse(iso) + 3.5 * HOUR).toISOString().slice(0, 10);
+function filterAudit(q: URLSearchParams, get: (k: string) => string | null = (k) => q.get(k)) {
+  const actor = get('actor');
+  const action = get('action');
+  const from = get('from');
+  const to = get('to');
+  return audit.filter(
+    (e) =>
+      (!actor || e.actor.id === actor) &&
+      (!action || e.action === action) &&
+      (!from || tehranDay(e.at) >= from) &&
+      (!to || tehranDay(e.at) <= to),
+  );
+}
+
 const SID = 'dk_mock_admin';
 const LOCK_SEC = 15 * 60;
 const p = (path: string) => `*/v1/admin${path}`;
@@ -76,7 +165,11 @@ const challenge = () => ({ challengeId: 'demo-challenge', resendAfterSec: 60, co
 /** Back to a clean state (tests). */
 export function resetAdminMock() {
   Object.assign(state, { failures: 0, lockedUntil: 0, pending: null });
+  audit = seedAudit();
 }
+
+/** The demo activity log (tests). */
+export const mockAudit = () => audit;
 
 export const adminHandlers = [
   http.post(p('/auth/login'), async ({ request }) => {
@@ -127,6 +220,74 @@ export const adminHandlers = [
     const me = signedIn();
     if (!me) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
     return HttpResponse.json(me.role === 'super' ? CITIES : [me.city]);
+  }),
+  http.get(p('/audit'), ({ request }) => {
+    const me = signedIn();
+    if (!me) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
+    if (me.role !== 'super') return problem(403, 'FORBIDDEN_ROLE', 'این بخش فقط برای سوپر ادمین است.');
+    const q = new URL(request.url).searchParams;
+    const from = q.get('from');
+    const to = q.get('to');
+    if (from && to && to < from) return problem(400, 'VALIDATION', 'بازه‌ی تاریخ نادرست است.');
+    const page = Math.max(1, Number(q.get('page')) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(q.get('pageSize')) || 20));
+    const all = filterAudit(q);
+    return HttpResponse.json({
+      page,
+      pageSize,
+      total: all.length,
+      items: all.slice((page - 1) * pageSize, page * pageSize),
+    });
+  }),
+  http.get(p('/audit/facets'), () => {
+    const me = signedIn();
+    if (!me) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
+    if (me.role !== 'super') return problem(403, 'FORBIDDEN_ROLE', 'این بخش فقط برای سوپر ادمین است.');
+    return HttpResponse.json({
+      actors: [SUPER, CITY].map((a) => ({ id: a.id, name: a.name })),
+      actions: Object.entries(ACTIONS).map(([code, label]) => ({ code, label })),
+    });
+  }),
+  http.get(p('/exports/:list'), ({ request, params }) => {
+    const me = signedIn();
+    if (!me) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
+    if (params.list !== 'audit') return problem(404, 'NOT_FOUND', 'این فهرست خروجی ندارد.');
+    if (me.role !== 'super') return problem(403, 'FORBIDDEN_ROLE', 'این بخش فقط برای سوپر ادمین است.');
+    const q = new URL(request.url).searchParams;
+    const rows = filterAudit(q, (k) => q.get(`filters[${k}]`));
+    return HttpResponse.json({
+      title: 'گزارش فعالیت',
+      truncated: false,
+      columns: [
+        { key: 'at', label: 'زمان', kind: 'datetime' },
+        { key: 'actor', label: 'ادمین', kind: 'text' },
+        { key: 'action', label: 'اقدام', kind: 'text' },
+        { key: 'target', label: 'مورد', kind: 'text' },
+        { key: 'ip', label: 'IP', kind: 'text' },
+      ],
+      rows: rows.map((e) => [e.at, e.actor.name, e.actionLabel ?? e.action, e.targetLabel ?? e.target, e.ip]),
+    });
+  }),
+  http.post(p('/audit/exports'), async ({ request }) => {
+    const me = signedIn();
+    if (!me) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
+    const body = (await request.json()) as components['schemas']['ExportAudit'];
+    audit = [
+      {
+        id: `L${Date.now()}`,
+        at: new Date().toISOString(),
+        actor: { id: me.id, name: me.name },
+        action: 'EXPORT',
+        actionLabel: ACTIONS.EXPORT,
+        target: `list:${body.list}`,
+        targetLabel: body.list === 'audit' ? 'گزارش فعالیت' : body.list,
+        before: null,
+        after: `${body.rows} ردیف (شماره‌ها پوشانده)`,
+        ip: '192.168.1.24',
+      },
+      ...audit,
+    ];
+    return new HttpResponse(null, { status: 204 });
   }),
   http.get(p('/banner-destinations'), () => {
     if (!signedIn()) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');

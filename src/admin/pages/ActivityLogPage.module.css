@@ -1,0 +1,39 @@
+/* Activity log (KAN-215, prototype «گزارش فعالیت»). Light only, tokens only. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.sub {
+  margin: 0;
+  color: var(--mu);
+}
+.sel {
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border: 2px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+}
+.sel:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.dates {
+  max-width: 400px;
+}
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.key {
+  margin-inline-end: var(--sp-1);
+  color: var(--mu);
+  font-size: var(--fs-12);
+}

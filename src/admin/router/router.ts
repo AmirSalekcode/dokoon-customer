@@ -13,10 +13,12 @@ interface RouteDef {
 }
 
 const BOTH: readonly Role[] = ['super', 'city'];
+const SUPER: readonly Role[] = ['super'];
 export const ROUTES = {
   login: { path: '/login', roles: null },
   home: { path: '/', roles: BOTH },
   forbidden: { path: '/403', roles: BOTH },
+  log: { path: '/log', roles: SUPER },
 } satisfies Record<string, RouteDef>;
 export type RouteName = keyof typeof ROUTES;
 
