@@ -324,3 +324,32 @@
     animation: none;
   }
 }
+.method {
+  height: 28px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--soft);
+  color: var(--pr2);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+  line-height: 28px;
+  white-space: nowrap;
+}
+.call {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--touch);
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  background: var(--status-new);
+  color: var(--status-new-ink);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+}
+.call:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

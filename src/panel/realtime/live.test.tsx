@@ -45,8 +45,8 @@ describe('live connection', () => {
   it('connects with a ticket while the shift is on and syncs the active orders', async () => {
     await boot();
     expect(testStream.connected).toBe(1);
-    expect(newCount()).toBe(2);
-    expect(screen.getByRole('tab', { name: 'جدید ۲' })).toBeInTheDocument();
+    expect(newCount()).toBe(3);
+    expect(screen.getByRole('tab', { name: 'جدید ۳' })).toBeInTheDocument();
   });
 
   it('events update the store and reach listeners (new-order alert, KAN-64)', async () => {
@@ -54,11 +54,11 @@ describe('live connection', () => {
     const seen: string[] = [];
     const off = onLiveEvent((m) => seen.push(m.event));
     act(() => testStream.emit({ event: 'order.created', data: addIncomingOrder() }));
-    expect(newCount()).toBe(3);
-    expect(screen.getByRole('tab', { name: 'جدید ۳' })).toBeInTheDocument();
+    expect(newCount()).toBe(4);
+    expect(screen.getByRole('tab', { name: 'جدید ۴' })).toBeInTheDocument();
     const first = Object.values(useOrders.getState().byId).find((o) => o.status === 'new')!;
     act(() => testStream.emit({ event: 'order.expired', data: { orderId: first.id! } }));
-    expect(newCount()).toBe(2);
+    expect(newCount()).toBe(3);
     expect(seen).toEqual(['order.created', 'order.expired']);
     off();
   });
@@ -70,12 +70,12 @@ describe('live connection', () => {
     expect(await screen.findByRole('heading', { name: 'اینترنت متصل نیست' })).toBeInTheDocument();
     // An order arrives on the server during the outage: the periodic refresh picks it up.
     addIncomingOrder();
-    await waitFor(() => expect(newCount()).toBe(3));
+    await waitFor(() => expect(newCount()).toBe(4));
     addIncomingOrder();
     act(() => testStream.outage(false));
     await waitFor(() => expect(useLive.getState().status).toBe('open'), { timeout: 4000 });
     await waitFor(() => expect(offlinePage()).toBeNull());
-    await waitFor(() => expect(newCount()).toBe(4));
+    await waitFor(() => expect(newCount()).toBe(5));
     expect(usePanelNav.getState().stack.map((r) => r.screen)).toEqual(['orders']);
   });
 

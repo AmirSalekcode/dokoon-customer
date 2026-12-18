@@ -21,6 +21,7 @@ import { resetRejectReasons } from './reasons';
 beforeEach(() => {
   server.use(...panelHandlers);
   resetPanelMockDb();
+  dokoonOnly();
   resetRejectReasons();
   localStorage.clear();
   useToast.setState({ toasts: [] });
@@ -43,6 +44,11 @@ afterEach(() => {
   setSoundEngine(null);
   vi.restoreAllMocks();
 });
+
+/** The Dokoon-courier flow of KAN-65; the per-method orders have their own tests below. */
+const dokoonOnly = () => {
+  db.orders = db.orders.filter((o) => !['o8', 'o9', 'o10', 'o11'].includes(o.id!));
+};
 
 async function boot() {
   signedIn();
@@ -154,5 +160,106 @@ describe('order detail', () => {
     expect(receipt.className).toMatch(/a4/);
     expect(within(receipt).getByText('کبابی سنتی زاگرس')).toBeInTheDocument();
     expect(within(receipt).getByText(`سفارش ${within(d).getByText(/^#/).textContent}`)).toBeInTheDocument();
+  });
+});
+
+// KAN-262: the three delivery methods — label, buttons from allowedActions, phone reveal, print slip.
+describe('delivery methods in the order detail', () => {
+  const open = async (id: string) => {
+    resetPanelMockDb();
+    await boot();
+    act(() => usePanelNav.getState().push('order', { id }));
+    await waitFor(() => expect(top().screen).toBe('order'));
+    return detail();
+  };
+  const phoneLink = (d: HTMLElement) => within(d).queryByRole('link', { name: /تماس با مشتری/ });
+
+  it('own courier: label, full phone + call and address, «ارسال شد» → «تحویل داده شد», masked again after', async () => {
+    const user = userEvent.setup();
+    const d = await open('o8');
+    expect(within(d).getByText('پیک رستوران')).toBeInTheDocument();
+    expect(within(d).getByText('۰۹۱۳۱۲۳۴۴۱۰')).toBeInTheDocument();
+    expect(phoneLink(d)).toHaveAttribute('href', 'tel:09131234410');
+    expect(within(d).getByText(/کوچه‌ی/)).toBeInTheDocument();
+    expect(within(d).getByText('نقدی هنگام تحویل؛ پیک رستوران از مشتری می‌گیرد')).toBeInTheDocument();
+    expect(within(d).queryByRole('button', { name: 'سفارش آماده است' })).toBeNull();
+
+    await user.click(within(d).getByRole('button', { name: 'ارسال شد' }));
+    await waitFor(() => expect(within(d).getByRole('button', { name: 'تحویل داده شد' })).toBeInTheDocument());
+    expect(toastText()).toBe('ارسال سفارش ثبت شد');
+    expect(phoneLink(d)).not.toBeNull();
+    expect(within(d).queryByRole('button', { name: 'رد سفارش' })).toBeNull();
+
+    await user.click(within(d).getByRole('button', { name: 'تحویل داده شد' }));
+    await waitFor(() => expect(within(d).getByText('تحویل شد')).toBeInTheDocument());
+    expect(toastText()).toBe('تحویل سفارش ثبت شد');
+    expect(phoneLink(d)).toBeNull();
+    expect(within(d).queryByText('۰۹۱۳۱۲۳۴۴۱۰')).toBeNull();
+    expect(within(d).getByText(/•••/)).toBeInTheDocument();
+    expect(within(d).queryByText(/کوچه‌ی/)).toBeNull();
+  });
+
+  it('pickup: «آمادهٔ تحویل» then «تحویل مشتری شد»; no phone link, no address', async () => {
+    const user = userEvent.setup();
+    const d = await open('o10');
+    expect(within(d).getByText('مراجعهٔ حضوری', { selector: 'span' })).toBeInTheDocument();
+    expect(phoneLink(d)).toBeNull();
+    await user.click(within(d).getByRole('button', { name: 'پذیرش سفارش' }));
+    const sheet = screen.getByRole('dialog', { name: 'زمان آماده‌سازی' });
+    await user.click(within(sheet).getByRole('button', { name: /^۱۵/ }));
+    await user.click(within(sheet).getByRole('button', { name: 'تأیید و پذیرش سفارش' }));
+    await waitFor(() => expect(within(d).getByRole('button', { name: 'آمادهٔ تحویل' })).toBeInTheDocument());
+    // Pickup never goes to «ship» or «handover».
+    expect(within(d).queryByRole('button', { name: /ارسال شد|تحویل به پیک/ })).toBeNull();
+
+    await user.click(within(d).getByRole('button', { name: 'آمادهٔ تحویل' }));
+    await waitFor(() =>
+      expect(within(d).getByRole('button', { name: 'تحویل مشتری شد' })).toBeInTheDocument(),
+    );
+    expect(toastText()).toBe('سفارش آماده شد؛ مشتری مطلع می‌شود');
+    expect(within(d).queryByText('حسین جعفری')).toBeNull();
+
+    await user.click(within(d).getByRole('button', { name: 'تحویل مشتری شد' }));
+    await waitFor(() =>
+      expect(within(d).getByText('تحویل مشتری شد', { selector: 'span' })).toBeInTheDocument(),
+    );
+    expect(useOrders.getState().byId.o10?.status ?? useOrders.getState().finished.o10?.status).toBe('done');
+  });
+
+  it('Dokoon courier order: label, masked phone, no call link', async () => {
+    const d = await open('o3');
+    expect(within(d).getByText('پیک دکون')).toBeInTheDocument();
+    expect(phoneLink(d)).toBeNull();
+    expect(within(d).getByText(/•••/)).toBeInTheDocument();
+  });
+
+  it('illegal transition: the server message is shown and the detail re-reads the real state', async () => {
+    const user = userEvent.setup();
+    const d = await open('o8');
+    // Shipped on another device without a live event reaching this one.
+    db.orders.find((o) => o.id === 'o8')!.status = 'way';
+    await user.click(within(d).getByRole('button', { name: 'ارسال شد' }));
+    await waitFor(() => expect(toastText()).toBe('وضعیت این سفارش تغییر کرده است؛ صفحه را تازه کنید'));
+    await waitFor(() => expect(within(d).getByRole('button', { name: 'تحویل داده شد' })).toBeInTheDocument());
+  });
+
+  it('reject reasons hide «آدرس خارج از محدوده است» for pickup', async () => {
+    const user = userEvent.setup();
+    const d = await open('o10');
+    await user.click(within(d).getByRole('button', { name: 'رد سفارش' }));
+    const reasons = await screen.findByRole('radiogroup', { name: 'دلیل رد سفارش' });
+    expect(within(reasons).getByRole('radio', { name: 'مواد اولیه تمام شده' })).toBeInTheDocument();
+    expect(within(reasons).queryByRole('radio', { name: 'آدرس خارج از محدوده است' })).toBeNull();
+  });
+
+  it('print slip shows the method', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, 'print').mockImplementation(() => {});
+    const d = await open('o11');
+    await user.click(within(d).getByRole('button', { name: 'چاپ رسید' }));
+    await waitFor(() => expect(screen.getByTestId('receipt')).toBeInTheDocument());
+    expect(within(screen.getByTestId('receipt')).getByTestId('receipt-method')).toHaveTextContent(
+      'مراجعهٔ حضوری',
+    );
   });
 });

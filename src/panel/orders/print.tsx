@@ -4,7 +4,7 @@ import { formatMoney, toFaDigits } from '@/lib/format';
 import { readStorage, writeStorage } from '@/lib/storage';
 import type { Order } from '../api/types';
 import { useRestaurant } from '../state/restaurant';
-import { orderNo, payText, statusLabel } from './present';
+import { methodLabel, orderNo, payText, statusLabel } from './present';
 import s from './print.module.css';
 
 /**
@@ -58,6 +58,7 @@ export function Receipt({ order: o, paper, restaurant }: { order: Order; paper: 
         <p>سفارش {orderNo(o)}</p>
         {o.placedAt ? <p>{dateTime.format(new Date(o.placedAt))}</p> : null}
         <p>{statusLabel(o)}</p>
+        <p data-testid="receipt-method">{methodLabel(o)}</p>
       </header>
       <table className={s.items}>
         <thead>

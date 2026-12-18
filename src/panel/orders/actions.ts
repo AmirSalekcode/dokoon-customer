@@ -3,13 +3,14 @@ import { panelApi, type PanelApi } from '../api/client';
 import { businessError } from '../api/errors';
 import type { Order } from '../api/types';
 import { showFullPageError } from '../errors/fullPage';
+import { methodOf } from './present';
 import { useHistory } from '../state/history';
 import { isActive, useOrders } from '../state/orders';
 
 /** Restaurant toasts stay 2.6 s (component library). */
 export const TOAST_MS = 2600;
 
-export type OrderActionKind = 'accept' | 'reject' | 'extend' | 'ready' | 'handover';
+export type OrderActionKind = 'accept' | 'reject' | 'extend' | 'ready' | 'handover' | 'ship' | 'deliver';
 export interface OrderActionArgs {
   prepMinutes?: number;
   reasonId?: string;
@@ -31,10 +32,14 @@ function post(api: PanelApi, id: string, kind: OrderActionKind, a: OrderActionAr
       return api.POST('/r/orders/{id}/ready', { params });
     case 'handover':
       return api.POST('/r/orders/{id}/handover', { params });
+    case 'ship':
+      return api.POST('/r/orders/{id}/ship', { params });
+    case 'deliver':
+      return api.POST('/r/orders/{id}/deliver', { params });
   }
 }
 
-function doneText(kind: OrderActionKind, before: Order | undefined, a: OrderActionArgs): string {
+export function doneText(kind: OrderActionKind, before: Order | undefined, a: OrderActionArgs): string {
   switch (kind) {
     case 'accept':
       return 'سفارش پذیرفته شد';
@@ -43,9 +48,15 @@ function doneText(kind: OrderActionKind, before: Order | undefined, a: OrderActi
     case 'extend':
       return `${(a.addMinutes ?? 5).toLocaleString('fa-IR')} دقیقه به زمان آماده‌سازی اضافه شد`;
     case 'ready':
-      return 'سفارش آماده شد؛ پیک مطلع می‌شود';
+      return before && methodOf(before) === 'PICKUP'
+        ? 'سفارش آماده شد؛ مشتری مطلع می‌شود'
+        : 'سفارش آماده شد؛ پیک مطلع می‌شود';
     case 'handover':
       return 'تحویل به پیک ثبت شد';
+    case 'ship':
+      return 'ارسال سفارش ثبت شد';
+    case 'deliver':
+      return 'تحویل سفارش ثبت شد';
   }
 }
 

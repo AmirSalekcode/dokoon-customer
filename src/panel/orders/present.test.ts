@@ -2,14 +2,19 @@ import { describe, expect, it } from 'vitest';
 import type { Order } from '../api/types';
 import {
   agoText,
+  canReject,
   clockText,
   extraText,
+  methodLabel,
+  payText,
+  phoneView,
   primaryAction,
   secondsLeft,
   sortLive,
   statusLabel,
   tileView,
 } from './present';
+import { doneText } from './actions';
 
 const NOW = Date.parse('2026-11-20T12:00:00Z');
 const at = (minAgo: number) => new Date(NOW - minAgo * 60_000).toISOString();
@@ -30,12 +35,18 @@ const order = (p: Partial<Order>): Order => ({
 
 describe('order presentation', () => {
   it('labels, tones and the main action follow the step', () => {
-    expect(primaryAction(order({ status: 'new' }))).toMatchObject({ kind: 'accept', tone: 'new' });
-    expect(primaryAction(order({ status: 'prep' }))).toMatchObject({
+    expect(primaryAction(order({ status: 'new', allowedActions: ['accept', 'reject'] }))).toMatchObject({
+      kind: 'accept',
+      tone: 'new',
+    });
+    expect(primaryAction(order({ status: 'prep', allowedActions: ['ready'] }))).toMatchObject({
       kind: 'ready',
       label: 'سفارش آماده است',
     });
-    expect(primaryAction(order({ status: 'ready' }))).toMatchObject({ kind: 'handover', tone: 'dark' });
+    expect(primaryAction(order({ status: 'ready', allowedActions: ['handover'] }))).toMatchObject({
+      kind: 'handover',
+      tone: 'dark',
+    });
     expect(primaryAction(order({ status: 'way' }))).toBeNull();
     expect(primaryAction(order({ status: 'done' }))).toBeNull();
     expect(statusLabel(order({ status: 'expired' }))).toBe('بی‌پاسخ لغو شد');
@@ -78,5 +89,109 @@ describe('order presentation', () => {
       order({ id: 'r1', status: 'ready', placedAt: at(20) }),
     ]);
     expect(list.map((o) => o.id)).toEqual(['r1', 'r2', 'w']);
+  });
+});
+
+// KAN-262: delivery method — label, buttons from `allowedActions` only, phone reveal, per-method texts.
+describe('delivery method', () => {
+  const own = (p: Partial<Order>) =>
+    order({ fulfillmentType: 'DELIVERY', deliveryProvider: 'RESTAURANT', allowedActions: [], ...p });
+  const dokoon = (p: Partial<Order>) =>
+    order({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON', allowedActions: [], ...p });
+  const pickup = (p: Partial<Order>) =>
+    order({ fulfillmentType: 'PICKUP', deliveryProvider: null, allowedActions: [], ...p });
+
+  it('method label comes from the order snapshot', () => {
+    expect(methodLabel(own({}))).toBe('پیک رستوران');
+    expect(methodLabel(dokoon({}))).toBe('پیک دکون');
+    expect(methodLabel(pickup({}))).toBe('مراجعهٔ حضوری');
+    expect(tileView(own({}), NOW).methodLabel).toBe('پیک رستوران');
+    // Legacy orders without a snapshot are Dokoon deliveries.
+    expect(methodLabel(order({}))).toBe('پیک دکون');
+  });
+
+  it('own courier: «ارسال شد» then «تحویل داده شد», never «آماده»', () => {
+    expect(
+      primaryAction(own({ status: 'prep', allowedActions: ['ship', 'extend', 'reject'] })),
+    ).toMatchObject({
+      kind: 'ship',
+      label: 'ارسال شد',
+    });
+    expect(primaryAction(own({ status: 'way', allowedActions: ['deliver', 'call_customer'] }))).toMatchObject(
+      {
+        kind: 'deliver',
+        label: 'تحویل داده شد',
+      },
+    );
+  });
+
+  it('pickup: «آمادهٔ تحویل» then «تحویل مشتری شد»', () => {
+    expect(
+      primaryAction(pickup({ status: 'prep', allowedActions: ['ready', 'extend', 'reject'] })),
+    ).toMatchObject({
+      kind: 'ready',
+      label: 'آمادهٔ تحویل',
+    });
+    expect(primaryAction(pickup({ status: 'ready', allowedActions: ['deliver'] }))).toMatchObject({
+      kind: 'deliver',
+      label: 'تحویل مشتری شد',
+    });
+    expect(statusLabel(pickup({ status: 'ready' }))).toBe('آمادهٔ تحویل');
+  });
+
+  it('Dokoon courier flow is unchanged', () => {
+    expect(
+      primaryAction(dokoon({ status: 'prep', allowedActions: ['ready', 'extend', 'reject'] })),
+    ).toMatchObject({
+      kind: 'ready',
+      label: 'سفارش آماده است',
+    });
+    expect(primaryAction(dokoon({ status: 'ready', allowedActions: ['handover'] }))).toMatchObject({
+      kind: 'handover',
+      label: 'تحویل به پیک شد',
+    });
+    expect(statusLabel(dokoon({ status: 'ready' }))).toBe('آماده تحویل به پیک');
+  });
+
+  it('buttons come only from allowedActions (a status alone gives none)', () => {
+    expect(primaryAction(dokoon({ status: 'prep', allowedActions: [] }))).toBeNull();
+    expect(primaryAction(order({ status: 'new' }))).toBeNull();
+    expect(canReject(dokoon({ status: 'prep', allowedActions: ['ready'] }))).toBe(false);
+    expect(canReject(dokoon({ status: 'new', allowedActions: ['accept', 'reject'] }))).toBe(true);
+  });
+
+  it('payment text names who collects the cash', () => {
+    expect(payText(dokoon({ payment: 'cash' }))).toBe('نقدی هنگام تحویل؛ پیک از مشتری می‌گیرد');
+    expect(payText(own({ payment: 'cash' }))).toBe('نقدی هنگام تحویل؛ پیک رستوران از مشتری می‌گیرد');
+    expect(payText(pickup({ payment: 'cash' }))).toBe('نقدی؛ پرداخت در رستوران');
+    expect(payText(pickup({ payment: 'online' }))).toBe('پرداخت آنلاین انجام شده است');
+  });
+
+  it('customer phone is shown in full only when the server says so', () => {
+    const masked = own({
+      customerPhoneMasked: '0913•••4410',
+      recipient: { name: 'ا', phone: '0913***4410', phoneFull: false },
+    });
+    expect(phoneView(masked)).toEqual({ text: '۰۹۱۳***۴۴۱۰', full: false });
+    const full = own({ recipient: { name: 'ا', phone: '09131234410', phoneFull: true } });
+    expect(phoneView(full)).toEqual({ text: '۰۹۱۳۱۲۳۴۴۱۰', full: true, tel: 'tel:09131234410' });
+    // The flag, not the shape of the number, decides.
+    expect(phoneView(own({ recipient: { name: 'ا', phone: '09131234410', phoneFull: false } }))?.full).toBe(
+      false,
+    );
+  });
+
+  it('done toasts follow the method', () => {
+    expect(doneText('ready', pickup({}), {})).toBe('سفارش آماده شد؛ مشتری مطلع می‌شود');
+    expect(doneText('ready', dokoon({}), {})).toBe('سفارش آماده شد؛ پیک مطلع می‌شود');
+    expect(doneText('ship', own({}), {})).toBe('ارسال سفارش ثبت شد');
+    expect(doneText('deliver', own({}), {})).toBe('تحویل سفارش ثبت شد');
+  });
+
+  it('live ordering stays: earlier step first, then oldest', () => {
+    const a = own({ id: 'a', status: 'way', placedAt: at(40) });
+    const b = pickup({ id: 'b', status: 'ready', placedAt: at(5) });
+    const c = dokoon({ id: 'c', status: 'ready', placedAt: at(30) });
+    expect(sortLive([a, b, c]).map((x) => x.id)).toEqual(['c', 'b', 'a']);
   });
 });

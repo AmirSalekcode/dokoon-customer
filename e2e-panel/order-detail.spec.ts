@@ -43,18 +43,15 @@ test('phone: full cycle from the order screen, back returns to the list', async 
 
   await page.getByRole('button', { name: 'بازگشت' }).click();
   await expect(page.locator('main:not([hidden])')).toHaveAttribute('data-screen', 'orders');
-  await expect(tab(page, 'جدید ۱')).toBeVisible();
-  await expect(tab(page, 'آماده / در مسیر ۳')).toBeVisible();
+  await expect(tab(page, 'جدید ۲')).toBeVisible();
+  await expect(tab(page, 'آماده / در مسیر ۵')).toBeVisible();
 });
 
 test('tablet: the detail sits next to the list', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await openPanel(page);
-  await tab(page, 'در حال آماده‌سازی ۱').click();
-  await page
-    .getByRole('button', { name: /^جزئیات سفارش/ })
-    .first()
-    .click();
+  await tab(page, 'در حال آماده‌سازی ۲').click();
+  await page.getByRole('button', { name: /^جزئیات سفارش #۱۲۴۶/ }).click();
   const side = page.getByRole('region', { name: 'جزئیات سفارش' });
   await expect(side.getByTestId('order-detail')).toBeVisible();
   await expect(page.locator('main:not([hidden])')).toHaveAttribute('data-screen', 'orders');

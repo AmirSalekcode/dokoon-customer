@@ -69,6 +69,7 @@ describe('new order alert', () => {
     const box = await screen.findByRole('alertdialog');
     expect(within(box).getByRole('heading', { name: 'سفارش جدید!' })).toBeInTheDocument();
     expect(within(box).getByText('#۱۲۴۹')).toBeInTheDocument();
+    expect(within(box).getByText('پیک دکون')).toBeInTheDocument();
     expect(within(box).getByText('بدون پیاز لطفاً')).toBeInTheDocument();
     expect(within(box).getByRole('timer')).toHaveAccessibleName(/[۰-۹]:[۰-۹]{2}/);
     expect(engine.startAlert).toHaveBeenCalledTimes(1);

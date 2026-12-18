@@ -129,7 +129,6 @@ built by `vite.panel.config.ts` into `dist-panel/` with its own PWA manifest («
   | `dk-mock-neworder-ms` = `30000` (`0` = off, default 90 s) | demo new order on the live stream |
   | `__dkPanelMocks.stream.dropAll()` | every device loses the live connection |
   | OTP `1234`; phones `09130000001/2/3` | pending / needs_docs / rejected registration |
-  | `dk-mock-methods` = `1` | adds active own-courier (`o8`, `o9`) and pickup (`o10`, `o11`) orders (KAN-260) |
   | `dk-mock-debt` = `2500000` / `3000000` | debt balance → warning / cap (cash off, `DEBT_CAP`) |
   | `dk-mock-provider` = `none` | restaurant without a delivery method (`deliveryProvider: null`) → «روش ارسال را انتخاب کنید» (KAN-261) |
   | `dk-mock-support` = `{"phone":null,"workingHours":null}` | support settings without phone/hours (D-220) |

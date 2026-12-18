@@ -6,13 +6,24 @@ import type { Order, OrderStatus } from '../api/types';
  * Every Persian string of the orders UI lives here so tiles, the detail and the alert agree.
  */
 export type OrderTone = 'new' | 'prep' | 'ready' | 'way' | 'done' | 'bad';
-export type ActionKind = 'accept' | 'ready' | 'handover';
+export type ActionKind = 'accept' | 'ready' | 'handover' | 'ship' | 'deliver';
 export interface PrimaryAction {
   kind: ActionKind;
   label: string;
   /** Button colour: new = orange, ok = status-ready, dark = status-way. */
   tone: 'new' | 'ok' | 'dark';
 }
+
+/** How an order is delivered, from the order's own snapshot (D-207), never from today's settings. */
+export type Method = 'RESTAURANT' | 'DOKOON' | 'PICKUP';
+export const METHOD_LABEL: Record<Method, string> = {
+  RESTAURANT: 'پیک رستوران',
+  DOKOON: 'پیک دکون',
+  PICKUP: 'مراجعهٔ حضوری',
+};
+export const methodOf = (o: Order): Method =>
+  o.fulfillmentType === 'PICKUP' ? 'PICKUP' : o.deliveryProvider === 'RESTAURANT' ? 'RESTAURANT' : 'DOKOON';
+export const methodLabel = (o: Order) => METHOD_LABEL[methodOf(o)];
 
 const STATUS: Record<OrderStatus, [string, OrderTone]> = {
   new: ['جدید', 'new'],
@@ -25,32 +36,67 @@ const STATUS: Record<OrderStatus, [string, OrderTone]> = {
   expired: ['بی‌پاسخ لغو شد', 'bad'],
 };
 
-export const statusLabel = (o: Order) => STATUS[o.status ?? 'new'][0];
+export function statusLabel(o: Order) {
+  const st = o.status ?? 'new';
+  if (methodOf(o) === 'PICKUP') {
+    if (st === 'ready') return 'آمادهٔ تحویل';
+    if (st === 'done') return 'تحویل مشتری شد';
+  }
+  return STATUS[st][0];
+}
 export const statusTone = (o: Order): OrderTone => STATUS[o.status ?? 'new'][1];
 
-/** The one action of the current step (card button and detail main button). */
+/** Main-button order when the server allows several at once. */
+const MAIN: ActionKind[] = ['accept', 'ship', 'ready', 'handover', 'deliver'];
+
+/** The one action of the current step: the first of the server's `allowedActions` (D-208); none = no button. */
 export function primaryAction(o: Order): PrimaryAction | null {
-  switch (o.status) {
-    case 'new':
-      return { kind: 'accept', label: 'پذیرش سفارش', tone: 'new' };
-    case 'prep':
-      return { kind: 'ready', label: 'سفارش آماده است', tone: 'ok' };
+  const allowed = o.allowedActions ?? [];
+  const kind = MAIN.find((k) => allowed.includes(k));
+  if (!kind) return null;
+  const m = methodOf(o);
+  switch (kind) {
+    case 'accept':
+      return { kind, label: 'پذیرش سفارش', tone: 'new' };
+    case 'ship':
+      return { kind, label: 'ارسال شد', tone: 'dark' };
     case 'ready':
-      return { kind: 'handover', label: 'تحویل به پیک شد', tone: 'dark' };
-    default:
-      return null;
+      return { kind, label: m === 'PICKUP' ? 'آمادهٔ تحویل' : 'سفارش آماده است', tone: 'ok' };
+    case 'handover':
+      return { kind, label: 'تحویل به پیک شد', tone: 'dark' };
+    case 'deliver':
+      return { kind, label: m === 'PICKUP' ? 'تحویل مشتری شد' : 'تحویل داده شد', tone: 'ok' };
   }
 }
 
-/** Reject (new) / cancel (prep) is the secondary action of those two steps. */
-export const canReject = (o: Order) => o.status === 'new' || o.status === 'prep';
+/** Reject (new) / cancel (prep) is the secondary action of those two steps, when the server allows it. */
+export const canReject = (o: Order) => (o.allowedActions ?? []).includes('reject');
+
+/**
+ * The customer phone as the server sent it: full (with a `tel:` link) only when `recipient.phoneFull`
+ * (own courier, accepted → delivered/cancelled, D-211); otherwise the masked number. Never unmasked here.
+ */
+export function phoneView(o: Order): { text: string; full: boolean; tel?: string } | null {
+  const r = o.recipient;
+  if (r?.phone && r.phoneFull) return { text: toFaDigits(r.phone), full: true, tel: `tel:${r.phone}` };
+  const masked = r?.phone || o.customerPhoneMasked;
+  return masked ? { text: toFaDigits(masked), full: false } : null;
+}
 
 export const itemsText = (o: Order) =>
   (o.items ?? []).map((i) => `${toFaDigits(i.qty ?? 1)}× ${i.name ?? ''}`).join('، ');
 
 export const payLabel = (o: Order) => (o.payment === 'cash' ? 'نقدی هنگام تحویل' : 'پرداخت آنلاین');
-export const payText = (o: Order) =>
-  o.payment === 'cash' ? 'نقدی هنگام تحویل؛ پیک از مشتری می‌گیرد' : 'پرداخت آنلاین انجام شده است';
+/** Cash: who collects it follows the method (D-208). */
+export function payText(o: Order) {
+  if (o.payment !== 'cash') return 'پرداخت آنلاین انجام شده است';
+  const m = methodOf(o);
+  return m === 'PICKUP'
+    ? 'نقدی؛ پرداخت در رستوران'
+    : m === 'RESTAURANT'
+      ? 'نقدی هنگام تحویل؛ پیک رستوران از مشتری می‌گیرد'
+      : 'نقدی هنگام تحویل؛ پیک از مشتری می‌گیرد';
+}
 
 export const totalText = (o: Order) => formatMoney(o.foodsTotal ?? 0);
 export const orderNo = (o: Order) => `#${toFaDigits(o.no ?? '')}`;
@@ -93,7 +139,7 @@ export function extraText(o: Order, now: number): string {
       return o.prepMinutes ? `زمان آماده‌سازی: ${toFaDigits(o.prepMinutes)} دقیقه` : '';
     case 'ready':
     case 'way':
-      return o.courier?.name
+      return methodOf(o) === 'DOKOON' && o.courier?.name
         ? toFaDigits(`پیک: ${o.courier.name}${o.courier.statusText ? ` · ${o.courier.statusText}` : ''}`)
         : '';
     case 'rejected':
@@ -121,6 +167,7 @@ export function sortLive(orders: Order[]): Order[] {
 export function tileView(o: Order, now: number) {
   return {
     no: orderNo(o),
+    methodLabel: methodLabel(o),
     name: o.customerName ?? '',
     itemsText: itemsText(o),
     total: totalText(o),
