@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calendarMonths, endOfTehranDay, tehranIsoDay } from './jalali';
+import { calendarMonths, calendarSpan, endOfTehranDay, tehranIsoDay } from './jalali';
 
 // KAN-109: Jalali month grid for «تاریخ دلخواه» (Tehran days, weeks start on Saturday).
 const NOW = Date.parse('2026-11-24T09:00:00+03:30'); // Tuesday, 3 Azar 1405
@@ -41,5 +41,33 @@ describe('calendarMonths', () => {
     expect(months[0].lead).toBe(1);
     expect(months[1].lead).toBe(3);
     expect(months[1].cells[0]).toMatchObject({ day: '۱', iso: '2026-12-22', enabled: true });
+  });
+});
+
+describe('calendarSpan', () => {
+  // 1405-08-29 (Fri 20 Nov 2026) … 1405-09-03 (Tue 24 Nov 2026).
+  const months = calendarSpan('2026-11-20', '2026-11-24');
+
+  it('covers whole Jalali months from the first to the last day', () => {
+    expect(months.map((m) => m.title)).toEqual(['آبان ۱۴۰۵', 'آذر ۱۴۰۵']);
+    expect(months[0].cells[0].day).toBe('۱');
+    expect(months[0].cells).toHaveLength(30);
+    expect(months[1].cells).toHaveLength(30);
+  });
+
+  it('enables only the days inside the span', () => {
+    const on = months.flatMap((m) => m.cells.filter((c) => c.enabled).map((c) => c.iso));
+    expect(on).toEqual(['2026-11-20', '2026-11-21', '2026-11-22', '2026-11-23', '2026-11-24']);
+  });
+
+  it('a month starts on its weekday column (Saturday = 0, Sunday = 1)', () => {
+    // 1 Azar 1405 = Sun 22 Nov 2026; 1 Aban 1405 = Fri 23 Oct 2026.
+    expect(months[1].lead).toBe(1);
+    expect(months[0].lead).toBe(6);
+  });
+
+  it('an empty or reversed span has no months', () => {
+    expect(calendarSpan('2026-11-24', '2026-11-20')).toEqual([]);
+    expect(calendarSpan('', '2026-11-20')).toEqual([]);
   });
 });
