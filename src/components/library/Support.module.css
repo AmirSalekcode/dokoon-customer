@@ -232,7 +232,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--sp-3);
-  color: var(--mu);
+  color: var(--ink);
   font-size: var(--fs-12);
 }
 .msgHead b {
