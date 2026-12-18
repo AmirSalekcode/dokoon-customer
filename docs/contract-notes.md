@@ -510,3 +510,11 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     builds the file with `src/lib/xlsx.ts` (no log entry, no file). The server should also log on its side
     when it serves `/admin/exports/*`; phone columns (`kind: phone`) are masked again by the panel as a guard.
 
+71. **Dashboard (KAN-216).** `GET /admin/dashboard` (city-scoped) returns today's tiles, orders per Tehran hour,
+    the top restaurants and operational alerts in one call; the panel refreshes it every 60 s while the page is
+    visible and when the city changes. Every number and every comparison is the server's (the prototype's
+    «۱۲٪ بیشتر از دیروز» lines are not shown until the server sends them). An alert names the screen by its menu
+    key (`screen`) and one filter code (`filter`); the panel links only to screens that exist and that the role
+    may open, and leaves out nothing itself: alerts a role cannot act on (Sheba for a city admin) are omitted by
+    the server.
+

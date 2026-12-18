@@ -131,6 +131,60 @@ function filterAudit(q: URLSearchParams, get: (k: string) => string | null = (k)
   );
 }
 
+type Dashboard = components['schemas']['Dashboard'];
+/** Demo dashboard; the figures depend on the city so a city change visibly refetches. */
+function dashboardFor(me: Me, cityId: string | null): Dashboard {
+  const one = me.role === 'city' || cityId !== null;
+  const k = one ? 1 : 3;
+  const alerts: Dashboard['alerts'] = [
+    {
+      code: 'PAYMENT_UNCERTAIN',
+      title: '۳ پرداخت نامشخص یا کسرشده',
+      text: 'نتیجه‌ی پرداخت روشن نیست؛ مشتری ممکن است پول داده باشد',
+      tone: 'bad',
+      screen: 'pays',
+      filter: 'act',
+    },
+    {
+      code: 'STUCK_ORDERS',
+      title: '۲ سفارش: رستوران پاسخ نمی‌دهد',
+      text: 'مسئول: پشتیبانی',
+      tone: 'warn',
+      screen: 'live',
+      filter: 'restaurant',
+    },
+    { code: 'OPEN_TICKETS', title: '۵ شکایت جدید', text: 'نیاز به پاسخ', tone: 'info', screen: 'tickets' },
+  ];
+  if (me.role === 'super')
+    alerts.push({
+      code: 'SHEBA_PENDING',
+      title: '۱ درخواست تغییر شبا',
+      text: 'قبل از واریز بعدی بررسی شود',
+      tone: 'warn',
+      screen: 'shebaq',
+    });
+  return {
+    updatedAt: new Date().toISOString(),
+    tiles: {
+      ordersToday: 34 * k,
+      revenueToday: 4_250_000 * k,
+      restaurantsOnline: 6 * k,
+      restaurantsTotal: 9 * k,
+      couriersOnline: 4 * k,
+      couriersTotal: 7 * k,
+    },
+    hourly: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((hour, i) => ({
+      hour,
+      orders: [2, 5, 9, 4, 2, 1, 2, 5, 8, 6][i] * k,
+    })),
+    topRestaurants: [
+      { id: 'r1', name: 'رستوران سنتی شهرضا', orders: 12 * k },
+      { id: 'r2', name: 'پیتزا ناپل', orders: 9 * k },
+    ],
+    alerts,
+  };
+}
+
 const SID = 'dk_mock_admin';
 const LOCK_SEC = 15 * 60;
 const p = (path: string) => `*/v1/admin${path}`;
@@ -220,6 +274,11 @@ export const adminHandlers = [
     const me = signedIn();
     if (!me) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
     return HttpResponse.json(me.role === 'super' ? CITIES : [me.city]);
+  }),
+  http.get(p('/dashboard'), ({ request }) => {
+    const me = signedIn();
+    if (!me) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
+    return HttpResponse.json(dashboardFor(me, new URL(request.url).searchParams.get('cityId')));
   }),
   http.get(p('/audit'), ({ request }) => {
     const me = signedIn();
