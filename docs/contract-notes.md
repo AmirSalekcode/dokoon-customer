@@ -501,3 +501,12 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     ≤ 2 MB and ratio 3:1 (±2%, e.g. 1200×400) before upload; the upload endpoint (KAN-232) must check the same
     again, store under a random name and re-encode. Date-range filters send Tehran days `from`/`to`
     (`YYYY-MM-DD`, `to ≥ from`).
+
+70. **Activity log and Excel export (KAN-215).** `GET /admin/audit` (super only; filters `actor`, `action`,
+    `from`/`to` Tehran days) and `GET /admin/audit/facets` (admins and action codes with Persian labels);
+    `AuditEntry` gets optional `actionLabel`/`targetLabel` so the panel shows Persian names. Export:
+    `GET /admin/exports/{list}` gives the masked, city-scoped rows of a list's current filters
+    (`filters[key]=value`), then the panel calls `POST /admin/audit/exports` once and only after it succeeds
+    builds the file with `src/lib/xlsx.ts` (no log entry, no file). The server should also log on its side
+    when it serves `/admin/exports/*`; phone columns (`kind: phone`) are masked again by the panel as a guard.
+

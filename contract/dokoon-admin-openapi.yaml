@@ -33,6 +33,7 @@ tags:
   - {name: finance}
   - {name: support}
   - {name: marketing}
+  - {name: audit}
 paths:
   /admin/auth/login:
     post:
@@ -132,6 +133,64 @@ paths:
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/BannerDestinations'}}}}
         '401': {$ref: '#/components/responses/Problem'}
+  /admin/audit:
+    get:
+      tags: [audit]
+      summary: Activity log (KAN-215) — who did what, when, before/after (masked by the server) and IP; newest first
+      x-roles: [super]
+      parameters:
+        - {name: actor, in: query, description: admin id, schema: {type: string, maxLength: 64}}
+        - {name: action, in: query, description: action code, schema: {type: string, pattern: '^[A-Z_]{1,40}$'}}
+        - {name: from, in: query, description: 'first Tehran day (inclusive)', schema: {type: string, format: date}}
+        - {name: to, in: query, description: 'last Tehran day (inclusive), to ≥ from', schema: {type: string, format: date}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AuditPage'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/audit/facets:
+    get:
+      tags: [audit]
+      summary: Filter options of the activity log (admins and action codes with Persian labels)
+      x-roles: [super]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AuditFacets'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/audit/exports:
+    post:
+      tags: [audit]
+      summary: Record an Excel export in the activity log (KAN-215); the panel calls it once per file, before giving the file
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ExportAudit'}}}
+      responses:
+        '204': {description: recorded}
+        '400': {$ref: '#/components/responses/Problem'}
+  /admin/exports/{list}:
+    get:
+      tags: [audit]
+      summary: Rows of a list for an Excel file (KAN-215) — the list's current filters and city, masked by the server
+      description: >-
+        Same scope and filters as the list screen (`filters[key]=value`), without paging; at most `limit` rows
+        (`truncated` says more exist). Phones, Sheba and addresses come masked, as on screen. The panel builds the
+        file itself with `src/lib/xlsx.ts`.
+      x-city-scoped: true
+      parameters:
+        - {name: list, in: path, required: true, schema: {type: string, pattern: '^[a-z][a-z-]{0,39}$'}}
+        - $ref: '#/components/parameters/CityId'
+        - {name: q, in: query, schema: {type: string, maxLength: 100}}
+        - name: filters
+          in: query
+          style: deepObject
+          explode: true
+          schema: {type: object, additionalProperties: {type: string, maxLength: 100}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ExportTable'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
   /admin/restaurants/{id}/delivery:
     parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
     get:
@@ -385,6 +444,44 @@ components:
         after: {description: 'new value (masked by the server)'}
         reason: {type: string}
         ip: {type: string}
+        actionLabel: {type: string, description: 'Persian name of the action, e.g. «تغییر رمز عبور»'}
+        targetLabel: {type: string, description: 'Persian name of the changed object, e.g. a restaurant name'}
+    AuditPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          required: [items]
+          properties:
+            items: {type: array, items: {$ref: '#/components/schemas/AuditEntry'}}
+    AuditFacets:
+      type: object
+      required: [actors, actions]
+      properties:
+        actors: {type: array, items: {type: object, required: [id, name], properties: {id: {type: string}, name: {type: string}}}}
+        actions: {type: array, items: {type: object, required: [code, label], properties: {code: {type: string}, label: {type: string}}}}
+    ExportAudit:
+      type: object
+      required: [list, rows, filters]
+      properties:
+        list: {type: string, pattern: '^[a-z][a-z-]{0,39}$'}
+        cityId: {type: [string, 'null'], description: 'the super admin''s city choice; ignored for a city admin'}
+        filters: {type: object, additionalProperties: {type: string, maxLength: 100}}
+        rows: {type: integer, minimum: 0}
+    ExportColumn:
+      type: object
+      required: [key, label, kind]
+      properties:
+        key: {type: string}
+        label: {type: string}
+        kind: {type: string, enum: [text, number, money, datetime, phone]}
+    ExportTable:
+      type: object
+      required: [title, columns, rows, truncated]
+      properties:
+        title: {type: string}
+        columns: {type: array, items: {$ref: '#/components/schemas/ExportColumn'}}
+        rows: {type: array, items: {type: array, items: {type: [string, number, 'null']}}}
+        truncated: {type: boolean}
     RiskConfirm:
       type: object
       description: >-

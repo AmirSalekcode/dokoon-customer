@@ -371,6 +371,184 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Activity log (KAN-215) — who did what, when, before/after (masked by the server) and IP; newest first */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description admin id */
+                    actor?: string;
+                    /** @description action code */
+                    action?: string;
+                    /** @description first Tehran day (inclusive) */
+                    from?: string;
+                    /** @description last Tehran day (inclusive), to ≥ from */
+                    to?: string;
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuditPage"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/audit/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Filter options of the activity log (admins and action codes with Persian labels) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuditFacets"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/audit/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record an Excel export in the activity log (KAN-215); the panel calls it once per file, before giving the file */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExportAudit"];
+                };
+            };
+            responses: {
+                /** @description recorded */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                400: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/exports/{list}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rows of a list for an Excel file (KAN-215) — the list's current filters and city, masked by the server
+         * @description Same scope and filters as the list screen (`filters[key]=value`), without paging; at most `limit` rows (`truncated` says more exist). Phones, Sheba and addresses come masked, as on screen. The panel builds the file itself with `src/lib/xlsx.ts`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                    q?: string;
+                    filters?: {
+                        [key: string]: string;
+                    };
+                };
+                header?: never;
+                path: {
+                    list: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExportTable"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/restaurants/{id}/delivery": {
         parameters: {
             query?: never;
@@ -1038,6 +1216,44 @@ export interface components {
             after?: unknown;
             reason?: string;
             ip: string;
+            /** @description Persian name of the action, e.g. «تغییر رمز عبور» */
+            actionLabel?: string;
+            /** @description Persian name of the changed object, e.g. a restaurant name */
+            targetLabel?: string;
+        };
+        AuditPage: components["schemas"]["Page"] & {
+            items: components["schemas"]["AuditEntry"][];
+        };
+        AuditFacets: {
+            actors: {
+                id: string;
+                name: string;
+            }[];
+            actions: {
+                code: string;
+                label: string;
+            }[];
+        };
+        ExportAudit: {
+            list: string;
+            /** @description the super admin's city choice; ignored for a city admin */
+            cityId?: string | null;
+            filters: {
+                [key: string]: string;
+            };
+            rows: number;
+        };
+        ExportColumn: {
+            key: string;
+            label: string;
+            /** @enum {string} */
+            kind: "text" | "number" | "money" | "datetime" | "phone";
+        };
+        ExportTable: {
+            title: string;
+            columns: components["schemas"]["ExportColumn"][];
+            rows: (string | number | null)[][];
+            truncated: boolean;
         };
         /** @description Added to the body of every high-risk command (KAN-213, D-223), with the Idempotency-Key header (one key per open confirm dialog; a repeated key gets the first result). The server trims `reason`, checks the password and answers 400 CONFIRM_PASSWORD_INVALID (counts toward the lock; never 401, which means «session over»), 423 LOCKED after 5 failures, 409 CONFLICT / 412 when the object changed meanwhile; on success it writes the AuditEntry (who, when, before/after, IP, reason). */
         RiskConfirm: {
