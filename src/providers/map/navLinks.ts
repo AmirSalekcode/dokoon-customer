@@ -1,7 +1,7 @@
 import type { MapProviderId } from '@/providers/map/MapProvider';
 
 /**
- * Turn-by-turn navigation in the courier's own map app (KAN-96, courier rule 8): the courier picks Neshan or
+ * Turn-by-turn navigation in the user's own map app (courier KAN-96, customer pickup KAN-263): the user picks Neshan or
  * Balad; if that one cannot be opened, the other is tried. We store and send places, never provider ids.
  *
  * NOT VERIFIED: neither provider publishes a deep-link format we could confirm (rule 9: verify terms/keys
@@ -16,17 +16,19 @@ export interface NavPlace {
   lng?: number;
 }
 
-export const NAV_LINKS: Record<MapProviderId, { point: (lat: number, lng: number) => string; search: (q: string) => string }> =
-  {
-    neshan: {
-      point: (lat, lng) => `https://neshan.org/maps/@${lat},${lng},16z`,
-      search: (q) => `https://neshan.org/maps/search/${encodeURIComponent(q)}`,
-    },
-    balad: {
-      point: (lat, lng) => `https://balad.ir/location?latitude=${lat}&longitude=${lng}&zoom=16`,
-      search: (q) => `https://balad.ir/search?query=${encodeURIComponent(q)}`,
-    },
-  };
+export const NAV_LINKS: Record<
+  MapProviderId,
+  { point: (lat: number, lng: number) => string; search: (q: string) => string }
+> = {
+  neshan: {
+    point: (lat, lng) => `https://neshan.org/maps/@${lat},${lng},16z`,
+    search: (q) => `https://neshan.org/maps/search/${encodeURIComponent(q)}`,
+  },
+  balad: {
+    point: (lat, lng) => `https://balad.ir/location?latitude=${lat}&longitude=${lng}&zoom=16`,
+    search: (q) => `https://balad.ir/search?query=${encodeURIComponent(q)}`,
+  },
+};
 
 export const navUrl = (provider: MapProviderId, place: NavPlace): string => {
   const links = NAV_LINKS[provider];
