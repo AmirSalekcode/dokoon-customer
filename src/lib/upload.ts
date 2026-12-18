@@ -47,12 +47,18 @@ export async function prepareFile(file: File, rule: UploadRule): Promise<File> {
  * HTTP layer's request clones (retry / token refresh) in every runtime. The file name sent is ASCII
  * (server stores under a random name anyway, security checklist §5).
  */
-export async function encodeMultipart(file: File): Promise<{ body: Uint8Array; contentType: string }> {
+export async function encodeMultipart(
+  file: File,
+  fields: Record<string, string> = {},
+): Promise<{ body: Uint8Array; contentType: string }> {
   const boundary = `----dokoon${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
   const ext = /\.([a-z0-9]{1,5})$/i.exec(file.name)?.[1]?.toLowerCase() ?? 'bin';
   const enc = new TextEncoder();
+  const extra = Object.entries(fields)
+    .map(([k, v]) => `--${boundary}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`)
+    .join('');
   const head = enc.encode(
-    `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="upload.${ext}"\r\n` +
+    `${extra}--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="upload.${ext}"\r\n` +
       `Content-Type: ${file.type || 'application/octet-stream'}\r\n\r\n`,
   );
   const data = new Uint8Array(await file.arrayBuffer());
@@ -62,4 +68,32 @@ export async function encodeMultipart(file: File): Promise<{ body: Uint8Array; c
   body.set(data, head.length);
   body.set(tail, head.length + data.length);
   return { body, contentType: `multipart/form-data; boundary=${boundary}` };
+}
+
+/**
+ * `POST /uploads` (customer contract, shared by every app; contract-notes 21): the picked file plus text
+ * fields such as `purpose=ticket`. Untyped because `/uploads` is not in the restaurant/courier contracts.
+ */
+export async function postUpload(
+  api: { POST: unknown },
+  file: File,
+  fields: Record<string, string> = {},
+): Promise<{ id: string; url?: string }> {
+  const { body, contentType } = await encodeMultipart(file, fields);
+  const post = api.POST as (
+    path: string,
+    init: {
+      body: Uint8Array;
+      bodySerializer: (b: Uint8Array) => Uint8Array;
+      headers: Record<string, string>;
+    },
+  ) => Promise<{ data?: { id?: string; url?: string }; error?: { message?: string } }>;
+  const { data, error } = await post('/uploads', {
+    body,
+    bodySerializer: (b) => b,
+    headers: { 'Content-Type': contentType },
+  });
+  if (error !== undefined || !data?.id)
+    throw new UploadError(error?.message?.trim() || 'بارگذاری انجام نشد؛ دوباره تلاش کنید');
+  return { id: data.id, url: data.url };
 }

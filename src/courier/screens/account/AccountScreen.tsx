@@ -74,7 +74,7 @@ export function AccountScreen() {
       <ListRow title="تسویه‌حساب‌ها" sub="واریزهای هفتگی" d={D_WALLET} onTap={() => push('settle')} />
       <ListRow title="مجوزهای دستگاه" sub="موقعیت مکانی، اعلان‌ها" d={D_SHIELD} onTap={() => push('perm')} />
       <ListRow title="کوکی‌ها و حریم خصوصی" sub="مدیریت داده‌های اختیاری" d={D_LOCK} onTap={() => push('cookies')} />
-      <ListRow title="پشتیبانی" sub="تماس با مدیر شهر، پرسش‌های پرتکرار" d={D_HELP} onTap={() => push('support')} />
+      <ListRow title="پشتیبانی" sub="تماس، تیکت و پرسش‌های پرتکرار" d={D_HELP} onTap={() => push('support')} />
       <ToggleRow
         title="حالت تیره"
         sub="مناسب کار در شب"

@@ -6,7 +6,8 @@ import { createStackNav } from '@/nav/createStackNav';
  * and account sub-pages join this list in their own tasks; `hist`/`histd`/`settle`/`setd` = history, trip details,
  * settlements and one settlement (KAN-99);
  * `info`/`sheba` = «اطلاعات من» and the Sheba change request (KAN-100);
- * `docs`/`support`/`cookies` = my documents, support and cookie settings (KAN-101).
+ * `docs`/`support`/`cookies` = my documents, support and cookie settings (KAN-101); `newticket` (params.orderId /
+ * orderNumber) and `ticket` (params.ticketId) are the shared support pages (KAN-269).
  */
 export const COURIER_SCREENS = [
   'boot',
@@ -26,6 +27,8 @@ export const COURIER_SCREENS = [
   'sheba',
   'docs',
   'support',
+  'newticket',
+  'ticket',
   'cookies',
   'error',
 ] as const;

@@ -3,13 +3,17 @@ import { ApiError } from '@/api/errors';
 import { EmptyState } from '@/components/library/EmptyState';
 import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
+import { OrderSupportCard } from '@/components/library/SupportPages';
+import { WHILE_ACTIVE } from '@/lib/support';
 import { formatMoney, toFaDigits } from '@/lib/format';
 import { panelApi } from '../api/client';
 import type { Order } from '../api/types';
 import { OrderDetail, type OrderDetailView } from '../components/OrderDetail';
 import { usePanelNav } from '../nav/nav';
 import { useHistory } from '../state/history';
-import { useOrders } from '../state/orders';
+import { panelSupportApi } from '../support/api';
+import { panelSupportNav } from '../support/nav';
+import { isActive, useOrders } from '../state/orders';
 import { runOrderAction } from './actions';
 import { useNow } from './hooks';
 import {
@@ -130,18 +134,30 @@ export function OrderDetailPanel({ id }: { id: string }) {
   const act = primaryAction(order);
   const { openOverlay } = usePanelNav.getState();
   return (
-    <OrderDetail
-      order={detailView(order, now)}
-      busy={busy}
-      onPrimary={() => {
-        if (!act) return;
-        if (act.kind === 'accept') openOverlay({ kind: 'prep', props: { id } });
-        else void runOrderAction(id, act.kind);
-      }}
-      onSecondary={() => openOverlay({ kind: 'reason', props: { id } })}
-      onAddTime={() => void runOrderAction(id, 'extend', { addMinutes: EXTEND_MINUTES })}
-      onPrint={() => printReceipt(order)}
-      paper={{ value: paper, onPick: setPaper }}
-    />
+    <>
+      <OrderDetail
+        order={detailView(order, now)}
+        busy={busy}
+        onPrimary={() => {
+          if (!act) return;
+          if (act.kind === 'accept') openOverlay({ kind: 'prep', props: { id } });
+          else void runOrderAction(id, act.kind);
+        }}
+        onSecondary={() => openOverlay({ kind: 'reason', props: { id } })}
+        onAddTime={() => void runOrderAction(id, 'extend', { addMinutes: EXTEND_MINUTES })}
+        onPrint={() => printReceipt(order)}
+        paper={{ value: paper, onPick: setPaper }}
+      />
+      {/* Support inside the order (KAN-269): priority line + a ticket that carries this order. */}
+      <OrderSupportCard
+        api={panelSupportApi}
+        order={{
+          id,
+          number: order.no ?? '',
+          urgentCallUntil: isActive(order) ? WHILE_ACTIVE : null,
+        }}
+        onProblem={() => panelSupportNav.newTicket({ id, number: order.no ?? '' })}
+      />
+    </>
   );
 }

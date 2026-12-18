@@ -1,4 +1,4 @@
-import { encodeMultipart, UploadError, type UploadRule } from '@/lib/upload';
+import { postUpload, type UploadRule } from '@/lib/upload';
 import { panelApi, type PanelApi } from '../api/client';
 
 /**
@@ -17,22 +17,8 @@ export interface Uploaded {
 }
 
 /** `POST /uploads` (not in the restaurant contract yet, so untyped like /app/config). */
-export async function uploadFile(file: File, api: PanelApi = panelApi()): Promise<Uploaded> {
-  const { body, contentType } = await encodeMultipart(file);
-  const post = api.POST as unknown as (
-    path: string,
-    init: {
-      body: Uint8Array;
-      bodySerializer: (b: Uint8Array) => Uint8Array;
-      headers: Record<string, string>;
-    },
-  ) => Promise<{ data?: { id?: string; url?: string }; error?: { message?: string } }>;
-  const { data, error } = await post('/uploads', {
-    body,
-    bodySerializer: (b) => b,
-    headers: { 'Content-Type': contentType },
-  });
-  if (error !== undefined || !data?.id)
-    throw new UploadError(error?.message?.trim() || 'بارگذاری انجام نشد؛ دوباره تلاش کنید');
-  return { id: data.id, url: data.url };
-}
+export const uploadFile = (
+  file: File,
+  api: PanelApi = panelApi(),
+  fields?: Record<string, string>,
+): Promise<Uploaded> => postUpload(api, file, fields);
