@@ -10,7 +10,7 @@ export default async function () {
     await goToCheckout(page);
     await page
       .locator(
-        '//main[@data-screen="checkout"]//button[@role="radio"][.//*[normalize-space(.)="نقدی هنگام تحویل"]]',
+        '//main[@data-screen="checkout"]//button[@role="radio"][.//*[normalize-space(.)="پرداخت نقدی به پیک"]]',
       )
       .click();
     await navigate(
