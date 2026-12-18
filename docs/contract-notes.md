@@ -424,7 +424,7 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
 62. **Delivery method (KAN-259, D-207, D-208, D-213, D-214).** All four contracts.
     - Restaurant: `RestaurantSettings.deliveryProvider` (`RESTAURANT | DOKOON | null`), `ownCourierFee`,
       `ownCourierRadiusKm`, read-only `ownCourierLimits`; `RegistrationRequest` gets the same fields (the server
-      requires `deliveryProvider`; it is left out of the schema's `required` only until KAN-261 adds the step).
+      requires `deliveryProvider`; in the schema's `required` since KAN-261 added the step).
       `PUT /r/settings` → 422 for a missing fee/radius or values above the limits; the change is audited and
       affects new orders only.
     - Customer: `OrderDraft.fulfillmentType` (`DELIVERY | PICKUP`, omitted = DELIVERY), conditional `addressId`

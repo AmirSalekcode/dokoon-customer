@@ -77,6 +77,7 @@ const OPS: Op[] = [
       lat: 32.0,
       lng: 51.86,
       sheba: 'IR062960000000100324200001',
+      deliveryProvider: 'DOKOON',
     },
     status: 201,
   },

@@ -47,11 +47,21 @@ describe('settings store', () => {
     expect(useSettings.getState().settings).toMatchObject({ allowCash: false, etaMin: 20 });
   });
 
-  it('returns the server message on 400', async () => {
+  it('returns the server error on 400', async () => {
     await useSettings.getState().load(api());
     const cur = useSettings.getState().settings!;
-    expect(await useSettings.getState().save({ ...cur, etaMin: 60, etaMax: 30 }, api())).toBe(
-      'حداکثر زمان باید از حداقل بیشتر باشد',
-    );
+    expect(await useSettings.getState().save({ ...cur, etaMin: 60, etaMax: 30 }, api())).toMatchObject({
+      code: 'ETA_INVALID',
+      message: 'حداکثر زمان باید از حداقل بیشتر باشد',
+    });
+  });
+
+  it('a 422 keeps its field map and never sends the read-only fields (KAN-261)', async () => {
+    await useSettings.getState().load(api());
+    const cur = useSettings.getState().settings!;
+    const err = await useSettings
+      .getState()
+      .save({ ...cur, deliveryProvider: 'RESTAURANT', ownCourierFee: 25000, ownCourierRadiusKm: 99 }, api());
+    expect(err?.fields).toEqual({ ownCourierRadiusKm: 'محدوده‌ی ارسال از سقف مجاز بیشتر است' });
   });
 });

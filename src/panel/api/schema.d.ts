@@ -2104,7 +2104,7 @@ export interface components {
             /** @enum {string} */
             status?: "pending" | "needs_docs" | "rejected" | "active";
         };
-        /** @description Step «ارسال و تسویه»: deliveryProvider is REQUIRED by the server (422 VALIDATION when missing, D-207 [default]). It is left out of `required` here only so the current panel build compiles until KAN-261 adds the step. */
+        /** @description Step «ارسال و تسویه» (KAN-261): deliveryProvider is required (422 VALIDATION with fields.deliveryProvider when missing, D-207 [default]); a RESTAURANT provider also needs ownCourierFee + ownCourierRadiusKm (422 fields, checked against the admin ownCourierLimits). */
         RegistrationRequest: {
             name: string;
             address: string;
@@ -2112,7 +2112,7 @@ export interface components {
             lng: number;
             sheba: string;
             allowCash?: boolean;
-            deliveryProvider?: components["schemas"]["DeliveryProvider"];
+            deliveryProvider: components["schemas"]["DeliveryProvider"];
             /** @description required when deliveryProvider = RESTAURANT */
             ownCourierFee?: number | null;
             /** @description required when deliveryProvider = RESTAURANT (D-214) */

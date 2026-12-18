@@ -7,7 +7,19 @@ import { TopBar } from '@/components/library/TopBar';
 import { toFaDigits } from '@/lib/format';
 import { toast } from '@/ui/toast';
 import type { RestaurantSettings } from '../../api/types';
+import { DeliveryMethodFields } from '../../components/DeliveryMethodFields';
+import {
+  cashSub,
+  deliveryBody,
+  deliveryFormErrors,
+  FIELD_OF,
+  formOf,
+  NEW_ORDERS_ONLY,
+  type DeliveryErrors,
+  type DeliveryForm,
+} from '../../delivery/method';
 import { usePanelNav } from '../../nav/nav';
+import { askConfirm } from '../../shell/confirm';
 import { PANEL_TOAST_MS } from '../../shell/openSwitch';
 import { ETA_MAX, ETA_MIN, stepEta, useSettings } from '../../state/settings';
 import s from './account.module.css';
@@ -44,8 +56,9 @@ function Stepper({
 }
 
 /**
- * Delivery & payment (KAN-69): cash on delivery, extras (option groups) for the whole restaurant, and the
- * default prep range (5..120, step 5, max ≥ min). The exact time of each order is set when accepting it.
+ * Delivery & payment (KAN-69, KAN-261): delivery method (own courier with fee + radius, or Dokoon courier),
+ * cash on delivery, extras (option groups) for the whole restaurant, and the default prep range (5..120,
+ * step 5, max ≥ min). A delivery-method change is confirmed first: it only applies to new orders (D-207).
  */
 export function DeliveryScreen() {
   const saved = useSettings((st) => st.settings);
@@ -53,31 +66,63 @@ export function DeliveryScreen() {
   // Edits live in `draft`; until the first edit the form shows the server's settings.
   const [draft, setCfg] = useState<RestaurantSettings | null>(null);
   const cfg = draft ?? saved;
+  const [method, setMethod] = useState<DeliveryForm | null>(null);
+  const form = method ?? (cfg ? formOf(cfg) : null);
   const [saving, setSaving] = useState(false);
+  const [serverErr, setServerErr] = useState<{ message: string; fields: DeliveryErrors } | null>(null);
 
   useEffect(() => {
     void useSettings.getState().load();
   }, []);
 
   const nav = usePanelNav.getState;
+  const limits = cfg?.ownCourierLimits ?? null;
+  const base = saved ? formOf(saved) : null;
+  const methodDirty =
+    !!form &&
+    !!base &&
+    (form.provider !== base.provider ||
+      (form.provider === 'RESTAURANT' && (form.fee !== base.fee || form.km !== base.km)));
   const dirty =
-    !!cfg &&
-    !!saved &&
-    (['allowCash', 'allowExtras', 'etaMin', 'etaMax'] as const).some((k) => cfg[k] !== saved[k]);
+    methodDirty ||
+    (!!cfg &&
+      !!saved &&
+      (['allowCash', 'allowExtras', 'etaMin', 'etaMax'] as const).some((k) => cfg[k] !== saved[k]));
+  // A restaurant without a method may still save other settings; a chosen method must be complete.
+  const methodOk = !!form && (!form.provider || !Object.keys(deliveryFormErrors(form, limits)).length);
   const min = cfg?.etaMin ?? ETA_MIN;
   const max = cfg?.etaMax ?? min;
   const eta = (which: 'min' | 'max', dir: 1 | -1) =>
     cfg && setCfg({ ...cfg, ...stepEta(cfg.etaMin ?? ETA_MIN, cfg.etaMax ?? ETA_MIN, which, dir) });
 
-  const save = async () => {
-    if (!cfg || saving) return;
+  /** PUT; true when saved (the toast and back follow), false with the error shown inline. */
+  const put = async (): Promise<boolean> => {
+    if (!cfg || !form) return false;
+    const next: RestaurantSettings = { ...cfg };
+    if (form.provider && methodDirty) Object.assign(next, deliveryBody({ ...form, provider: form.provider }));
     setSaving(true);
-    const msg = await useSettings.getState().save(cfg);
+    const err = await useSettings.getState().save(next);
     setSaving(false);
-    if (msg === null) {
-      toast('تنظیمات ذخیره شد', 'success', PANEL_TOAST_MS);
-      nav().back();
-    } else toast(msg || 'تنظیمات ذخیره نشد؛ دوباره تلاش کنید', 'error', PANEL_TOAST_MS);
+    if (err) setServerErr({ message: err.message, fields: (err.fields ?? {}) as DeliveryErrors });
+    return !err;
+  };
+  const done = () => {
+    toast('تنظیمات ذخیره شد', 'success', PANEL_TOAST_MS);
+    nav().back();
+  };
+  const save = () => {
+    if (!cfg || saving || !dirty || !methodOk) return;
+    setServerErr(null);
+    if (methodDirty)
+      askConfirm({
+        title: 'روش ارسال تغییر کند؟',
+        text: NEW_ORDERS_ONLY,
+        confirmLabel: 'ذخیره',
+        tone: 'ok',
+        onConfirm: put,
+        after: done,
+      });
+    else void put().then((ok) => ok && done());
   };
 
   return (
@@ -88,11 +133,28 @@ export function DeliveryScreen() {
           <ErrorState text="تنظیمات دریافت نشد." onRetry={() => void useSettings.getState().load()} />
         ) : null}
         {!cfg && status !== 'error' ? <LoadingState variant="list" rows={3} /> : null}
-        {cfg ? (
+        {cfg && form ? (
           <>
+            <DeliveryMethodFields
+              value={form}
+              limits={limits}
+              serverErrors={serverErr?.fields}
+              onChange={(next, changed) => {
+                setMethod(next);
+                if (serverErr) {
+                  const { [FIELD_OF[changed]]: _gone, ...fields } = serverErr.fields;
+                  setServerErr({ ...serverErr, fields });
+                }
+              }}
+            />
+            {serverErr ? (
+              <p className={s.err} role="alert">
+                {serverErr.message}
+              </p>
+            ) : null}
             <ToggleRow
               title="پرداخت نقدی هنگام تحویل"
-              sub="پیک مبلغ را از مشتری می‌گیرد"
+              sub={cashSub(form.provider)}
               on={!!cfg.allowCash}
               onFlip={() => setCfg({ ...cfg, allowCash: !cfg.allowCash })}
             />
@@ -126,7 +188,7 @@ export function DeliveryScreen() {
         ) : null}
       </div>
       <div className={s.dock}>
-        <ActionBar label="ذخیره‌ی تنظیمات" disabled={!dirty || saving} onTap={() => void save()} />
+        <ActionBar label="ذخیره‌ی تنظیمات" disabled={!dirty || !methodOk || saving} onTap={save} />
       </div>
     </div>
   );

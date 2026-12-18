@@ -1,0 +1,40 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.sh {
+  margin: 0;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-xbold);
+  color: var(--ink);
+}
+.prompt {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-xl);
+  background: color-mix(in srgb, var(--warning) 18%, var(--sf));
+  color: var(--ink);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+  line-height: 1.8;
+}
+.err {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+}
+.cards,
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+/* Tablet / web panel: the two cards and the two fields sit side by side. */
+@media (min-width: 720px) {
+  .cards,
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

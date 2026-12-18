@@ -45,6 +45,12 @@ function fresh(now = Date.now()): PanelMockDb {
   debited.clear();
   const debt = D.seedDebt(now);
   const settings = cashState(clone(D.settings), debt);
+  // Dev switch: localStorage `dk-mock-provider` = "none" → a restaurant that has not chosen a method (KAN-261).
+  try {
+    if (globalThis.localStorage?.getItem('dk-mock-provider') === 'none') settings.deliveryProvider = null;
+  } catch {
+    /* storage blocked: keep the seed */
+  }
   return {
     profile: clone(D.profile),
     orders: D.seedOrders(now),

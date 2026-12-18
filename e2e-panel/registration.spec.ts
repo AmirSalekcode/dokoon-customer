@@ -61,6 +61,12 @@ test('new restaurant: info → documents → Sheba → submitted → status page
   await sheba.fill('IR062960000000100324200002');
   await expect(page.getByText(/شماره‌ی شبا درست نیست/)).toBeVisible();
   await sheba.fill('IR820540102680020817909002');
+  // KAN-261: step «ارسال و تسویه» needs a delivery method.
+  await expect(page.getByRole('list', { name: 'مراحل ثبت‌نام' })).toContainText('ارسال و تسویه');
+  await expect(visible(page).getByRole('button', { name: 'ارسال برای بررسی' })).toBeDisabled();
+  await visible(page)
+    .getByRole('radio', { name: /پیک دکون/ })
+    .click();
   await visible(page).getByRole('button', { name: 'ارسال برای بررسی' }).click();
   await expect(visible(page).getByRole('heading', { name: 'درخواست شما ثبت شد' })).toBeVisible();
   await visible(page).getByRole('button', { name: 'مشاهده‌ی وضعیت ثبت‌نام' }).click();
@@ -70,6 +76,29 @@ test('new restaurant: info → documents → Sheba → submitted → status page
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('new restaurant with its own courier: fee and radius are required', async ({ page }) => {
+  await signIn(page, '09130000000');
+  await visible(page).getByLabel('نام رستوران').fill('کبابی تازه');
+  await visible(page).getByLabel('آدرس رستوران').fill('شهرضا، خیابان امام، پلاک ۱۲');
+  await visible(page)
+    .getByRole('application')
+    .click({ position: { x: 120, y: 90 } });
+  await visible(page).getByRole('button', { name: 'ادامه' }).click();
+  await upload(page, /مجوز کسب/, PDF);
+  await upload(page, /کارت ملی مدیر/, PNG);
+  await visible(page).getByRole('button', { name: 'ادامه' }).click();
+  const v = visible(page);
+  await v.getByLabel('شماره‌ی شبا (برای تسویه‌حساب)').fill('IR820540102680020817909002');
+  await v.getByRole('radio', { name: /پیک رستوران/ }).click();
+  const send = v.getByRole('button', { name: 'ارسال برای بررسی' });
+  await expect(send).toBeDisabled();
+  await v.getByLabel('هزینه‌ی ارسال').fill('30000');
+  await expect(send).toBeDisabled();
+  await v.getByLabel('شعاع ارسال').fill('5');
+  await send.click();
+  await expect(visible(page).getByRole('heading', { name: 'درخواست شما ثبت شد' })).toBeVisible();
 });
 
 test('back steps through the wizard', async ({ page }) => {
