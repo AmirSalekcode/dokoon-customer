@@ -26,6 +26,8 @@ import { NotificationsScreen } from './account/NotificationsScreen';
 import { PromosScreen } from './account/PromosScreen';
 import { SettingsScreen } from './account/SettingsScreen';
 import { SupportScreen } from './more/SupportScreen';
+import { NewTicketScreen } from './more/NewTicketScreen';
+import { TicketScreen } from './more/TicketScreen';
 import { InviteScreen } from './more/InviteScreen';
 import { SocialScreen } from './more/SocialScreen';
 import { RateAppScreen } from './more/RateAppScreen';
@@ -81,6 +83,8 @@ const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
   account: AccountScreen,
   settings: SettingsScreen,
   support: SupportScreen,
+  newticket: NewTicketScreen,
+  ticket: TicketScreen,
   invite: InviteScreen,
   social: SocialScreen,
   rateapp: RateAppScreen,

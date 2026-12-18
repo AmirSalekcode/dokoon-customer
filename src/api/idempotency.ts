@@ -1,6 +1,7 @@
 import type { Middleware } from 'openapi-fetch';
 
-function newKey(): string {
+/** A fresh Idempotency-Key (UUID v4). */
+export function newKey(): string {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
   // Insecure contexts lack randomUUID: build a v4 UUID from getRandomValues.
   const b = crypto.getRandomValues(new Uint8Array(16));
