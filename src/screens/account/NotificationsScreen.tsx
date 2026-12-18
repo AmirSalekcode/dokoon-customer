@@ -20,6 +20,8 @@ function routeFor(target?: { screen?: string; id?: string } | null): [ScreenId, 
   if (target.screen === 'track') return ['track', { orderId: target.id }];
   if (target.screen === 'restaurant') return ['restaurant', { restaurantId: target.id }];
   if (target.screen === 'campaign') return ['campaign', { campaignId: target.id }];
+  // A support answer opens that ticket (D-212).
+  if (target.screen === 'ticket') return ['ticket', { ticketId: target.id }];
   return null;
 }
 

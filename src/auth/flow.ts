@@ -23,6 +23,9 @@ export const GUARDED_SCREENS: readonly ScreenId[] = [
   'notifs',
   'editprof',
   'promos',
+  // Tickets need an account (D-212); after login the user lands on the ticket screen they were opening.
+  'newticket',
+  'ticket',
 ];
 
 // ---------- launch state ----------

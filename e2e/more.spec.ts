@@ -22,20 +22,34 @@ async function openFromMenu(page: Page, label: string, id: string) {
   return screen(page, id);
 }
 
-test('support: contacts, FAQ, message; back returns home', async ({ page }) => {
+test('support: FAQ, phone, new ticket → thread; back returns support then home (KAN-267)', async ({
+  page,
+}) => {
+  // Fixed admin settings: no hours → the call is always offered (the mock's hours follow the real clock).
+  await page.addInitScript(() =>
+    localStorage.setItem('dk-mock-support', JSON.stringify({ workingHours: null })),
+  );
   await openHome(page, { loggedIn: true });
   const sp = await openFromMenu(page, 'پشتیبانی و پرسش‌های متداول', 'support');
-  await expect(sp.getByRole('link', { name: 'تماس با تماس تلفنی با پشتیبانی' })).toHaveAttribute(
-    'href',
-    'tel:+983100000000',
-  );
+  await expect(sp.locator('a[href="tel:03153000000"]').first()).toBeVisible();
   const q = sp.getByRole('button', { name: 'پرداخت چگونه انجام می‌شود؟' });
   await q.click();
   await expect(q).toHaveAttribute('aria-expanded', 'true');
-  await sp.getByLabel('پیام شما').fill('سلام');
-  await sp.getByRole('button', { name: 'ارسال پیام' }).click();
-  await expect(page.getByText('پیام شما ارسال شد')).toBeVisible();
-  await expect(sp.getByLabel('پیام شما')).toHaveValue('');
+  await expect(sp.getByRole('list', { name: 'تیکت‌های من' }).getByRole('button')).toHaveCount(2);
+  await sp.getByRole('button', { name: 'ثبت تیکت جدید' }).click();
+  const nt = screen(page, 'newticket');
+  await nt.getByRole('radio', { name: 'سایر' }).click();
+  await nt.getByLabel('پیام').fill('<b>سلام</b> از e2e');
+  await nt.getByRole('button', { name: 'ثبت تیکت' }).click();
+  const tk = screen(page, 'ticket');
+  await expect(tk.getByText('<b>سلام</b> از e2e')).toBeVisible();
+  await expect(tk.getByText('ثبت شد')).toBeVisible();
+  expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.goBack();
+  await expect(screen(page, 'support')).toBeVisible();
+  await expect(
+    screen(page, 'support').getByRole('list', { name: 'تیکت‌های من' }).getByRole('button'),
+  ).toHaveCount(3);
   await page.goBack();
   await expect(screen(page, 'home')).toBeVisible();
 });

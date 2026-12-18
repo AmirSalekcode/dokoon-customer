@@ -337,6 +337,16 @@
 - توکن‌های استفاده‌شده: --ink, --pr2, --sf
 - اندازه‌ی پیش‌نمایش: 390×80
 
+### پشتیبانی مشترک (KAN-267، D-212، D-220، D-222)
+کامپوننت‌های مشترک پشتیبانی برای اپ مشتری، سایت (KAN-268) و اپ رستوران/پیک (KAN-269). هیچ‌کدام API صدا نمی‌زنند؛ داده و callback از صفحه می‌آید. منطق خالص در `src/lib/support.ts` (برچسب وضعیت، ساعت‌ها، شروع بعدی، مهلت تماس فوری، قاعده‌ی عکس، URL امن عکس، `phoneMode`). شماره، ساعت، محدودیت عکس و مهلت فقط از سرور؛ هیچ مقدار پیش‌فرضی در کد نیست. استایل مشترک: `Support.module.css` (فقط توکن، بدون سبز).
+- **SupportContactCard** — شماره + ساعت پاسخ‌گویی. props: phone|null, hours|null, isOpenNow, nextOpenAt, mode (`tel`|`copy`), title؛ رویداد: onTicket. شماره‌ی `null` ← بدون دکمه‌ی تماس، «ثبت تیکت»؛ ساعت `null` ← بدون ردیف ساعت؛ `isOpenNow=false` ← «شروع دوباره: …» + «ثبت تیکت».
+- **PhoneAction** — یک شماره: موبایل `tel:`، دسکتاپ شماره + «کپی». props: phone, label, copyLabel, mode, showNumber.
+- **SupportOrderCard** — کارت سفارش بالای صفحه: «تماس فوری» تا `urgentCallUntil` سرور (و فقط با شماره و در ساعت پاسخ‌گویی) + «مشکل این سفارش». props: orderNumber, statusText, phone, urgentCallUntil, isOpenNow, mode؛ رویداد: onProblem.
+- **TicketRow / TicketStatusBadge** — ردیف «تیکت‌های من» (شماره، دلیل، سفارش، آخرین پیام، نقطه‌ی پاسخ تازه) و نشان وضعیت «ثبت شد / در حال بررسی / پاسخ داده شد».
+- **TicketThread** — گفت‌وگو؛ متن همیشه متن ساده (ضد XSS)، عکس فقط با URL `https`/`http`/`blob`.
+- **TicketReasonPicker** — دلیل‌ها از داده به‌صورت radiogroup «موضوع».
+- **TicketComposer** — متن (۱ تا ۱۰۰۰) + عکس طبق `attachments` سرور (`maxCount=0` ← بدون عکس)؛ رویدادها: onUpload(file), onSend({text, attachmentIds}) → `{ok}`؛ ارسال ناموفق متن و عکس‌ها را نگه می‌دارد و دکمه «تلاش دوباره» می‌شود.
+
 ## ترکیب‌های سطح بالا (Patterns)
 - **صفحه‌ی لیست**: TopBar + SearchBar/FilterChip + (LoadingState | EmptyState | ErrorState | فهرست کارت‌ها) + BottomNav.
 - **صفحه‌ی فرم**: TopBar + فیلدها + ActionBar (دکمه غیرفعال تا اعتبارسنجی).

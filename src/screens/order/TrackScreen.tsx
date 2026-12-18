@@ -127,6 +127,10 @@ export function TrackScreen({ route }: ScreenProps) {
           <Button size="lg" block variant="secondary" onClick={() => push('report', { orderId })}>
             گزارش مشکل
           </Button>
+          {/* Support for this order (KAN-267): urgent call while the server allows it + a ticket with this order. */}
+          <Button size="lg" block variant="ghost" icon="phone" onClick={() => push('support', { orderId })}>
+            پشتیبانی این سفارش
+          </Button>
         </div>
       </div>
     );

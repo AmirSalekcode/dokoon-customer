@@ -33,6 +33,8 @@ export const SCREEN_IDS = [
   'promos',
   'addresses',
   'support',
+  'newticket',
+  'ticket',
   'invite',
   'about',
   'legal',

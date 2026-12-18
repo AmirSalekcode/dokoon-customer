@@ -15,7 +15,6 @@ import { LegalScreen } from './LegalScreen';
 import { RateAppScreen } from './RateAppScreen';
 import { SocialScreen } from './SocialScreen';
 import { SoonScreen } from './SoonScreen';
-import { SupportScreen } from './SupportScreen';
 
 const nav = () => useNav.getState();
 const top = () => nav().stack.at(-1)!;
@@ -34,42 +33,6 @@ const login = () =>
 beforeEach(() => {
   useSession.getState().clear();
   nav().resetTo('home');
-});
-
-describe('<SupportScreen /> — spec §6 support', () => {
-  it('contacts are call/message links; FAQs expand', async () => {
-    render(<SupportScreen route={open('support')} />);
-    expect(await screen.findByRole('link', { name: 'تماس با تماس تلفنی با پشتیبانی' })).toHaveAttribute(
-      'href',
-      'tel:+983100000000',
-    );
-    const q = screen.getByRole('button', { name: 'چه زمانی می‌توانم سفارش را لغو کنم؟' });
-    expect(q).toHaveAttribute('aria-expanded', 'false');
-    await userEvent.click(q);
-    expect(q).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(/تا قبل از تأیید رستوران/)).toBeVisible();
-  });
-
-  it('message: guest → login; logged in → sent and cleared', async () => {
-    let body: unknown;
-    server.use(
-      http.post('*/v1/support/messages', async ({ request }) => {
-        body = await request.json();
-        return new HttpResponse(null, { status: 201 });
-      }),
-    );
-    render(<SupportScreen route={open('support')} />);
-    const box = await screen.findByLabelText('پیام شما');
-    await userEvent.type(box, 'سلام، سفارشم دیر رسید');
-    await userEvent.click(screen.getByRole('button', { name: 'ارسال پیام' }));
-    expect(top().screen).toBe('login');
-    nav().back();
-    login();
-    await userEvent.click(screen.getByRole('button', { name: 'ارسال پیام' }));
-    await waitFor(() => expect(toastText()).toBe('پیام شما ارسال شد'));
-    expect(body).toEqual({ text: 'سلام، سفارشم دیر رسید' });
-    expect(box).toHaveValue('');
-  });
 });
 
 describe('<InviteScreen /> — spec §6 invite', () => {
