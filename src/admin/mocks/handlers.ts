@@ -17,6 +17,16 @@ const CITIES: City[] = [
   { id: 'nain', name: 'نائین', active: false },
   { id: 'jam', name: 'جم', active: false },
 ];
+const DESTINATIONS: components['schemas']['BannerDestinations'] = {
+  restaurants: [
+    { id: 'r1', name: 'رستوران سنتی شهرضا' },
+    { id: 'r2', name: 'پیتزا ناپل' },
+  ],
+  categories: [
+    { id: 'kebab', name: 'کباب' },
+    { id: 'pizza', name: 'پیتزا' },
+  ],
+};
 const SUPER: Me = { id: 'a1', name: 'امیر (مؤسس)', email: 'founder@dokoon.app', role: 'super', city: null };
 const CITY: Me = {
   id: 'a2',
@@ -117,5 +127,9 @@ export const adminHandlers = [
     const me = signedIn();
     if (!me) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
     return HttpResponse.json(me.role === 'super' ? CITIES : [me.city]);
+  }),
+  http.get(p('/banner-destinations'), () => {
+    if (!signedIn()) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
+    return HttpResponse.json(DESTINATIONS);
   }),
 ];
