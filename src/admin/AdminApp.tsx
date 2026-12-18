@@ -11,7 +11,7 @@ import { AdminDialog } from './components/AdminDialog';
 import { access } from './auth/access';
 import { loadMe, signOut, startIdleTimer, useAdminSession } from './auth/session';
 import ActivityLogPage from './pages/ActivityLogPage';
-import HomePage from './pages/HomePage';
+import DashboardPage from './dashboard/DashboardPage';
 import LoginPage from './pages/LoginPage';
 import { goUrl, initAdminRouter, pathOf, ROUTES, safeAfter, useAdminRouter } from './router/router';
 import { AdminShell } from './shell/AdminShell';
@@ -57,7 +57,7 @@ export function AdminApp() {
   else if (route === 'forbidden' || access(ROUTES[route].roles, me) === 'forbidden')
     page = errorPage('e403', () => goUrl('/'));
   else if (route === 'log') page = <ActivityLogPage />;
-  else page = <HomePage />;
+  else page = <DashboardPage />;
   const shelled = !failed && status === 'signedIn' && route !== 'login';
 
   return (
