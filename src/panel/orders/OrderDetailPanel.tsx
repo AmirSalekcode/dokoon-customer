@@ -20,8 +20,10 @@ import {
   agoText,
   canReject,
   clockText,
+  methodLabel,
   orderNo,
   payText,
+  phoneView,
   primaryAction,
   secondsLeft,
   statusLabel,
@@ -91,10 +93,11 @@ export function detailView(o: Order, now: number): OrderDetailView {
   return {
     no: orderNo(o),
     statusLabel: statusLabel(o),
+    methodLabel: methodLabel(o),
     tone: statusTone(o),
     placed: agoText(o.placedAt, now),
     etaText,
-    canAddTime: o.status === 'prep',
+    canAddTime: o.status === 'prep' && (o.allowedActions ?? []).includes('extend'),
     items: (o.items ?? []).map((i) => ({
       q: toFaDigits(i.qty ?? 1),
       name: i.name ?? '',
@@ -108,7 +111,8 @@ export function detailView(o: Order, now: number): OrderDetailView {
     payText: payText(o),
     customer: o.customerName ?? '',
     area: o.areaText || undefined,
-    phoneMasked: o.customerPhoneMasked ? toFaDigits(o.customerPhoneMasked) : undefined,
+    phone: phoneView(o) ?? undefined,
+    address: o.recipient?.phoneFull ? (o.recipient.address ?? undefined) : undefined,
     courier: o.courier?.name
       ? { name: o.courier.name, sub: o.courier.statusText ? toFaDigits(o.courier.statusText) : undefined }
       : null,

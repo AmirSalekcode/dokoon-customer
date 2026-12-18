@@ -14,10 +14,16 @@ import { useOrdersUi } from '../../state/ordersUi';
 import { useRestaurant } from '../../state/restaurant';
 import { signedIn, signedOut, testStream } from '../../test/session';
 
+/** KAN-63 counts are the Dokoon-courier flow; the per-method orders have their own tests at the end. */
+const dokoonOnly = () => {
+  db.orders = db.orders.filter((o) => !['o8', 'o9', 'o10', 'o11'].includes(o.id!));
+};
+
 // KAN-63: orders list — status tabs with live counters, card actions, history chips + pagination.
 beforeEach(() => {
   server.use(...panelHandlers);
   resetPanelMockDb();
+  dokoonOnly();
   localStorage.clear();
   useToast.setState({ toasts: [] });
   useRestaurant.setState({ profile: null, status: 'idle', switching: false });
@@ -35,7 +41,7 @@ async function boot() {
   await waitFor(() => expect(useLive.getState().status).toBe('open'));
   await waitFor(() => expect(useOrders.getState().status).toBe('ready'));
 }
-const tab = (name: string) => screen.getByRole('tab', { name });
+const tab = (name: string | RegExp) => screen.getByRole('tab', { name });
 const tiles = () => screen.queryAllByTestId('order-tile');
 const toastText = () => useToast.getState().toasts[0]?.text;
 
@@ -137,5 +143,43 @@ describe('orders list', () => {
     await user.click(screen.getByRole('button', { name: 'منو' }));
     await user.click(screen.getByRole('button', { name: /^سفارش‌ها/ }));
     expect(tab('در حال آماده‌سازی ۱')).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
+// KAN-262: tiles show the method; the card button is the server's allowed action of that method.
+describe('orders list: delivery methods', () => {
+  beforeEach(() => resetPanelMockDb());
+  const tileOf = (no: string) =>
+    screen.getByRole('button', { name: new RegExp(`^جزئیات سفارش #${no}`) }).closest('article')!;
+
+  it('every tile carries its method label (own order snapshot)', async () => {
+    const user = userEvent.setup();
+    await boot();
+    expect(within(tileOf('۱۲۵۱')).getByText('مراجعهٔ حضوری')).toBeInTheDocument();
+    await user.click(tab(/^در حال آماده‌سازی/));
+    expect(within(tileOf('۱۲۴۹')).getByText('پیک رستوران')).toBeInTheDocument();
+    expect(within(tileOf('۱۲۴۶')).getByText('پیک دکون')).toBeInTheDocument();
+  });
+
+  it('card buttons per method: «ارسال شد» (own), «سفارش آماده است» (Dokoon), «آمادهٔ تحویل» (pickup)', async () => {
+    const user = userEvent.setup();
+    await boot();
+    await user.click(tab(/^در حال آماده‌سازی/));
+    expect(within(tileOf('۱۲۴۹')).getByRole('button', { name: 'ارسال شد' })).toBeInTheDocument();
+    expect(within(tileOf('۱۲۴۶')).getByRole('button', { name: 'سفارش آماده است' })).toBeInTheDocument();
+    await user.click(within(tileOf('۱۲۴۹')).getByRole('button', { name: 'ارسال شد' }));
+    await waitFor(() => expect(toastText()).toBe('ارسال سفارش ثبت شد'));
+
+    await user.click(tab(/^آماده \/ در مسیر/));
+    // Own courier on the way → «تحویل داده شد»; pickup ready → «تحویل مشتری شد»; Dokoon ready → handover.
+    expect(within(tileOf('۱۲۴۹')).getByRole('button', { name: 'تحویل داده شد' })).toBeInTheDocument();
+    expect(within(tileOf('۱۲۵۰')).getByRole('button', { name: 'تحویل داده شد' })).toBeInTheDocument();
+    expect(within(tileOf('۱۲۵۲')).getByRole('button', { name: 'تحویل مشتری شد' })).toBeInTheDocument();
+    expect(within(tileOf('۱۲۵۲')).getByText('آمادهٔ تحویل', { selector: 'span' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'تحویل به پیک شد' })).toHaveLength(1);
+
+    await user.click(within(tileOf('۱۲۵۲')).getByRole('button', { name: 'تحویل مشتری شد' }));
+    await waitFor(() => expect(toastText()).toBe('تحویل سفارش ثبت شد'));
+    expect(screen.queryByRole('button', { name: 'تحویل مشتری شد' })).toBeNull();
   });
 });

@@ -6,6 +6,8 @@ export interface OrderDetailView {
   /** «#۱۲۴۸» */
   no: string;
   statusLabel: string;
+  /** «پیک رستوران» / «پیک دکون» / «مراجعهٔ حضوری». */
+  methodLabel?: string;
   tone: OrderTone;
   /** «۵ دقیقه پیش» */
   placed: string;
@@ -20,8 +22,10 @@ export interface OrderDetailView {
   payText: string;
   customer: string;
   area?: string;
-  /** Server-masked phone (no call button: no direct contact with customers). */
-  phoneMasked?: string;
+  /** Customer phone as the server sent it; `tel` only when it is the full number (own courier, D-211). */
+  phone?: { text: string; full: boolean; tel?: string };
+  /** Full delivery address: own-courier orders only, while active (server-sent). */
+  address?: string;
   courier?: { name: string; sub?: string } | null;
   /** Main action of the step; null = none. */
   primary?: { label: string; tone: 'new' | 'ok' | 'dark' } | null;
@@ -44,14 +48,15 @@ export interface OrderDetailProps {
 const D_USER = 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0';
 const D_BIKE =
   'M5 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 15h4l3-6h4l3 6M12 9l-2-3H7';
+const D_PHONE = 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z';
 const D_PRINT =
   'M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z';
 
 /**
  * Full order (restaurant component library): status, prep time (+5 while preparing), items, note,
  * totals, payment, masked customer, courier, main / secondary action, receipt. Same component for the
- * phone screen and the tablet side panel. No call buttons: customers are never called from the panel
- * and the courier call waits for the proxy-number endpoint (D-100).
+ * phone screen and the tablet side panel. The customer call button exists only when the server sent the full number
+ * (own courier, D-211); the courier call waits for the proxy-number endpoint (D-100).
  */
 export function OrderDetail({
   order: o,
@@ -68,6 +73,7 @@ export function OrderDetail({
         <div className={s.head}>
           <b className={s.no}>{o.no}</b>
           <span className={[s.badge, s[`t_${o.tone}`]].join(' ')}>{o.statusLabel}</span>
+          {o.methodLabel ? <span className={s.method}>{o.methodLabel}</span> : null}
           <span className={s.time}>{o.placed}</span>
         </div>
         {o.etaText ? (
@@ -137,12 +143,19 @@ export function OrderDetail({
           <div>
             <b>{o.customer}</b>
             {o.area ? <small>{o.area}</small> : null}
-            {o.phoneMasked ? (
+            {o.address ? <small>{o.address}</small> : null}
+            {o.phone ? (
               <small dir="ltr" className={s.phone}>
-                {o.phoneMasked}
+                {o.phone.text}
               </small>
             ) : null}
           </div>
+          {o.phone?.tel ? (
+            <a className={s.call} href={o.phone.tel} aria-label={`تماس با مشتری ${o.customer}`}>
+              <Icon d={D_PHONE} size={20} />
+              تماس
+            </a>
+          ) : null}
         </div>
         {o.courier ? (
           <div className={s.person}>

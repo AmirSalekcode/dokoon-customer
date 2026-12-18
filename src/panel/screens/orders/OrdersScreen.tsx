@@ -32,7 +32,7 @@ const TAB_LABEL: Record<OrdersTab, string> = {
 const EMPTY_TITLE: Record<OrdersTab, string> = {
   new: 'سفارش جدیدی نیست',
   prep: 'سفارشی در حال آماده‌سازی نیست',
-  ready_or_way: 'سفارشی در انتظار پیک یا در مسیر نیست',
+  ready_or_way: 'سفارشی در انتظار تحویل یا در مسیر نیست',
   history: 'در این بازه سفارشی نبود',
 };
 

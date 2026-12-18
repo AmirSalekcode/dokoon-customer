@@ -368,10 +368,7 @@ const FINANCE_ORDERS: Seed[] = FINANCE_EXAMPLES.map((row, i) => ({
   finance: row.id,
 }));
 
-/**
- * Active own-courier and pickup orders. Not in the default demo (the panel's order buttons follow
- * `allowedActions` only from KAN-262): localStorage `dk-mock-methods` = "1" adds them.
- */
+/** Active own-courier and pickup orders (default demo since KAN-262: the panel follows `allowedActions`). */
 const METHOD_ORDERS: Seed[] = [
   {
     id: 'o8',
@@ -434,14 +431,6 @@ const METHOD_ORDERS: Seed[] = [
   },
 ];
 
-export function withMethodOrders(): boolean {
-  try {
-    return globalThis.localStorage?.getItem('dk-mock-methods') === '1';
-  } catch {
-    return false;
-  }
-}
-
 /** Server rule (D-208, OrderAction): the actions allowed for this order now, per method and status. */
 export function allowedActions(o: Order): OrderAction[] {
   const dokoon = o.fulfillmentType === 'DELIVERY' && o.deliveryProvider === 'DOKOON';
@@ -500,8 +489,8 @@ export const orderSecrets: Record<string, OrderSecrets> = Object.fromEntries(
   [...METHOD_ORDERS].map((s) => [s.id, { phoneFull: s.phoneFull, address: s.address }]),
 );
 
-export function seedOrders(now: number, methods = withMethodOrders()): Order[] {
-  const seeds = [...(methods ? METHOD_ORDERS : []), ...SEEDS, ...FINANCE_ORDERS, ...HISTORY];
+export function seedOrders(now: number): Order[] {
+  const seeds = [...METHOD_ORDERS, ...SEEDS, ...FINANCE_ORDERS, ...HISTORY];
   return seeds.map((s) => {
     const placed = now - s.min * MIN;
     const total = s.items.reduce((a, x) => a + x.price, 0);

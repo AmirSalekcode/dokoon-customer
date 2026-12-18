@@ -34,11 +34,10 @@ interface Op {
   url: string;
   body?: unknown;
   status: number;
-  /** Runs after the reset (e.g. the own-courier/pickup sample orders, `dk-mock-methods`). */
+  /** Runs after the reset (e.g. the own-courier/pickup sample orders). */
   setup?: () => void;
 }
 const withMethods = () => {
-  localStorage.setItem('dk-mock-methods', '1');
   resetPanelMockDb();
 };
 const ticket = { reasonCode: 'other', text: 'سؤال درباره‌ی تسویه‌ی این هفته' };
@@ -276,9 +275,9 @@ describe('restaurant mock API — server behaviour the panel relies on', () => {
   it('orders by tab, with history pages (cursor) and date filter', async () => {
     const ids = async (q: string) =>
       ((await json(await call('GET', `/r/orders?${q}`))).items as { id: string }[]).map((o) => o.id);
-    expect(await ids('tab=new')).toEqual(['o1', 'o2']);
-    expect(await ids('tab=prep')).toEqual(['o3']);
-    expect(await ids('tab=ready_or_way')).toEqual(['o4', 'o5']);
+    expect(await ids('tab=new')).toEqual(['o10', 'o1', 'o2']);
+    expect(await ids('tab=prep')).toEqual(['o8', 'o3']);
+    expect(await ids('tab=ready_or_way')).toEqual(['o9', 'o11', 'o4', 'o5']);
 
     const first = await json(await call('GET', '/r/orders?tab=history'));
     expect((first.items as unknown[]).length).toBe(10);

@@ -207,3 +207,14 @@
     transition: none;
   }
 }
+.method {
+  height: 28px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--soft);
+  color: var(--pr2);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+  line-height: 28px;
+  white-space: nowrap;
+}

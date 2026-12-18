@@ -34,19 +34,19 @@ test('accept: alert → prep time → order is in «در حال آماده‌س�
 
   await expect(page.getByText('سفارش پذیرفته شد')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'در حال آماده‌سازی ۲', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'در حال آماده‌سازی ۳', exact: true })).toBeVisible();
 });
 
 test('reject: alert → reason → alert closes, order leaves «جدید»', async ({ page }) => {
   await openPanel(page);
-  await expect(page.getByRole('tab', { name: 'جدید ۲', exact: true })).toBeVisible();
-  await newOrder(page);
   await expect(page.getByRole('tab', { name: 'جدید ۳', exact: true })).toBeVisible();
+  await newOrder(page);
+  await expect(page.getByRole('tab', { name: 'جدید ۴', exact: true })).toBeVisible();
   await page.getByRole('alertdialog').getByRole('button', { name: 'رد سفارش' }).click();
   const reasons = page.getByRole('radiogroup', { name: 'دلیل رد سفارش' });
   await reasons.getByRole('radio', { name: 'مواد اولیه تمام شده' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'رد سفارش' }).click();
   await expect(page.getByText('سفارش رد شد')).toBeVisible();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'جدید ۲', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'جدید ۳', exact: true })).toBeVisible();
 });

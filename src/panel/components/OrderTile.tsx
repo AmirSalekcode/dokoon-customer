@@ -5,6 +5,8 @@ import s from './OrderTile.module.css';
 export interface OrderTileView {
   /** «#۱۲۴۸» */
   no: string;
+  /** «پیک رستوران» / «پیک دکون» / «مراجعهٔ حضوری» (the order's own snapshot). */
+  methodLabel?: string;
   name: string;
   itemsText: string;
   total: string;
@@ -62,6 +64,7 @@ export function OrderTile({
           <span className={s.items}>{o.itemsText}</span>
         </span>
         <span className={s.meta}>
+          {o.methodLabel ? <span className={s.method}>{o.methodLabel}</span> : null}
           <span className={[s.pay, o.pay === 'cash' && s.cash].filter(Boolean).join(' ')}>{o.payLabel}</span>
           <span className={s.total}>{o.total}</span>
         </span>

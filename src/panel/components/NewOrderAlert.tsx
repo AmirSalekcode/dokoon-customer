@@ -5,6 +5,8 @@ import s from './NewOrderAlert.module.css';
 export interface NewOrderAlertView {
   /** «#۱۲۴۹» */
   no: string;
+  /** The order's delivery method (its own snapshot). */
+  methodLabel?: string;
   items: { q: string; name: string; opt?: string }[];
   note?: string;
   pay: 'online' | 'cash';
@@ -71,6 +73,7 @@ export function NewOrderAlert({
         </div>
         <h1 id="noa-title">سفارش جدید!</h1>
         <p id="noa-no">{o.no}</p>
+        {o.methodLabel ? <p className={s.queue}>{o.methodLabel}</p> : null}
         {queueText ? <p className={s.queue}>{queueText}</p> : null}
       </div>
       <div className={s.timer} role="timer" aria-label={`زمان باقی‌مانده برای پاسخ ${timerText}`}>

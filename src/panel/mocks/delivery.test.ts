@@ -23,7 +23,6 @@ const act = (id: string, action: string, body?: unknown) => call('POST', `/r/ord
 beforeEach(() => {
   server.use(...panelHandlers);
   localStorage.clear();
-  localStorage.setItem('dk-mock-methods', '1');
   resetPanelMockDb();
 });
 
@@ -107,15 +106,6 @@ describe('three delivery methods: transitions and allowedActions (D-208)', () =>
     const items = page.items as { fulfillmentType: string }[];
     expect(items.length).toBeGreaterThan(0);
     expect(items.every((o) => o.fulfillmentType === 'PICKUP')).toBe(true);
-  });
-
-  it('without `dk-mock-methods` the demo keeps only Dokoon delivery orders on the active tabs', async () => {
-    localStorage.removeItem('dk-mock-methods');
-    resetPanelMockDb();
-    for (const tab of ['new', 'prep', 'ready_or_way']) {
-      const items = (await json(await call('GET', `/r/orders?tab=${tab}`))).items as Json[];
-      expect(items.every((o) => o.deliveryProvider === 'DOKOON')).toBe(true);
-    }
   });
 });
 

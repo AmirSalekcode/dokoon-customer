@@ -12,18 +12,17 @@ const tab = (page: import('@playwright/test').Page, name: string) =>
 
 test('tabs with counters, nav badge and card actions move orders between tabs', async ({ page }) => {
   await openPanel(page);
-  await expect(tab(page, 'جدید ۲')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('button', { name: 'سفارش‌ها، ۲ سفارش جدید' })).toBeVisible();
-  await expect(page.getByTestId('order-tile')).toHaveCount(2);
+  await expect(tab(page, 'جدید ۳')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: 'سفارش‌ها، ۳ سفارش جدید' })).toBeVisible();
+  await expect(page.getByTestId('order-tile')).toHaveCount(3);
   await expect(page.getByTestId('order-tile').first()).toContainText('مهلت پاسخ');
 
-  await tab(page, 'در حال آماده‌سازی ۱').click();
+  await tab(page, 'در حال آماده‌سازی ۲').click();
   await page.getByRole('button', { name: 'سفارش آماده است' }).click();
   await expect(page.getByText('سفارش آماده شد؛ پیک مطلع می‌شود')).toBeVisible();
-  await expect(tab(page, 'آماده / در مسیر ۳')).toBeVisible();
-  await expect(page.getByText('سفارشی در حال آماده‌سازی نیست')).toBeVisible();
+  await expect(tab(page, 'آماده / در مسیر ۵')).toBeVisible();
 
-  await tab(page, 'آماده / در مسیر ۳').click();
+  await tab(page, 'آماده / در مسیر ۵').click();
   await page.getByRole('button', { name: 'تحویل به پیک شد' }).first().click();
   await expect(page.getByText('تحویل به پیک ثبت شد')).toBeVisible();
   await expect(page.getByRole('button', { name: 'تحویل به پیک شد' })).toHaveCount(1);

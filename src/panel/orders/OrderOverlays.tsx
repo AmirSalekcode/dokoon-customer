@@ -11,7 +11,7 @@ import { useOrders } from '../state/orders';
 import { runOrderAction } from './actions';
 import { markAnsweredHere, muteAlert, useAlerts } from './alerts';
 import { useNow } from './hooks';
-import { clockText, orderNo, payLabel, secondsLeft, totalText } from './present';
+import { clockText, methodLabel, orderNo, payLabel, secondsLeft, totalText } from './present';
 import { loadRejectReasons } from './reasons';
 
 /** Prep-time choices (screen specs) + «دلخواه» with a ±5 stepper in 5..120. */
@@ -41,6 +41,7 @@ export function AlertOverlay() {
     <NewOrderAlert
       order={{
         no: orderNo(order),
+        methodLabel: methodLabel(order),
         items: (order.items ?? []).map((i) => ({
           q: `${toFaDigits(i.qty ?? 1)}×`,
           name: i.name ?? '',
@@ -153,7 +154,12 @@ export function ReasonOverlay({ id }: { id: string }) {
           ? 'دلیل برای مشتری ارسال می‌شود.'
           : 'دلیل برای مشتری ارسال می‌شود و مبلغ آنلاین خودکار به او برمی‌گردد.'
       }
-      items={(reasons ?? []).map((r) => ({ id: r.id, label: r.label, on: pick === r.id }))}
+      items={(reasons ?? [])
+        .filter(
+          (r) =>
+            !r.appliesTo?.length || !order?.fulfillmentType || r.appliesTo.includes(order.fulfillmentType),
+        )
+        .map((r) => ({ id: r.id, label: r.label, on: pick === r.id }))}
       status={
         failed ? (
           <ErrorState title="دلیل‌ها نیامد" onRetry={load} />
