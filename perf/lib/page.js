@@ -200,7 +200,7 @@ export async function goToGateway(page) {
 export async function goToTrack(page) {
   await goToCheckout(page);
   await page
-    .locator(`${CHECKOUT}//button[@role="radio"][.//*[normalize-space(.)="نقدی هنگام تحویل"]]`)
+    .locator(`${CHECKOUT}//button[@role="radio"][.//*[normalize-space(.)="پرداخت نقدی به پیک"]]`)
     .click();
   await navigate(
     page,

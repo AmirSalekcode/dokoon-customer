@@ -1,16 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/api/client';
+import type { Quote } from '@/api/types';
+import { useSession } from '@/auth/session';
 import { useCart } from '@/cart/cart';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
 import { EmptyState } from '@/components/library/EmptyState';
+import { PickupPlace } from '@/components/library/PickupPlace';
 import { PriceSummary } from '@/components/library/PriceSummary';
 import { SelectCard } from '@/components/library/SelectCard';
 import { TopBar } from '@/components/library/TopBar';
 import { ICONS } from '@/components/primitives/Icon';
 import { selectedAddress, useAddresses } from '@/features/addresses';
 import {
+  FULFILLMENT_CHANGED_TEXT,
   PRICE_CHANGED_TEXT,
+  cashHint,
+  cashLabel,
+  changedQuote,
+  etaText,
+  fulfillmentAvailable,
+  fulfillmentChoices,
+  fulfillmentTitle,
+  needsSelfContact,
+  recipientFor,
   summaryRows,
   toDraft,
   unavailableFoods,
@@ -18,7 +31,8 @@ import {
   useQuote,
   type PayMethod,
 } from '@/features/checkout';
-import { formatMoney, isValidPhone, normalizePhone, toFaDigits } from '@/lib/format';
+import { chosenFulfillment, useFulfillmentChoice } from '@/features/fulfillmentChoice';
+import { formatMoney, isValidPhone, toFaDigits } from '@/lib/format';
 import { useNav } from '@/nav/nav';
 import { toast } from '@/ui/toast';
 import type { ScreenProps } from './registry';
@@ -28,13 +42,26 @@ import c from './cart/checkout.module.css';
 const newKey = () =>
   globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
-/** Checkout (screen-specs §3): recipient, address, delivery time (info only), payment, summary. */
+/**
+ * Checkout (screen-specs §3 + KAN-249 changelog): «روش تحویل» (delivery with the restaurant's courier or
+ * pickup, D-207), recipient, address or the restaurant's address, time (info only), payment, summary. Every
+ * amount and option is the server quote's; switching method re-quotes and keeps cart, note and address.
+ */
 export function CheckoutScreen(_: ScreenProps) {
   const cart = useCart();
   const { back, push, resetTo, openOverlay } = useNav.getState();
   const addresses = useAddresses();
   const address = selectedAddress(addresses);
-  const { quote, loading, error, retry } = useQuote(address?.id ?? '');
+  const account = useSession((st) => st.user);
+  const restaurantId = cart.restaurant?.id ?? '';
+  const chosen = useFulfillmentChoice((st) => chosenFulfillment(st, restaurantId));
+  const choose = useFulfillmentChoice((st) => st.set);
+  // The hook may quote pickup instead of delivery when the restaurant has no courier (D-222 ②).
+  const { quote, loading, error, retry, fulfillmentType: type } = useQuote(address?.id ?? '', chosen);
+  /** 409 FULFILLMENT_CHANGED: the new quote the customer has to confirm again. */
+  const [changed, setChanged] = useState<Quote | null>(null);
+  /** 422 CASH_NOT_ALLOWED: the server's text; cash stays visible but disabled. */
+  const [cashOff, setCashOff] = useState<string | null>(null);
   const [mode, setMode] = useState<'self' | 'other'>('self');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -62,23 +89,40 @@ export function CheckoutScreen(_: ScreenProps) {
     );
   }
 
+  const pickup = type === 'PICKUP';
+  const choices = fulfillmentChoices(quote);
   const methods = (quote?.payMethods ?? ['online']) as PayMethod[];
-  const pay: PayMethod = methods.includes(method) ? method : 'online';
-  const phoneErr = mode === 'other' && phone && !isValidPhone(phone) ? 'شماره موبایل معتبر نیست' : undefined;
-  const recipientOk = mode === 'self' || (name.trim().length > 1 && isValidPhone(phone));
+  const cashAllowed = methods.includes('cash') && !cashOff;
+  const pay: PayMethod = cashAllowed && method === 'cash' ? 'cash' : 'online';
+  const askContact = mode === 'other' || needsSelfContact(type, account);
+  const phoneErr = askContact && phone && !isValidPhone(phone) ? 'شماره موبایل معتبر نیست' : undefined;
+  const recipient = recipientFor(type, mode, { name, phone }, account);
   // No minimum order (owner decision D-89): only unavailable foods block the order.
   const blocked = unavailableFoods(quote).size > 0;
-  const canSubmit = !!address && !!quote && !loading && !error && !blocked && recipientOk && !busy;
+  const quoteFits = !!quote && (quote.fulfillmentType ?? 'DELIVERY') === type;
+  const canSubmit =
+    (pickup || !!address) &&
+    quoteFits &&
+    fulfillmentAvailable(quote, type) &&
+    !loading &&
+    !error &&
+    !blocked &&
+    !!recipient &&
+    !busy;
+
+  const pick = (t: typeof type) => {
+    setChanged(null);
+    choose(restaurantId, t);
+  };
 
   const submit = async () => {
-    if (!address?.id) return;
+    if (!recipient || (!pickup && !address?.id)) return;
     const draft = toDraft(cart, {
-      addressId: address.id,
+      fulfillmentType: type,
+      addressId: pickup ? '' : (address?.id ?? ''),
       payMethod: pay,
-      recipient:
-        mode === 'self'
-          ? { mode: 'self' }
-          : { mode: 'other', name: name.trim(), phone: normalizePhone(phone) },
+      recipient,
+      quoteId: quote?.quoteId,
     });
     const sig = JSON.stringify(draft);
     if (idem.current?.draft !== sig) idem.current = { draft: sig, key: newKey() };
@@ -93,13 +137,30 @@ export function CheckoutScreen(_: ScreenProps) {
         body: draft,
       });
       if (err !== undefined || !data?.order) {
-        if (response.status === 409) {
+        const fresh = changedQuote(err);
+        const code = (err as { code?: string; message?: string } | undefined)?.code;
+        if (response.status === 409 && fresh) {
+          // The restaurant's method/fee/range moved since this quote (D-207): show it, confirm again.
+          setChanged(fresh);
+          idem.current = null;
+          retry();
+        } else if (response.status === 409) {
           toast(PRICE_CHANGED_TEXT, 'error');
           idem.current = null;
+          retry();
+        } else if (response.status === 422 && code === 'CASH_NOT_ALLOWED') {
+          setCashOff((err as { message?: string }).message || 'پرداخت نقدی برای این سفارش ممکن نیست');
+          setMethod('online');
+        } else if (
+          response.status === 422 &&
+          (code === 'OUT_OF_DELIVERY_RANGE' || code === 'DELIVERY_UNAVAILABLE')
+        ) {
+          toast((err as { message?: string }).message || 'ارسال برای این سفارش ممکن نیست', 'error');
           retry();
         } else toast('ثبت سفارش انجام نشد. دوباره تلاش کنید.', 'error');
         return;
       }
+      setChanged(null);
       const o = data.order;
       if (pay === 'cash') {
         const total = String(o.totals?.total ?? quote?.total ?? 0);
@@ -121,6 +182,30 @@ export function CheckoutScreen(_: ScreenProps) {
     <div className={s.pageNoNav}>
       <TopBar title="تکمیل سفارش" onBack={() => back()} />
       <div className={s.body}>
+        <section aria-labelledby="co-method" className={c.block}>
+          <h2 id="co-method" className={c.h}>
+            روش تحویل
+          </h2>
+          {choices.length ? (
+            <div role="radiogroup" aria-labelledby="co-method" className={c.choices}>
+              {choices.map((ch) => (
+                <SelectCard
+                  key={ch.type}
+                  radio
+                  title={ch.title}
+                  sub={ch.sub}
+                  icon={ch.type === 'PICKUP' ? ICONS.bag : ICONS.pin}
+                  selected={type === ch.type}
+                  disabled={!ch.available}
+                  onPick={() => pick(ch.type)}
+                />
+              ))}
+            </div>
+          ) : error ? null : (
+            <div className={s.quoting} role="status" aria-label="در حال بارگذاری روش‌های تحویل" />
+          )}
+        </section>
+
         <section aria-labelledby="co-recipient" className={c.block}>
           <h2 id="co-recipient" className={c.h}>
             گیرنده
@@ -141,7 +226,7 @@ export function CheckoutScreen(_: ScreenProps) {
               onPick={() => setMode('other')}
             />
           </div>
-          {mode === 'other' ? (
+          {askContact ? (
             <div className={c.fields}>
               <TextField label="نام گیرنده" value={name} onChange={setName} autoComplete="name" />
               <TextField
@@ -157,40 +242,49 @@ export function CheckoutScreen(_: ScreenProps) {
           ) : null}
         </section>
 
-        <section aria-labelledby="co-address" className={c.block}>
-          <h2 id="co-address" className={c.h}>
-            آدرس تحویل
-          </h2>
-          {address ? (
-            <SelectCard
-              title={address.title ?? ''}
-              sub={address.fullText}
-              icon={ICONS.pin}
-              selected
-              actionLabel="تغییر"
-              onAction={() => openOverlay({ kind: 'address' })}
-            />
-          ) : addresses.loaded ? (
-            <div className={c.empty}>
-              <p>هنوز آدرسی ثبت نکرده‌اید</p>
-              <Button variant="secondary" onClick={() => push('addaddr')}>
-                افزودن آدرس
-              </Button>
-            </div>
-          ) : (
-            <div className={s.quoting} role="status" aria-label="در حال بارگذاری آدرس‌ها" />
-          )}
-        </section>
+        {pickup ? (
+          <section aria-labelledby="co-pickup" className={c.block}>
+            <h2 id="co-pickup" className={c.h}>
+              آدرس رستوران
+            </h2>
+            {quoteFits && quote?.pickup?.address ? (
+              <PickupPlace address={quote.pickup.address} location={quote.pickup.location} />
+            ) : (
+              <div className={s.quoting} role="status" aria-label="در حال بارگذاری آدرس رستوران" />
+            )}
+          </section>
+        ) : (
+          <section aria-labelledby="co-address" className={c.block}>
+            <h2 id="co-address" className={c.h}>
+              آدرس تحویل
+            </h2>
+            {address ? (
+              <SelectCard
+                title={address.title ?? ''}
+                sub={address.fullText}
+                icon={ICONS.pin}
+                selected
+                actionLabel="تغییر"
+                onAction={() => openOverlay({ kind: 'address' })}
+              />
+            ) : addresses.loaded ? (
+              <div className={c.empty}>
+                <p>هنوز آدرسی ثبت نکرده‌اید</p>
+                <Button variant="secondary" onClick={() => push('addaddr')}>
+                  افزودن آدرس
+                </Button>
+              </div>
+            ) : (
+              <div className={s.quoting} role="status" aria-label="در حال بارگذاری آدرس‌ها" />
+            )}
+          </section>
+        )}
 
         <section aria-labelledby="co-time" className={c.block}>
           <h2 id="co-time" className={c.h}>
-            زمان تحویل
+            {pickup ? 'زمان آماده شدن' : 'زمان تحویل'}
           </h2>
-          <p className={c.info}>
-            {quote?.etaMin != null && quote.etaMax != null
-              ? `ارسال حدود ${toFaDigits(quote.etaMin)} تا ${toFaDigits(quote.etaMax)} دقیقه‌ی دیگر`
-              : 'زمان ارسال را رستوران تعیین می‌کند'}
-          </p>
+          <p className={c.info}>{etaText(quoteFits ? quote : null, type, toFaDigits)}</p>
         </section>
 
         <section aria-labelledby="co-pay" className={c.block}>
@@ -206,13 +300,14 @@ export function CheckoutScreen(_: ScreenProps) {
               selected={pay === 'online'}
               onPick={() => setMethod('online')}
             />
-            {methods.includes('cash') ? (
+            {methods.includes('cash') || cashOff ? (
               <SelectCard
                 radio
-                title="نقدی هنگام تحویل"
-                sub="پرداخت به پیک"
+                title={cashLabel(type)}
+                sub={cashOff ?? cashHint(type)}
                 icon={ICONS.wallet}
                 selected={pay === 'cash'}
+                disabled={!cashAllowed}
                 onPick={() => setMethod('cash')}
               />
             ) : null}
@@ -256,10 +351,20 @@ export function CheckoutScreen(_: ScreenProps) {
             سبد شما تغییر کرده است؛ به سبد خرید برگردید.
           </p>
         ) : null}
+        {changed ? (
+          <div className={c.changed} role="alert">
+            <strong>{FULFILLMENT_CHANGED_TEXT}</strong>
+            <span>
+              روش تحویل: {fulfillmentTitle(changed.fulfillmentType ?? type, changed.deliveryProvider)}
+            </span>
+            <span>مبلغ قابل پرداخت: {formatMoney(changed.total ?? 0)}</span>
+            <span>برای ثبت سفارش دوباره تأیید کنید.</span>
+          </div>
+        ) : null}
       </div>
       <div className={s.dockNoNav}>
         <Button size="lg" block disabled={!canSubmit} onClick={() => void submit()}>
-          {pay === 'cash' ? 'ثبت سفارش' : 'ثبت سفارش و پرداخت'}
+          {changed ? 'تأیید و ثبت سفارش' : pay === 'cash' ? 'ثبت سفارش' : 'ثبت سفارش و پرداخت'}
           {quote ? ` · ${formatMoney(total)}` : ''}
         </Button>
       </div>

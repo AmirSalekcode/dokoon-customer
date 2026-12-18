@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Quote } from '@/api/types';
 import { useCart } from '@/cart/cart';
 import { Sheet } from '@/components/base/Sheet';
 import { Button } from '@/components/base/Button';
@@ -6,21 +7,34 @@ import { TextField } from '@/components/base/TextField';
 import { ActionBar } from '@/components/library/ActionBar';
 import { EmptyState } from '@/components/library/EmptyState';
 import { FilterChip } from '@/components/library/FilterChip';
+import { PickupPlace } from '@/components/library/PickupPlace';
 import { PriceSummary } from '@/components/library/PriceSummary';
 import { PromoCodeInput } from '@/components/library/PromoCodeInput';
 import { SelectCard } from '@/components/library/SelectCard';
 import { ICONS } from '@/components/primitives/Icon';
 import {
+  FULFILLMENT_CHANGED_TEXT,
   PRICE_CHANGED_TEXT,
+  cashHint,
+  cashLabel,
+  changedQuote,
+  etaText,
+  fulfillmentAvailable,
+  fulfillmentChoices,
+  fulfillmentTitle,
+  needsSelfContact,
+  recipientFor,
   summaryRows,
   toDraft,
   unavailableFoods,
+  type FulfillmentType,
   type PayMethod,
 } from '@/features/checkoutModel';
-import { formatMoney, isValidPhone, normalizePhone, toFaDigits } from '@/lib/format';
+import { chosenFulfillment, useFulfillmentChoice } from '@/features/fulfillmentChoice';
+import { formatMoney, isValidPhone, toFaDigits } from '@/lib/format';
 import { toast } from '@/ui/toast';
 import { selectedSiteAddress, useSiteAddresses } from '../../addresses/useSiteAddresses';
-import { siteApi } from '../../auth/session';
+import { siteApi, useSiteSession } from '../../auth/session';
 import { usePendingPayment } from '../../checkout/pendingPayment';
 import { useSiteQuote } from '../../cart/useSiteQuote';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
@@ -37,13 +51,29 @@ const newKey = () =>
  * payment and the summary. Every amount is the server quote's; cash only when the server allows it
  * (`payMethods`, from the restaurant's `allowCash`). One Idempotency-Key per draft and a lock against a
  * second click. Cash → the order's page; online → the gateway page. Design parity (KAN-186): recipient
- * chips, the design's payment texts, the note box and the bottom action bar.
+ * chips, the design's payment texts, the note box and the bottom action bar. KAN-263 (D-207): «روش تحویل»
+ * first — delivery with the restaurant's courier or pickup — exactly as in the app.
  */
 export default function CheckoutPage() {
   const cart = useCart();
   const addresses = useSiteAddresses();
   const address = selectedSiteAddress(addresses);
-  const { quote, loading, error, retry } = useSiteQuote({ addressId: address?.id ?? '' });
+  const account = useSiteSession((st) => st.user);
+  const restaurantId = cart.restaurant?.id ?? '';
+  const chosen = useFulfillmentChoice((st) => chosenFulfillment(st, restaurantId));
+  const choose = useFulfillmentChoice((st) => st.set);
+  // The hook may quote pickup instead of delivery when the restaurant has no courier (D-222 ②).
+  const {
+    quote,
+    loading,
+    error,
+    retry,
+    fulfillmentType: type,
+  } = useSiteQuote({ addressId: address?.id ?? '', fulfillmentType: chosen });
+  /** 409 FULFILLMENT_CHANGED: the new quote the customer has to confirm again. */
+  const [changed, setChanged] = useState<Quote | null>(null);
+  /** 422 CASH_NOT_ALLOWED: the server's text; cash stays visible but disabled. */
+  const [cashOff, setCashOff] = useState<string | null>(null);
   const { overlay } = useOverlay();
   const [mode, setMode] = useState<'self' | 'other'>('self');
   const [name, setName] = useState('');
@@ -78,26 +108,43 @@ export default function CheckoutPage() {
     );
   }
 
+  const pickup = type === 'PICKUP';
+  const choices = fulfillmentChoices(quote);
   const methods = (quote?.payMethods ?? ['online']) as PayMethod[];
-  const pay: PayMethod = methods.includes(method) ? method : 'online';
-  const phoneErr = mode === 'other' && phone && !isValidPhone(phone) ? 'شماره موبایل معتبر نیست' : undefined;
-  const recipientOk = mode === 'self' || (name.trim().length > 1 && isValidPhone(phone));
+  const cashAllowed = methods.includes('cash') && !cashOff;
+  const pay: PayMethod = cashAllowed && method === 'cash' ? 'cash' : 'online';
+  const askContact = mode === 'other' || needsSelfContact(type, account);
+  const phoneErr = askContact && phone && !isValidPhone(phone) ? 'شماره موبایل معتبر نیست' : undefined;
+  const recipient = recipientFor(type, mode, { name, phone }, account);
   // No minimum order (D-151): only unavailable foods block the order.
   const blocked = unavailableFoods(quote).size > 0;
-  const canSubmit = !!address && !!quote && !loading && !error && !blocked && recipientOk && !busy;
+  const quoteFits = !!quote && (quote.fulfillmentType ?? 'DELIVERY') === type;
+  const canSubmit =
+    (pickup || !!address) &&
+    quoteFits &&
+    fulfillmentAvailable(quote, type) &&
+    !loading &&
+    !error &&
+    !blocked &&
+    !!recipient &&
+    !busy;
+
+  const pick = (t: FulfillmentType) => {
+    setChanged(null);
+    choose(restaurantId, t);
+  };
   const promo = quote?.promo;
   const promoShown = !!cart.promoCode && !!promo && promo.status !== 'none';
 
   const submit = async () => {
-    if (inFlight.current || !address?.id) return;
+    if (inFlight.current || !recipient || (!pickup && !address?.id)) return;
     inFlight.current = true;
     const draft = toDraft(cart, {
-      addressId: address.id,
+      fulfillmentType: type,
+      addressId: pickup ? '' : (address?.id ?? ''),
       payMethod: pay,
-      recipient:
-        mode === 'self'
-          ? { mode: 'self' }
-          : { mode: 'other', name: name.trim(), phone: normalizePhone(phone) },
+      recipient,
+      quoteId: quote?.quoteId,
     });
     const sig = JSON.stringify(draft);
     if (idem.current?.draft !== sig) idem.current = { draft: sig, key: newKey() };
@@ -112,13 +159,30 @@ export default function CheckoutPage() {
         body: draft,
       });
       if (err !== undefined || !data?.order?.id) {
-        if (response.status === 409) {
+        const fresh = changedQuote(err);
+        const e = err as { code?: string; message?: string } | undefined;
+        if (response.status === 409 && fresh) {
+          // The restaurant's method/fee/range moved since this quote (D-207): show it, confirm again.
+          setChanged(fresh);
+          idem.current = null;
+          retry();
+        } else if (response.status === 409) {
           toast(PRICE_CHANGED_TEXT, 'error');
           idem.current = null;
+          retry();
+        } else if (response.status === 422 && e?.code === 'CASH_NOT_ALLOWED') {
+          setCashOff(e.message || 'پرداخت نقدی برای این سفارش ممکن نیست');
+          setMethod('online');
+        } else if (
+          response.status === 422 &&
+          (e?.code === 'OUT_OF_DELIVERY_RANGE' || e?.code === 'DELIVERY_UNAVAILABLE')
+        ) {
+          toast(e.message || 'ارسال برای این سفارش ممکن نیست', 'error');
           retry();
         } else toast('ثبت سفارش انجام نشد. دوباره تلاش کنید.', 'error');
         return;
       }
+      setChanged(null);
       const id = data.order.id;
       if (pay === 'cash') {
         cart.clear();
@@ -141,6 +205,30 @@ export default function CheckoutPage() {
       <h1 className={s.title}>تکمیل سفارش</h1>
       <div className={s.layout}>
         <div className={s.main}>
+          <section aria-labelledby="co-method" className={s.block}>
+            <h2 id="co-method" className={s.h}>
+              روش تحویل
+            </h2>
+            {choices.length ? (
+              <div role="radiogroup" aria-labelledby="co-method" className={s.choices}>
+                {choices.map((ch) => (
+                  <SelectCard
+                    key={ch.type}
+                    radio
+                    title={ch.title}
+                    sub={ch.sub}
+                    icon={ch.type === 'PICKUP' ? ICONS.bag : ICONS.pin}
+                    selected={type === ch.type}
+                    disabled={!ch.available}
+                    onPick={() => pick(ch.type)}
+                  />
+                ))}
+              </div>
+            ) : error ? null : (
+              <div className={s.quoting} role="status" aria-label="در حال بارگذاری روش‌های تحویل" />
+            )}
+          </section>
+
           <section aria-labelledby="co-recipient" className={s.block}>
             <h2 id="co-recipient" className={s.h}>
               گیرنده‌ی سفارش
@@ -149,7 +237,7 @@ export default function CheckoutPage() {
               <FilterChip label="برای خودم" selected={mode === 'self'} onPick={() => setMode('self')} />
               <FilterChip label="برای شخص دیگر" selected={mode === 'other'} onPick={() => setMode('other')} />
             </div>
-            {mode === 'other' ? (
+            {askContact ? (
               <div className={s.fields}>
                 <TextField
                   label="نام و نام خانوادگی گیرنده"
@@ -170,40 +258,49 @@ export default function CheckoutPage() {
             ) : null}
           </section>
 
-          <section aria-labelledby="co-address" className={s.block}>
-            <h2 id="co-address" className={s.h}>
-              آدرس تحویل
-            </h2>
-            {address ? (
-              <SelectCard
-                title={address.title ?? ''}
-                sub={address.fullText}
-                icon={ICONS.pin}
-                selected
-                actionLabel="تغییر"
-                onAction={() => openOverlay('address')}
-              />
-            ) : addresses.loaded ? (
-              <div className={s.empty}>
-                <p>هنوز آدرسی ثبت نکرده‌اید</p>
-                <Button variant="secondary" onClick={() => go('addaddr')}>
-                  افزودن آدرس
-                </Button>
-              </div>
-            ) : (
-              <div className={s.quoting} role="status" aria-label="در حال بارگذاری آدرس‌ها" />
-            )}
-          </section>
+          {pickup ? (
+            <section aria-labelledby="co-pickup" className={s.block}>
+              <h2 id="co-pickup" className={s.h}>
+                آدرس رستوران
+              </h2>
+              {quoteFits && quote?.pickup?.address ? (
+                <PickupPlace address={quote.pickup.address} location={quote.pickup.location} />
+              ) : (
+                <div className={s.quoting} role="status" aria-label="در حال بارگذاری آدرس رستوران" />
+              )}
+            </section>
+          ) : (
+            <section aria-labelledby="co-address" className={s.block}>
+              <h2 id="co-address" className={s.h}>
+                آدرس تحویل
+              </h2>
+              {address ? (
+                <SelectCard
+                  title={address.title ?? ''}
+                  sub={address.fullText}
+                  icon={ICONS.pin}
+                  selected
+                  actionLabel="تغییر"
+                  onAction={() => openOverlay('address')}
+                />
+              ) : addresses.loaded ? (
+                <div className={s.empty}>
+                  <p>هنوز آدرسی ثبت نکرده‌اید</p>
+                  <Button variant="secondary" onClick={() => go('addaddr')}>
+                    افزودن آدرس
+                  </Button>
+                </div>
+              ) : (
+                <div className={s.quoting} role="status" aria-label="در حال بارگذاری آدرس‌ها" />
+              )}
+            </section>
+          )}
 
           <section aria-labelledby="co-time" className={s.block}>
             <h2 id="co-time" className={s.h}>
-              زمان تحویل
+              {pickup ? 'زمان آماده شدن' : 'زمان تحویل'}
             </h2>
-            <p className={s.info}>
-              {quote?.etaMin != null && quote.etaMax != null
-                ? `ارسال حدود ${toFaDigits(quote.etaMin)} تا ${toFaDigits(quote.etaMax)} دقیقه‌ی دیگر`
-                : 'زمان ارسال را رستوران تعیین می‌کند'}
-            </p>
+            <p className={s.info}>{etaText(quoteFits ? quote : null, type, toFaDigits)}</p>
           </section>
 
           <section aria-labelledby="co-pay" className={s.block}>
@@ -219,13 +316,14 @@ export default function CheckoutPage() {
                 selected={pay === 'online'}
                 onPick={() => setMethod('online')}
               />
-              {methods.includes('cash') ? (
+              {methods.includes('cash') || cashOff ? (
                 <SelectCard
                   radio
-                  title="پرداخت نقدی هنگام تحویل"
-                  sub="مبلغ را هنگام تحویل به پیک بپردازید"
+                  title={cashLabel(type)}
+                  sub={cashOff ?? cashHint(type)}
                   icon={ICONS.wallet}
                   selected={pay === 'cash'}
+                  disabled={!cashAllowed}
                   onPick={() => setMethod('cash')}
                 />
               ) : null}
@@ -296,9 +394,19 @@ export default function CheckoutPage() {
               سبد شما تغییر کرده است؛ به سبد خرید برگردید.
             </p>
           ) : null}
+          {changed ? (
+            <div className={s.changed} role="alert">
+              <strong>{FULFILLMENT_CHANGED_TEXT}</strong>
+              <span>
+                روش تحویل: {fulfillmentTitle(changed.fulfillmentType ?? type, changed.deliveryProvider)}
+              </span>
+              <span>مبلغ قابل پرداخت: {formatMoney(changed.total ?? 0)}</span>
+              <span>برای ثبت سفارش دوباره تأیید کنید.</span>
+            </div>
+          ) : null}
           <div className={s.dock}>
             <ActionBar
-              label={pay === 'cash' ? 'ثبت سفارش' : 'ثبت سفارش و پرداخت'}
+              label={changed ? 'تأیید و ثبت سفارش' : pay === 'cash' ? 'ثبت سفارش' : 'ثبت سفارش و پرداخت'}
               valueText={quote ? formatMoney(total) : undefined}
               disabled={!canSubmit}
               onTap={() => void submit()}

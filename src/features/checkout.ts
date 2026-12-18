@@ -1,19 +1,18 @@
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { api } from '@/api/client';
-import type { OrderDraft, Quote } from '@/api/types';
+import type { FulfillmentType, OrderDraft, Quote } from '@/api/types';
 import { useCart } from '@/cart/cart';
-import { PRICE_CHANGED_TEXT, repricedLines, toDraft, type PayMethod } from './checkoutModel';
-import { toast } from '@/ui/toast';
-
-export {
+import {
   PRICE_CHANGED_TEXT,
+  effectiveFulfillment,
   repricedLines,
-  summaryRows,
   toDraft,
-  unavailableFoods,
   type PayMethod,
 } from './checkoutModel';
+import { toast } from '@/ui/toast';
+
+export * from './checkoutModel';
 
 interface Settled {
   key: string;
@@ -23,14 +22,19 @@ interface Settled {
 
 /**
  * Server-side price check (POST /checkout/quote) of the shared cart. Re-quotes whenever the cart,
- * promo or address changes; keeps showing the last quote while the next one loads (no flicker).
+ * promo, address or delivery method changes (D-207: switching method re-quotes at once); keeps showing the
+ * last quote while the next one loads (no flicker). Without a method the draft is the legacy delivery one.
  */
-export function useQuote(addressId = '') {
+export function useQuote(addressId = '', fulfillmentType?: FulfillmentType) {
   const cart = useCart();
-  const draft = toDraft(cart, { addressId });
+  const [settled, setSettled] = useState<Settled | null>(null);
+  // A restaurant without a courier answers DELIVERY_UNAVAILABLE: ask again (and show) pickup (D-222 ②).
+  // Only a successful quote changes this, so a failing request cannot flip the method back and forth.
+  const [pickupOnly, setPickupOnly] = useState(false);
+  const type = fulfillmentType && (pickupOnly && fulfillmentType === 'DELIVERY' ? 'PICKUP' : fulfillmentType);
+  const draft = toDraft(cart, { addressId, fulfillmentType: type });
   const key = cart.lines.length ? JSON.stringify(draft) : '';
   const [tick, setTick] = useState(0);
-  const [settled, setSettled] = useState<Settled | null>(null);
   const fullKey = `${key}#${tick}`;
 
   useEffect(() => {
@@ -40,6 +44,7 @@ export function useQuote(addressId = '') {
       .POST('/checkout/quote', { body: JSON.parse(key) as OrderDraft })
       .then(({ data, error }) => {
         if (!alive) return;
+        if (data) setPickupOnly(effectiveFulfillment('DELIVERY', data) === 'PICKUP');
         setSettled(
           error !== undefined
             ? { key: fullKey, quote: null, error }
@@ -68,6 +73,8 @@ export function useQuote(addressId = '') {
     error: !loading && settled?.error ? settled.error : null,
     loading,
     retry: () => setTick((t) => t + 1),
+    /** The method actually quoted (the choice, or pickup when the restaurant has no courier). */
+    fulfillmentType: type ?? 'DELIVERY',
   };
 }
 

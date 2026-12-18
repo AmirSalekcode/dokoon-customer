@@ -40,7 +40,7 @@ test('cart → checkout → cash places one order and opens its page', async ({ 
   page.on('request', (r) => {
     if (r.method() === 'POST' && /\/v1\/orders$/.test(r.url())) orders++;
   });
-  await page.getByRole('radio', { name: /نقدی هنگام تحویل/ }).click();
+  await page.getByRole('radio', { name: /پرداخت نقدی به پیک/ }).click();
   await page.getByRole('button', { name: /^ثبت سفارش(?! و پرداخت)/ }).dblclick();
   await expect(page).toHaveURL(/\/orders\/[^/]+\/paid$/);
   expect(orders).toBeLessThanOrEqual(1);
@@ -73,3 +73,28 @@ for (const width of [390, 1280]) {
     expect(violations).toEqual([]);
   });
 }
+
+// KAN-263 (D-207, work order §1.4): pickup — no customer address, the restaurant's address, no fee row.
+test('pickup: the restaurant address replaces the customer address and cash is paid at the restaurant', async ({
+  page,
+}) => {
+  await readyCheckout(page);
+  const method = page.getByRole('radiogroup', { name: 'روش تحویل' });
+  await expect(method.getByRole('radio', { name: /ارسال با پیک دکون/ })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await method.getByRole('radio', { name: /مراجعهٔ حضوری/ }).click();
+  await expect(page.getByRole('region', { name: 'آدرس رستوران' })).toContainText('نبش کوچه‌ی ۴');
+  await expect(page.getByRole('region', { name: 'آدرس تحویل' })).toHaveCount(0);
+  await expect(page.getByText(/آماده‌ی تحویل حدود/)).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'خلاصه‌ی سفارش' })).not.toContainText('هزینه‌ی ارسال');
+  const name = page.getByLabel('نام و نام خانوادگی گیرنده');
+  if (await name.isVisible()) {
+    await name.fill('سارا');
+    await page.getByLabel('شماره‌ی تماس').fill('09121234567');
+  }
+  await page.getByRole('radio', { name: /پرداخت نقدی در رستوران/ }).click();
+  await page.getByRole('button', { name: /^ثبت سفارش(?! و پرداخت)/ }).click();
+  await expect(page).toHaveURL(/\/orders\/[^/]+\/paid$/);
+});

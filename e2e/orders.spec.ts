@@ -58,7 +58,7 @@ test('online payment fails → payfail → choose cash → paid → track → ca
   await expect(fail.getByRole('heading', { name: 'پرداخت ناموفق بود' })).toBeVisible();
   await fail.getByRole('button', { name: 'انتخاب پرداخت نقدی' }).click();
 
-  await expect(co.getByRole('radio', { name: /نقدی هنگام تحویل/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(co.getByRole('radio', { name: /پرداخت نقدی به پیک/ })).toHaveAttribute('aria-checked', 'true');
   await co.getByRole('button', { name: /^ثبت سفارش/ }).click();
   await screen(page, 'paid').getByRole('button', { name: 'پیگیری سفارش' }).click();
 
@@ -94,7 +94,7 @@ test('online payment succeeds → paid «پرداخت موفق»; system back on
 test('delivered order can be rated once', async ({ page }) => {
   await seed(page, 1);
   const co = screen(page, 'checkout');
-  await co.getByRole('radio', { name: /نقدی هنگام تحویل/ }).click();
+  await co.getByRole('radio', { name: /پرداخت نقدی به پیک/ }).click();
   await co.getByRole('button', { name: /^ثبت سفارش/ }).click();
   await screen(page, 'paid').getByRole('button', { name: 'پیگیری سفارش' }).click();
   const track = screen(page, 'track');

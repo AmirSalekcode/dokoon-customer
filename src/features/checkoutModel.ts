@@ -1,12 +1,13 @@
-import type { OrderDraft, Quote } from '@/api/types';
+import type { DeliveryProvider, FulfillmentType, OrderDraft, Quote } from '@/api/types';
 import type { CartLine, CartState } from '@/cart/cart';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, isValidPhone, normalizePhone } from '@/lib/format';
 
 /**
  * Pure checkout helpers shared by the customer app and the public site (no API client, no store), so both
  * build the same OrderDraft and read the server quote the same way.
  */
 export type PayMethod = 'online' | 'cash';
+export type { FulfillmentType };
 
 /** Shown when the server price differs from the cart (quote) or POST /orders answers 409. */
 export const PRICE_CHANGED_TEXT = 'قیمت یا موجودی تغییر کرد؛ سفارش را دوباره بررسی کنید.';
@@ -27,11 +28,22 @@ export function repricedLines(
   });
 }
 
-/** Cart → contract OrderDraft. Server prices win; clientUnitPrice is only for mismatch detection. */
+/**
+ * Cart → contract OrderDraft. Server prices win; clientUnitPrice is only for mismatch detection.
+ * `fulfillmentType` (D-207): a PICKUP draft may still carry the selected address, so the quote can say
+ * whether delivery would reach it (the server ignores it for PICKUP); an empty one is left out.
+ */
 export function toDraft(
   cart: Pick<CartState, 'restaurant' | 'lines' | 'note' | 'promoCode'>,
-  extra: { addressId?: string; payMethod?: PayMethod; recipient?: OrderDraft['recipient'] } = {},
+  extra: {
+    addressId?: string;
+    payMethod?: PayMethod;
+    recipient?: OrderDraft['recipient'];
+    fulfillmentType?: FulfillmentType;
+    quoteId?: string;
+  } = {},
 ): OrderDraft {
+  const pickup = extra.fulfillmentType === 'PICKUP';
   return {
     restaurantId: cart.restaurant?.id ?? '',
     lines: cart.lines.map((l) => ({
@@ -40,22 +52,29 @@ export function toDraft(
       optionIds: l.options.map((o) => o.id),
       clientUnitPrice: l.unitPrice,
     })),
-    addressId: extra.addressId ?? '',
+    ...(extra.fulfillmentType ? { fulfillmentType: extra.fulfillmentType } : {}),
+    ...(pickup && !extra.addressId ? {} : { addressId: extra.addressId ?? '' }),
     payMethod: extra.payMethod ?? 'online',
     ...(extra.recipient ? { recipient: extra.recipient } : {}),
     ...(cart.promoCode ? { promoCode: cart.promoCode } : {}),
     ...(cart.note.trim() ? { note: cart.note.trim() } : {}),
-  };
+    ...(extra.quoteId ? { quoteId: extra.quoteId } : {}),
+  } as OrderDraft;
 }
 
-/** Quote → PriceSummary rows (shared by cart and checkout). */
-export function summaryRows(q: Pick<Quote, 'itemsTotal' | 'deliveryFee' | 'discount'>) {
+/** Quote → PriceSummary rows (shared by cart and checkout). PICKUP has no delivery-fee row (§1.4). */
+export function summaryRows(
+  q: Pick<Quote, 'itemsTotal' | 'deliveryFee' | 'discount'> & Partial<Pick<Quote, 'fulfillmentType'>>,
+) {
   const rows: { label: string; value: string; tone?: 'good' }[] = [
     { label: 'جمع غذاها', value: formatMoney(q.itemsTotal ?? 0) },
-    q.deliveryFee
-      ? { label: 'هزینه‌ی ارسال', value: formatMoney(q.deliveryFee) }
-      : { label: 'هزینه‌ی ارسال', value: 'رایگان', tone: 'good' },
   ];
+  if (q.fulfillmentType !== 'PICKUP')
+    rows.push(
+      q.deliveryFee
+        ? { label: 'هزینه‌ی ارسال', value: formatMoney(q.deliveryFee) }
+        : { label: 'هزینه‌ی ارسال', value: 'رایگان', tone: 'good' },
+    );
   if (q.discount) rows.push({ label: 'تخفیف', value: `−${formatMoney(q.discount)}`, tone: 'good' });
   return rows;
 }
@@ -63,3 +82,130 @@ export function summaryRows(q: Pick<Quote, 'itemsTotal' | 'deliveryFee' | 'disco
 /** Lines the server says are unavailable (by foodId). */
 export const unavailableFoods = (q: Quote | null) =>
   new Set((q?.lines ?? []).filter((l) => l.available === false).map((l) => l.foodId!));
+
+/* ---------- Delivery method (D-207, work order §1.4, KAN-263) ---------- */
+
+export const PICKUP_TITLE = 'مراجعهٔ حضوری';
+
+/** «ارسال با پیک رستوران» / «ارسال با پیک دکون»: the courier type is the restaurant's, never the customer's. */
+export const deliveryTitle = (provider: DeliveryProvider | null | undefined) =>
+  provider === 'RESTAURANT'
+    ? 'ارسال با پیک رستوران'
+    : provider === 'DOKOON'
+      ? 'ارسال با پیک دکون'
+      : 'ارسال با پیک';
+
+export const fulfillmentTitle = (type: FulfillmentType, provider: DeliveryProvider | null | undefined) =>
+  type === 'PICKUP' ? PICKUP_TITLE : deliveryTitle(provider);
+
+/** Cash label per method (§1.4 table): the courier collects it, or the restaurant does. */
+export const cashLabel = (type: FulfillmentType) =>
+  type === 'PICKUP' ? 'پرداخت نقدی در رستوران' : 'پرداخت نقدی به پیک';
+
+export const cashHint = (type: FulfillmentType) =>
+  type === 'PICKUP' ? 'مبلغ را هنگام تحویل گرفتن در رستوران بپردازید' : 'مبلغ را هنگام تحویل به پیک بپردازید';
+
+export interface FulfillmentChoice {
+  type: FulfillmentType;
+  title: string;
+  sub: string;
+  available: boolean;
+}
+
+/**
+ * The selector's two cards, straight from `Quote.fulfillmentOptions` (always both): the delivery card names
+ * the restaurant's courier and its fee, or the server's reason when it cannot deliver (out of range, no
+ * provider); pickup has no fee. Nothing is computed here.
+ */
+export function fulfillmentChoices(q: Quote | null | undefined): FulfillmentChoice[] {
+  const opts = q?.fulfillmentOptions ?? [];
+  const delivery = opts.find((o) => o.fulfillmentType === 'DELIVERY');
+  const pickup = opts.find((o) => o.fulfillmentType === 'PICKUP');
+  const out: FulfillmentChoice[] = [];
+  if (delivery)
+    out.push({
+      type: 'DELIVERY',
+      title: deliveryTitle(delivery.deliveryProvider),
+      available: delivery.available,
+      sub: !delivery.available
+        ? (delivery.unavailableMessage ?? 'ارسال برای این سفارش ممکن نیست')
+        : delivery.deliveryFee
+          ? `هزینه‌ی ارسال ${formatMoney(delivery.deliveryFee)}`
+          : 'ارسال رایگان',
+    });
+  if (pickup)
+    out.push({
+      type: 'PICKUP',
+      title: PICKUP_TITLE,
+      available: pickup.available,
+      sub: pickup.available
+        ? 'تحویل از رستوران، بدون هزینه‌ی ارسال'
+        : (pickup.unavailableMessage ?? 'مراجعهٔ حضوری ممکن نیست'),
+    });
+  return out;
+}
+
+/**
+ * The method in effect: the customer's choice (delivery preselected, D-222 ③), except when the restaurant
+ * has no courier at all (`DELIVERY_UNAVAILABLE`, provider null → pickup only, D-222 ②). Out of range keeps
+ * delivery selected but disabled, so the customer can pick another address or switch to pickup.
+ */
+export function effectiveFulfillment(chosen: FulfillmentType, q: Quote | null | undefined): FulfillmentType {
+  const delivery = q?.fulfillmentOptions?.find((o) => o.fulfillmentType === 'DELIVERY');
+  return chosen === 'DELIVERY' && delivery?.unavailableCode === 'DELIVERY_UNAVAILABLE' ? 'PICKUP' : chosen;
+}
+
+/** Whether the quote's option for this method can be ordered. */
+export const fulfillmentAvailable = (q: Quote | null | undefined, type: FulfillmentType) =>
+  q?.fulfillmentOptions?.find((o) => o.fulfillmentType === type)?.available ?? true;
+
+/** «آماده‌ی تحویل حدود …» for pickup (preparation), «ارسال حدود …» for delivery; both set by the restaurant. */
+export function etaText(
+  q: Pick<Quote, 'etaMin' | 'etaMax'> | null | undefined,
+  type: FulfillmentType,
+  fa: (n: number) => string,
+) {
+  if (q?.etaMin == null || q.etaMax == null)
+    return type === 'PICKUP'
+      ? 'زمان آماده شدن را رستوران تعیین می‌کند'
+      : 'زمان ارسال را رستوران تعیین می‌کند';
+  const range = `${fa(q.etaMin)} تا ${fa(q.etaMax)} دقیقه‌ی دیگر`;
+  return type === 'PICKUP' ? `آماده‌ی تحویل حدود ${range}` : `ارسال حدود ${range}`;
+}
+
+/**
+ * Recipient for the draft; null while it is incomplete. Name + phone are required for both methods (§1.4):
+ * «برای خودم» takes them from the account; for delivery the selected address also carries them, so an
+ * account without a name still sends `{mode:'self'}` there. Pickup has no address: without a usable account
+ * name/phone, the form's fields fill in.
+ */
+export function recipientFor(
+  type: FulfillmentType,
+  mode: 'self' | 'other',
+  form: { name: string; phone: string },
+  account: { name?: string | null; phone?: string | null } | null | undefined,
+): OrderDraft['recipient'] | null {
+  const typed = { name: form.name.trim(), phone: normalizePhone(form.phone) };
+  const typedOk = typed.name.length > 1 && isValidPhone(typed.phone);
+  if (mode === 'other') return typedOk ? { mode: 'other', ...typed } : null;
+  const own = { name: (account?.name ?? '').trim(), phone: normalizePhone(account?.phone ?? '') };
+  if (own.name.length > 1 && isValidPhone(own.phone)) return { mode: 'self', ...own };
+  if (type === 'DELIVERY') return { mode: 'self' };
+  return typedOk ? { mode: 'self', ...typed } : null;
+}
+
+/** «برای خودم» + pickup with no usable account name/phone: ask for them. */
+export const needsSelfContact = (
+  type: FulfillmentType,
+  account: { name?: string | null; phone?: string | null } | null | undefined,
+) =>
+  type === 'PICKUP' &&
+  !((account?.name ?? '').trim().length > 1 && isValidPhone(normalizePhone(account?.phone ?? '')));
+
+/** The new Quote of a 409 FULFILLMENT_CHANGED (`details.quote`), or null for any other answer. */
+export function changedQuote(err: unknown): Quote | null {
+  const e = err as { code?: string; details?: { quote?: Quote } } | undefined;
+  return e?.code === 'FULFILLMENT_CHANGED' && e.details?.quote ? e.details.quote : null;
+}
+
+export const FULFILLMENT_CHANGED_TEXT = 'روش یا هزینه‌ی ارسال تغییر کرد';
