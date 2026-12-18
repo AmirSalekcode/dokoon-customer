@@ -38,6 +38,8 @@ const table: [RouteName, Record<string, string>, string][] = [
   ['noowner', {}, '/setup/no-owner'],
   ['apply', {}, '/apply'],
   ['support', {}, '/support'],
+  ['newticket', {}, '/support/new'],
+  ['ticket', { id: 't1' }, '/support/tickets/t1'],
   ['about', {}, '/about'],
   ['terms', {}, '/terms'],
   ['privacy', {}, '/privacy'],

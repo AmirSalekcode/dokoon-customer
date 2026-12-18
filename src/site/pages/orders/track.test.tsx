@@ -4,7 +4,7 @@ import { useCart } from '@/cart/cart';
 import { POLL_MS } from '@/features/orderStatus';
 import { initRouter, setAccessCheck, useRouter } from '../../router/router';
 import CancelPage from './CancelPage';
-import ReportPage from './ReportPage';
+import ReportRedirect from '../support/ReportRedirect';
 import TrackPage from './TrackPage';
 
 // KAN-155 (S7.1): tracking follows the server without a reload; cancel and report only send to the server.
@@ -116,7 +116,7 @@ describe('track page, design parity', () => {
       expect(screen.getByRole('heading', { name: h })).toBeTruthy();
     expect(screen.getByText('۲× کوبیده')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'پشتیبانی سفارش' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'گزارش مشکل سفارش' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'مشکل این سفارش' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'سفارش مجدد' })).toBeNull();
   });
 
@@ -174,24 +174,11 @@ describe('cancel page', () => {
   });
 });
 
-describe('report page', () => {
-  it('rejects a disallowed file before uploading and sends the report with a photo', async () => {
+describe('old report URL (KAN-268)', () => {
+  it('redirects «گزارش مشکل» to a new ticket for the same order, replacing the history entry', async () => {
     open('/orders/o1/report');
-    render(<ReportPage />);
-    fireEvent.click(await screen.findByRole('radio', { name: 'تأخیر در تحویل' }));
-    fireEvent.change(screen.getByLabelText('توضیح مشکل'), { target: { value: 'خیلی دیر رسید' } });
-    const input = screen.getByLabelText(/افزودن عکس/);
-    fireEvent.change(input, { target: { files: [new File(['x'], 'a.svg', { type: 'image/svg+xml' })] } });
-    expect((await screen.findByRole('alert')).textContent).toBe('فقط عکس jpeg، png یا webp قابل ارسال است.');
-    expect(api.posts).toEqual([]);
-
-    fireEvent.change(input, { target: { files: [new File(['x'], 'a.png', { type: 'image/png' })] } });
-    await screen.findByRole('button', { name: 'حذف عکس ۱' });
-    fireEvent.click(screen.getByRole('button', { name: 'ثبت گزارش' }));
-    await screen.findByRole('heading', { name: 'گزارش شما ثبت شد' });
-    expect(api.posts.at(-1)).toEqual({
-      path: '/orders/{id}/report',
-      body: { typeId: 'late', text: 'خیلی دیر رسید', photoUploadIds: ['up1'] },
-    });
+    render(<ReportRedirect />);
+    await waitFor(() => expect(useRouter.getState().url).toBe('/support/new?order=o1'));
+    expect(useRouter.getState().match?.name).toBe('newticket');
   });
 });

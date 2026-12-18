@@ -79,15 +79,16 @@ test('cash order → track → cancel; back returns to the order', async ({ page
   await expect(page.getByRole('alert')).toHaveText(/قابل لغو نیست/);
 });
 
-test('report a problem with a photo', async ({ page }) => {
+test('«مشکل این سفارش» opens a ticket for the order, with a photo (KAN-268)', async ({ page }) => {
   const trackUrl = await placeCashOrder(page);
-  await page.getByRole('button', { name: 'گزارش مشکل سفارش' }).click();
-  await expect(page).toHaveURL(`${trackUrl}/report`);
-  await page.getByRole('radio', { name: 'تأخیر در تحویل' }).click();
-  await page.getByLabel('توضیح مشکل').fill('خیلی دیر رسید');
+  const orderId = trackUrl.split('/').at(-1)!;
+  await page.getByRole('button', { name: 'مشکل این سفارش' }).click();
+  await expect(page).toHaveURL(`/support/new?order=${orderId}`);
+  await page.getByRole('radio', { name: 'سفارش دیر رسید' }).check();
+  await page.getByLabel('پیام', { exact: true }).fill('خیلی دیر رسید');
   const input = page.locator('input[type=file]');
   await input.setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
-  await expect(page.getByRole('alert')).toHaveText('فقط عکس jpeg، png یا webp قابل ارسال است.');
+  await expect(page.getByRole('alert')).toContainText('عکس');
   // 1×1 transparent PNG.
   const png = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
@@ -97,8 +98,7 @@ test('report a problem with a photo', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'حذف عکس ۱' })).toBeVisible();
   expect(await noOverflow(page)).toBeLessThanOrEqual(0);
   expect(await axe(page)).toEqual([]);
-  await page.getByRole('button', { name: 'ثبت گزارش' }).click();
-  await expect(page.getByRole('heading', { name: 'گزارش شما ثبت شد' })).toBeVisible();
-  await page.getByRole('button', { name: 'بازگشت به سفارش' }).click();
-  await expect(page).toHaveURL(trackUrl);
+  await page.getByRole('button', { name: 'ثبت تیکت' }).click();
+  await expect(page).toHaveURL(/\/support\/tickets\/[^/]+$/);
+  await expect(page.getByText('خیلی دیر رسید')).toBeVisible();
 });

@@ -25,6 +25,8 @@ const PAGE: RouteName[] = [
   'settings',
   'invite',
   'rateapp',
+  'newticket',
+  'ticket',
 ];
 const DETAIL: RouteName[] = [
   'track',

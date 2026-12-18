@@ -1,7 +1,6 @@
 import { axe, expect, test } from './lib/fixtures';
-import { CUSTOMER_PHONE, LoginPage } from './lib/pages';
 
-// KAN-177 (D-186) + KAN-183 (D-189): the cookie banner and settings; the support page's message form.
+// KAN-177 (D-186) + KAN-183 (D-189): the cookie banner and settings; the support page itself is in support.spec.ts (KAN-268).
 
 test.describe('cookie notice', () => {
   // A first visit: nothing in storage (the config pre-closes the notice for the other specs).
@@ -57,22 +56,6 @@ test.describe('cookie notice', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'سیاست کوکی' })).toBeVisible();
     await expect(page.getByText('کوکی‌های تحلیلی').first()).toBeVisible();
   });
-});
-
-test('a guest writes to support, signs in, and sends the message', async ({ page }) => {
-  await page.goto('/support');
-  const box = page.getByLabel('پیام شما');
-  await box.fill('سفارشم دیر رسید');
-  expect(await axe(page)).toEqual([]);
-  await page.getByRole('button', { name: 'ارسال پیام' }).click();
-  await expect(page).toHaveURL(/\/login\?after=%2Fsupport$/);
-  await new LoginPage(page).signIn(CUSTOMER_PHONE);
-  await expect(page).toHaveURL(/\/support$/);
-
-  await box.fill('سفارشم دیر رسید');
-  await page.getByRole('button', { name: 'ارسال پیام' }).click();
-  await expect(page.getByText('پیام شما ارسال شد')).toBeVisible();
-  await expect(box).toHaveValue('');
 });
 
 test('the footer «تنظیمات کوکی» reopens the settings with the saved choice; back closes it', async ({

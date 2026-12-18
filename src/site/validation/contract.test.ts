@@ -12,7 +12,6 @@ import { NOTE_MAX, ratingSchema, RATING_TEXT_MAX } from './order';
 import { validateEditProfile } from './editProfile';
 import { profileSchema } from './profile';
 import { validateCancel, validateReport } from './report';
-import { SUPPORT_TEXT_MAX, validateSupportMessage } from './support';
 
 /**
  * KAN-173: every rule of the site's zod schemas is also written in the OpenAPI contract, so the server can
@@ -235,13 +234,5 @@ describe('order forms (cancel, report, rating, note)', () => {
     };
     expect(order({ ...draft, note: s(NOTE_MAX) })).toBe(true);
     expect(order({ ...draft, note: s(NOTE_MAX + 1) })).toBe(false);
-  });
-});
-
-describe('support message (POST /support/messages)', () => {
-  const message = bodyValidator(customer, '/support/messages', 'post');
-  it.each(['سلام', ' سلام ', '', '   ', s(SUPPORT_TEXT_MAX), s(SUPPORT_TEXT_MAX + 1)])('text %#', (text) => {
-    const z = validateSupportMessage(text);
-    expect(message(z.ok ? z.body : { text })).toBe(z.ok);
   });
 });
