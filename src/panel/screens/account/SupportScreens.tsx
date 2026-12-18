@@ -37,7 +37,16 @@ export function HelpScreen({ route }: PanelScreenProps) {
           urgentCallUntil: order.status && order.status in ACTIVE ? WHILE_ACTIVE : null,
         }
       : null;
-  return <SupportHomePage api={panelSupportApi} nav={panelSupportNav} level={1} order={ref} onTop={onTop} />;
+  return (
+    <SupportHomePage
+      api={panelSupportApi}
+      nav={panelSupportNav}
+      level={1}
+      title="راهنما و پشتیبانی"
+      order={ref}
+      onTop={onTop}
+    />
+  );
 }
 
 /** The order is still open for the restaurant (the urgent call applies). */

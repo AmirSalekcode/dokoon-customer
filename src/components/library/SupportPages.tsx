@@ -102,7 +102,8 @@ export function SupportHomePage({
   level,
   order,
   onTop = true,
-}: PageProps & { order?: SupportOrderRef | null; onTop?: boolean }) {
+  title = 'پشتیبانی',
+}: PageProps & { order?: SupportOrderRef | null; onTop?: boolean; title?: string }) {
   const mode = useMemo(() => phoneMode(), []);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
   const st = useLoad(() => api.settings(), [api]);
@@ -182,7 +183,7 @@ export function SupportHomePage({
 
   return (
     <div className={s.page}>
-      <TopBar title="پشتیبانی" level={level} onBack={nav.back} />
+      <TopBar title={title} level={level} onBack={nav.back} />
       <div className={s.body}>{body()}</div>
     </div>
   );
