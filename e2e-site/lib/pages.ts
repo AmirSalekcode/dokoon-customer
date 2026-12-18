@@ -99,7 +99,7 @@ export class CheckoutPage {
   }
 
   async placeCash() {
-    await this.page.getByRole('radio', { name: /نقدی هنگام تحویل/ }).click();
+    await this.page.getByRole('radio', { name: /پرداخت نقدی به پیک/ }).click();
     await this.page.getByRole('button', { name: /^ثبت سفارش(?! و پرداخت)/ }).click();
     await expect(this.page).toHaveURL(/\/orders\/[^/]+\/paid$/);
   }

@@ -143,7 +143,7 @@ describe('<CheckoutScreen /> — spec §3 checkout', () => {
     );
     useCart.getState().setNote('زنگ نزنید');
     render(<CheckoutScreen route={route} />);
-    await userEvent.click(await screen.findByRole('radio', { name: /نقدی هنگام تحویل/ }));
+    await userEvent.click(await screen.findByRole('radio', { name: /پرداخت نقدی به پیک/ }));
     await waitFor(() => expect(submit()).toBeEnabled());
     await userEvent.click(submit());
     await waitFor(() => expect(top().screen).toBe('paid'));

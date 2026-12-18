@@ -75,5 +75,8 @@ test('payfail offers cash and returns to checkout with cash chosen', async ({ pa
   await page.getByRole('button', { name: 'پرداخت ناموفق' }).click();
   await page.getByRole('button', { name: 'انتخاب پرداخت نقدی' }).click();
   await expect(page).toHaveURL(/\/checkout\?pay=cash$/);
-  await expect(page.getByRole('radio', { name: /نقدی هنگام تحویل/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radio', { name: /پرداخت نقدی به پیک/ })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
 });
