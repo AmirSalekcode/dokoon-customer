@@ -102,8 +102,13 @@ export function NotifsScreen() {
                   d={D_BELL}
                   dot={!!n.unread}
                   onTap={() => {
-                    setOpen((o) => (o === n.id ? null : (n.id ?? null)));
                     if (n.unread && n.id) void useNotifs.getState().markRead([n.id]);
+                    // «پاسخ تیکت» opens that ticket (notification target, D-212).
+                    if (n.target?.screen === 'ticket' && n.target.id) {
+                      usePanelNav.getState().push('ticket', { ticketId: n.target.id });
+                      return;
+                    }
+                    setOpen((o) => (o === n.id ? null : (n.id ?? null)));
                   }}
                 />
               ))}

@@ -11,6 +11,7 @@ export const REALTIME_EVENTS = [
   'order.expired',
   'notification.created',
   'doc.required',
+  'ticket.answered',
 ] as const;
 
 export type RealtimeEventName = (typeof REALTIME_EVENTS)[number];
@@ -21,6 +22,7 @@ export type RealtimeMessage =
   | { event: 'order.cancelled'; data: { orderId: string; reason: string } }
   | { event: 'order.expired'; data: { orderId: string } }
   | { event: 'notification.created'; data: Notification }
-  | { event: 'doc.required'; data: DocType };
+  | { event: 'doc.required'; data: DocType }
+  | { event: 'ticket.answered'; data: { ticketId: string } };
 
 export type { SocketFactory, SocketLike } from '@/lib/socket';

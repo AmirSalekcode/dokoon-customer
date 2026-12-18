@@ -1,0 +1,38 @@
+/* Shared support pages (KAN-269): restaurant panel + courier app. Tokens only. */
+.page {
+  padding-bottom: calc(var(--sp-8) + env(safe-area-inset-bottom));
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: 0 var(--gutter);
+}
+.h {
+  margin: var(--sp-4) 0 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-bold);
+}
+.desc {
+  margin: 0;
+  color: var(--mu);
+  font-size: var(--fs-14);
+  line-height: 1.8;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.note {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--soft);
+  color: var(--ink);
+  font-size: var(--fs-13);
+  line-height: 1.8;
+}

@@ -28,6 +28,10 @@ import {
   type NextStage,
 } from '../../order/actions';
 import type { SheetSpec } from '../../shell/overlays';
+import { OrderSupportCard } from '@/components/library/SupportPages';
+import { WHILE_ACTIVE } from '@/lib/support';
+import { courierSupportApi } from '../../support/api';
+import { courierSupportNav } from '../../support/nav';
 import { useActiveOrder, type TripDone, type TripInfo } from '../../state/active';
 import { COURIER_TOAST_MS, useOnline } from '../../state/online';
 import s from './order.module.css';
@@ -327,6 +331,12 @@ export function OrderScreen() {
         {stage === 'pickup' ? <Pickup order={order} /> : null}
         {stage === 'toCust' ? <CustomerLeg order={order} trip={trip} tracking={tracking} /> : null}
         {stage === 'handover' ? <Handover order={order} cash={cash} setCash={setCash} /> : null}
+        {/* Direct call + a ticket that carries this order (KAN-269, D-212). */}
+        <OrderSupportCard
+          api={courierSupportApi}
+          order={{ id: order.id ?? '', number: String(order.no ?? ''), urgentCallUntil: WHILE_ACTIVE }}
+          onProblem={() => courierSupportNav.newTicket({ id: order.id ?? '', number: String(order.no ?? '') })}
+        />
         <div className={s.links}>
           {stage === 'pickup' ? (
             <button type="button" className={s.link} onClick={askIssue}>

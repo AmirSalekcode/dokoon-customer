@@ -5,6 +5,7 @@ import { startAlerts } from '../orders/alerts';
 import { onLiveEvent, reconnectLive, startLive, stopLive } from '../realtime/live';
 import { useNotifs } from '../state/notifs';
 import { useShift } from '../state/shift';
+import { useTicketAnswers } from '../support/nav';
 
 /**
  * Live orders while the shift is on (KAN-62): the WebSocket, the new-order alert, Dokoon's messages as toasts,
@@ -24,6 +25,10 @@ export function useShiftLive({ native = true }: { native?: boolean } = {}) {
       if (m.event === 'notification.created') {
         useNotifs.getState().add(m.data);
         toast(`پیام تازه از دکون: ${m.data.title ?? ''}`, 'info', 2600);
+      } else if (m.event === 'ticket.answered') {
+        // The open ticket re-reads; the list shows the unread answer; the notification opens the ticket.
+        useTicketAnswers.setState((a) => ({ id: m.data.ticketId, n: a.n + 1 }));
+        toast('پشتیبانی به تیکت شما پاسخ داد (حساب ← راهنما و پشتیبانی)', 'info', 3000);
       } else if (m.event === 'doc.required') {
         toast(`دکون مدرک تازه‌ای لازم دارد: ${m.data.label ?? ''} (حساب ← اطلاعات رستوران)`, 'warn', 4000);
       }

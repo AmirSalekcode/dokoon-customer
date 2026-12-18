@@ -8,7 +8,8 @@ import { PermScreen } from './perm/PermScreen';
 import { RegScreen } from './reg/RegScreen';
 import { OrderScreen } from './orders/OrderScreen';
 import { InfoScreen } from './account/InfoScreen';
-import { CookiesScreen, DocsScreen, SupportScreen } from './account/MoreScreens';
+import { CookiesScreen, DocsScreen } from './account/MoreScreens';
+import { NewTicketScreen, SupportScreen, TicketScreen } from './account/SupportScreens';
 import { ShebaScreen } from './account/ShebaScreen';
 import { AccountTab, OrdersTab } from './TabScreens';
 import { EarnScreen } from './earn/EarnScreen';
@@ -33,6 +34,8 @@ const SCREENS: Record<CourierScreen, ComponentType<CourierScreenProps>> = {
   sheba: ShebaScreen,
   docs: DocsScreen,
   support: SupportScreen,
+  newticket: NewTicketScreen,
+  ticket: TicketScreen,
   cookies: CookiesScreen,
   error: ErrorScreen,
 };

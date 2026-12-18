@@ -185,36 +185,6 @@ describe('notifications', () => {
   });
 });
 
-describe('help and support message', () => {
-  it('FAQ opens; a message needs a subject and 10+ letters, then is sent', async () => {
-    const user = await openAccount();
-    await open(user, /راهنما و پشتیبانی/);
-    const q = screen.getByRole('button', { name: 'چطور سفارش را قبول کنم؟' });
-    await user.click(q);
-    expect(q).toHaveAttribute('aria-expanded', 'true');
-    await user.click(screen.getByRole('button', { name: 'ارسال پیام به پشتیبانی' }));
-    expect(route().screen).toBe('ticket');
-    await user.type(within(top()).getByLabelText('توضیح مشکل یا درخواست'), 'کوتاه');
-    await user.click(screen.getByRole('button', { name: 'ارسال پیام' }));
-    expect(screen.getByText('موضوع پیام را انتخاب کنید')).toBeInTheDocument();
-    expect(screen.getByText('حداقل ۱۰ حرف بنویسید')).toBeInTheDocument();
-
-    let sent: unknown = null;
-    server.use(
-      http.post('*/v1/r/support/messages', async ({ request }) => {
-        sent = await request.json();
-        return new HttpResponse(null, { status: 201 });
-      }),
-    );
-    await user.click(screen.getByRole('button', { name: 'تسویه' }));
-    await user.type(within(top()).getByLabelText('توضیح مشکل یا درخواست'), ' واریز این هفته نرسیده');
-    await user.click(screen.getByRole('button', { name: 'ارسال پیام' }));
-    await waitFor(() => expect(route().screen).toBe('help'));
-    expect(sent).toEqual({ category: 'settle', text: 'کوتاه واریز این هفته نرسیده' });
-    expect(toastText()).toBe('پیام شما فرستاده شد؛ پاسخ در اعلان‌ها می‌آید');
-  });
-});
-
 describe('panel push (PushProvider)', () => {
   it('asks permission and registers the token; denied stays off', async () => {
     let body: unknown = null;

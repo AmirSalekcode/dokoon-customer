@@ -69,6 +69,13 @@ export function urgentCallOpen(until: string | null | undefined, now = Date.now(
   return !Number.isNaN(t) && now < t;
 }
 
+/**
+ * `urgentCallUntil` for an order the app knows is still active (restaurant: new/prep/ready/way; courier: the
+ * active order). The restaurant and courier orders carry no server time (only the customer's does), so while
+ * the order is open the urgent call is offered with no end; the grace after delivery needs a server field.
+ */
+export const WHILE_ACTIVE = '9999-12-31T23:59:59.000Z';
+
 const TYPE_LABELS: Record<string, string> = { 'image/jpeg': 'JPG', 'image/png': 'PNG', 'image/webp': 'WebP' };
 const typesText = (types: string[]) => {
   const names = [...new Set(types.map((t) => TYPE_LABELS[t] ?? t))];

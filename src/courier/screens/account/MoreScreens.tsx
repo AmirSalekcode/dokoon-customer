@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActionBar } from '@/components/library/ActionBar';
-import { ContactRow } from '@/components/library/ContactRow';
 import { ErrorState } from '@/components/library/ErrorState';
-import { FaqItem } from '@/components/library/FaqItem';
 import { LoadingState } from '@/components/library/LoadingState';
 import { ToggleRow } from '@/components/library/ToggleRow';
 import { TopBar } from '@/components/library/TopBar';
@@ -17,7 +15,6 @@ import { DocStatusRow } from '../../components/DocStatusRow';
 import { syncCourierConsent, useCourierConsent } from '../../consent/consent';
 import { showFullPageError } from '../../errors/fullPage';
 import { useCourierNav } from '../../nav/nav';
-import { COURIER_FAQ, SUPPORT_CONTACTS } from '../../support/content';
 import s from './account.module.css';
 
 const back = () => useCourierNav.getState().back();
@@ -125,23 +122,6 @@ export function DocsScreen() {
           if (f && current.current) void send(current.current, f);
         }}
       />
-    </div>
-  );
-}
-
-/** «پشتیبانی» (KAN-101): contact rows (when the numbers are set) and the courier FAQ. */
-export function SupportScreen() {
-  const [open, setOpen] = useState<number | null>(null);
-  return (
-    <div className={s.page}>
-      <TopBar title="پشتیبانی" onBack={back} />
-      {SUPPORT_CONTACTS.map((c) => (
-        <ContactRow key={c.href} title={c.title} sub={c.sub} art={c.art} href={c.href} />
-      ))}
-      <h2 className={s.sh}>پرسش‌های پرتکرار</h2>
-      {COURIER_FAQ.map((f, i) => (
-        <FaqItem key={f.q} q={f.q} a={f.a} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />
-      ))}
     </div>
   );
 }

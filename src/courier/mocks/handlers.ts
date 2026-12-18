@@ -22,6 +22,8 @@ export const courierSupport = createSupportMock({
 /** Admin support settings; localStorage `dkc-mock-support` (JSON) overrides them, e.g. `{"phone":null}`. */
 export const courierSupportSettings = () => supportSettings(D.supportBase, 'dkc-mock-support');
 
+let uploadSeq = 0;
+
 /** Tests: start every case from the seed data. */
 export function resetCourierMockDb() {
   S.resetCourierMockDb();
@@ -330,4 +332,19 @@ export const courierHandlers = [
     authed(() => HttpResponse.json(courierSupportSettings())),
   ),
   ...courierSupport.handlers,
+  // Ticket photos: customer contract POST /uploads (purpose=ticket); contract-notes 21.
+  http.post(
+    p('/uploads'),
+    authed(async ({ request }) => {
+      const isMultipart = (request.headers.get('Content-Type') ?? '').startsWith('multipart/form-data');
+      const head = new TextDecoder().decode((await request.arrayBuffer()).slice(0, 512));
+      if (!isMultipart || !/name="file"/.test(head))
+        return HttpResponse.json({ code: 'FILE_REQUIRED', message: 'فایلی انتخاب نشده است' }, { status: 400 });
+      uploadSeq += 1;
+      return HttpResponse.json(
+        { id: `up${uploadSeq}`, url: `https://cdn.example/uploads/up${uploadSeq}` },
+        { status: 201 },
+      );
+    }),
+  ),
 ];
