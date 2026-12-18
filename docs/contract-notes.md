@@ -494,3 +494,10 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     means the session is over and makes the panel sign in again. 409 `CONFLICT` / 412 when the object changed
     since it was read (optimistic concurrency); the panel shows «این مورد هم‌زمان تغییر کرد» and reloads. On
     success the server writes the `AuditEntry` (who, when, before/after masked, IP, reason).
+
+69. **Admin pickers (KAN-214).** `GET /admin/banner-destinations` (city-scoped) gives the restaurants and food
+    categories a banner may lead to; a banner stores a destination kind (`rest`, `cat`, `offers`, `none`) and
+    an id, never a free URL. Banner images: the panel checks type from the file bytes (JPG/PNG/WebP), size
+    ≤ 2 MB and ratio 3:1 (±2%, e.g. 1200×400) before upload; the upload endpoint (KAN-232) must check the same
+    again, store under a random name and re-encode. Date-range filters send Tehran days `from`/`to`
+    (`YYYY-MM-DD`, `to ≥ from`).

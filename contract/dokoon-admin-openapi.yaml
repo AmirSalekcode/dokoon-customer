@@ -32,6 +32,7 @@ tags:
   - {name: restaurants}
   - {name: finance}
   - {name: support}
+  - {name: marketing}
 paths:
   /admin/auth/login:
     post:
@@ -117,6 +118,19 @@ paths:
       x-city-scoped: true
       responses:
         '200': {description: ok, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/AdminCity'}}}}}
+        '401': {$ref: '#/components/responses/Problem'}
+  /admin/banner-destinations:
+    get:
+      tags: [marketing]
+      summary: Where a banner may lead (KAN-214) — restaurants and food categories of the city
+      description: >-
+        Options of the banner «وقتی مشتری روی بنر می‌زند کجا برود؟» select. The fixed kinds (offers list, no link)
+        need no data; the apps build the link from the kind and id (no free URL, so no open redirect).
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/BannerDestinations'}}}}
         '401': {$ref: '#/components/responses/Problem'}
   /admin/restaurants/{id}/delivery:
     parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
@@ -438,6 +452,18 @@ components:
         id: {type: string}
         name: {type: string}
         active: {type: boolean, description: 'false = «به‌زودی»'}
+    DestinationOption:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, maxLength: 64}
+        name: {type: string, maxLength: 120}
+    BannerDestinations:
+      type: object
+      required: [restaurants, categories]
+      properties:
+        restaurants: {type: array, items: {$ref: '#/components/schemas/DestinationOption'}}
+        categories: {type: array, items: {$ref: '#/components/schemas/DestinationOption'}}
     DeliveryProvider:
       type: string
       enum: [RESTAURANT, DOKOON]

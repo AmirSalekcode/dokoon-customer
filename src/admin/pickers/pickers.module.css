@@ -1,0 +1,89 @@
+/* Admin form pickers (KAN-214): date range, image upload, destination. Light only, tokens only. */
+.field,
+.range {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.label {
+  font-weight: var(--fw-bold);
+}
+.hint,
+.summary {
+  margin: 0;
+  font-size: var(--fs-13);
+  color: var(--mu);
+}
+.summary {
+  color: var(--pr2);
+  font-weight: var(--fw-bold);
+}
+.er {
+  margin: 0;
+  color: var(--danger);
+  font-weight: var(--fw-bold);
+}
+.sel {
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border: 2px solid var(--ln);
+  border-radius: var(--r-md);
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+}
+.preview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  border: 2px dashed var(--ln);
+  border-radius: var(--r-md);
+  background: var(--soft);
+  color: var(--mu);
+}
+.preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--sp-4);
+  border: 2px solid var(--primary);
+  border-radius: var(--r-pill);
+  color: var(--pr2);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.pick:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.file {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.clear {
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border: 0;
+  background: none;
+  color: var(--danger);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}

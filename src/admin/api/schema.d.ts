@@ -328,6 +328,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/banner-destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where a banner may lead (KAN-214) — restaurants and food categories of the city
+         * @description Options of the banner «وقتی مشتری روی بنر می‌زند کجا برود؟» select. The fixed kinds (offers list, no link) need no data; the apps build the link from the kind and id (no free URL, so no open redirect).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BannerDestinations"];
+                    };
+                };
+                401: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/restaurants/{id}/delivery": {
         parameters: {
             query?: never;
@@ -996,7 +1039,7 @@ export interface components {
             reason?: string;
             ip: string;
         };
-        /** @description Added to the body of every high-risk command (KAN-213), with the Idempotency-Key header. */
+        /** @description Added to the body of every high-risk command (KAN-213, D-223), with the Idempotency-Key header (one key per open confirm dialog; a repeated key gets the first result). The server trims `reason`, checks the password and answers 400 CONFIRM_PASSWORD_INVALID (counts toward the lock; never 401, which means «session over»), 423 LOCKED after 5 failures, 409 CONFLICT / 412 when the object changed meanwhile; on success it writes the AuditEntry (who, when, before/after, IP, reason). */
         RiskConfirm: {
             reason: string;
             password: string;
@@ -1042,6 +1085,14 @@ export interface components {
             name: string;
             /** @description false = «به‌زودی» */
             active: boolean;
+        };
+        DestinationOption: {
+            id: string;
+            name: string;
+        };
+        BannerDestinations: {
+            restaurants: components["schemas"]["DestinationOption"][];
+            categories: components["schemas"]["DestinationOption"][];
         };
         /**
          * @description D-207. «روش تحویل» of an order = fulfillmentType + deliveryProvider: DOKOON, RESTAURANT or PICKUP (deliveryProvider null).

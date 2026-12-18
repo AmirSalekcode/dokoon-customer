@@ -5,7 +5,7 @@ import { ToggleRow } from '@/components/library/ToggleRow';
 import { discountBadge, discountPercent, endsText } from '@/lib/discount';
 import { formatMoney, formatNumber, toFaDigits } from '@/lib/format';
 import { calendarMonths } from '@/lib/jalali';
-import { JalaliDatePicker } from '../../components/JalaliDatePicker';
+import { JalaliDatePicker } from '@/components/library/JalaliDatePicker';
 import {
   chipPrice,
   DISCOUNT_CHIPS,
@@ -132,6 +132,7 @@ export function DiscountSection({ draft, errors, touched, patch }: DiscountSecti
                 months={months}
                 value={draft.discountDay}
                 label="روز پایان تخفیف"
+                note={(day) => `پایان: ${day}، ساعت ۲۳:۵۹`}
                 onPick={(day) => patch({ discountDay: day })}
               />
               {touched && errors.discountDay ? <p className={s.err}>{errors.discountDay}</p> : null}

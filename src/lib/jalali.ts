@@ -113,3 +113,36 @@ export function calendarMonths(now: number, count: number): CalendarMonth[] {
   }
   return months;
 }
+
+/** Tehran noon of a `YYYY-MM-DD` day (a safe instant inside that day). */
+const noonOf = (day: string) => Date.parse(`${day}T12:00:00Z`) - TEHRAN_OFFSET;
+
+/**
+ * Whole Jalali months covering the Tehran days `first`…`last` (`YYYY-MM-DD`, inclusive); only days inside
+ * that span are enabled. For pickers over past days, e.g. the admin's report and log date ranges (KAN-214).
+ */
+export function calendarSpan(first: string, last: string): CalendarMonth[] {
+  const from = noonOf(first);
+  const to = noonOf(last);
+  const months: CalendarMonth[] = [];
+  if (Number.isNaN(from) || Number.isNaN(to) || to < from) return months;
+  let t = from - (jalali(from).d - 1) * DAY;
+  const lastMonth = jalali(to);
+  for (;;) {
+    const j = jalali(t);
+    if (j.y > lastMonth.y || (j.y === lastMonth.y && j.m > lastMonth.m)) break;
+    let month = months[months.length - 1];
+    if (!month || month.key !== `${j.y}-${j.m}`) {
+      month = { key: `${j.y}-${j.m}`, title: titleOf(t), lead: WEEK.indexOf(weekday.format(t)), cells: [] };
+      months.push(month);
+    }
+    month.cells.push({
+      iso: tehranIsoDay(t),
+      day: dayNum.format(t),
+      label: labelOf(t),
+      enabled: t >= from && t <= to,
+    });
+    t += DAY;
+  }
+  return months;
+}

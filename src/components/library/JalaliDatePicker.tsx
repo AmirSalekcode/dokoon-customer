@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { WEEKDAY_HEADERS, type CalendarMonth } from '@/lib/jalali';
 import s from './JalaliDatePicker.module.css';
 
@@ -10,6 +10,12 @@ export interface JalaliDatePickerProps {
   onPick: (iso: string) => void;
   /** Accessible name of the calendar, e.g. «روز پایان تخفیف». */
   label: string;
+  /** Range mode: the last picked day; days between `value` and `rangeEnd` are marked. */
+  rangeEnd?: string;
+  /** Open on the last month (past ranges, e.g. report filters) instead of the first. */
+  startAtEnd?: boolean;
+  /** Line under the grid for the picked day, given its spoken label. */
+  note?: (label: string) => ReactNode;
 }
 
 /** RTL: «ماه قبل» sits on the right and points right; «ماه بعد» on the left. */
@@ -26,10 +32,21 @@ const Chevron = ({ d }: { d: string }) => (
   </svg>
 );
 
-/** Jalali month calendar (Saturday first) with previous/next month; one month at a time. */
-export function JalaliDatePicker({ months, value, onPick, label }: JalaliDatePickerProps) {
+/**
+ * Jalali month calendar (Saturday first) with previous/next month; one month at a time. Shared by the
+ * restaurant panel (discount end day) and the admin panel (date ranges, KAN-214).
+ */
+export function JalaliDatePicker({
+  months,
+  value,
+  onPick,
+  label,
+  rangeEnd,
+  startAtEnd,
+  note,
+}: JalaliDatePickerProps) {
   const picked = months.findIndex((m) => m.cells.some((c) => c.iso === value));
-  const [index, setIndex] = useState(picked >= 0 ? picked : 0);
+  const [index, setIndex] = useState(picked >= 0 ? picked : startAtEnd ? months.length - 1 : 0);
   const month = months[Math.min(index, months.length - 1)];
   if (!month) return null;
   const chosen = month.cells.find((c) => c.iso === value);
@@ -71,9 +88,15 @@ export function JalaliDatePicker({ months, value, onPick, label }: JalaliDatePic
           <button
             key={c.iso}
             type="button"
-            className={[s.day, c.iso === value && s.on].filter(Boolean).join(' ')}
+            className={[
+              s.day,
+              (c.iso === value || c.iso === rangeEnd) && s.on,
+              rangeEnd && value && c.iso > value && c.iso < rangeEnd && s.mid,
+            ]
+              .filter(Boolean)
+              .join(' ')}
             aria-label={c.label}
-            aria-pressed={c.iso === value}
+            aria-pressed={c.iso === value || c.iso === rangeEnd}
             disabled={!c.enabled}
             onClick={() => onPick(c.iso)}
           >
@@ -81,7 +104,7 @@ export function JalaliDatePicker({ months, value, onPick, label }: JalaliDatePic
           </button>
         ))}
       </div>
-      {chosen ? <p className={s.sel}>پایان: {chosen.label}، ساعت ۲۳:۵۹</p> : null}
+      {chosen && note ? <p className={s.sel}>{note(chosen.label)}</p> : null}
     </div>
   );
 }

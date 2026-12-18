@@ -1,4 +1,4 @@
-/* Jalali calendar (restaurant panel). Picked day = orange, never green. */
+/* Jalali calendar (restaurant panel, admin panel). Picked day = orange, never green. */
 .cal {
   display: flex;
   flex-direction: column;
@@ -68,6 +68,10 @@
   background: var(--primary-strong);
   color: var(--white);
   font-weight: var(--fw-xbold);
+}
+.mid {
+  background: var(--soft);
+  color: var(--pr2);
 }
 .nav:focus-visible,
 .day:focus-visible {
