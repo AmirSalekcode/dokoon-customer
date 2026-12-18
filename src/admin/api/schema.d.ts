@@ -371,6 +371,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Home screen numbers of the city (KAN-216) — today's tiles, orders per hour, top restaurants and operational alerts
+         * @description One call for the whole screen; the panel refreshes it every 60 s while the page is visible and when the city changes. All numbers and comparisons are computed by the server (no client formula). A city admin gets its own city; a super admin gets all cities or the one in `cityId`. Alerts a role cannot act on (e.g. Sheba requests for a city admin) are left out by the server.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Dashboard"];
+                    };
+                };
+                401: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/audit": {
         parameters: {
             query?: never;
@@ -1220,6 +1263,43 @@ export interface components {
             actionLabel?: string;
             /** @description Persian name of the changed object, e.g. a restaurant name */
             targetLabel?: string;
+        };
+        DashboardAlert: {
+            /** @description machine code, e.g. PAYMENT_UNCERTAIN, STUCK_ORDERS, OPEN_TICKETS */
+            code: string;
+            /** @description Persian, includes the count */
+            title: string;
+            text: string;
+            /** @enum {string} */
+            tone: "bad" | "warn" | "info";
+            /** @description menu key of the screen it opens (nav key, e.g. pays, live, tickets) */
+            screen: string;
+            /** @description value of that screen's main filter */
+            filter?: string;
+        };
+        Dashboard: {
+            /** Format: date-time */
+            updatedAt: string;
+            tiles: {
+                ordersToday: number;
+                /** @description toman */
+                revenueToday: number;
+                restaurantsOnline: number;
+                restaurantsTotal: number;
+                couriersOnline: number;
+                couriersTotal: number;
+            };
+            /** @description orders today per Tehran hour, first hour with orders up to now */
+            hourly: {
+                hour: number;
+                orders: number;
+            }[];
+            topRestaurants: {
+                id: string;
+                name: string;
+                orders: number;
+            }[];
+            alerts: components["schemas"]["DashboardAlert"][];
         };
         AuditPage: components["schemas"]["Page"] & {
             items: components["schemas"]["AuditEntry"][];

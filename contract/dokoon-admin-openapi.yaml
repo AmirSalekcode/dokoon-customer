@@ -34,6 +34,7 @@ tags:
   - {name: support}
   - {name: marketing}
   - {name: audit}
+  - {name: dashboard}
 paths:
   /admin/auth/login:
     post:
@@ -132,6 +133,21 @@ paths:
         - $ref: '#/components/parameters/CityId'
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/BannerDestinations'}}}}
+        '401': {$ref: '#/components/responses/Problem'}
+  /admin/dashboard:
+    get:
+      tags: [dashboard]
+      summary: Home screen numbers of the city (KAN-216) — today's tiles, orders per hour, top restaurants and operational alerts
+      description: >-
+        One call for the whole screen; the panel refreshes it every 60 s while the page is visible and when the city
+        changes. All numbers and comparisons are computed by the server (no client formula). A city admin gets its
+        own city; a super admin gets all cities or the one in `cityId`. Alerts a role cannot act on (e.g. Sheba
+        requests for a city admin) are left out by the server.
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Dashboard'}}}}
         '401': {$ref: '#/components/responses/Problem'}
   /admin/audit:
     get:
@@ -446,6 +462,40 @@ components:
         ip: {type: string}
         actionLabel: {type: string, description: 'Persian name of the action, e.g. «تغییر رمز عبور»'}
         targetLabel: {type: string, description: 'Persian name of the changed object, e.g. a restaurant name'}
+    DashboardAlert:
+      type: object
+      required: [code, title, text, tone, screen]
+      properties:
+        code: {type: string, description: 'machine code, e.g. PAYMENT_UNCERTAIN, STUCK_ORDERS, OPEN_TICKETS'}
+        title: {type: string, description: 'Persian, includes the count'}
+        text: {type: string}
+        tone: {type: string, enum: [bad, warn, info]}
+        screen: {type: string, pattern: '^[a-z][a-z0-9]{0,19}$', description: 'menu key of the screen it opens (nav key, e.g. pays, live, tickets)'}
+        filter: {type: string, pattern: '^[A-Za-z_]{1,40}$', description: 'value of that screen''s main filter'}
+    Dashboard:
+      type: object
+      required: [updatedAt, tiles, hourly, topRestaurants, alerts]
+      properties:
+        updatedAt: {type: string, format: date-time}
+        tiles:
+          type: object
+          required: [ordersToday, revenueToday, restaurantsOnline, restaurantsTotal, couriersOnline, couriersTotal]
+          properties:
+            ordersToday: {type: integer, minimum: 0}
+            revenueToday: {type: integer, minimum: 0, description: toman}
+            restaurantsOnline: {type: integer, minimum: 0}
+            restaurantsTotal: {type: integer, minimum: 0}
+            couriersOnline: {type: integer, minimum: 0}
+            couriersTotal: {type: integer, minimum: 0}
+        hourly:
+          type: array
+          description: 'orders today per Tehran hour, first hour with orders up to now'
+          items: {type: object, required: [hour, orders], properties: {hour: {type: integer, minimum: 0, maximum: 23}, orders: {type: integer, minimum: 0}}}
+        topRestaurants:
+          type: array
+          maxItems: 5
+          items: {type: object, required: [id, name, orders], properties: {id: {type: string}, name: {type: string}, orders: {type: integer, minimum: 0}}}
+        alerts: {type: array, items: {$ref: '#/components/schemas/DashboardAlert'}}
     AuditPage:
       allOf:
         - $ref: '#/components/schemas/Page'
