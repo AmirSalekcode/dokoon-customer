@@ -22,9 +22,13 @@ async function openFromMenu(page: Page, label: string, id: string) {
   return screen(page, id);
 }
 
-test('support: FAQ, phone, new ticket → thread; back returns support then home (KAN-267)', async ({ page }) => {
+test('support: FAQ, phone, new ticket → thread; back returns support then home (KAN-267)', async ({
+  page,
+}) => {
   // Fixed admin settings: no hours → the call is always offered (the mock's hours follow the real clock).
-  await page.addInitScript(() => localStorage.setItem('dk-mock-support', JSON.stringify({ workingHours: null })));
+  await page.addInitScript(() =>
+    localStorage.setItem('dk-mock-support', JSON.stringify({ workingHours: null })),
+  );
   await openHome(page, { loggedIn: true });
   const sp = await openFromMenu(page, 'پشتیبانی و پرسش‌های متداول', 'support');
   await expect(sp.locator('a[href="tel:03153000000"]').first()).toBeVisible();
@@ -43,7 +47,9 @@ test('support: FAQ, phone, new ticket → thread; back returns support then home
   expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
   await page.goBack();
   await expect(screen(page, 'support')).toBeVisible();
-  await expect(screen(page, 'support').getByRole('list', { name: 'تیکت‌های من' }).getByRole('button')).toHaveCount(3);
+  await expect(
+    screen(page, 'support').getByRole('list', { name: 'تیکت‌های من' }).getByRole('button'),
+  ).toHaveCount(3);
   await page.goBack();
   await expect(screen(page, 'home')).toBeVisible();
 });
