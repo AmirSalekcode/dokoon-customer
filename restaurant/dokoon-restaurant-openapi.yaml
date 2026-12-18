@@ -442,8 +442,8 @@ components:
         status: {type: string, enum: [pending, needs_docs, rejected, active]}
     RegistrationRequest:
       type: object
-      required: [name, address, lat, lng, sheba]
-      description: 'Step «ارسال و تسویه»: deliveryProvider is REQUIRED by the server (422 VALIDATION when missing, D-207 [default]). It is left out of `required` here only so the current panel build compiles until KAN-261 adds the step.'
+      required: [name, address, lat, lng, sheba, deliveryProvider]
+      description: 'Step «ارسال و تسویه» (KAN-261): deliveryProvider is required (422 VALIDATION with fields.deliveryProvider when missing, D-207 [default]); a RESTAURANT provider also needs ownCourierFee + ownCourierRadiusKm (422 fields, checked against the admin ownCourierLimits).'
       if: {properties: {deliveryProvider: {const: RESTAURANT}}}
       then: {required: [ownCourierFee, ownCourierRadiusKm], properties: {ownCourierFee: {type: integer}, ownCourierRadiusKm: {type: number}}}
       properties:

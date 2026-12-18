@@ -134,6 +134,7 @@ describe('step 3 + submit', () => {
     );
     const field = await toSheba();
     await userEvent.type(field, VALID_SHEBA.slice(2).toLowerCase()); // 24 digits only, no «IR»
+    await userEvent.click(within(top()).getByRole('radio', { name: /پیک دکون/ }));
     await userEvent.click(within(top()).getByRole('switch', { name: /پرداخت در محل/ }));
     await userEvent.click(cta('ارسال برای بررسی'));
     expect(await within(top()).findByRole('heading', { name: 'درخواست شما ثبت شد' })).toBeInTheDocument();
@@ -144,6 +145,9 @@ describe('step 3 + submit', () => {
       lng: 51.87,
       sheba: VALID_SHEBA,
       allowCash: false,
+      deliveryProvider: 'DOKOON',
+      ownCourierFee: null,
+      ownCourierRadiusKm: null,
     });
     expect((body.docs as { docTypeId: string }[]).map((d) => d.docTypeId).sort()).toEqual(['lic', 'nid']);
     await userEvent.click(cta('مشاهده‌ی وضعیت ثبت‌نام'));
@@ -161,9 +165,98 @@ describe('step 3 + submit', () => {
     );
     const field = await toSheba();
     await userEvent.type(field, VALID_SHEBA);
+    await userEvent.click(within(top()).getByRole('radio', { name: /پیک دکون/ }));
     await userEvent.click(cta('ارسال برای بررسی'));
     expect(await within(top()).findByRole('alert')).toHaveTextContent('شبا به نام مدیر نیست');
     expect(within(top()).getByLabelText('شماره‌ی شبا (برای تسویه‌حساب)')).toBeInTheDocument();
+  });
+});
+
+// KAN-261: step «ارسال و تسویه» — the delivery method is required (D-207).
+describe('step 3: delivery method', () => {
+  async function toStep3() {
+    await openWizard();
+    await fillInfo();
+    await userEvent.click(cta('ادامه'));
+    await within(top()).findByRole('button', { name: /مجوز کسب/ });
+    await upload(/مجوز کسب/, file('license.pdf', 'application/pdf'));
+    await within(top()).findByRole('button', { name: /مجوز کسب، بارگذاری شد/ });
+    await upload(/کارت ملی مدیر/, file('id.jpg', 'image/jpeg'));
+    await within(top()).findByRole('button', { name: /کارت ملی مدیر، بارگذاری شد/ });
+    await userEvent.click(cta('ادامه'));
+    await within(top()).findByRole('radiogroup', { name: 'روش ارسال' });
+    await userEvent.type(within(top()).getByLabelText('شماره‌ی شبا (برای تسویه‌حساب)'), VALID_SHEBA);
+  }
+
+  it('the step is «ارسال و تسویه»; sending needs a method', async () => {
+    await toStep3();
+    expect(screen.getByRole('list', { name: 'مراحل ثبت‌نام' })).toHaveTextContent('ارسال و تسویه');
+    expect(within(top()).getByRole('radio', { name: /پیک رستوران/ })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+    expect(within(top()).getByRole('radio', { name: /پیک دکون/ })).toHaveAttribute('aria-checked', 'false');
+    expect(cta('ارسال برای بررسی')).toBeDisabled();
+    await userEvent.click(within(top()).getByRole('radio', { name: /پیک دکون/ }));
+    expect(cta('ارسال برای بررسی')).toBeEnabled();
+  });
+
+  it('own courier sends fee and radius', async () => {
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.post('*/v1/r/registration', async ({ request }) => {
+        body = (await request.clone().json()) as Record<string, unknown>;
+        return undefined;
+      }),
+    );
+    await toStep3();
+    await userEvent.click(within(top()).getByRole('radio', { name: /پیک رستوران/ }));
+    expect(cta('ارسال برای بررسی')).toBeDisabled();
+    await userEvent.type(within(top()).getByLabelText('هزینه‌ی ارسال'), '۳۰۰۰۰');
+    await userEvent.type(within(top()).getByLabelText('شعاع ارسال'), '5');
+    expect(within(top()).getByRole('switch', { name: /پرداخت در محل/ })).toHaveAccessibleDescription(
+      /پیک خودتان/,
+    );
+    await userEvent.click(cta('ارسال برای بررسی'));
+    await within(top()).findByRole('heading', { name: 'درخواست شما ثبت شد' });
+    expect(body).toMatchObject({
+      deliveryProvider: 'RESTAURANT',
+      ownCourierFee: 30000,
+      ownCourierRadiusKm: 5,
+    });
+  });
+
+  it('a server field error is shown on its field', async () => {
+    server.use(
+      http.post('*/v1/r/registration', () =>
+        HttpResponse.json(
+          {
+            code: 'VALIDATION',
+            message: 'تنظیمات ارسال کامل نیست',
+            fields: { ownCourierFee: 'هزینه‌ی ارسال از سقف مجاز بیشتر است' },
+          },
+          { status: 422 },
+        ),
+      ),
+    );
+    await toStep3();
+    await userEvent.click(within(top()).getByRole('radio', { name: /پیک رستوران/ }));
+    await userEvent.type(within(top()).getByLabelText('هزینه‌ی ارسال'), '900000');
+    await userEvent.type(within(top()).getByLabelText('شعاع ارسال'), '5');
+    await userEvent.click(cta('ارسال برای بررسی'));
+    expect(await within(top()).findByText('هزینه‌ی ارسال از سقف مجاز بیشتر است')).toBeInTheDocument();
+    expect(within(top()).getByLabelText('هزینه‌ی ارسال')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('back from step 3 and forward again keeps the chosen method', async () => {
+    await toStep3();
+    await userEvent.click(within(top()).getByRole('radio', { name: /پیک دکون/ }));
+    act(() => {
+      usePanelNav.getState().handleSystemBack();
+    });
+    await within(top()).findByRole('button', { name: /مجوز کسب، بارگذاری شد/ });
+    await userEvent.click(cta('ادامه'));
+    expect(within(top()).getByRole('radio', { name: /پیک دکون/ })).toHaveAttribute('aria-checked', 'true');
   });
 });
 

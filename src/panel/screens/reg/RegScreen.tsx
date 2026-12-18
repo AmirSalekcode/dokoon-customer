@@ -25,18 +25,28 @@ import { showFullPageError } from '../../errors/fullPage';
 import { setPanelBackInterceptor, usePanelNav } from '../../nav/nav';
 import { PANEL_TOAST_MS } from '../../shell/openSwitch';
 import type { PanelScreenProps } from '../StackScreens';
+import { DeliveryMethodFields } from '../../components/DeliveryMethodFields';
+import {
+  cashSub,
+  deliveryBody,
+  deliveryFormErrors,
+  FIELD_OF,
+  type DeliveryErrors,
+  type DeliveryForm,
+} from '../../delivery/method';
 import { DocsUploader } from './DocsUploader';
 import { fromPct, toPct, type LatLng, currentPosition } from './map';
 import r from './reg.module.css';
 
-const STEPS = ['اطلاعات', 'مدارک', 'تسویه', 'بررسی'];
+const STEPS = ['اطلاعات', 'مدارک', 'ارسال و تسویه', 'بررسی'];
 const CTA = ['ادامه', 'ادامه', 'ارسال برای بررسی', 'مشاهده‌ی وضعیت ثبت‌نام'];
 
 type Docs = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; list: DocType[] };
 
 /**
  * Restaurant registration wizard (KAN-60, restaurant screen specs §1 `reg`): info (name, address, map
- * pin → coordinates) → documents from `GET /r/doc-types` → Sheba (mod-97 checked) + cash →
+ * pin → coordinates) → documents from `GET /r/doc-types` → delivery method (required, KAN-261) + Sheba
+ * (mod-97 checked) + cash →
  * `POST /r/registration` → «submitted». Back (UI and Android) steps back through the wizard.
  * Runs with the token of the verified phone (D-111), so uploads and the request belong to it.
  */
@@ -51,6 +61,8 @@ export function RegScreen({ route }: PanelScreenProps) {
   const [uploaded, setUploaded] = useState<Record<string, string>>({});
   const [sheba, setSheba] = useState('');
   const [cash, setCash] = useState(true);
+  const [method, setMethod] = useState<DeliveryForm>({ provider: null, fee: '', km: '' });
+  const [fieldErrors, setFieldErrors] = useState<DeliveryErrors>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const stepRef = useRef(step);
@@ -122,13 +134,14 @@ export function RegScreen({ route }: PanelScreenProps) {
       : step === 2
         ? docs.kind === 'ready' && required.every((d) => d.id && uploaded[d.id])
         : step === 3
-          ? isValidSheba(sheba)
+          ? isValidSheba(sheba) && !Object.keys(deliveryFormErrors(method, null)).length
           : true;
 
   const submit = async () => {
-    if (!loc) return;
+    if (!loc || !method.provider) return;
     setBusy(true);
     setError('');
+    setFieldErrors({});
     try {
       const { error: err } = await panelApi().POST('/r/registration', {
         body: {
@@ -138,11 +151,14 @@ export function RegScreen({ route }: PanelScreenProps) {
           lng: loc.lng,
           sheba: normalizeSheba(sheba),
           allowCash: cash,
+          ...deliveryBody({ ...method, provider: method.provider }),
           docs: Object.entries(uploaded).map(([docTypeId, uploadId]) => ({ docTypeId, uploadId })),
         },
       });
       if (err !== undefined) {
-        setError(businessError(err)?.message ?? 'ثبت درخواست انجام نشد');
+        const be = businessError(err);
+        setError(be?.message ?? 'ثبت درخواست انجام نشد');
+        setFieldErrors((be?.fields ?? {}) as DeliveryErrors);
         return;
       }
       setStep(4);
@@ -254,6 +270,18 @@ export function RegScreen({ route }: PanelScreenProps) {
 
         {step === 3 ? (
           <>
+            {/* Limits (`ownCourierLimits`) come with the settings of an active restaurant; here only the server's 422 checks them. */}
+            <DeliveryMethodFields
+              value={method}
+              limits={null}
+              prompt="روش ارسال رستوران را انتخاب کنید؛ مشتری همیشه مراجعهٔ حضوری را هم می‌بیند."
+              serverErrors={fieldErrors}
+              onChange={(next, changed) => {
+                setMethod(next);
+                setError('');
+                setFieldErrors(({ [FIELD_OF[changed]]: _gone, ...rest }) => rest);
+              }}
+            />
             <TextField
               label="شماره‌ی شبا (برای تسویه‌حساب)"
               value={sheba}
@@ -270,7 +298,7 @@ export function RegScreen({ route }: PanelScreenProps) {
             />
             <ToggleRow
               title="پرداخت در محل (نقدی)"
-              sub="مشتری می‌تواند هنگام تحویل به پیک نقد بپردازد"
+              sub={cashSub(method.provider)}
               on={cash}
               onFlip={() => setCash((c) => !c)}
             />

@@ -19,6 +19,8 @@ import { RANGE_LABEL, RANGES, useHistory } from '../../state/history';
 import { countByTab, TAB_OF, useOrders } from '../../state/orders';
 import { useOrdersUi, type OrdersTab } from '../../state/ordersUi';
 import { useRestaurant } from '../../state/restaurant';
+import { useSettings } from '../../state/settings';
+import { CHOOSE_PROVIDER } from '../../delivery/method';
 import s from './orders.module.css';
 
 const TAB_LABEL: Record<OrdersTab, string> = {
@@ -33,6 +35,24 @@ const EMPTY_TITLE: Record<OrdersTab, string> = {
   ready_or_way: 'سفارشی در انتظار پیک یا در مسیر نیست',
   history: 'در این بازه سفارشی نبود',
 };
+
+/** No delivery method yet (D-207): only pickup is offered to customers until one is chosen. */
+function DeliveryPrompt() {
+  const status = useSettings((st) => st.status);
+  const missing = useSettings((st) => !!st.settings && st.settings.deliveryProvider == null);
+  useEffect(() => {
+    if (status === 'idle') void useSettings.getState().load(undefined, { quiet: true });
+  }, [status]);
+  if (!missing) return null;
+  return (
+    <div className={s.closed} role="status" aria-label={CHOOSE_PROVIDER}>
+      <p>{CHOOSE_PROVIDER}؛ تا آن موقع فقط مراجعهٔ حضوری فعال است.</p>
+      <Button size="md" onClick={() => usePanelNav.getState().push('delivery')}>
+        انتخاب روش ارسال
+      </Button>
+    </div>
+  );
+}
 
 /** A tile of the list with its main action. */
 function Tile({ order, now }: { order: Order; now: number }) {
@@ -205,6 +225,7 @@ export function OrdersScreen() {
           </Button>
         </div>
       ) : null}
+      <DeliveryPrompt />
       <div className={s.tabs}>
         <SegTabs
           label="وضعیت سفارش‌ها"

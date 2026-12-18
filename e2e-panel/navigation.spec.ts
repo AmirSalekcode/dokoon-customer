@@ -22,7 +22,8 @@ for (const [label, size] of [
 
     test('four tabs; switching resets the stack; back returns exactly', async ({ page }) => {
       await open(page);
-      await expect(nav(page).getByRole('button')).toHaveText(['سفارش‌ها', 'منو', 'گزارش', 'حساب']);
+      // The orders tab may already carry the new-orders badge (e.g. «۲»), depending on when the list loads.
+      await expect(nav(page).getByRole('button')).toHaveText([/سفارش‌ها$/, 'منو', 'گزارش', 'حساب']);
       await nav(page).getByRole('button', { name: 'حساب' }).click();
       await expect(nav(page).getByRole('button', { name: 'حساب' })).toHaveAttribute('aria-current', 'page');
       await visible(page)

@@ -131,6 +131,7 @@ built by `vite.panel.config.ts` into `dist-panel/` with its own PWA manifest («
   | OTP `1234`; phones `09130000001/2/3` | pending / needs_docs / rejected registration |
   | `dk-mock-methods` = `1` | adds active own-courier (`o8`, `o9`) and pickup (`o10`, `o11`) orders (KAN-260) |
   | `dk-mock-debt` = `2500000` / `3000000` | debt balance → warning / cap (cash off, `DEBT_CAP`) |
+  | `dk-mock-provider` = `none` | restaurant without a delivery method (`deliveryProvider: null`) → «روش ارسال را انتخاب کنید» (KAN-261) |
   | `dk-mock-support` = `{"phone":null,"workingHours":null}` | support settings without phone/hours (D-220) |
 - **Delivery / finance / support mocks (KAN-260):** every order carries `fulfillmentType`, `deliveryProvider`,
   `allowedActions` and `recipient` (full phone only for an active own-courier order, D-211); ship/deliver/

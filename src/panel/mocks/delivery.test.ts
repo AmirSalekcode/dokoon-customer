@@ -278,6 +278,18 @@ describe('delivery settings (D-207, D-214)', () => {
     });
     expect(res.status).toBe(422);
   });
+
+  it('registration: a missing deliveryProvider is 422 with its field (KAN-261)', async () => {
+    const res = await call('POST', '/r/registration', {
+      name: 'کبابی تازه',
+      address: 'شهرضا، خیابان امام',
+      lat: 32,
+      lng: 51.86,
+      sheba: 'IR062960000000100324200001',
+    });
+    expect(res.status).toBe(422);
+    expect(((await json(res)).fields as Json).deliveryProvider).toBe('روش ارسال را انتخاب کنید');
+  });
 });
 
 describe('support tickets (D-212, D-220)', () => {

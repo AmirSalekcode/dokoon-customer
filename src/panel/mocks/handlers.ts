@@ -231,7 +231,16 @@ export const panelHandlers = [
       address?: string;
       sheba?: string;
     } & Partial<RestaurantSettings>;
-    // deliveryProvider becomes required (422) once the panel sends it (KAN-261); its rules apply already.
+    // deliveryProvider is required since KAN-261 (D-207); RESTAURANT also needs fee + radius.
+    if (b.deliveryProvider !== 'RESTAURANT' && b.deliveryProvider !== 'DOKOON')
+      return HttpResponse.json<ApiErrorBody>(
+        {
+          code: 'VALIDATION',
+          message: 'روش ارسال را انتخاب کنید',
+          fields: { deliveryProvider: 'روش ارسال را انتخاب کنید' },
+        },
+        { status: 422 },
+      );
     const bad = deliveryErrors(b, null);
     if (bad) return bad;
     if (

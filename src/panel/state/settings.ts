@@ -1,20 +1,22 @@
 import { create } from 'zustand';
 import { panelApi, type PanelApi } from '../api/client';
-import { businessError } from '../api/errors';
+import { businessError, type BusinessError } from '../api/errors';
 import type { RestaurantSettings } from '../api/types';
 import { showFullPageError } from '../errors/fullPage';
+
+const SAVE_FAILED = 'تنظیمات ذخیره نشد؛ دوباره تلاش کنید';
 
 interface SettingsState {
   settings: RestaurantSettings | null;
   status: 'idle' | 'loading' | 'ready' | 'error';
   /** `GET /r/settings`; quiet = no full-page error (a screen that only needs a hint from it). */
   load: (api?: PanelApi, opts?: { quiet?: boolean }) => Promise<void>;
-  /** `PUT /r/settings`; resolves null when saved, else the message to show. */
-  save: (next: RestaurantSettings, api?: PanelApi) => Promise<string | null>;
+  /** `PUT /r/settings`; resolves null when saved, else the error to show inline (message + 422 fields). */
+  save: (next: RestaurantSettings, api?: PanelApi) => Promise<BusinessError | null>;
   reset: () => void;
 }
 
-/** Delivery & payment settings of the restaurant (allowCash, allowExtras, default prep range). */
+/** Delivery & payment settings (delivery method, own-courier fee/radius, cash, extras, default prep range). */
 export const useSettings = create<SettingsState>((set, get) => ({
   settings: null,
   status: 'idle',
@@ -33,15 +35,22 @@ export const useSettings = create<SettingsState>((set, get) => ({
 
   save: async (next, api = panelApi()) => {
     // acceptTimeoutSec is read-only (server value).
-    const { acceptTimeoutSec: _ro, ...body } = next;
+    const {
+      acceptTimeoutSec: _t,
+      ownCourierLimits: _l,
+      commissionPercent: _c,
+      cashEnabled: _e,
+      cashDisabledReason: _r,
+      ...body
+    } = next;
     try {
       const { error } = await api.PUT('/r/settings', { body });
-      if (error !== undefined) return businessError(error)?.message ?? '';
+      if (error !== undefined) return businessError(error) ?? { code: 'UNKNOWN', message: SAVE_FAILED };
       set({ settings: { ...get().settings, ...body }, status: 'ready' });
       return null;
     } catch (e) {
       showFullPageError(e, () => void get().save(next, api));
-      return 'تنظیمات ذخیره نشد؛ دوباره تلاش کنید';
+      return { code: 'NETWORK', message: SAVE_FAILED };
     }
   },
 
