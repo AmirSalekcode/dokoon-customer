@@ -22,6 +22,7 @@ export const ROUTES = {
   restaurant: { path: '/restaurant', roles: BOTH },
   couriers: { path: '/couriers', roles: BOTH },
   courier: { path: '/courier', roles: BOTH },
+  orders: { path: '/orders', roles: BOTH },
   live: { path: '/live', roles: BOTH },
   restaurantRequests: { path: '/requests/restaurants', roles: BOTH },
   courierRequests: { path: '/requests/couriers', roles: BOTH },

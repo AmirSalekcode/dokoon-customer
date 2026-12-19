@@ -1,0 +1,31 @@
+/* All orders (KAN-218). Tokens only; no green. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.sub {
+  margin: 0;
+  color: var(--mu);
+}
+.sel {
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border: 2px solid var(--ln);
+  border-radius: var(--r-pill);
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+}
+.sel:focus-visible,
+.open:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.dates {
+  max-width: 400px;
+}
+.open {
+  color: var(--pr2);
+  font-weight: var(--fw-bold);
+}
