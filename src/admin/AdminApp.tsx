@@ -12,6 +12,8 @@ import { access } from './auth/access';
 import { loadMe, signOut, startIdleTimer, useAdminSession } from './auth/session';
 import ActivityLogPage from './pages/ActivityLogPage';
 import DashboardPage from './dashboard/DashboardPage';
+import CustomerProfilePage from './customers/CustomerProfilePage';
+import CustomersPage from './customers/CustomersPage';
 import CourierProfilePage from './couriers/CourierProfilePage';
 import CouriersPage from './couriers/CouriersPage';
 import LiveOrdersPage from './orders/LiveOrdersPage';
@@ -68,6 +70,8 @@ export function AdminApp() {
   else if (route === 'restaurantRequests') page = <RequestsPage key="r" kind="RESTAURANT" />;
   else if (route === 'courierRequests') page = <RequestsPage key="c" kind="COURIER" />;
   else if (route === 'request') page = <RequestDetailPage />;
+  else if (route === 'customers') page = <CustomersPage />;
+  else if (route === 'customer') page = <CustomerProfilePage />;
   else if (route === 'couriers') page = <CouriersPage />;
   else if (route === 'courier') page = <CourierProfilePage />;
   else if (route === 'restaurants') page = <RestaurantsPage />;

@@ -853,6 +853,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Customers of the city (KAN-226) — masked phone, search by name or by normalized full phone (ASCII digits, 09…), status filter, paged */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                    /** @description name, or a full mobile number in ASCII digits (the panel normalizes Persian digits, spaces and dashes first) */
+                    q?: string;
+                    status?: "active" | "blocked";
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminCustomerPage"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/customers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Customer profile with recent orders (KAN-226). No gift credit — the wallet is an open decision (D-198). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminCustomerProfile"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/customers/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Block or unblock a customer (risky, audited; a blocked customer cannot place orders) */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BlockInput"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminCustomerProfile"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/couriers": {
         parameters: {
             query?: never;
@@ -2031,6 +2168,38 @@ export interface components {
             decision: "APPROVE" | "REJECT";
             /** @description required for REJECT, sent to the applicant */
             reason?: string;
+        };
+        BlockInput: {
+            blocked: boolean;
+        };
+        AdminCustomerRow: {
+            id: string;
+            name: string;
+            /** @description masked by the server */
+            phone: string;
+            orders: number;
+            /** @description toman */
+            totalSpent: number;
+            /** @enum {string} */
+            status: "ACTIVE" | "BLOCKED";
+            cityId?: string;
+        };
+        AdminCustomerPage: components["schemas"]["Page"] & {
+            items: components["schemas"]["AdminCustomerRow"][];
+        };
+        AdminCustomerProfile: components["schemas"]["AdminCustomerRow"] & {
+            cityName: string;
+            recentOrders: {
+                id: string;
+                number: string;
+                restaurantName: string;
+                /** @description Persian status text from the server */
+                statusLabel: string;
+                /** @description toman */
+                total: number;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
         };
         AdminCourierRow: {
             id: string;

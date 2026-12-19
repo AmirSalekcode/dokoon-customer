@@ -95,3 +95,77 @@ describe('courier support tickets', () => {
     });
   });
 });
+
+describe('KAN-265: notifications and earnings carry only DELIVERY + DOKOON', () => {
+  it('every offer the demo stream can push is a DOKOON delivery (the live "notifications")', () => {
+    expect(D.extraSeeds.length).toBeGreaterThan(0);
+    for (const seed of D.extraSeeds) {
+      expect(seed.offer).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' });
+      expect(seed.order).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' });
+    }
+    for (let i = 0; i < D.extraSeeds.length + 2; i++) {
+      expect(S.addOffer()).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' });
+    }
+  });
+
+  it('the order.updated payload (the active order) is the same DOKOON delivery', async () => {
+    S.setOnline(true);
+    await call('POST', '/c/offers/of1/accept');
+    const active = await json(await call('GET', '/c/orders/active'));
+    expect(active).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' });
+  });
+
+  it('earnings are server aggregates: no order rows, so no hidden-method order can appear in them', async () => {
+    for (const period of ['today', 'week', 'month']) {
+      const e = await json(await call('GET', `/c/earnings?period=${period}`));
+      expect(e).not.toHaveProperty('orders');
+      expect(e).not.toHaveProperty('items');
+      expect(e).not.toHaveProperty('fulfillmentType');
+    }
+  });
+});
+
+describe('KAN-265: urgent call window (D-222 grace) and admin FAQ', () => {
+  it('the open active order has an open-ended urgentCallUntil', async () => {
+    S.setOnline(true);
+    await call('POST', '/c/offers/of1/accept');
+    const active = await json(await call('GET', '/c/orders/active'));
+    expect(Date.parse(active.urgentCallUntil as string)).toBeGreaterThan(Date.now() + 365 * 86_400_000);
+  });
+
+  it('delivery answers with urgentCallUntil = now + activeOrderGraceMinutes', async () => {
+    S.setOnline(true);
+    await call('POST', '/c/offers/of1/accept');
+    const id = 'ord-of1';
+    const order = S.db.active!;
+    order.stage = 'handover';
+    order.cash = false;
+    const before = Date.now();
+    const res = await json(await call('POST', `/c/orders/${id}/deliver`, {}));
+    const until = Date.parse(res.urgentCallUntil as string);
+    const grace = D.supportBase.activeOrderGraceMinutes * 60_000;
+    expect(until).toBeGreaterThanOrEqual(before + grace);
+    expect(until).toBeLessThanOrEqual(Date.now() + grace);
+  });
+
+  it('a grace of 0 closes the window at delivery; the grace follows the admin setting', async () => {
+    localStorage.setItem('dkc-mock-support', JSON.stringify({ activeOrderGraceMinutes: 0 }));
+    S.setOnline(true);
+    await call('POST', '/c/offers/of1/accept');
+    S.db.active!.stage = 'handover';
+    S.db.active!.cash = false;
+    const res = await json(await call('POST', '/c/orders/ord-of1/deliver', {}));
+    expect(Date.parse(res.urgentCallUntil as string)).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('GET /c/faq serves the admin FAQ (q + a); the cash answer states no settlement rule', async () => {
+    const res = await call('GET', '/c/faq');
+    expect(res.status).toBe(200);
+    const faq = (await res.json()) as { q: string; a: string }[];
+    expect(faq.length).toBeGreaterThan(2);
+    expect(faq.every((f) => f.q && f.a)).toBe(true);
+    const cash = faq.find((f) => f.q.includes('نقدی'))!;
+    expect(cash.a).toContain('هنوز قطعی نشده');
+    expect((await fetch(`${BASE}/c/faq`)).status).toBe(401);
+  });
+});

@@ -38,6 +38,7 @@ const ORDER: ActiveOrder = {
   due: 0,
   earn: 68000,
   items: [{ id: 'i1', q: 1, name: 'چلوکباب', opt: '' }],
+  urgentCallUntil: '9999-12-31T23:59:59.000Z',
 };
 
 // A phone: the touch pointer makes support numbers `tel:` links (a desktop shows number + copy, §3.4).
@@ -192,5 +193,73 @@ describe('support inside the order', () => {
     const card = await within(top()).findByRole('region', { name: 'سفارش جاری' });
     expect(within(card).queryByRole('link', { name: 'تماس فوری' })).toBeNull();
     expect(within(card).getByRole('button', { name: 'مشکل این سفارش' })).toBeInTheDocument();
+  });
+
+  it('urgentCallUntil from the server: null or past → no call, the ticket button stays', async () => {
+    for (const until of [null, '2020-01-01T00:00:00.000Z']) {
+      act(() => {
+        useActiveOrder.getState().set({ ...ORDER, urgentCallUntil: until }, { kmToRest: 0.8, km: 2.4, minutes: 12 });
+        nav().resetTo('orders');
+        nav().push('order', { id: 'ord-1' });
+      });
+      const { unmount } = render(<CourierApp />);
+      const card = await within(top()).findByRole('region', { name: 'سفارش جاری' });
+      expect(within(card).getByRole('button', { name: 'مشکل این سفارش' })).toBeInTheDocument();
+      expect(within(card).queryByRole('link', { name: 'تماس فوری' })).toBeNull();
+      unmount();
+    }
+  });
+
+  const delivered = (urgentCallUntil: string | null) => {
+    db.active = null;
+    server.use(http.get('*/v1/c/orders/active', () => new HttpResponse(null, { status: 204 })));
+    act(() => {
+      useActiveOrder.getState().finish({
+        id: 'ord-1',
+        no: 4821,
+        rest: 'کبابی سنتی زاگرس',
+        earn: 68000,
+        cash: false,
+        cashMismatch: false,
+        urgentCallUntil,
+      });
+      nav().resetTo('orders');
+      nav().push('order', { id: 'ord-1' });
+    });
+  };
+
+  it('after delivery the call stays until the server grace ends (D-222), then only the ticket', async () => {
+    delivered(new Date(Date.now() + 10 * 60_000).toISOString());
+    const view = render(<CourierApp />);
+    const card = await within(top()).findByRole('region', { name: 'سفارش جاری' });
+    expect(await within(card).findByRole('link', { name: 'تماس فوری' })).toHaveAttribute('href', 'tel:03153000000');
+    view.unmount();
+    useActiveOrder.getState().clear();
+    delivered(new Date(Date.now() - 1000).toISOString());
+    render(<CourierApp />);
+    const closed = await within(top()).findByRole('region', { name: 'سفارش جاری' });
+    expect(within(closed).queryByRole('link', { name: 'تماس فوری' })).toBeNull();
+    expect(within(closed).getByRole('button', { name: 'مشکل این سفارش' })).toBeInTheDocument();
+  });
+
+  it('the support page offers the call for a just-delivered order inside the grace', async () => {
+    delivered(new Date(Date.now() + 10 * 60_000).toISOString());
+    act(() => nav().resetTo('account'));
+    await openSupport();
+    expect(await within(top()).findByRole('link', { name: 'تماس فوری' })).toBeInTheDocument();
+  });
+});
+
+describe('FAQ comes from GET /c/faq (admin content, D-221)', () => {
+  it('shows what the server sends, nothing from the app', async () => {
+    server.use(
+      http.get('*/v1/c/faq', () =>
+        HttpResponse.json([{ q: 'پرسش سرور؟', a: 'پاسخ سرور.' }]),
+      ),
+    );
+    await openSupport();
+    const t = within(top());
+    expect(await t.findByRole('button', { name: 'پرسش سرور؟' })).toBeInTheDocument();
+    expect(t.queryByRole('button', { name: 'نقدی که از مشتری گرفتم چه می‌شود؟' })).toBeNull();
   });
 });

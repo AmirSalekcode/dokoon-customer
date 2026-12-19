@@ -149,7 +149,7 @@ describe('<TrackScreen /> — spec §4 track', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('در حال آماده‌سازی'));
   });
 
-  it('«مشکل این سفارش» opens a ticket with this order (the old report screen is gone, D-227)', async () => {
+  it('«مشکل این سفارش» opens a ticket with this order (the old report screen is gone, D-228)', async () => {
     render(<TrackScreen route={trackRoute()} />);
     expect(screen.queryByRole('button', { name: 'گزارش مشکل' })).toBeNull();
     await userEvent.click(await screen.findByRole('button', { name: 'مشکل این سفارش' }));

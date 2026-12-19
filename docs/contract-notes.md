@@ -525,5 +525,17 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     socket is down the panel polls the list every 15 s. `GET /admin/settings/order-limits` gives the stuck limits in minutes (payment
     unknown / restaurant / courier / customer; initial 5 / 3 / 5 / 10, server only). The panel decides «stuck» (elapsed > limit of the
     owner) and the suggested action; «پیک پیدا نشد» and «تعیین پیک» only for DOKOON, «تماس با رستوران» for RESTAURANT, PICKUP waits for the customer.
+73. **Courier: only DOKOON deliveries, urgent call grace, admin FAQ (KAN-265, D-227).** (a) The filter is the server's:
+    `/c/offers`, `/c/orders/active`, the `order.*`/`offer.*` stream events, `/c/orders/history` and the aggregates of
+    `/c/earnings` and `/c/settlements` cover only `fulfillmentType=DELIVERY` + `deliveryProvider=DOKOON`; the app has
+    no filter code (tests prove the mock pool, offers, active order, stream seeds and history). The stage name
+    `pickup` of `ActiveOrder.stage` (collecting food at the restaurant) is **not** `PICKUP` fulfillment (customer
+    collects at the restaurant); it is a different word for a different thing. (b) `ActiveOrder.urgentCallUntil`
+    (date-time or null) is the end of the direct support call, decided by the server: an open order sends a far-future
+    instant (`9999-12-31T23:59:59Z`), after delivery it is `deliveredAt + activeOrderGraceMinutes` (D-222). The
+    `deliver` response carries the same field, because `/c/orders/active` answers `204` after delivery and the app
+    keeps no customer data; the app only compares it with the clock (`null` or past → ticket only). (c) `GET /c/faq`
+    returns `[{q, a}]` like `/r/faq`, written in the admin panel (D-221); the cash answer must not state a courier
+    settlement rule (still undecided).
 
-73. **Customer contract cleanup (KAN-264, D-227).** `POST /orders/{id}/report` and `POST /support/messages` are removed from `contract/dokoon-openapi.yaml` (both were deprecated; nothing in the customer app or site uses them any more): «مشکل این سفارش» and the free-text feedback of «امتیاز به دکون» are tickets (`POST /support/tickets`, reason `other` for the latter; `orderId` for a problem with an order). Backend: drop the two routes for customers. `Order.step` stays deprecated (the clients render `stages`). Notification `target.screen = order` («سفارش شما آمادهٔ تحویل است», PICKUP) opens that order's tracking, like `track`. The restaurant partner's own `POST /r/support/messages` is unaffected (KAN-269).
+74. **Customer contract cleanup (KAN-264, D-228).** `POST /orders/{id}/report` and `POST /support/messages` are removed from `contract/dokoon-openapi.yaml` (both were deprecated; nothing in the customer app or site uses them any more): «مشکل این سفارش» and the free-text feedback of «امتیاز به دکون» are tickets (`POST /support/tickets`, reason `other` for the latter; `orderId` for a problem with an order). Backend: drop the two routes for customers. `Order.step` stays deprecated (the clients render `stages`). Notification `target.screen = order` («سفارش شما آمادهٔ تحویل است», PICKUP) opens that order's tracking, like `track`. The restaurant partner's own `POST /r/support/messages` is unaffected (KAN-269).

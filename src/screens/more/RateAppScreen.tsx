@@ -17,7 +17,7 @@ const LABELS = ['خیلی بد', 'بد', 'معمولی', 'خوب', 'عالی'];
 /**
  * Rate the app (screen-specs §6 rateapp). Stars alone need no account and go nowhere yet (store links
  * Bazaar/Myket/Play are still open). Free text is feedback to support: a ticket with the reason «سایر»
- * (D-227, the old POST /support/messages is gone). That needs an account; after login the user returns
+ * (D-228, the old POST /support/messages is gone). That needs an account; after login the user returns
  * here with the stars and text kept.
  */
 export function RateAppScreen({ route }: ScreenProps) {

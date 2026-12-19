@@ -69,7 +69,7 @@ describe('<SocialScreen /> — spec §6 social', () => {
   });
 });
 
-describe('<RateAppScreen /> — spec §6 rateapp (D-227)', () => {
+describe('<RateAppScreen /> — spec §6 rateapp (D-228)', () => {
   it('stars alone: thanks, no account and no request', async () => {
     let calls = 0;
     server.use(

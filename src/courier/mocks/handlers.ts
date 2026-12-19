@@ -328,6 +328,10 @@ export const courierHandlers = [
 
   // ---- support (D-212): tickets + phone from admin settings ----
   http.get(
+    p('/c/faq'),
+    authed(() => HttpResponse.json(D.courierFaq)),
+  ),
+  http.get(
     p('/c/support/settings'),
     authed(() => HttpResponse.json(courierSupportSettings())),
   ),

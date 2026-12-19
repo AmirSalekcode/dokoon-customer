@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateCancel } from './report';
 
-// KAN-155 (S7.1): the cancel form's rules (the report form became a ticket, D-227).
+// KAN-155 (S7.1): the cancel form's rules (the report form became a ticket, D-228).
 
 describe('validateCancel', () => {
   it('needs a reason; «other» needs a text', () => {

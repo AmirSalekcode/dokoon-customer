@@ -141,6 +141,7 @@ const OPS: Op[] = [
     setup: withOrder('handover'),
   },
   { method: 'get', path: '/c/orders/history', url: '/c/orders/history', status: 200 },
+  { method: 'get', path: '/c/faq', url: '/c/faq', status: 200 },
   { method: 'get', path: '/c/support/settings', url: '/c/support/settings', status: 200 },
   { method: 'get', path: '/c/support/reasons', url: '/c/support/reasons', status: 200 },
   { method: 'get', path: '/c/support/tickets', url: '/c/support/tickets', status: 200 },
@@ -363,7 +364,7 @@ describe('courier mock API — offers and the order flow', () => {
     expect(missing.status).toBe(400);
     expect(await json(missing)).toMatchObject({ code: 'CASH_REQUIRED' });
     const done = await call('POST', `/c/orders/${order.id}/deliver`, { cashCollected: order.due - 2000 });
-    expect(await json(done)).toEqual({ earn: 68000, cashMismatch: true });
+    expect(await json(done)).toMatchObject({ earn: 68000, cashMismatch: true });
     expect((await call('GET', '/c/orders/active')).status).toBe(204);
     const page = await json(await call('GET', '/c/orders/history'));
     expect((page.items as Record<string, unknown>[])[0]).toMatchObject({

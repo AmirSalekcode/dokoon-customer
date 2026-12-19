@@ -1,16 +1,15 @@
 import { postUpload } from '@/lib/upload';
 import { unwrapSupport, type SupportApi } from '@/lib/supportApi';
 import { courierApi } from '../api/client';
-import { COURIER_FAQ } from './content';
 
 /**
- * The courier's support client (KAN-269, D-212): `/c/support/*` for the shared support pages. Phone, hours,
- * reasons and photo limits are server data (D-221). Photos: `POST /uploads` with purpose=ticket.
+ * The courier's support client (KAN-269, D-212): `/c/support/*` and `GET /c/faq` for the shared support pages. Phone, hours,
+ * reasons, FAQ and photo limits are server data (D-221). Photos: `POST /uploads` with purpose=ticket.
  */
 export const courierSupportApi: SupportApi = {
   settings: async () =>
     unwrapSupport(await courierApi().GET('/c/support/settings'), 'تنظیمات پشتیبانی خوانده نشد.') as never,
-  faq: async () => COURIER_FAQ,
+  faq: async () => unwrapSupport(await courierApi().GET('/c/faq'), 'پرسش‌ها خوانده نشد.') as never,
   reasons: async () => unwrapSupport(await courierApi().GET('/c/support/reasons')) as never,
   tickets: async () =>
     (unwrapSupport(await courierApi().GET('/c/support/tickets', { params: { query: {} } })) as {

@@ -96,7 +96,7 @@ test('cash delivery, exact amount → summary, back to the offers, customer gone
   await expect(top(page).getByRole('heading', { name: /^سفارش تحویل شد،/ })).toBeVisible();
   await expect(top(page)).not.toContainText('مغایرت');
   await expect(page.locator('body')).not.toContainText('زهرا نوری');
-  await top(page).getByRole('button').last().click();
+  await top(page).getByRole('button', { name: 'بازگشت به سفارش‌ها' }).click();
   await expect(top(page)).toHaveAttribute('data-screen', 'orders');
   await expect(top(page).getByRole('button', { name: /سفارش در جریان/ })).toHaveCount(0);
   // Free again: the courier can go offline now.
@@ -126,4 +126,40 @@ test('customer unreachable: reported, the order stays open', async ({ page }) =>
   await page.getByRole('button', { name: 'گزارش به مدیر شهر' }).click();
   await expect(top(page)).toContainText('گزارش برای مدیر شهر ارسال شد');
   await expect(top(page).getByRole('button', { name: 'به مشتری رسیدم' })).toBeEnabled();
+});
+
+// KAN-265 (D-222): the direct support call follows the server's urgentCallUntil — still there right after
+// delivery (activeOrderGraceMinutes), gone when the admin sets the grace to 0; the ticket button stays.
+const ALWAYS_OPEN = {
+  workingHours: {
+    days: Array.from({ length: 7 }, (_, day) => ({ day, ranges: [{ from: '00:00', to: '24:00' }] })),
+    timezone: 'Asia/Tehran',
+    holidays: [],
+  },
+};
+async function deliverCash(page: Page, grace: number) {
+  await page.addInitScript((v) => localStorage.setItem('dkc-mock-support', JSON.stringify(v)), {
+    ...ALWAYS_OPEN,
+    activeOrderGraceMinutes: grace,
+  });
+  await toHandover(page);
+  await top(page)
+    .getByRole('button', { name: /مبلغ دقیق/ })
+    .click();
+  await top(page).getByRole('button', { name: 'سفارش تحویل شد' }).click();
+  await expect(top(page).getByRole('heading', { name: /^سفارش تحویل شد،/ })).toBeVisible();
+}
+
+test('after delivery the urgent call stays for the grace, with the ticket button', async ({ page }) => {
+  await deliverCash(page, 15);
+  const card = top(page).getByRole('region', { name: 'سفارش جاری' });
+  await expect(card.getByText('تماس فوری').first()).toBeVisible();
+  await expect(card.getByRole('button', { name: 'مشکل این سفارش' })).toBeVisible();
+});
+
+test('grace 0 from the admin: no urgent call after delivery, the ticket stays', async ({ page }) => {
+  await deliverCash(page, 0);
+  const card = top(page).getByRole('region', { name: 'سفارش جاری' });
+  await expect(card.getByRole('button', { name: 'مشکل این سفارش' })).toBeVisible();
+  await expect(card.getByText('تماس فوری')).toHaveCount(0);
 });
