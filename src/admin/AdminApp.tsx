@@ -14,6 +14,7 @@ import ActivityLogPage from './pages/ActivityLogPage';
 import DashboardPage from './dashboard/DashboardPage';
 import CourierProfilePage from './couriers/CourierProfilePage';
 import CouriersPage from './couriers/CouriersPage';
+import LiveOrdersPage from './orders/LiveOrdersPage';
 import LoginPage from './pages/LoginPage';
 import RestaurantProfilePage from './restaurants/RestaurantProfilePage';
 import RestaurantsPage from './restaurants/RestaurantsPage';
@@ -60,6 +61,7 @@ export function AdminApp() {
   else if (route === 'login') page = status === 'signedIn' ? null : <LoginPage />;
   else if (route === 'forbidden' || access(ROUTES[route].roles, me) === 'forbidden')
     page = errorPage('e403', () => goUrl('/'));
+  else if (route === 'live') page = <LiveOrdersPage />;
   else if (route === 'log') page = <ActivityLogPage />;
   else if (route === 'couriers') page = <CouriersPage />;
   else if (route === 'courier') page = <CourierProfilePage />;

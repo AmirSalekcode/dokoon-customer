@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { CSRF_COOKIE } from '@/api/sessionAdapter';
 import type { components } from '../api/schema';
+import { orderHandlers } from './orders';
 
 /**
  * The admin mock API (mock builds and tests only, ROADMAP-ADMIN §2 «Demo data»). These handlers run in the
@@ -694,4 +695,5 @@ export const adminHandlers = [
     if (!signedIn()) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
     return HttpResponse.json(DESTINATIONS);
   }),
+  ...orderHandlers,
 ];

@@ -414,6 +414,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/orders/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Orders in progress (KAN-217) — the live screen's first load and its polling fallback
+         * @description Orders not yet delivered, cancelled or refused. `fulfillmentType` and `deliveryProvider` are the values stored ON THE ORDER (never the restaurant's current setting, D-203/D-207). `serverTime` lets the panel measure elapsed time without trusting the admin's clock. The same items are pushed over `wss://…/admin/orders/live/stream` (one JSON `LiveOrderEvent` per frame, session cookie, city by `cityId`); the panel falls back to this endpoint every 15 s while the socket is down.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LiveOrders"];
+                    };
+                };
+                401: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settings/order-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Minutes after which an order counts as stuck, per owner (KAN-217; initial values 5 / 3 / 5 / 10, server only) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderLimits"];
+                    };
+                };
+                401: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/audit": {
         parameters: {
             query?: never;
@@ -1537,6 +1617,57 @@ export interface components {
             actionLabel?: string;
             /** @description Persian name of the changed object, e.g. a restaurant name */
             targetLabel?: string;
+        };
+        /**
+         * @description PICKUP orders never reach ON_WAY; READY is «آماده‌ی تحویل به مشتری» for them.
+         * @enum {string}
+         */
+        LiveOrderStatus: "AWAIT_PAY" | "NEW" | "PREPARING" | "READY" | "ON_WAY";
+        LiveOrder: {
+            id: string;
+            /** @description shown order number */
+            number: string;
+            restaurant: {
+                id: string;
+                name: string;
+            };
+            status: components["schemas"]["LiveOrderStatus"];
+            fulfillmentType: components["schemas"]["FulfillmentType"];
+            deliveryProvider: components["schemas"]["DeliveryProvider"] | null;
+            /**
+             * Format: date-time
+             * @description when the current stage began
+             */
+            stageSince: string;
+            /**
+             * @description UNKNOWN = gateway result not known yet
+             * @enum {string}
+             */
+            paymentState: "PAID" | "CASH" | "UNKNOWN";
+            /** @description tries so far in this stage (courier offers, calls) */
+            attempts: number;
+            /** @description toman, what the customer pays (server value) */
+            total: number;
+            courierAssigned: boolean;
+            customerUnreachable: boolean;
+        };
+        LiveOrders: {
+            /** Format: date-time */
+            serverTime: string;
+            items: components["schemas"]["LiveOrder"][];
+        };
+        LiveOrderEvent: {
+            /** @enum {string} */
+            type: "order" | "removed";
+            order?: components["schemas"]["LiveOrder"];
+            /** @description with type removed: the order left the live list */
+            id?: string;
+        };
+        OrderLimits: {
+            paymentUnknownMin: number;
+            restaurantMin: number;
+            courierMin: number;
+            customerMin: number;
         };
         DashboardAlert: {
             /** @description machine code, e.g. PAYMENT_UNCERTAIN, STUCK_ORDERS, OPEN_TICKETS */

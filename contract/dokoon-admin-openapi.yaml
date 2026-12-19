@@ -36,6 +36,7 @@ tags:
   - {name: marketing}
   - {name: audit}
   - {name: dashboard}
+  - {name: orders}
 paths:
   /admin/auth/login:
     post:
@@ -149,6 +150,29 @@ paths:
         - $ref: '#/components/parameters/CityId'
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Dashboard'}}}}
+        '401': {$ref: '#/components/responses/Problem'}
+  /admin/orders/live:
+    get:
+      tags: [orders]
+      summary: Orders in progress (KAN-217) — the live screen's first load and its polling fallback
+      description: >-
+        Orders not yet delivered, cancelled or refused. `fulfillmentType` and `deliveryProvider` are the values
+        stored ON THE ORDER (never the restaurant's current setting, D-203/D-207). `serverTime` lets the panel
+        measure elapsed time without trusting the admin's clock. The same items are pushed over
+        `wss://…/admin/orders/live/stream` (one JSON `LiveOrderEvent` per frame, session cookie, city by
+        `cityId`); the panel falls back to this endpoint every 15 s while the socket is down.
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/LiveOrders'}}}}
+        '401': {$ref: '#/components/responses/Problem'}
+  /admin/settings/order-limits:
+    get:
+      tags: [orders]
+      summary: Minutes after which an order counts as stuck, per owner (KAN-217; initial values 5 / 3 / 5 / 10, server only)
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/OrderLimits'}}}}
         '401': {$ref: '#/components/responses/Problem'}
   /admin/audit:
     get:
@@ -541,6 +565,47 @@ components:
         ip: {type: string}
         actionLabel: {type: string, description: 'Persian name of the action, e.g. «تغییر رمز عبور»'}
         targetLabel: {type: string, description: 'Persian name of the changed object, e.g. a restaurant name'}
+    LiveOrderStatus:
+      type: string
+      enum: [AWAIT_PAY, NEW, PREPARING, READY, ON_WAY]
+      description: 'PICKUP orders never reach ON_WAY; READY is «آماده‌ی تحویل به مشتری» for them.'
+    LiveOrder:
+      type: object
+      required: [id, number, restaurant, status, fulfillmentType, deliveryProvider, stageSince, paymentState, attempts, total, courierAssigned, customerUnreachable]
+      properties:
+        id: {type: string}
+        number: {type: string, description: 'shown order number'}
+        restaurant: {type: object, required: [id, name], properties: {id: {type: string}, name: {type: string}}}
+        status: {$ref: '#/components/schemas/LiveOrderStatus'}
+        fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
+        deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}]}
+        stageSince: {type: string, format: date-time, description: 'when the current stage began'}
+        paymentState: {type: string, enum: [PAID, CASH, UNKNOWN], description: 'UNKNOWN = gateway result not known yet'}
+        attempts: {type: integer, minimum: 0, description: 'tries so far in this stage (courier offers, calls)'}
+        total: {type: integer, minimum: 0, description: 'toman, what the customer pays (server value)'}
+        courierAssigned: {type: boolean}
+        customerUnreachable: {type: boolean}
+    LiveOrders:
+      type: object
+      required: [serverTime, items]
+      properties:
+        serverTime: {type: string, format: date-time}
+        items: {type: array, items: {$ref: '#/components/schemas/LiveOrder'}}
+    LiveOrderEvent:
+      type: object
+      required: [type]
+      properties:
+        type: {type: string, enum: [order, removed]}
+        order: {$ref: '#/components/schemas/LiveOrder'}
+        id: {type: string, description: 'with type removed: the order left the live list'}
+    OrderLimits:
+      type: object
+      required: [paymentUnknownMin, restaurantMin, courierMin, customerMin]
+      properties:
+        paymentUnknownMin: {type: integer, minimum: 1}
+        restaurantMin: {type: integer, minimum: 1}
+        courierMin: {type: integer, minimum: 1}
+        customerMin: {type: integer, minimum: 1}
     DashboardAlert:
       type: object
       required: [code, title, text, tone, screen]
