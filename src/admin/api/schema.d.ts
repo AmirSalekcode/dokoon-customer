@@ -990,6 +990,190 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/sheba-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending Sheba change requests of restaurants and couriers (KAN-227, super admin only). Old and new Sheba are always masked; the holder name is compared with the owner name by the server. */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "PENDING" | "APPROVED" | "REJECTED";
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ShebaRequestPage"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/sheba-requests/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve (the new Sheba becomes active) or reject (the reason is sent to the applicant by SMS). Risky, audited. The reason is required either way (RiskConfirm), also when the holder name does not match. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReviewDecision"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ShebaRequest"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/dish-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dish photos waiting for review (KAN-227); a photo is shown to customers only once approved */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                    status?: "PENDING" | "APPROVED" | "REJECTED";
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DishPhotoPage"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/dish-photos/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a dish photo, or reject it with a reason (shown to the restaurant). Audited. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PhotoDecision"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DishPhoto"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/couriers": {
         parameters: {
             query?: never;
@@ -2200,6 +2384,56 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
             }[];
+        };
+        ReviewDecision: {
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+        };
+        ShebaRequest: {
+            id: string;
+            kind: components["schemas"]["RegistrationKind"];
+            name: string;
+            ownerName: string;
+            /** @description account holder of the new Sheba (bank lookup by the server) */
+            holderName: string;
+            bank: string;
+            /** @description masked by the server */
+            oldSheba: string | null;
+            /** @description masked by the server */
+            newSheba: string;
+            holderMatches: boolean;
+            /** @description a fresh SMS code was confirmed when the request was made */
+            otpVerified: boolean;
+            /** Format: date-time */
+            submittedAt: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED";
+        };
+        ShebaRequestPage: components["schemas"]["Page"] & {
+            items: components["schemas"]["ShebaRequest"][];
+        };
+        PhotoDecision: {
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+            /** @description required for REJECT, shown to the restaurant */
+            reason?: string;
+        };
+        DishPhoto: {
+            id: string;
+            dishName: string;
+            restaurantId: string;
+            restaurantName: string;
+            /** @description https; short-lived while the photo is pending */
+            photoUrl: string;
+            /** Format: date-time */
+            submittedAt: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED";
+            rejectReason?: string | null;
+            cityId?: string;
+        };
+        DishPhotoPage: components["schemas"]["Page"] & {
+            items: components["schemas"]["DishPhoto"][];
         };
         AdminCourierRow: {
             id: string;

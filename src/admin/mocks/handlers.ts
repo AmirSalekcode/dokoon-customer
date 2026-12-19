@@ -53,6 +53,10 @@ const ACTIONS: Record<string, string> = {
   DOCUMENT_VIEWED: 'مشاهده‌ی مدرک',
   CUSTOMER_BLOCKED: 'مسدود کردن مشتری',
   CUSTOMER_UNBLOCKED: 'رفع مسدودی مشتری',
+  SHEBA_APPROVED: 'تأیید تغییر شبا',
+  SHEBA_REJECTED: 'رد تغییر شبا',
+  PHOTO_APPROVED: 'تأیید عکس غذا',
+  PHOTO_REJECTED: 'رد عکس غذا',
   COURIER_SUSPENDED: 'تعلیق پیک',
   COURIER_REACTIVATED: 'رفع تعلیق پیک',
   RESTAURANT_DELIVERY_CHANGED: 'تغییر نوع پیک رستوران',
@@ -233,6 +237,8 @@ export function resetAdminMock() {
   audit = seedAudit();
   rests = seedRestaurants();
   couriers = seedCouriers();
+  shebaRequests = seedSheba();
+  dishPhotos = seedPhotos();
   customers = seedCustomers();
   customerSearch.last = '';
   requests = seedRequests();
@@ -535,6 +541,71 @@ const customerFor = (me: Me, id: string) => {
   const c = customers.find((x) => x.id === id);
   return c && (me.role === 'super' || c.cityId === me.city?.id) ? c : null;
 };
+
+type ShebaReq = components['schemas']['ShebaRequest'];
+type Photo = components['schemas']['DishPhoto'];
+function seedSheba(): ShebaReq[] {
+  return [
+    {
+      id: 'sq1',
+      kind: 'RESTAURANT',
+      name: 'کافه باغ',
+      ownerName: 'ملیحه صادقی',
+      holderName: 'ملیحه صادقی',
+      bank: 'بانک ملی',
+      oldSheba: 'IR06••••••••••••••••••1234',
+      newSheba: 'IR64••••••••••••••••••5544',
+      holderMatches: true,
+      otpVerified: true,
+      submittedAt: '2026-12-18T08:00:00Z',
+      status: 'PENDING',
+    },
+    {
+      id: 'sq2',
+      kind: 'COURIER',
+      name: 'مهدی احمدی',
+      ownerName: 'مهدی احمدی',
+      holderName: 'حامد احمدی',
+      bank: 'بانک ملت',
+      oldSheba: null,
+      newSheba: 'IR55••••••••••••••••••2211',
+      holderMatches: false,
+      otpVerified: true,
+      submittedAt: '2026-12-19T06:00:00Z',
+      status: 'PENDING',
+    },
+  ];
+}
+function seedPhotos(): Photo[] {
+  const mk = (
+    id: string,
+    dishName: string,
+    restaurantId: string,
+    restaurantName: string,
+    cityId: string,
+    at: string,
+  ): Photo => ({
+    id,
+    dishName,
+    restaurantId,
+    restaurantName,
+    cityId,
+    photoUrl: `https://files.dokoon.example/doc/photo-${id}.svg`,
+    submittedAt: at,
+    status: 'PENDING',
+    rejectReason: null,
+  });
+  return [
+    mk('f1', 'چلوکباب برگ', 'r1', 'رستوران سنتی شهرضا', 'shahreza', '2026-12-19T06:12:00Z'),
+    mk('f2', 'پیتزا مخصوص', 'r2', 'پیتزا ناپل', 'shahreza', '2026-12-19T08:05:00Z'),
+    mk('f3', 'لاته', 'r4', 'کافه نائین', 'nain', '2026-12-18T10:00:00Z'),
+  ];
+}
+let shebaRequests = seedSheba();
+let dishPhotos = seedPhotos();
+/** The demo review queues (tests). */
+export const mockSheba = () => shebaRequests;
+export const mockPhotos = () => dishPhotos;
 
 export const adminHandlers = [
   http.post(p('/auth/login'), async ({ request }) => {
@@ -983,6 +1054,91 @@ export const adminHandlers = [
     );
     c.status = next;
     return HttpResponse.json(c);
+  }),
+  http.get(p('/sheba-requests'), ({ request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    if (g.me.role !== 'super') return problem(403, 'FORBIDDEN_ROLE', 'این بخش فقط برای سوپر ادمین است.');
+    const u = new URL(request.url).searchParams;
+    const status = u.get('status') ?? 'PENDING';
+    const page = Math.max(1, Number(u.get('page')) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(u.get('pageSize')) || 20));
+    const rows = shebaRequests.filter((r) => r.status === status);
+    return HttpResponse.json({
+      page,
+      pageSize,
+      total: rows.length,
+      items: rows.slice((page - 1) * pageSize, page * pageSize),
+    });
+  }),
+  http.post(p('/sheba-requests/:id/decision'), async ({ params, request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    if (g.me.role !== 'super') return problem(403, 'FORBIDDEN_ROLE', 'این بخش فقط برای سوپر ادمین است.');
+    const r = shebaRequests.find((x) => x.id === params.id);
+    if (!r) return problem(404, 'NOT_FOUND', 'درخواست پیدا نشد.');
+    const b = (await request.json()) as {
+      decision: 'APPROVE' | 'REJECT';
+      reason?: string;
+      password?: string;
+    };
+    const bad = checkConfirm(b);
+    if (bad) return bad;
+    if (r.status !== 'PENDING') return problem(409, 'CONFLICT', 'این درخواست قبلاً بررسی شد.');
+    const ok = b.decision === 'APPROVE';
+    r.status = ok ? 'APPROVED' : 'REJECTED';
+    logAudit(
+      g.me,
+      ok ? 'SHEBA_APPROVED' : 'SHEBA_REJECTED',
+      r,
+      r.oldSheba ?? '—',
+      ok ? r.newSheba : 'رد شد',
+      b.reason ?? '',
+      'sheba',
+    );
+    return HttpResponse.json(r);
+  }),
+  http.get(p('/dish-photos'), ({ request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const u = new URL(request.url).searchParams;
+    const status = u.get('status') ?? 'PENDING';
+    const page = Math.max(1, Number(u.get('page')) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(u.get('pageSize')) || 20));
+    const city = g.me.role === 'city' ? g.me.city?.id : u.get('cityId');
+    const rows = dishPhotos.filter((x) => x.status === status && (!city || x.cityId === city));
+    return HttpResponse.json({
+      page,
+      pageSize,
+      total: rows.length,
+      items: rows.slice((page - 1) * pageSize, page * pageSize),
+    });
+  }),
+  http.post(p('/dish-photos/:id/decision'), async ({ params, request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const x = dishPhotos.find(
+      (d) => d.id === params.id && (g.me.role === 'super' || d.cityId === g.me.city?.id),
+    );
+    if (!x) return problem(404, 'NOT_FOUND', 'عکس پیدا نشد.');
+    const b = (await request.json()) as { decision: 'APPROVE' | 'REJECT'; reason?: string };
+    const reason = (b.reason ?? '').trim();
+    if (b.decision === 'REJECT' && reason.length < 5)
+      return problem(400, 'VALIDATION', 'دلیل رد را بنویسید.');
+    if (x.status !== 'PENDING') return problem(409, 'CONFLICT', 'این عکس قبلاً بررسی شد.');
+    const ok = b.decision === 'APPROVE';
+    x.status = ok ? 'APPROVED' : 'REJECTED';
+    x.rejectReason = ok ? null : reason;
+    logAudit(
+      g.me,
+      ok ? 'PHOTO_APPROVED' : 'PHOTO_REJECTED',
+      { id: x.id, name: `${x.dishName} · ${x.restaurantName}` },
+      'PENDING',
+      x.status,
+      reason,
+      'photo',
+    );
+    return HttpResponse.json(x);
   }),
   http.get(p('/banner-destinations'), () => {
     if (!signedIn()) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
