@@ -20,7 +20,7 @@ import {
   type LiveOrder,
   type OrderLimits,
 } from './stuck';
-import { useLiveOrders } from './useLiveOrders';
+import { useLiveOrders, type LiveState } from './useLiveOrders';
 
 const FILTERS = [
   { value: '', label: 'همه' },
@@ -33,14 +33,14 @@ const FILTERS = [
 ] as const;
 const KNOWN = new Set<string>(FILTERS.map((f) => f.value));
 
-/** A minute counter that moves every 30 s, on the server's clock. */
-function useNow(offsetMs: number) {
+/** The server's clock, moving every 30 s from the moment the list arrived (the admin's own clock is never trusted). */
+function useNow(state: LiveState) {
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setClock(Date.now()), 30_000);
     return () => clearInterval(id);
   }, []);
-  return clock + offsetMs;
+  return state.status === 'ready' ? state.serverMs + Math.max(0, clock - state.receivedAt) : clock;
 }
 
 function Card({ order, limits, now }: { order: LiveOrder; limits: OrderLimits; now: number }) {
@@ -85,8 +85,7 @@ export default function LiveOrdersPage() {
   const { state, connected, retry } = useLiveOrders();
   const raw = useAdminRouter((st) => st.query.get('live')) ?? '';
   const filter = KNOWN.has(raw) ? raw : '';
-  const offset = state.status === 'ready' ? state.offsetMs : 0;
-  const now = useNow(offset);
+  const now = useNow(state);
 
   let body;
   if (state.status === 'loading') body = <LoadingState variant="list" />;

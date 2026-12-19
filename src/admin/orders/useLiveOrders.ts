@@ -10,7 +10,7 @@ type Limits = components['schemas']['OrderLimits'];
 
 export type LiveState =
   | { status: 'loading' | 'error' | 'offline' }
-  | { status: 'ready'; items: LiveOrder[]; limits: Limits; offsetMs: number };
+  | { status: 'ready'; items: LiveOrder[]; limits: Limits; serverMs: number; receivedAt: number };
 
 /**
  * The live orders list (KAN-217): first load over HTTP, then WebSocket events; while the socket is down it
@@ -51,7 +51,8 @@ export function useLiveOrders() {
           status: 'ready',
           items: list.data.items,
           limits: lim.data,
-          offsetMs: Date.parse(list.data.serverTime) - Date.now(),
+          serverMs: Date.parse(list.data.serverTime),
+          receivedAt: Date.now(),
         });
       } catch (err) {
         if (!live || mine.signal.aborted) return;

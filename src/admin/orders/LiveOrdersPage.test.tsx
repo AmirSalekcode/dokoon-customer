@@ -70,7 +70,11 @@ describe('live orders page (mock API)', () => {
     const first = cards.find((c) => within(c).queryByText('#۱۰۴۱'))!;
     expect(within(first).getByText('نتیجه‌ی پرداخت از درگاه مشخص نیست')).toBeInTheDocument();
     expect(within(first).getByText('مسئول: درگاه / سیستم')).toBeInTheDocument();
-    expect(within(first).getByText(/^[۸۹] دقیقه از سقف ۵ دقیقه$/)).toBeInTheDocument();
+    expect(
+      within(first).getByText(
+        (_, el) => el?.tagName === 'SPAN' && /^[۸۹] دقیقه از سقف ۵ دقیقه$/.test(el.textContent ?? ''),
+      ),
+    ).toBeInTheDocument();
     expect(within(first).getByText('تعداد تلاش: ۱')).toBeInTheDocument();
     for (const c of cards) expect(within(c).getByText(/^(پیک دکون|پیک رستوران|حضوری)$/)).toBeInTheDocument();
     expect(screen.getByText(/سقف زمان: پرداخت نامشخص ۵ دقیقه/)).toBeInTheDocument();
