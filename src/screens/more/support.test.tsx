@@ -90,7 +90,7 @@ describe('support page (§3.2)', () => {
     info({ activeOrder: { id: 'o1', number: '10254', urgentCallUntil: '2999-01-01T00:00:00Z' } });
     go('support');
     expect(await screen.findByRole('button', { name: 'چطور سفارش را پیگیری کنم؟' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'تماس با پشتیبانی' })).toHaveAttribute('href', 'tel:03153000000');
+    expect(screen.getByRole('link', { name: /^تماس با پشتیبانی/ })).toHaveAttribute('href', 'tel:03153000000');
     expect(screen.queryByRole('region', { name: 'سفارش جاری' })).toBeNull();
     expect(screen.getByText('برای ثبت و پیگیری تیکت وارد حساب خود شوید.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'ثبت تیکت جدید' }));
