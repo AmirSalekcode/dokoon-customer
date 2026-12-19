@@ -156,7 +156,13 @@ code (D-221).
 - **KAN-229 commission & fees:** global default 12 % and per-restaurant override, debt cap default + override,
   warning percent, own-courier limits (`/admin/settings/finance`, `/finance-overrides`); Dokoon courier fee
   rules; commission report by delivery method (`GET /admin/reports/commission`).
-- **KAN-231 delivery providers:** dropped (D-213) — Dokoon courier is Dokoon's own fleet.
+- **KAN-221 / KAN-202 refund dialog:** required payer «رستوران / دکون»; a cash order has no card refund — the
+  result is a personal discount code (D-218). Online orders: same card only, no card/account field.
+- **KAN-233 discount codes:** the list also shows personal refund codes (read-only, linked order, used/unused).
+- **KAN-223 note:** the task was Done before the epic; the delivery-method section and its audit list
+  (user + time) are a follow-up on the restaurant profile.
+- **KAN-231 delivery providers:** dropped (D-213) — Dokoon courier is Dokoon's own fleet. Closed in Jira as
+  Won't Do (the workflow has no such status: closed as Done, title marked).
 - **KAN-234 tickets:** one inbox for the three roles, ACTIVE_ORDER first, filters role/status/reason, search
   by ticket or order number, order summary + method + payment beside the thread, internal notes.
 - **KAN-244 support settings:** phone, restaurant priority line, hours + holidays, urgent-call grace,
