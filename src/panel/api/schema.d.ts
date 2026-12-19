@@ -1564,7 +1564,7 @@ export interface paths {
         put?: never;
         /**
          * «پرداخت بدهی» — online payment of the debt through the same PaymentProvider gateway (D-219)
-         * @description Returns the gateway redirect. The gateway callback (server) verifies, then writes a DEBT_PAYMENT ledger entry (idempotent per gateway reference). When the balance falls below the cap, cash is enabled again for new orders.
+         * @description Returns the gateway redirect. The gateway callback (server) verifies, then writes a DEBT_PAYMENT ledger entry (idempotent per gateway reference). When the balance falls below the cap, cash is enabled again for new orders. Return (KAN-271, D-226): the gateway callback redirects the browser to the panel with the query `?debtPay=ok|fail|cancel` — web/PWA: `https://panel.dokoonapp.ir/reports?debtPay=<result>`; Android app: the deep link `ir.dokoonapp.restaurant://reports?debtPay=<result>` (the app registers the scheme). The value is only a hint for the message; the panel always re-reads `GET /r/debt`.
          */
         post: {
             parameters: {
@@ -1997,51 +1997,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/r/support/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Old one-way message (D-122 subjects). Extended into tickets: use POST /r/support/tickets (D-212); kept until KAN-269 moves the panel, the server stores it as a ticket (category → reasonCode).
-         * @deprecated
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        category: "order" | "settle" | "tech" | "other";
-                        text: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description ok */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/r/push/subscribe": {
         parameters: {
             query?: never;
@@ -2307,6 +2262,11 @@ export interface components {
             /** Format: date-time */
             acceptDeadline?: string;
             rejectReason?: string;
+            /**
+             * Format: date-time
+             * @description show the priority line «تماس فوری» until this time: open order = far future, after delivery/cancel = end + activeOrderGraceMinutes; null = hidden (KAN-271, mirrors the courier ActiveOrder)
+             */
+            urgentCallUntil?: string | null;
             /** @description DOKOON only; null for RESTAURANT and PICKUP */
             courier?: {
                 name?: string;

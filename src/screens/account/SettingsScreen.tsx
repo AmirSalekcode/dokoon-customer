@@ -39,7 +39,7 @@ const MAPS: { id: MapId; title: string }[] = [
   { id: 'balad', title: 'بلد' },
 ];
 const NOTIFY: { key: keyof Settings; title: string; sub: string }[] = [
-  { key: 'notifyOrders', title: 'وضعیت سفارش', sub: 'پذیرش، آماده‌سازی و رسیدن پیک' },
+  { key: 'notifyOrders', title: 'وضعیت سفارش', sub: 'پذیرش، آماده‌سازی و تحویل سفارش' },
   { key: 'notifyPromos', title: 'تخفیف‌ها و پیشنهادها', sub: 'کدهای تخفیف و جشنواره‌ها' },
   { key: 'notifyNews', title: 'اخبار دکون', sub: 'رستوران‌های جدید و تغییرات' },
 ];

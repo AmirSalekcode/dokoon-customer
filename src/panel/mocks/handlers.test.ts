@@ -199,13 +199,6 @@ const OPS: Op[] = [
   { method: 'post', path: '/r/notifications/read', url: '/r/notifications/read', body: {}, status: 204 },
   {
     method: 'post',
-    path: '/r/support/messages',
-    url: '/r/support/messages',
-    body: { category: 'tech', text: 'کلید باز و بسته کار نمی‌کند.' },
-    status: 201,
-  },
-  {
-    method: 'post',
     path: '/r/push/subscribe',
     url: '/r/push/subscribe',
     body: { provider: 'webpush', token: 't' },

@@ -26,6 +26,9 @@ test('own courier: «ارسال شد» → «تحویل داده شد», full ph
   await expect(d.getByText('۰۹۱۳۱۲۳۴۴۱۰')).toBeVisible();
   await expect(d.getByRole('link', { name: /تماس با مشتری/ })).toHaveAttribute('href', 'tel:09131234410');
   await expect(d.getByRole('button', { name: 'سفارش آماده است' })).toHaveCount(0);
+  // KAN-271: routing to the customer's address for the restaurant's own courier.
+  await expect(d.getByRole('button', { name: 'مسیریابی با نشان' })).toBeVisible();
+  await expect(d.getByRole('button', { name: 'مسیریابی با بلد' })).toBeVisible();
 
   await d.getByRole('button', { name: 'ارسال شد' }).click();
   await expect(d.getByRole('button', { name: 'تحویل داده شد' })).toBeVisible();
@@ -34,6 +37,7 @@ test('own courier: «ارسال شد» → «تحویل داده شد», full ph
   await expect(d.getByRole('link', { name: /تماس با مشتری/ })).toHaveCount(0);
   await expect(d.getByText('۰۹۱۳۱۲۳۴۴۱۰')).toHaveCount(0);
   await expect(d.getByText(/•••/)).toBeVisible();
+  await expect(d.getByRole('button', { name: /مسیریابی/ })).toHaveCount(0);
 });
 
 test('pickup: accept → «آمادهٔ تحویل» → «تحویل مشتری شد», no phone link', async ({ page }) => {

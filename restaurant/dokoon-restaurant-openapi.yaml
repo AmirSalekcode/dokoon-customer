@@ -319,7 +319,7 @@ paths:
     post:
       tags: [reports]
       summary: '«پرداخت بدهی» — online payment of the debt through the same PaymentProvider gateway (D-219)'
-      description: 'Returns the gateway redirect. The gateway callback (server) verifies, then writes a DEBT_PAYMENT ledger entry (idempotent per gateway reference). When the balance falls below the cap, cash is enabled again for new orders.'
+      description: 'Returns the gateway redirect. The gateway callback (server) verifies, then writes a DEBT_PAYMENT ledger entry (idempotent per gateway reference). When the balance falls below the cap, cash is enabled again for new orders. Return (KAN-271, D-226): the gateway callback redirects the browser to the panel with the query `?debtPay=ok|fail|cancel` — web/PWA: `https://panel.dokoonapp.ir/reports?debtPay=<result>`; Android app: the deep link `ir.dokoonapp.restaurant://reports?debtPay=<result>` (the app registers the scheme). The value is only a hint for the message; the panel always re-reads `GET /r/debt`.'
       parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
       requestBody: {required: true, content: {application/json: {schema: {type: object, required: [amount], properties: {amount: {type: integer, minimum: 1, description: 'toman; at most DebtBalance.outstanding (422 AMOUNT_INVALID otherwise)'}}}}}}
       responses:
@@ -400,14 +400,6 @@ paths:
         '404': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
         '429': {$ref: '#/components/responses/Error'}
-  /r/support/messages:
-    post:
-      tags: [support]
-      deprecated: true
-      summary: 'Old one-way message (D-122 subjects). Extended into tickets: use POST /r/support/tickets (D-212); kept until KAN-269 moves the panel, the server stores it as a ticket (category → reasonCode).'
-      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [category, text], properties: {category: {type: string, enum: [order, settle, tech, other]}, text: {type: string, minLength: 10}}}}}}
-      responses:
-        '201': {description: ok}
   /r/push/subscribe:
     post:
       tags: [support]
@@ -611,6 +603,7 @@ components:
         prepMinutes: {type: integer}
         acceptDeadline: {type: string, format: date-time}
         rejectReason: {type: string}
+        urgentCallUntil: {type: [string, 'null'], format: date-time, description: 'show the priority line «تماس فوری» until this time: open order = far future, after delivery/cancel = end + activeOrderGraceMinutes; null = hidden (KAN-271, mirrors the courier ActiveOrder)'}
         courier: {type: object, nullable: true, description: 'DOKOON only; null for RESTAURANT and PICKUP', properties: {name: {type: string}, statusText: {type: string}, canCall: {type: boolean}}}
     MenuCategory:
       type: object

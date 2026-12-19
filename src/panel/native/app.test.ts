@@ -36,6 +36,19 @@ describe('parsePanelLink', () => {
     expect(parsePanelLink('https://panel.dokoonapp.ir/notifs')).toEqual({ screen: 'notifs' });
   });
 
+  it('reads the debt-payment return on «reports» (KAN-271) and ignores bad values', () => {
+    for (const r of ['ok', 'fail', 'cancel'])
+      expect(parsePanelLink(`ir.dokoonapp.restaurant://reports?debtPay=${r}`)).toEqual({
+        screen: 'reports',
+        debtPay: r,
+      });
+    expect(parsePanelLink('https://panel.dokoonapp.ir/reports?debtPay=ok')).toEqual({
+      screen: 'reports',
+      debtPay: 'ok',
+    });
+    expect(parsePanelLink('ir.dokoonapp.restaurant://reports?debtPay=hacked')).toEqual({ screen: 'reports' });
+  });
+
   it('ignores foreign hosts, unknown or unsafe screens and malformed ids', () => {
     for (const url of [
       'https://evil.example/order/1',
@@ -48,6 +61,24 @@ describe('parsePanelLink', () => {
       'not a url',
     ])
       expect(parsePanelLink(url), url).toBeNull();
+  });
+});
+
+describe('debt-payment deep link return (KAN-271)', () => {
+  it('opens «reports» and hands the result to the debt card once', async () => {
+    const { consumeDebtReturn, onDebtReturn } = await import('../reports/debtPay');
+    signedIn();
+    expect(openPanelLink({ screen: 'reports', debtPay: 'fail' })).toBe(true);
+    expect(top().screen).toBe('reports');
+    expect(consumeDebtReturn()).toBe('fail');
+    expect(consumeDebtReturn()).toBeNull();
+    // An already-open card is told directly and nothing is left pending.
+    const seen: string[] = [];
+    const off = onDebtReturn((r) => seen.push(r));
+    openPanelLink({ screen: 'reports', debtPay: 'ok' });
+    off();
+    expect(seen).toEqual(['ok']);
+    expect(consumeDebtReturn()).toBeNull();
   });
 });
 

@@ -4,7 +4,6 @@ import {
   TicketPage,
   type SupportOrderRef,
 } from '@/components/library/SupportPages';
-import { WHILE_ACTIVE } from '@/lib/support';
 import { usePanelNav } from '../../nav/nav';
 import { useOrders } from '../../state/orders';
 import { panelSupportApi } from '../../support/api';
@@ -34,7 +33,7 @@ export function HelpScreen({ route }: PanelScreenProps) {
           id: order.id,
           number: order.no,
           statusText: statusLabel(order),
-          urgentCallUntil: order.status && order.status in ACTIVE ? WHILE_ACTIVE : null,
+          urgentCallUntil: order.urgentCallUntil ?? null,
         }
       : null;
   return (
@@ -48,9 +47,6 @@ export function HelpScreen({ route }: PanelScreenProps) {
     />
   );
 }
-
-/** The order is still open for the restaurant (the urgent call applies). */
-const ACTIVE = { new: 1, prep: 1, ready: 1, way: 1 } as const;
 
 /** New ticket: reasons from `GET /r/support/reasons`; from an order the order id goes with it. */
 export function NewTicketScreen({ route }: PanelScreenProps) {

@@ -4,8 +4,8 @@ import { uploadFile } from '../upload/upload';
 
 /**
  * The restaurant's support client (KAN-269, D-212): `/r/support/*` + `GET /r/faq` for the shared support pages.
- * Phone (priority line), hours, reasons, FAQ and photo limits are server data (D-221); the old one-way
- * `POST /r/support/messages` is no longer used. Photos: `POST /uploads` with purpose=ticket.
+ * Phone (priority line), hours, reasons, FAQ and photo limits are server data (D-221). The old one-way
+ * `POST /r/support/messages` is gone (removed in KAN-271). Photos: `POST /uploads` with purpose=ticket.
  */
 export const panelSupportApi: SupportApi = {
   settings: async () =>

@@ -353,7 +353,7 @@ const SEEDS: Seed[] = [
 const FINANCE_NAMES = ['کیان مرادی', 'الهام سلیمانی', 'یاسر فرهادی', 'مینا رستمی'];
 const FINANCE_ORDERS: Seed[] = FINANCE_EXAMPLES.map((row, i) => ({
   id: `f${i + 1}`,
-  no: String(1230 - i),
+  no: String(1330 - i), // distinct from the history numbers (1241 down to 1224)
   status: 'done',
   // Older than the 7-day history chip, so the default history page stays short.
   min: 60 * 24 * 8 + i * 60 * 24 * 2,

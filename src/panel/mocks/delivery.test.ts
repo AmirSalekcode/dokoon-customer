@@ -109,6 +109,25 @@ describe('three delivery methods: transitions and allowedActions (D-208)', () =>
   });
 });
 
+describe('urgentCallUntil on restaurant orders (KAN-271)', () => {
+  it('open order = far future, delivered = end + activeOrderGraceMinutes, old history = null', async () => {
+    expect((await order('o1')).urgentCallUntil).toBe('9999-12-31T23:59:59.000Z');
+    const start = Date.now();
+    await act('o8', 'ship');
+    await act('o8', 'deliver');
+    const until = Date.parse(String((await order('o8')).urgentCallUntil));
+    expect(until - start).toBeGreaterThanOrEqual(15 * 60_000 - 1000);
+    expect(until - start).toBeLessThan(15 * 60_000 + 10_000);
+    expect((await order('h1')).urgentCallUntil).toBeNull();
+  });
+
+  it('the deprecated POST /r/support/messages is gone from the contract', () => {
+    expect(readFileSync(path.resolve('restaurant/dokoon-restaurant-openapi.yaml'), 'utf8')).not.toMatch(
+      /^ {2}\/r\/support\/messages:/m,
+    );
+  });
+});
+
 describe('customer phone (D-211)', () => {
   it('full only for an own-courier order from acceptance until done; masked again after', async () => {
     const o8 = await order('o8');

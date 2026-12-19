@@ -488,10 +488,5 @@ export const panelHandlers = [
   http.get(p('/r/faq'), () => HttpResponse.json(D.faq)),
   http.get(p('/r/support/settings'), () => HttpResponse.json(panelSupportSettings())),
   ...panelSupport.handlers,
-  http.post(p('/r/support/messages'), async ({ request }) => {
-    const { text } = (await request.json()) as { text?: string };
-    if (!text || text.trim().length < 10) return err(400, 'VALIDATION', 'متن پیام حداقل ۱۰ حرف باشد');
-    return new HttpResponse(null, { status: 201 });
-  }),
   http.post(p('/r/push/subscribe'), () => noContent()),
 ];

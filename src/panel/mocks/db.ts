@@ -9,6 +9,7 @@ import type {
   RestaurantSettings,
   Settlement,
 } from '../api/types';
+import { WHILE_ACTIVE } from '@/lib/support';
 import * as D from './data';
 
 /**
@@ -75,6 +76,7 @@ export let db = fresh();
 /** Tests: start every case from the seed data. */
 export function resetPanelMockDb() {
   db = fresh();
+  endedAt.clear();
 }
 
 export type Transition = 'accept' | 'reject' | 'ready' | 'handover' | 'extend' | 'ship' | 'deliver';
@@ -102,7 +104,10 @@ export function transition(
       return { ok: true };
     case 'reject':
       if (s === 'new') order.status = 'rejected';
-      else if (s === 'prep') order.status = 'cancelled';
+      else if (s === 'prep') {
+        order.status = 'cancelled';
+        endedAt.set(order.id!, Date.now());
+      }
       else
         return {
           ok: false,
@@ -125,6 +130,7 @@ export function transition(
       return { ok: true };
     case 'deliver':
       order.status = 'done';
+      endedAt.set(order.id!, Date.now());
       // Cash the restaurant received becomes debt to Dokoon (finance module, idempotent per order, D-210).
       if (order.payment === 'cash') addDebtOf(order);
       return { ok: true };
@@ -182,7 +188,19 @@ export function present(order: Order): Order {
       lng: null,
     },
   };
-  return { ...shown, allowedActions: D.allowedActions(shown) };
+  return { ...shown, allowedActions: D.allowedActions(shown), urgentCallUntil: urgentCallUntil(order) };
+}
+
+/** When an order ended in this mock session (delivered/cancelled); seeded history has none, so no urgent call. */
+const endedAt = new Map<string, number>();
+
+/** Server rule (KAN-271): open order = far future; after delivery/cancel = end + `activeOrderGraceMinutes`. */
+function urgentCallUntil(order: Order): string | null {
+  const s = order.status;
+  if (s === 'new' || s === 'prep' || s === 'ready' || s === 'way') return WHILE_ACTIVE;
+  const end = endedAt.get(order.id!);
+  if (end === undefined || (s !== 'done' && s !== 'cancelled')) return null;
+  return new Date(end + D.supportBase.activeOrderGraceMinutes * 60_000).toISOString();
 }
 
 /** New orders nobody answered before `acceptDeadline` expire (server rule); returns the expired ones. */

@@ -4,7 +4,7 @@ import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
 import { formatMoney } from '@/lib/format';
 import { panelApi } from '../../api/client';
-import { consumeDebtReturn, redirectGateway, type DebtGateway, type DebtReturn } from '../../reports/debtPay';
+import { consumeDebtReturn, onDebtReturn, redirectGateway, type DebtGateway, type DebtReturn } from '../../reports/debtPay';
 import { debtView } from '../../reports/finance';
 import { useReports } from '../../state/reports';
 import s from './reports.module.css';
@@ -36,6 +36,11 @@ export function DebtCard() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the gateway return in the address
     if (back) setResult(back);
     void useReports.getState().loadDebt();
+    // The Android app may receive the gateway return while this card is already open (deep link).
+    return onDebtReturn((r) => {
+      setResult(r);
+      void useReports.getState().loadDebt();
+    });
   }, []);
 
   const d = load.data;
@@ -86,7 +91,7 @@ export function DebtCard() {
           پرداخت شروع نشد. دوباره تلاش کنید.
         </p>
       ) : null}
-      <div className={s.card}>
+      <div className={`${s.card} ${s.debtBox}`}>
         <dl className={s.debtList}>
           <div>
             <dt>بدهی فعلی</dt>

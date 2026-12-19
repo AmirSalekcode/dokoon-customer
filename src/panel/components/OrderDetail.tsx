@@ -1,3 +1,4 @@
+import { PickupPlace } from '@/components/library/PickupPlace';
 import { Icon } from '@/components/primitives/Icon';
 import type { OrderTone } from '../orders/present';
 import type { FinanceView } from '../reports/finance';
@@ -29,6 +30,8 @@ export interface OrderDetailView {
   phone?: { text: string; full: boolean; tel?: string };
   /** Full delivery address: own-courier orders only, while active (server-sent). */
   address?: string;
+  /** Coordinates of that address when the server has them (routing opens the point, else searches the address). */
+  location?: { lat?: number; lng?: number } | null;
   courier?: { name: string; sub?: string } | null;
   /** Main action of the step; null = none. */
   primary?: { label: string; tone: 'new' | 'ok' | 'dark' } | null;
@@ -172,7 +175,6 @@ export function OrderDetail({
           <div>
             <b>{o.customer}</b>
             {o.area ? <small>{o.area}</small> : null}
-            {o.address ? <small>{o.address}</small> : null}
             {o.phone ? (
               <small dir="ltr" className={s.phone}>
                 {o.phone.text}
@@ -186,6 +188,11 @@ export function OrderDetail({
             </a>
           ) : null}
         </div>
+        {o.address ? (
+          <div data-testid="order-route">
+            <PickupPlace address={o.address} location={o.location} />
+          </div>
+        ) : null}
         {o.courier ? (
           <div className={s.person}>
             <span className={s.avatar}>
