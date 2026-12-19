@@ -592,6 +592,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/couriers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Couriers of the city (KAN-224) — search by name, online/active/suspended filter, rating, paged */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                    q?: string;
+                    /** @description online = on shift now, active = not suspended */
+                    status?: "online" | "active" | "suspended";
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminCourierPage"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/couriers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Courier profile (KAN-224) — performance, money shown as the server sends it, documents with expiry; Sheba always masked. No live map (D-198). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminCourierProfile"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/couriers/{id}/suspension": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Suspend or reactivate a courier (risky, audited; a suspended courier is signed out of the app and gets no offers) */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SuspensionInput"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminCourierProfile"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/restaurants": {
         parameters: {
             query?: never;
@@ -1536,6 +1673,40 @@ export interface components {
         FulfillmentType: "DELIVERY" | "PICKUP";
         SuspensionInput: {
             suspended: boolean;
+        };
+        AdminCourierRow: {
+            id: string;
+            name: string;
+            /** @description masked by the server */
+            phone: string;
+            rating: number | null;
+            deliveriesToday: number;
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED";
+            online: boolean;
+            cityId?: string;
+        };
+        AdminCourierPage: components["schemas"]["Page"] & {
+            items: components["schemas"]["AdminCourierRow"][];
+        };
+        AdminCourierProfile: components["schemas"]["AdminCourierRow"] & {
+            cityName: string;
+            /** @description always masked by the server */
+            shebaMasked: string | null;
+            /** @description toman, current period — shown as sent; the cash-settlement rule is undecided */
+            earned: number;
+            /** @description toman collected and not yet settled — shown as sent */
+            cashInHand: number;
+            /** @description data-driven from the courier doc types (`GET /c/doc-types`); never a fixed list */
+            documents: {
+                key: string;
+                label: string;
+                /**
+                 * Format: date
+                 * @description null = the document does not expire
+                 */
+                expiresAt?: string | null;
+            }[];
         };
         AdminRestaurantRow: {
             id: string;

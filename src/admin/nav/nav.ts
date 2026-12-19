@@ -52,7 +52,7 @@ export const NAV: readonly NavGroup[] = [
     items: [
       { key: 'rests', label: 'رستوران‌ها', icon: 'rest', route: 'restaurants', also: ['restaurant'] },
       { key: 'rreq', label: 'درخواست رستوران‌ها', icon: 'rest' },
-      { key: 'couriers', label: 'پیک‌ها', icon: 'cour' },
+      { key: 'couriers', label: 'پیک‌ها', icon: 'cour', route: 'couriers', also: ['courier'] },
       { key: 'creq', label: 'درخواست پیک‌ها', icon: 'cour' },
       { key: 'custs', label: 'مشتری‌ها', icon: 'cust' },
       { key: 'shebaq', label: 'تغییر شماره‌ی شبا', icon: 'fin', superOnly: true },

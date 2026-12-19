@@ -30,6 +30,7 @@ tags:
   - {name: me}
   - {name: cities}
   - {name: restaurants}
+  - {name: couriers}
   - {name: finance}
   - {name: support}
   - {name: marketing}
@@ -207,6 +208,45 @@ paths:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ExportTable'}}}}
         '403': {$ref: '#/components/responses/Problem'}
         '404': {$ref: '#/components/responses/Problem'}
+  /admin/couriers:
+    get:
+      tags: [couriers]
+      summary: Couriers of the city (KAN-224) — search by name, online/active/suspended filter, rating, paged
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - {name: q, in: query, schema: {type: string, maxLength: 100}}
+        - {name: status, in: query, schema: {type: string, enum: [online, active, suspended]}, description: 'online = on shift now, active = not suspended'}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminCourierPage'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/couriers/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    get:
+      tags: [couriers]
+      summary: Courier profile (KAN-224) — performance, money shown as the server sends it, documents with expiry; Sheba always masked. No live map (D-198).
+      x-city-scoped: true
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminCourierProfile'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /admin/couriers/{id}/suspension:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    put:
+      tags: [couriers]
+      summary: Suspend or reactivate a courier (risky, audited; a suspended courier is signed out of the app and gets no offers)
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/SuspensionInput'}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminCourierProfile'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
   /admin/restaurants:
     get:
       tags: [restaurants]
@@ -662,6 +702,42 @@ components:
       required: [suspended]
       properties:
         suspended: {type: boolean}
+    AdminCourierRow:
+      type: object
+      required: [id, name, phone, rating, deliveriesToday, status, online]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        phone: {type: string, description: 'masked by the server'}
+        rating: {type: [number, 'null'], minimum: 0, maximum: 5}
+        deliveriesToday: {type: integer, minimum: 0}
+        status: {type: string, enum: [ACTIVE, SUSPENDED]}
+        online: {type: boolean}
+        cityId: {type: string}
+    AdminCourierPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/AdminCourierRow'}}}}
+    AdminCourierProfile:
+      allOf:
+        - $ref: '#/components/schemas/AdminCourierRow'
+        - type: object
+          required: [cityName, shebaMasked, earned, cashInHand, documents]
+          properties:
+            cityName: {type: string}
+            shebaMasked: {type: [string, 'null'], description: 'always masked by the server'}
+            earned: {type: integer, description: 'toman, current period — shown as sent; the cash-settlement rule is undecided'}
+            cashInHand: {type: integer, description: 'toman collected and not yet settled — shown as sent'}
+            documents:
+              type: array
+              description: 'data-driven from the courier doc types (`GET /c/doc-types`); never a fixed list'
+              items:
+                type: object
+                required: [key, label]
+                properties:
+                  key: {type: string}
+                  label: {type: string}
+                  expiresAt: {type: [string, 'null'], format: date, description: 'null = the document does not expire'}
     AdminRestaurantRow:
       type: object
       required: [id, name, owner, rating, orders30d, status, online]

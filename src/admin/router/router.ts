@@ -20,6 +20,8 @@ export const ROUTES = {
   forbidden: { path: '/403', roles: BOTH },
   restaurants: { path: '/restaurants', roles: BOTH },
   restaurant: { path: '/restaurant', roles: BOTH },
+  couriers: { path: '/couriers', roles: BOTH },
+  courier: { path: '/courier', roles: BOTH },
   log: { path: '/log', roles: SUPER },
 } satisfies Record<string, RouteDef>;
 export type RouteName = keyof typeof ROUTES;
