@@ -7,10 +7,10 @@ import { resolve } from 'node:path';
  * screens statically; they are `import()` chunks. A static import silently puts them back in the entry bundle.
  */
 const src = readFileSync(resolve(__dirname, 'registry.tsx'), 'utf8');
-const EAGER = new Set(['./auth/LoginScreen', './StackScreens']);
+const EAGER = new Set(['./auth/LoginScreen', './auth/ShiftScreen', './StackScreens']);
 
 describe('panel screen registry code splitting', () => {
-  it('only the login and error screens are static imports', () => {
+  it('only the login, shift (first screen after sign-in, tiny) and error screens are static imports', () => {
     const statics = [...src.matchAll(/^import [^;]*? from '(\.[^']+)';/gms)].map((m) => m[1]);
     const screens = statics.filter((p) =>
       /\/(screens|auth|orders|menu|reports|account|reg)\b|^\.\/[A-Z]/.test(p),

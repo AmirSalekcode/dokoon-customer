@@ -4,6 +4,7 @@ import { splitComponent } from '../lazy';
 import { preloadHosts } from '../shell/hosts';
 import type { PanelScreen } from '../nav/nav';
 import { LoginScreen } from './auth/LoginScreen';
+import { ShiftScreen } from './auth/ShiftScreen';
 import { PanelErrorScreen, type PanelScreenProps } from './StackScreens';
 
 /** Fallback while a screen chunk loads: the design system's list skeleton, same as the boot screen. */
@@ -16,7 +17,6 @@ const regScreen = split(() => import('./reg/RegScreen').then((m) => ({ default: 
 const regStatusScreen = split(() =>
   import('./auth/RegStatusScreen').then((m) => ({ default: m.RegStatusScreen })),
 );
-const shiftScreen = split(() => import('./auth/ShiftScreen').then((m) => ({ default: m.ShiftScreen })));
 const soundScreen = split(() => import('./SoundScreen').then((m) => ({ default: m.SoundScreen })));
 const infoScreen = split(() => import('./account/InfoScreen').then((m) => ({ default: m.InfoScreen })));
 const notifsScreen = split(() => import('./account/NotifsScreen').then((m) => ({ default: m.NotifsScreen })));
@@ -68,7 +68,7 @@ const SCREENS: Record<PanelScreen, ComponentType<PanelScreenProps>> = {
   reg: regScreen.Component,
   'reg-status': regStatusScreen.Component,
   'reg-docs': regDocsScreen.Component,
-  shift: shiftScreen.Component,
+  shift: ShiftScreen,
   sound: soundScreen.Component,
   error: PanelErrorScreen,
 };
@@ -84,6 +84,5 @@ export const SHELL_SCREENS: readonly PanelScreen[] = ['orders', 'menu', 'reports
  */
 export function preloadPostLoginScreens() {
   preloadHosts();
-  for (const s of [ordersScreen, shiftScreen, orderScreen, menuScreen, reportsScreen, accountScreen])
-    s.preload();
+  for (const s of [ordersScreen, orderScreen, menuScreen, reportsScreen, accountScreen]) s.preload();
 }
