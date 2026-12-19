@@ -525,3 +525,8 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     socket is down the panel polls the list every 15 s. `GET /admin/settings/order-limits` gives the stuck limits in minutes (payment
     unknown / restaurant / courier / customer; initial 5 / 3 / 5 / 10, server only). The panel decides «stuck» (elapsed > limit of the
     owner) and the suggested action; «پیک پیدا نشد» and «تعیین پیک» only for DOKOON, «تماس با رستوران» for RESTAURANT, PICKUP waits for the customer.
+
+73. **All orders (KAN-218).** `GET /admin/orders` (city-scoped) searches by `q` (order number or the customer's phone — the server normalizes
+    digits and compares the whole number) and filters by `status`, `fulfillmentType` + `deliveryProvider` («روش تحویل» of the order: DOKOON =
+    DELIVERY+DOKOON, RESTAURANT = DELIVERY+RESTAURANT, PICKUP = PICKUP), `restaurantId` and Tehran days `from`/`to`. Rows carry the masked phone
+    only. Excel uses `GET /admin/exports/orders` with the same `q` and `filters[...]` names as the list.

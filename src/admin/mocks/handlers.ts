@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { CSRF_COOKIE } from '@/api/sessionAdapter';
 import type { components } from '../api/schema';
-import { orderHandlers } from './orders';
+import { orderHandlers, ordersExport } from './orders';
 
 /**
  * The admin mock API (mock builds and tests only, ROADMAP-ADMIN §2 «Demo data»). These handlers run in the
@@ -558,6 +558,7 @@ export const adminHandlers = [
   http.get(p('/exports/:list'), ({ request, params }) => {
     const me = signedIn();
     if (!me) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
+    if (params.list === 'orders') return HttpResponse.json(ordersExport(new URL(request.url).searchParams));
     if (params.list !== 'audit') return problem(404, 'NOT_FOUND', 'این فهرست خروجی ندارد.');
     if (me.role !== 'super') return problem(403, 'FORBIDDEN_ROLE', 'این بخش فقط برای سوپر ادمین است.');
     const q = new URL(request.url).searchParams;
