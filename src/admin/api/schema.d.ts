@@ -2035,6 +2035,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Settlement rows of restaurants or couriers (KAN-228, D-205); every number comes from the server, the panel never adds or subtracts
+         * @description RESTAURANT rows: online sales, cash sales, commission, Dokoon-courier fee, the restaurant's own discount, cash held by the restaurant, previous balance, net. net < 0 → status DEBTOR with `carried` (the amount carried to the next settlement); a DEBTOR row can never be paid out (409 NOT_PAYABLE). A full cancel is a reversing entry (`reversedAmount`), the old entry stays. COURIER rows carry only DOKOON-method cash (D-205). Sheba is always masked here; the full value only comes from `/copy`. Export: `GET /admin/exports/settlements-restaurant|settlements-courier`.
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                    kind: "RESTAURANT" | "COURIER";
+                    status?: "PENDING" | "DEBTOR" | "PAID";
+                    q?: string;
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SettlementPage"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settlements/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy one payout detail (full Sheba, holder name or amount) — audited, then returned once for the clipboard */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        field: "SHEBA" | "HOLDER" | "AMOUNT";
+                    };
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            value: string;
+                        };
+                    };
+                };
+                404: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settlements/{id}/payout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record that the payout was made (risky, audited, idempotent)
+         * @description Same Idempotency-Key = same result. 409 ALREADY_RECORDED when it was recorded before; 409 NOT_PAYABLE for a DEBTOR row.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description recorded */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Settlement"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/support/tickets": {
         parameters: {
             query?: never;
@@ -2925,6 +3079,51 @@ export interface components {
         };
         RestaurantDebtPage: components["schemas"]["Page"] & {
             items: components["schemas"]["RestaurantDebt"][];
+        };
+        Settlement: {
+            id: string;
+            /** @enum {string} */
+            kind: "RESTAURANT" | "COURIER";
+            name: string;
+            cityId: string;
+            /** @description label made by the server, e.g. the Jalali week */
+            period: string;
+            /** @enum {string} */
+            status: "PENDING" | "DEBTOR" | "PAID";
+            /** @description RESTAURANT only */
+            onlineSales?: number;
+            /** @description RESTAURANT only */
+            cashSales?: number;
+            /** @description RESTAURANT only; stored per order */
+            commission?: number;
+            /** @description RESTAURANT only */
+            dokoonCourierFee?: number;
+            /** @description RESTAURANT only; the restaurant's own discount */
+            ownDiscount?: number;
+            /** @description RESTAURANT only; cash the restaurant holds (own courier / pickup) */
+            cashHeld?: number;
+            previousBalance?: number;
+            /** @description COURIER only */
+            earned?: number;
+            /** @description COURIER only; DOKOON-method cash only */
+            cashInHand?: number;
+            /** @description debt taken from this payout (server) */
+            debtOffset?: number;
+            /** @description toman; negative = the partner owes Dokoon */
+            net: number;
+            /** @description amount carried to the next settlement when status is DEBTOR */
+            carried?: number;
+            /** @description sum of reversing entries of fully cancelled orders */
+            reversedAmount?: number;
+            /** Format: date-time */
+            paidAt?: string | null;
+            holderName: string;
+            bank: string;
+            /** @description always masked */
+            shebaMasked: string | null;
+        };
+        SettlementPage: components["schemas"]["Page"] & {
+            items: components["schemas"]["Settlement"][];
         };
         /** @enum {string} */
         RefundPayer: "RESTAURANT" | "DOKOON";

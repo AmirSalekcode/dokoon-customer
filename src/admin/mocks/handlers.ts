@@ -8,6 +8,7 @@ import {
   orderDetailFor,
   resetOrderDetails,
 } from './orderDetail';
+import { makeFinanceHandlers, resetFinanceMock, settlementsExport } from './finance';
 import { orderHandlers, ordersExport } from './orders';
 
 /**
@@ -71,6 +72,8 @@ const ACTIONS: Record<string, string> = {
   RESTAURANT_COMMISSION_CHANGED: 'تغییر کمیسیون رستوران',
   FINANCE_SETTINGS_CHANGED: 'تغییر تنظیمات مالی',
   CITY_CREATED: 'ساخت شهر',
+  SETTLEMENT_PAID: 'ثبت واریز تسویه',
+  SETTLEMENT_COPY: 'کپی اطلاعات تسویه',
   EXPORT: 'خروجی اکسل',
 };
 const HOUR = 3_600_000;
@@ -250,6 +253,7 @@ export function resetAdminMock() {
   resetOrderDetails();
   customers = seedCustomers();
   customerSearch.last = '';
+  resetFinanceMock();
   requests = seedRequests();
   Object.assign(viewUrlState, { calls: 0, expireFirst: false });
 }
@@ -702,6 +706,14 @@ export const adminHandlers = [
     const me = signedIn();
     if (!me) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
     if (params.list === 'orders') return HttpResponse.json(ordersExport(new URL(request.url).searchParams));
+    if (params.list === 'settlements-restaurant' || params.list === 'settlements-courier')
+      return HttpResponse.json(
+        settlementsExport(
+          me,
+          params.list === 'settlements-restaurant' ? 'RESTAURANT' : 'COURIER',
+          new URL(request.url).searchParams,
+        ),
+      );
     if (params.list !== 'audit') return problem(404, 'NOT_FOUND', 'این فهرست خروجی ندارد.');
     if (me.role !== 'super') return problem(403, 'FORBIDDEN_ROLE', 'این بخش فقط برای سوپر ادمین است.');
     const q = new URL(request.url).searchParams;
@@ -1212,4 +1224,5 @@ export const adminHandlers = [
     return HttpResponse.json(addCallMock(id, g.me.name, b), { status: 201 });
   }),
   ...orderHandlers,
+  ...makeFinanceHandlers({ signedIn, problem, checkConfirm, logAudit }),
 ];

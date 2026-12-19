@@ -554,3 +554,5 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     `POST /admin/orders/{id}/cancel` is risky (RiskConfirm + Idempotency-Key, audited). `PUT /admin/orders/{id}/courier` picks from
     `GET /admin/couriers?status=online`; 400 `NOT_DOKOON_ORDER` for other methods, 409 `COURIER_TAKEN` when another courier accepted.
     `POST /admin/orders/{id}/calls` stores `party`, `outcome` (fixed list) and a plain-text note (≤ 500).
+
+78. **Settlements (KAN-228, D-230).** New admin paths (proposal for the backend): `GET /admin/settlements?kind=RESTAURANT|COURIER&status=PENDING|DEBTOR|PAID&q&page&pageSize` (city-scoped; all money fields computed by the server, Sheba masked), `POST /admin/settlements/{id}/copy` (`field` SHEBA|HOLDER|AMOUNT; audited, returns the value once for the clipboard), `POST /admin/settlements/{id}/payout` (RiskConfirm + Idempotency-Key; 409 `ALREADY_RECORDED`, 409 `NOT_PAYABLE` for a DEBTOR row). Excel lists: `settlements-restaurant`, `settlements-courier` in `GET /admin/exports/{list}`. Backend: implement all three paths.

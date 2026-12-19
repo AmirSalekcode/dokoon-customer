@@ -1,0 +1,16 @@
+/* Admin finance (KAN-228+). Light only, tokens only. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.carry {
+  display: block;
+  color: var(--mu);
+  font-size: var(--fs-sm);
+}
+.copies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}

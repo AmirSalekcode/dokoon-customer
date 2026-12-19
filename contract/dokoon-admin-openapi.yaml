@@ -646,6 +646,50 @@ paths:
         '400': {$ref: '#/components/responses/Problem'}
         '403': {$ref: '#/components/responses/Problem'}
         '409': {$ref: '#/components/responses/Problem'}
+  /admin/settlements:
+    get:
+      tags: [finance]
+      summary: Settlement rows of restaurants or couriers (KAN-228, D-205); every number comes from the server, the panel never adds or subtracts
+      description: |
+        RESTAURANT rows: online sales, cash sales, commission, Dokoon-courier fee, the restaurant's own discount, cash held by the restaurant, previous balance, net. net < 0 → status DEBTOR with `carried` (the amount carried to the next settlement); a DEBTOR row can never be paid out (409 NOT_PAYABLE). A full cancel is a reversing entry (`reversedAmount`), the old entry stays. COURIER rows carry only DOKOON-method cash (D-205). Sheba is always masked here; the full value only comes from `/copy`. Export: `GET /admin/exports/settlements-restaurant|settlements-courier`.
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - {name: kind, in: query, required: true, schema: {type: string, enum: [RESTAURANT, COURIER]}}
+        - {name: status, in: query, schema: {type: string, enum: [PENDING, DEBTOR, PAID]}}
+        - {name: q, in: query, schema: {type: string, maxLength: 80}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/SettlementPage'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+  /admin/settlements/{id}/copy:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [finance]
+      summary: Copy one payout detail (full Sheba, holder name or amount) — audited, then returned once for the clipboard
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [field], properties: {field: {type: string, enum: [SHEBA, HOLDER, AMOUNT]}}}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {type: object, required: [value], properties: {value: {type: string}}}}}}
+        '404': {$ref: '#/components/responses/Problem'}
+  /admin/settlements/{id}/payout:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [finance]
+      summary: Record that the payout was made (risky, audited, idempotent)
+      description: 'Same Idempotency-Key = same result. 409 ALREADY_RECORDED when it was recorded before; 409 NOT_PAYABLE for a DEBTOR row.'
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/RiskConfirm'}}}
+      responses:
+        '200': {description: recorded, content: {application/json: {schema: {$ref: '#/components/schemas/Settlement'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
   /admin/support/tickets:
     get:
       tags: [support]
@@ -1374,6 +1418,37 @@ components:
       allOf:
         - $ref: '#/components/schemas/Page'
         - {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/RestaurantDebt'}}}}
+    Settlement:
+      type: object
+      required: [id, kind, name, cityId, period, status, net, holderName, bank, shebaMasked]
+      properties:
+        id: {type: string}
+        kind: {type: string, enum: [RESTAURANT, COURIER]}
+        name: {type: string}
+        cityId: {type: string}
+        period: {type: string, description: 'label made by the server, e.g. the Jalali week'}
+        status: {type: string, enum: [PENDING, DEBTOR, PAID]}
+        onlineSales: {type: integer, description: 'RESTAURANT only'}
+        cashSales: {type: integer, description: 'RESTAURANT only'}
+        commission: {type: integer, description: 'RESTAURANT only; stored per order'}
+        dokoonCourierFee: {type: integer, description: 'RESTAURANT only'}
+        ownDiscount: {type: integer, description: 'RESTAURANT only; the restaurant''s own discount'}
+        cashHeld: {type: integer, description: 'RESTAURANT only; cash the restaurant holds (own courier / pickup)'}
+        previousBalance: {type: integer}
+        earned: {type: integer, description: 'COURIER only'}
+        cashInHand: {type: integer, description: 'COURIER only; DOKOON-method cash only'}
+        debtOffset: {type: integer, description: 'debt taken from this payout (server)'}
+        net: {type: integer, description: 'toman; negative = the partner owes Dokoon'}
+        carried: {type: integer, description: 'amount carried to the next settlement when status is DEBTOR'}
+        reversedAmount: {type: integer, description: 'sum of reversing entries of fully cancelled orders'}
+        paidAt: {type: [string, 'null'], format: date-time}
+        holderName: {type: string}
+        bank: {type: string}
+        shebaMasked: {type: [string, 'null'], description: 'always masked'}
+    SettlementPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/Settlement'}}}}
     RefundPayer:
       type: string
       enum: [RESTAURANT, DOKOON]

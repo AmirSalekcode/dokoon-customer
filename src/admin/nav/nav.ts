@@ -68,8 +68,14 @@ export const NAV: readonly NavGroup[] = [
   {
     title: 'مالی',
     items: [
-      { key: 'setlr', label: 'تسویه‌ی رستوران‌ها', icon: 'fin' },
-      { key: 'setlc', label: 'تسویه‌ی پیک‌ها', icon: 'fin' },
+      {
+        key: 'setlr',
+        label: 'تسویه‌ی رستوران‌ها',
+        icon: 'fin',
+        route: 'settlements',
+        also: ['restaurantDebts'],
+      },
+      { key: 'setlc', label: 'تسویه‌ی پیک‌ها', icon: 'fin', route: 'settlementsCourier' },
       { key: 'fees', label: 'کمیسیون و هزینه‌ی ارسال', icon: 'money', superOnly: true },
       { key: 'gateways', label: 'درگاه‌های پرداخت', icon: 'pay', superOnly: true },
       { key: 'providers', label: 'ارائه‌دهندگان ارسال', icon: 'cour', superOnly: true },
