@@ -4,7 +4,6 @@ import { EmptyState } from '@/components/library/EmptyState';
 import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
 import { OrderSupportCard } from '@/components/library/SupportPages';
-import { WHILE_ACTIVE } from '@/lib/support';
 import { formatMoney, toFaDigits } from '@/lib/format';
 import { panelApi } from '../api/client';
 import type { Order } from '../api/types';
@@ -13,7 +12,7 @@ import { usePanelNav } from '../nav/nav';
 import { useHistory } from '../state/history';
 import { panelSupportApi } from '../support/api';
 import { panelSupportNav } from '../support/nav';
-import { isActive, useOrders } from '../state/orders';
+import { useOrders } from '../state/orders';
 import { runOrderAction } from './actions';
 import { useNow } from './hooks';
 import {
@@ -115,6 +114,9 @@ export function detailView(o: Order, now: number): OrderDetailView {
     area: o.areaText || undefined,
     phone: phoneView(o) ?? undefined,
     address: o.recipient?.phoneFull ? (o.recipient.address ?? undefined) : undefined,
+    location: o.recipient?.phoneFull
+      ? { lat: o.recipient.lat ?? undefined, lng: o.recipient.lng ?? undefined }
+      : null,
     courier: o.courier?.name
       ? { name: o.courier.name, sub: o.courier.statusText ? toFaDigits(o.courier.statusText) : undefined }
       : null,
@@ -160,7 +162,7 @@ export function OrderDetailPanel({ id }: { id: string }) {
         order={{
           id,
           number: order.no ?? '',
-          urgentCallUntil: isActive(order) ? WHILE_ACTIVE : null,
+          urgentCallUntil: order.urgentCallUntil ?? null,
         }}
         onProblem={() => panelSupportNav.newTicket({ id, number: order.no ?? '' })}
       />

@@ -544,3 +544,5 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     digits and compares the whole number) and filters by `status`, `fulfillmentType` + `deliveryProvider` («روش تحویل» of the order: DOKOON =
     DELIVERY+DOKOON, RESTAURANT = DELIVERY+RESTAURANT, PICKUP = PICKUP), `restaurantId` and Tehran days `from`/`to`. Rows carry the masked phone
     only. Excel uses `GET /admin/exports/orders` with the same `q` and `filters[...]` names as the list.
+
+76. **Restaurant contract leftovers (KAN-271, D-229).** (a) `Order.urgentCallUntil` (`date-time | null`) is added to `restaurant/dokoon-restaurant-openapi.yaml`, same meaning as the customer and courier fields: open order = far future, after delivery or cancel = end + `activeOrderGraceMinutes`, `null` = hidden. (b) `POST /r/support/messages` is removed (tickets replace it). (c) `POST /r/debt/payment`: the gateway callback must redirect to `https://panel.dokoonapp.ir/reports?debtPay=ok|fail|cancel` (web) or, for the Android app, `ir.dokoonapp.restaurant://reports?debtPay=ok|fail|cancel`; the value is only a hint, the panel re-reads `GET /r/debt`. Backend: implement all three.

@@ -19,8 +19,29 @@ export function parseDebtReturn(url: string): DebtReturn | null {
   }
 }
 
-/** The return hint in the current address, removed from it so a reload does not show it again. */
+/**
+ * Android app (KAN-271): the gateway may return through the deep link `ir.dokoonapp.restaurant://reports?debtPay=ok`
+ * (the browser hands over to the app). `native/app.ts` records the hint here; a mounted DebtCard listens, a
+ * later one reads it once.
+ */
+let pending: DebtReturn | null = null;
+const listeners = new Set<(r: DebtReturn) => void>();
+export function recordDebtReturn(r: DebtReturn): void {
+  if (listeners.size === 0) pending = r;
+  else for (const fn of listeners) fn(r);
+}
+export function onDebtReturn(fn: (r: DebtReturn) => void): () => void {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
+}
+
+/** The return hint (deep link first, else the current address), removed so a reload does not show it again. */
 export function consumeDebtReturn(): DebtReturn | null {
+  if (pending) {
+    const p = pending;
+    pending = null;
+    return p;
+  }
   const r = parseDebtReturn(window.location.href);
   if (r) {
     const u = new URL(window.location.href);

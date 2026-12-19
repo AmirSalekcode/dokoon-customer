@@ -1,6 +1,7 @@
 import { App as CapApp } from '@capacitor/app';
 import { isNative } from '@/lib/platform';
 import { usePanelSession } from '../api/session';
+import { parseDebtReturn, recordDebtReturn, type DebtReturn } from '../reports/debtPay';
 import { isPanelTab, usePanelNav, type PanelScreen } from '../nav/nav';
 import { WIDE_QUERY } from '../orders/hooks';
 import { useOrdersUi } from '../state/ordersUi';
@@ -18,7 +19,8 @@ export const PANEL_SCHEME = 'ir.dokoonapp.restaurant';
 export type PanelLink =
   | { screen: 'orders' }
   | { screen: 'order'; id: string }
-  | { screen: Exclude<PanelScreen, 'order' | 'orders'> };
+  | { screen: 'reports'; debtPay?: DebtReturn }
+  | { screen: Exclude<PanelScreen, 'order' | 'orders' | 'reports'> };
 
 /** Screens a link may open (signed-in screens only; never login/registration/error). */
 const LINKABLE: readonly PanelScreen[] = ['orders', 'menu', 'reports', 'account', 'notifs', 'sound', 'help'];
@@ -43,6 +45,11 @@ export function parsePanelLink(url: string): PanelLink | null {
   const [head, id] = parts;
   if (head === 'order' && id && /^[\w-]{1,64}$/.test(id) && parts.length === 2)
     return { screen: 'order', id };
+  // Debt payment return (KAN-271): `…://reports?debtPay=ok|fail|cancel`.
+  if (head === 'reports' && parts.length === 1) {
+    const debtPay = parseDebtReturn(url);
+    return debtPay ? { screen: 'reports', debtPay } : { screen: 'reports' };
+  }
   if (head && parts.length === 1 && LINKABLE.includes(head as PanelScreen))
     return { screen: head } as PanelLink;
   return null;
@@ -59,6 +66,7 @@ export function openPanelLink(link: PanelLink): boolean {
     if (!wide) usePanelNav.getState().push('order', { id: link.id });
     return true;
   }
+  if (link.screen === 'reports' && link.debtPay) recordDebtReturn(link.debtPay);
   if (isPanelTab(link.screen)) nav.resetTo(link.screen);
   else {
     // Account sub-screens open on top of their tab, so back returns to «حساب» (exact back).

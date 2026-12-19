@@ -193,6 +193,16 @@ describe('delivery methods in the order detail', () => {
     expect(within(d).getByText('۰۹۱۳۱۲۳۴۴۱۰')).toBeInTheDocument();
     expect(phoneLink(d)).toHaveAttribute('href', 'tel:09131234410');
     expect(within(d).getByText(/کوچه‌ی/)).toBeInTheDocument();
+    // KAN-271: routing in the restaurant's own map app (Neshan / Balad), never the other methods.
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+    await user.click(within(d).getByRole('button', { name: 'مسیریابی با نشان' }));
+    expect(openSpy).toHaveBeenCalledWith(
+      expect.stringContaining('https://neshan.org/maps/'),
+      '_blank',
+      'noopener',
+    );
+    expect(within(d).getByRole('button', { name: 'مسیریابی با بلد' })).toBeInTheDocument();
+    openSpy.mockRestore();
     expect(within(d).getByText('نقدی هنگام تحویل؛ پیک رستوران از مشتری می‌گیرد')).toBeInTheDocument();
     expect(within(d).queryByRole('button', { name: 'سفارش آماده است' })).toBeNull();
 
@@ -209,6 +219,7 @@ describe('delivery methods in the order detail', () => {
     expect(within(d).queryByText('۰۹۱۳۱۲۳۴۴۱۰')).toBeNull();
     expect(within(d).getByText(/•••/)).toBeInTheDocument();
     expect(within(d).queryByText(/کوچه‌ی/)).toBeNull();
+    expect(within(d).queryByRole('button', { name: /مسیریابی/ })).toBeNull();
   });
 
   it('pickup: «آمادهٔ تحویل» then «تحویل مشتری شد»; no phone link, no address', async () => {

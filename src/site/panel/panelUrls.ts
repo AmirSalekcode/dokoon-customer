@@ -52,7 +52,7 @@ export function panelTitle(name: PanelRouteName, params: Params = {}): string {
  * have their own bar with a back button, so their h1 stays for screen readers only.
  */
 const PANEL_LEADS: Partial<Record<PanelRouteName, string>> = {
-  panel: 'سفارش‌های تازه را بپذیرید، زمان آماده‌سازی را اعلام کنید و به پیک تحویل دهید.',
+  panel: 'سفارش‌های تازه را بپذیرید، زمان آماده‌سازی را اعلام کنید و تحویل دهید.',
   panelMenu: 'غذاها، قیمت‌ها، موجودی و عکس‌های منوی رستوران.',
   panelReports: 'فروش، پرفروش‌ها و تسویه‌های رستوران.',
   panelAccount: 'اطلاعات رستوران، ساعت کاری، حساب بانکی و پشتیبانی.',

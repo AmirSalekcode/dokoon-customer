@@ -18,7 +18,7 @@ export interface FooterAction {
 /** Second half of the bottom row (prototype-site/SiteFooter.dc.html, KAN-182). */
 export const FOOTER_TAGLINE = 'ساخته‌شده برای شهرهای ما';
 
-export const FOOTER_ABOUT = 'سفارش غذا از رستوران‌های شهر شما، با پیک موتوری دکون.';
+export const FOOTER_ABOUT = 'سفارش غذا از رستوران‌های شهر شما، با ارسال به در خانه یا مراجعهٔ حضوری.';
 
 /** The design's three columns (prototype-site/Site.dc.html, KAN-182). */
 export const FOOTER_COLUMNS: { title: string; links: (FooterLink | FooterAction)[] }[] = [
