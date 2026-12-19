@@ -518,3 +518,10 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     may open, and leaves out nothing itself: alerts a role cannot act on (Sheba for a city admin) are omitted by
     the server.
 
+
+72. **Live orders (KAN-217).** `GET /admin/orders/live` (city-scoped) lists orders in progress with the stage start (`stageSince`),
+    `fulfillmentType` + `deliveryProvider` stored on the order, payment state, attempts and `serverTime`; the same items arrive as
+    `LiveOrderEvent` frames on `wss://…/admin/orders/live/stream?cityId=` (session cookie; `order` upserts, `removed` drops). While the
+    socket is down the panel polls the list every 15 s. `GET /admin/settings/order-limits` gives the stuck limits in minutes (payment
+    unknown / restaurant / courier / customer; initial 5 / 3 / 5 / 10, server only). The panel decides «stuck» (elapsed > limit of the
+    owner) and the suggested action; «پیک پیدا نشد» and «تعیین پیک» only for DOKOON, «تماس با رستوران» for RESTAURANT, PICKUP waits for the customer.

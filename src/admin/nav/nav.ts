@@ -42,7 +42,7 @@ export const NAV: readonly NavGroup[] = [
   {
     title: 'عملیات',
     items: [
-      { key: 'live', label: 'سفارش‌های زنده', icon: 'orders' },
+      { key: 'live', label: 'سفارش‌های زنده', icon: 'orders', route: 'live' },
       { key: 'orders', label: 'همه‌ی سفارش‌ها', icon: 'orders' },
       { key: 'pays', label: 'پرداخت‌ها', icon: 'pay' },
     ],

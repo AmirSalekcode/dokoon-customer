@@ -1,0 +1,21 @@
+import type { components } from '../api/schema';
+
+type Order = Pick<components['schemas']['LiveOrder'], 'fulfillmentType' | 'deliveryProvider'>;
+
+/** «روش تحویل» of an order (D-203/D-207): read from the order itself, never from the restaurant's current setting. */
+export type DeliveryMethod = 'DOKOON' | 'RESTAURANT' | 'PICKUP';
+export const DELIVERY_METHODS: readonly DeliveryMethod[] = ['DOKOON', 'RESTAURANT', 'PICKUP'];
+
+export function deliveryMethod(o: Order): DeliveryMethod {
+  if (o.fulfillmentType === 'PICKUP') return 'PICKUP';
+  return o.deliveryProvider ?? 'DOKOON';
+}
+
+export const METHOD_LABEL: Record<DeliveryMethod, string> = {
+  DOKOON: 'پیک دکون',
+  RESTAURANT: 'پیک رستوران',
+  PICKUP: 'حضوری',
+};
+
+/** Where an order's detail opens (screen added by KAN-219). */
+export const orderHref = (id: string) => `/orders/${encodeURIComponent(id)}`;
