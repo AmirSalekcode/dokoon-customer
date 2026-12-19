@@ -494,6 +494,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * All orders (KAN-218) — search and filters; phones come masked, newest first
+         * @description `q` matches the order number or the customer's phone (any digits, the server normalizes and compares the full number; the answer only ever shows the masked phone). `fulfillmentType` + `deliveryProvider` filter the «روش تحویل» stored on the order: DOKOON = DELIVERY+DOKOON, RESTAURANT = DELIVERY+RESTAURANT, PICKUP = PICKUP. Export of the same filters: `GET /admin/exports/orders`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                    q?: string;
+                    status?: components["schemas"]["OrderStatus"];
+                    /** @description Delivery-method filter for order lists, reports and exports (D-207; KAN-218 uses it on its order list) */
+                    fulfillmentType?: components["parameters"]["FulfillmentTypeFilter"];
+                    deliveryProvider?: components["parameters"]["DeliveryProviderFilter"];
+                    restaurantId?: string;
+                    /** @description first Tehran day (inclusive) */
+                    from?: string;
+                    /** @description last Tehran day (inclusive), to ≥ from */
+                    to?: string;
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderPage"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                401: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/audit": {
         parameters: {
             query?: never;
@@ -1986,6 +2042,30 @@ export interface components {
             restaurantMin: number;
             courierMin: number;
             customerMin: number;
+        };
+        /** @enum {string} */
+        OrderStatus: "AWAIT_PAY" | "NEW" | "PREPARING" | "READY" | "ON_WAY" | "DELIVERED" | "CANCELLED" | "REFUSED";
+        OrderRow: {
+            id: string;
+            number: string;
+            /** Format: date-time */
+            createdAt: string;
+            restaurant: {
+                id: string;
+                name: string;
+            };
+            /** @description masked by the server, e.g. 0912***4567 */
+            customerPhone: string;
+            status: components["schemas"]["OrderStatus"];
+            fulfillmentType: components["schemas"]["FulfillmentType"];
+            deliveryProvider: components["schemas"]["DeliveryProvider"] | null;
+            /** @enum {string} */
+            payMethod: "ONLINE" | "CASH";
+            /** @description toman, what the customer pays (server value) */
+            total: number;
+        };
+        OrderPage: components["schemas"]["Page"] & {
+            items: components["schemas"]["OrderRow"][];
         };
         DashboardAlert: {
             /** @description machine code, e.g. PAYMENT_UNCERTAIN, STUCK_ORDERS, OPEN_TICKETS */

@@ -176,6 +176,31 @@ paths:
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/OrderLimits'}}}}
         '401': {$ref: '#/components/responses/Problem'}
+  /admin/orders:
+    get:
+      tags: [orders]
+      summary: All orders (KAN-218) — search and filters; phones come masked, newest first
+      description: >-
+        `q` matches the order number or the customer's phone (any digits, the server normalizes and compares the
+        full number; the answer only ever shows the masked phone). `fulfillmentType` + `deliveryProvider` filter
+        the «روش تحویل» stored on the order: DOKOON = DELIVERY+DOKOON, RESTAURANT = DELIVERY+RESTAURANT,
+        PICKUP = PICKUP. Export of the same filters: `GET /admin/exports/orders`.
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - {name: q, in: query, schema: {type: string, maxLength: 100}}
+        - {name: status, in: query, schema: {$ref: '#/components/schemas/OrderStatus'}}
+        - $ref: '#/components/parameters/FulfillmentTypeFilter'
+        - $ref: '#/components/parameters/DeliveryProviderFilter'
+        - {name: restaurantId, in: query, schema: {type: string, maxLength: 64}}
+        - {name: from, in: query, description: 'first Tehran day (inclusive)', schema: {type: string, format: date}}
+        - {name: to, in: query, description: 'last Tehran day (inclusive), to ≥ from', schema: {type: string, format: date}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/OrderPage'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
   /admin/audit:
     get:
       tags: [audit]
@@ -699,6 +724,30 @@ components:
         restaurantMin: {type: integer, minimum: 1}
         courierMin: {type: integer, minimum: 1}
         customerMin: {type: integer, minimum: 1}
+    OrderStatus:
+      type: string
+      enum: [AWAIT_PAY, NEW, PREPARING, READY, ON_WAY, DELIVERED, CANCELLED, REFUSED]
+    OrderRow:
+      type: object
+      required: [id, number, createdAt, restaurant, customerPhone, status, fulfillmentType, deliveryProvider, payMethod, total]
+      properties:
+        id: {type: string}
+        number: {type: string}
+        createdAt: {type: string, format: date-time}
+        restaurant: {type: object, required: [id, name], properties: {id: {type: string}, name: {type: string}}}
+        customerPhone: {type: string, description: 'masked by the server, e.g. 0912***4567'}
+        status: {$ref: '#/components/schemas/OrderStatus'}
+        fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
+        deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}]}
+        payMethod: {type: string, enum: [ONLINE, CASH]}
+        total: {type: integer, minimum: 0, description: 'toman, what the customer pays (server value)'}
+    OrderPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          required: [items]
+          properties:
+            items: {type: array, items: {$ref: '#/components/schemas/OrderRow'}}
     DashboardAlert:
       type: object
       required: [code, title, text, tone, screen]
