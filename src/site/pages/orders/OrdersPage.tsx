@@ -5,7 +5,7 @@ import { Button } from '@/components/base/Button';
 import type { BadgeTone } from '@/components/library/Badge';
 import { OrderCard } from '@/components/library/OrderCard';
 import { FilterChip } from '@/components/library/FilterChip';
-import { isFinal, statusText } from '@/features/orderStatus';
+import { isFinal, orderMethodTitle, statusText } from '@/features/orderStatus';
 import { formatNumber, toFaDigits } from '@/lib/format';
 import { toast } from '@/ui/toast';
 import { siteApi, useSiteSession } from '../../auth/session';
@@ -90,7 +90,7 @@ function OrderList({ tab }: { tab: Tab }) {
                         statusLabel: statusText(o),
                         statusTone: tone(o),
                         items: itemsText(o),
-                        footNote: o.payMethod === 'cash' ? 'پرداخت نقدی' : 'پرداخت آنلاین',
+                        footNote: `${orderMethodTitle(o)} · ${o.payMethod === 'cash' ? 'پرداخت نقدی' : 'پرداخت آنلاین'}`,
                         total: formatNumber(o.totals?.total ?? 0),
                         actionLabel: active ? 'پیگیری' : rate ? 'امتیاز به سفارش' : undefined,
                         primary: active || rate,

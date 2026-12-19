@@ -10,6 +10,7 @@ import { OrderCard } from '@/components/library/OrderCard';
 import { TopBar } from '@/components/library/TopBar';
 import type { BadgeTone } from '@/components/library/Badge';
 import { isFinal, statusText } from '@/features/orders';
+import { orderMethodTitle } from '@/features/orderStatus';
 import { reorder } from '@/features/reorder';
 import { formatNumber, toFaDigits } from '@/lib/format';
 import { useNav } from '@/nav/nav';
@@ -65,7 +66,7 @@ export function OrdersScreen(_: ScreenProps) {
                 statusLabel: statusText(o),
                 statusTone: tone(o),
                 items: itemsText(o),
-                footNote: o.payMethod === 'cash' ? 'پرداخت نقدی' : 'پرداخت آنلاین',
+                footNote: `${orderMethodTitle(o)} · ${o.payMethod === 'cash' ? 'پرداخت نقدی' : 'پرداخت آنلاین'}`,
                 total: formatNumber(o.totals?.total ?? 0),
                 actionLabel: active ? 'پیگیری' : delivered ? 'سفارش مجدد' : undefined,
                 primary: active,

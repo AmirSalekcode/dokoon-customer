@@ -103,6 +103,102 @@ describe('track page', () => {
   });
 });
 
+// KAN-264: the step bar renders the server's per-method stages; contacts and place follow the method.
+const stage = (key: string, label: string, state: 'done' | 'current' | 'todo') => ({ key, label, state });
+const DOKOON = [
+  stage('PLACED', 'ثبت شد', 'done'),
+  stage('ACCEPTED', 'تأیید رستوران', 'done'),
+  stage('PREPARING', 'در حال آماده‌سازی', 'done'),
+  stage('READY', 'آمادهٔ تحویل به پیک', 'done'),
+  stage('ON_THE_WAY', 'در راه', 'current'),
+  stage('DELIVERED', 'تحویل شد', 'todo'),
+];
+const PICKUP = [
+  stage('PLACED', 'ثبت شد', 'done'),
+  stage('ACCEPTED', 'تأیید رستوران', 'done'),
+  stage('PREPARING', 'در حال آماده‌سازی', 'done'),
+  stage('READY', 'آمادهٔ تحویل', 'current'),
+  stage('DELIVERED', 'تحویل شد', 'todo'),
+];
+const labels = () =>
+  within(screen.getByRole('list', { name: 'مراحل سفارش' }))
+    .getAllByRole('listitem')
+    .map((i) => i.textContent);
+
+describe('track page, delivery method (KAN-264)', () => {
+  it('Dokoon courier: six server stages, courier and restaurant calls, method row', async () => {
+    api.orders = [
+      {
+        status: 'ON_THE_WAY',
+        step: 3,
+        fulfillmentType: 'DELIVERY',
+        deliveryProvider: 'DOKOON',
+        stages: DOKOON,
+        courier: { name: 'رضا', phone: '09130000000' },
+      },
+    ];
+    open('/orders/o1');
+    render(<TrackPage />);
+    await screen.findByRole('list', { name: 'مراحل سفارش' });
+    expect(labels()).toHaveLength(6);
+    expect(labels()[3]).toContain('آمادهٔ تحویل به پیک');
+    expect(await screen.findByRole('link', { name: /تماس با رستوران/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /تماس با پیک: رضا/ })).toBeTruthy();
+    expect(screen.getByText('ارسال با پیک دکون')).toBeTruthy();
+  });
+
+  it('own courier: no courier info even if it was sent, only the restaurant call', async () => {
+    api.orders = [
+      {
+        status: 'ON_THE_WAY',
+        step: 3,
+        fulfillmentType: 'DELIVERY',
+        deliveryProvider: 'RESTAURANT',
+        stages: DOKOON.filter((s) => s.key !== 'READY'),
+        courier: { name: 'رضا', phone: '09130000000' },
+      },
+    ];
+    open('/orders/o1');
+    render(<TrackPage />);
+    expect(await screen.findByRole('link', { name: /تماس با رستوران/ })).toBeTruthy();
+    expect(labels()).toHaveLength(5);
+    expect(screen.queryByRole('link', { name: /تماس با پیک/ })).toBeNull();
+    expect(screen.getByText('ارسال با پیک رستوران')).toBeTruthy();
+  });
+
+  it('pickup: restaurant address with Neshan/Balad, «آمادهٔ تحویل است», no address or fee rows', async () => {
+    api.orders = [
+      {
+        status: 'READY',
+        step: 2,
+        fulfillmentType: 'PICKUP',
+        deliveryProvider: null,
+        stages: PICKUP,
+        pickup: { address: 'شهرضا، خیابان امام', restaurantPhone: '03177770000' },
+        totals: { items: 100000, fee: 0, total: 100000 },
+        payMethod: 'cash',
+        paymentStatus: 'cash_due',
+        etaMin: 20,
+        etaMax: 30,
+      },
+    ];
+    open('/orders/o1');
+    render(<TrackPage />);
+    expect(await screen.findByRole('heading', { level: 2, name: 'سفارش شما آمادهٔ تحویل است' })).toBeTruthy();
+    const place = screen.getByRole('region', { name: 'محل تحویل' });
+    expect(place.textContent).toContain('شهرضا، خیابان امام');
+    expect(within(place).getByRole('button', { name: 'مسیریابی با نشان' })).toBeTruthy();
+    expect(within(place).getByRole('button', { name: 'مسیریابی با بلد' })).toBeTruthy();
+    const call = await screen.findByRole('link', { name: /تماس با رستوران/ });
+    expect(call.getAttribute('href')).toBe('tel:03177770000');
+    expect(screen.queryByText('آدرس تحویل')).toBeNull();
+    expect(screen.queryByText('هزینه‌ی ارسال')).toBeNull();
+    expect(screen.getByText('مراجعهٔ حضوری')).toBeTruthy();
+    expect(screen.getByText('نقدی در رستوران')).toBeTruthy();
+    expect(screen.getByText('زمان تقریبی آماده شدن')).toBeTruthy();
+  });
+});
+
 // KAN-188 (audit §6 #2–4): the design's hero card, section headings and «سفارش مجدد».
 describe('track page, design parity', () => {
   it('shows the hero card with the ETA box and the design headings', async () => {

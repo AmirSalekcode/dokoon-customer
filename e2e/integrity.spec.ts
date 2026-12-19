@@ -20,7 +20,6 @@ const PARAMS: Partial<Record<ScreenId, Record<string, string>>> = {
   paid: { orderId: 'o1' },
   track: { orderId: 'o1' },
   cancel: { orderId: 'o1' },
-  report: { orderId: 'o0' },
   rateorder: { orderId: 'o0' },
   legal: { kind: 'terms' },
   apply: { kind: 'restaurant' },

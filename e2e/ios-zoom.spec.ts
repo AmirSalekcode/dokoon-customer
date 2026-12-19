@@ -12,7 +12,6 @@ const FIELD_SCREENS: [string, Record<string, string>?][] = [
   ['addaddr'],
   ['editprof'],
   ['support'],
-  ['report', { orderId: 'o1' }],
   ['rateorder', { orderId: 'o1' }],
   ['rateapp'],
   ['apply', { kind: 'restaurant' }],

@@ -23,3 +23,13 @@ export const chosenFulfillment = (
   s: Pick<FulfillmentChoiceState, 'restaurantId' | 'type'>,
   restaurantId: string,
 ) => (s.restaurantId === restaurantId ? s.type : 'DELIVERY');
+
+/**
+ * Forget the choice for this restaurant. A reorder (KAN-264) starts from the restaurant's CURRENT settings,
+ * never from the method an earlier order or checkout used: the next checkout preselects delivery, or pickup
+ * when the restaurant has no courier any more (D-224 ③).
+ */
+export function resetFulfillmentChoice(restaurantId: string) {
+  const s = useFulfillmentChoice.getState();
+  if (s.restaurantId === restaurantId) s.set('', 'DELIVERY');
+}

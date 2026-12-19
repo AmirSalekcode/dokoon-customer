@@ -23,7 +23,6 @@ export const SCREEN_IDS = [
   'orders',
   'track',
   'cancel',
-  'report',
   'rateorder',
   'account',
   'favs',

@@ -102,6 +102,10 @@ export const fulfillmentTitle = (type: FulfillmentType, provider: DeliveryProvid
 export const cashLabel = (type: FulfillmentType) =>
   type === 'PICKUP' ? 'پرداخت نقدی در رستوران' : 'پرداخت نقدی به پیک';
 
+/** Payment result for a cash order: who collects the amount (§1.4) — the courier on delivery, the restaurant on pickup. */
+export const cashDueLabel = (type: FulfillmentType) =>
+  type === 'PICKUP' ? 'مبلغ قابل پرداخت در رستوران' : 'مبلغ قابل پرداخت هنگام تحویل';
+
 export const cashHint = (type: FulfillmentType) =>
   type === 'PICKUP' ? 'مبلغ را هنگام تحویل گرفتن در رستوران بپردازید' : 'مبلغ را هنگام تحویل به پیک بپردازید';
 

@@ -40,6 +40,8 @@ export function GatewayScreen({ route }: ScreenProps) {
           number: order.number ?? '',
           method: 'online',
           total: String(order.totals?.total ?? 0),
+          fulfillment: order.fulfillmentType ?? 'DELIVERY',
+          provider: order.deliveryProvider ?? '',
         });
       } else nav.setTop('payfail', { orderId });
     } catch {

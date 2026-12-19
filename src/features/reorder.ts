@@ -2,6 +2,7 @@ import { api } from '@/api/client';
 import type { Order } from '@/api/types';
 import { useCart } from '@/cart/cart';
 import { useNav } from '@/nav/nav';
+import { resetFulfillmentChoice } from './fulfillmentChoice';
 import { toast } from '@/ui/toast';
 
 /** Order waiting for «سبد خرید قبلی خالی شود؟» confirmation. */
@@ -30,6 +31,8 @@ export async function reorder(order: Order, opts: { replace?: boolean } = {}): P
       return;
     }
     if (opts.replace || cart.restaurant?.id !== rid) cart.clear();
+    // Method, fee and courier type are the restaurant's CURRENT ones: the cart keeps none of the old order's.
+    resetFulfillmentChoice(rid);
     const restaurant = { id: rid, name: order.restaurant?.name ?? '' };
     for (const l of lines)
       useCart.getState().add(restaurant, {

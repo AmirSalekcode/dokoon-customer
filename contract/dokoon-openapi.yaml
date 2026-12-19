@@ -211,12 +211,6 @@ paths:
       summary: Only allowed while status = PLACED
       requestBody: {content: {application/json: {schema: {type: object, required: [reasonId], properties: {reasonId: {enum: [mistake, too_slow, change, other]}, text: {type: string, maxLength: 300}}}}}}
       responses: {'200': {description: ok}, '409': {$ref: '#/components/responses/Error'}}
-  /orders/{id}/report:
-    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
-    post:
-      tags: [orders]
-      requestBody: {content: {application/json: {schema: {type: object, required: [typeId, text], properties: {typeId: {enum: [missing, wrong, late, quality, other]}, text: {type: string, minLength: 3, maxLength: 500}, photoUploadIds: {type: array, maxItems: 3, items: {type: string}}}}}}}
-      responses: {'201': {description: created}}
   /orders/{id}/rating:
     parameters: [{name: id, in: path, required: true, schema: {type: string}}]
     post:
@@ -295,8 +289,6 @@ paths:
         '404': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
         '429': {$ref: '#/components/responses/Error'}
-  /support/messages:
-    post: {tags: [content], deprecated: true, summary: 'Old free-text form (site D-186). Replaced by POST /support/tickets (D-212); removed when KAN-268 moves the site.', requestBody: {content: {application/json: {schema: {type: object, required: [text], properties: {text: {type: string, minLength: 1, maxLength: 1000, pattern: '\S'}, orderId: {type: string}}}}}}, responses: {'201': {description: created}}}
   /partner-requests:
     post:
       tags: [content]

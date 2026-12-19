@@ -681,13 +681,6 @@ export const handlers = [
     saveDb();
     return new HttpResponse(null, { status: 201 });
   }),
-  http.post(p('/orders/:id/report'), async ({ params, request }) => {
-    if (!findOrder(params.id) && !D.orders.some((o) => o.id === params.id))
-      return err(404, 'NOT_FOUND', 'سفارش پیدا نشد');
-    const body = (await request.json()) as { typeId?: string; text?: string };
-    if (!body.typeId || !body.text?.trim()) return err(400, 'VALIDATION', 'نوع مشکل و توضیح الزامی است');
-    return new HttpResponse(null, { status: 201 });
-  }),
   http.get(p('/notifications'), () =>
     HttpResponse.json({
       items: D.notifications.map((n) => ({ ...n, read: db.read.includes(n.id) })),
@@ -742,11 +735,6 @@ export const handlers = [
     return c ? HttpResponse.json(c) : err(404, 'NOT_FOUND', 'صفحه پیدا نشد');
   }),
   http.get(p('/me/invite'), () => HttpResponse.json(D.invite)),
-  http.post(p('/support/messages'), async ({ request }) => {
-    const body = (await request.json()) as { text?: string };
-    if (!body.text?.trim()) return err(400, 'VALIDATION', 'متن پیام را بنویسید');
-    return new HttpResponse(null, { status: 201 });
-  }),
   http.post(p('/partner-requests'), async ({ request }) => {
     const b = (await request.json()) as { kind?: string; name?: string; phone?: string; cityId?: string };
     if (!b.kind || !b.name || !b.phone || !b.cityId) return err(400, 'VALIDATION', 'اطلاعات کامل نیست');
