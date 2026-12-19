@@ -97,4 +97,15 @@ test('pickup: the restaurant address replaces the customer address and cash is p
   await page.getByRole('radio', { name: /پرداخت نقدی در رستوران/ }).click();
   await page.getByRole('button', { name: /^ثبت سفارش(?! و پرداخت)/ }).click();
   await expect(page).toHaveURL(/\/orders\/[^/]+\/paid$/);
+  // KAN-264: the result names the method and pickup cash is paid at the restaurant.
+  await expect(page.getByText('روش تحویل: مراجعهٔ حضوری')).toBeVisible();
+  await expect(page.getByText(/مبلغ قابل پرداخت در رستوران/)).toBeVisible();
+  await page.getByRole('button', { name: 'پیگیری سفارش' }).click();
+  const place = page.getByRole('region', { name: 'محل تحویل' });
+  await expect(place).toContainText('نبش کوچه‌ی ۴');
+  await expect(place.getByRole('button', { name: 'مسیریابی با نشان' })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'تماس' }).getByRole('link', { name: /تماس با رستوران/ }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: /تماس با پیک/ })).toHaveCount(0);
 });

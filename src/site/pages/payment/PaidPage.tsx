@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { Button } from '@/components/base/Button';
 import { Art } from '@/components/primitives/Art';
+import { cashDueLabel } from '@/features/checkoutModel';
+import { orderMethodTitle } from '@/features/orderStatus';
 import { formatMoney, toFaDigits } from '@/lib/format';
 import { AsyncView } from '../../components/AsyncView/AsyncView';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
@@ -48,8 +50,11 @@ export default function PaidPage() {
               <>
                 <h1 className={s.h}>سفارش شما ثبت شد</h1>
                 {o.number ? <p className={s.num}>شماره‌ی سفارش: {toFaDigits(o.number)}</p> : null}
+                <p className={s.sub}>روش تحویل: {orderMethodTitle(o)}</p>
                 {outcome === 'cash' ? (
-                  <p className={s.box}>مبلغ قابل پرداخت هنگام تحویل: {formatMoney(o.totals?.total ?? 0)}</p>
+                  <p className={s.box}>
+                    {cashDueLabel(o.fulfillmentType ?? 'DELIVERY')}: {formatMoney(o.totals?.total ?? 0)}
+                  </p>
                 ) : (
                   <p className={`${s.box} ${s.ok}`}>پرداخت موفق</p>
                 )}

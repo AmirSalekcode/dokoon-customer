@@ -166,7 +166,14 @@ export function CheckoutScreen(_: ScreenProps) {
         const total = String(o.totals?.total ?? quote?.total ?? 0);
         cart.clear();
         resetTo('home');
-        push('paid', { orderId: o.id ?? '', number: o.number ?? '', method: 'cash', total });
+        push('paid', {
+          orderId: o.id ?? '',
+          number: o.number ?? '',
+          method: 'cash',
+          total,
+          fulfillment: o.fulfillmentType ?? 'DELIVERY',
+          provider: o.deliveryProvider ?? '',
+        });
       } else {
         push('gateway', { orderId: o.id ?? '', url: data.payment?.redirectUrl ?? '' });
       }

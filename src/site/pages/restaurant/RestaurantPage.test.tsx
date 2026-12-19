@@ -7,7 +7,11 @@ import { initRouter, useRouter } from '../../router/router';
 import RestaurantPage from './RestaurantPage';
 
 // KAN-148 (S5.3): closed restaurant cannot be ordered from; unknown restaurant is a 404.
-const state = vi.hoisted(() => ({ open: true, missing: false }));
+const state = vi.hoisted(() => ({
+  open: true,
+  missing: false,
+  provider: 'DOKOON' as 'DOKOON' | 'RESTAURANT' | null,
+}));
 vi.mock('../../auth/session', () => ({
   // A guest: the favourite heart sends to sign-in (KAN-158).
   useSiteSession: (pick: (st: { customer: string }) => unknown) => pick({ customer: 'out' }),
@@ -23,6 +27,10 @@ vi.mock('../../auth/session', () => ({
             opensNext: 'فردا ساعت ۹',
             etaMin: 20,
             etaMax: 30,
+            fee: 15000,
+            deliveryProvider: state.provider,
+            deliveryAvailable: state.provider !== null,
+            pickupAvailable: true,
           },
         };
       }
@@ -40,6 +48,7 @@ let stop: () => void;
 beforeEach(() => {
   state.open = true;
   state.missing = false;
+  state.provider = 'DOKOON';
   useCart.getState().clear();
   window.history.replaceState(null, '', '/r/r1');
   stop = initRouter();
@@ -47,6 +56,20 @@ beforeEach(() => {
 afterEach(() => {
   stop();
   cleanup();
+});
+
+describe('RestaurantPage delivery method (KAN-264)', () => {
+  it.each([
+    ['DOKOON', 'ارسال با پیک دکون · هزینه‌ی ارسال ۱۵٬۰۰۰ تومان', 'مراجعهٔ حضوری ممکن است'],
+    ['RESTAURANT', 'ارسال با پیک رستوران · هزینه‌ی ارسال ۱۵٬۰۰۰ تومان', 'مراجعهٔ حضوری ممکن است'],
+    [null, 'ارسال با پیک ندارد', 'فقط مراجعهٔ حضوری'],
+  ] as const)('provider %s shows the courier type, fee and pickup', async (provider, delivery, pickup) => {
+    state.provider = provider;
+    render(<RestaurantPage />);
+    const box = await screen.findByRole('group', { name: 'روش تحویل' });
+    expect(box.textContent).toContain(delivery);
+    expect(box.textContent).toContain(pickup);
+  });
 });
 
 describe('RestaurantPage', () => {

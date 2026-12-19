@@ -16,7 +16,6 @@ import { GatewayScreen } from './GatewayScreen';
 import { PayFailScreen } from './PayFailScreen';
 import { TrackScreen } from './order/TrackScreen';
 import { CancelOrderScreen } from './order/CancelOrderScreen';
-import { ReportScreen } from './order/ReportScreen';
 import { RateOrderScreen } from './order/RateOrderScreen';
 import { OrdersScreen } from './account/OrdersScreen';
 import { EditProfileScreen } from './account/EditProfileScreen';
@@ -72,7 +71,6 @@ const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
   payfail: PayFailScreen,
   track: TrackScreen,
   cancel: CancelOrderScreen,
-  report: ReportScreen,
   rateorder: RateOrderScreen,
   orders: OrdersScreen,
   editprof: EditProfileScreen,

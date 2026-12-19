@@ -1,4 +1,5 @@
 import { useCart } from '@/cart/cart';
+import { resetFulfillmentChoice } from '@/features/fulfillmentChoice';
 import { toast } from '@/ui/toast';
 import { siteApi } from '../auth/session';
 
@@ -25,6 +26,8 @@ export async function reorderToCart(
     }
     const cart = useCart.getState();
     cart.clear();
+    // The method is the restaurant's CURRENT one, decided again at checkout (KAN-264).
+    resetFulfillmentChoice(restaurant.id);
     for (const l of lines)
       useCart.getState().add(restaurant, {
         foodId: l.foodId!,

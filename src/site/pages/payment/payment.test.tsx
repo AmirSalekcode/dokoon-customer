@@ -74,4 +74,37 @@ describe('paid page', () => {
     render(<PaidPage />);
     expect(await screen.findByText('مبلغ قابل پرداخت هنگام تحویل: ۱۱۵٬۰۰۰ تومان')).toBeTruthy();
   });
+
+  // KAN-264: the result names the delivery method; a pickup order is paid at the restaurant.
+  it.each([
+    ['DELIVERY', 'DOKOON', 'روش تحویل: ارسال با پیک دکون'],
+    ['DELIVERY', 'RESTAURANT', 'روش تحویل: ارسال با پیک رستوران'],
+    ['PICKUP', null, 'روش تحویل: مراجعهٔ حضوری'],
+  ])('shows the method %s / %s', async (fulfillmentType, deliveryProvider, text) => {
+    api.order = {
+      payMethod: 'online',
+      status: 'PLACED',
+      paymentStatus: 'paid',
+      fulfillmentType,
+      deliveryProvider,
+    };
+    open('/orders/o1/paid');
+    render(<PaidPage />);
+    expect(await screen.findByText(text)).toBeTruthy();
+  });
+
+  it('a pickup cash order is paid at the restaurant', async () => {
+    api.order = {
+      payMethod: 'cash',
+      status: 'PLACED',
+      paymentStatus: 'cash_due',
+      fulfillmentType: 'PICKUP',
+      deliveryProvider: null,
+      totals: { total: 115000 },
+    };
+    open('/orders/o1/paid');
+    render(<PaidPage />);
+    expect(await screen.findByText('مبلغ قابل پرداخت در رستوران: ۱۱۵٬۰۰۰ تومان')).toBeTruthy();
+    expect(screen.queryByText(/هنگام تحویل/)).toBeNull();
+  });
 });

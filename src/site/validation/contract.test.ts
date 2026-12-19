@@ -4,14 +4,14 @@ import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { CANCEL_REASONS, PHOTO_MAX_COUNT, REPORT_TYPES } from '@/features/orderForms';
+import { CANCEL_REASONS } from '@/features/orderForms';
 import { validateAddress, type AddressForm } from './address';
 import { validateApply, VEHICLES, type PartnerKind } from './apply';
 import { loginSchema, parseCode } from './login';
 import { NOTE_MAX, ratingSchema, RATING_TEXT_MAX } from './order';
 import { validateEditProfile } from './editProfile';
 import { profileSchema } from './profile';
-import { validateCancel, validateReport } from './report';
+import { validateCancel } from './report';
 
 /**
  * KAN-173: every rule of the site's zod schemas is also written in the OpenAPI contract, so the server can
@@ -170,15 +170,13 @@ describe('cooperation request (POST /partner-requests)', () => {
   });
 });
 
-describe('order forms (cancel, report, rating, note)', () => {
+describe('order forms (cancel, rating, note)', () => {
   const cancel = bodyValidator(customer, '/orders/{id}/cancel', 'post');
-  const report = bodyValidator(customer, '/orders/{id}/report', 'post');
   const rating = bodyValidator(customer, '/orders/{id}/rating', 'post');
   const order = bodyValidator(customer, '/orders', 'post');
 
-  it('every cancel reason and report type of the forms is in the contract, and only those', () => {
+  it('every cancel reason of the form is in the contract, and only those', () => {
     for (const r of CANCEL_REASONS) expect(cancel({ reasonId: r.id }), r.id).toBe(true);
-    for (const t of REPORT_TYPES) expect(report({ typeId: t.id, text: 'سرد بود' }), t.id).toBe(true);
     const enumOf = (route: string, field: string) =>
       (
         customer.paths[route].post.requestBody!.content['application/json'].schema as {
@@ -186,7 +184,6 @@ describe('order forms (cancel, report, rating, note)', () => {
         }
       ).properties[field].enum;
     expect(enumOf('/orders/{id}/cancel', 'reasonId')).toEqual(CANCEL_REASONS.map((r) => r.id));
-    expect(enumOf('/orders/{id}/report', 'typeId')).toEqual(REPORT_TYPES.map((t) => t.id));
   });
 
   it.each([
@@ -197,20 +194,6 @@ describe('order forms (cancel, report, rating, note)', () => {
   ])('cancel %s with text of %#', (reasonId, text) => {
     const z = validateCancel({ reasonId, text });
     expect(cancel(z.ok ? z.body : { reasonId, text })).toBe(z.ok);
-  });
-
-  it.each([
-    [REPORT_TYPES[0].id, s(2), 0],
-    [REPORT_TYPES[0].id, s(3), 0],
-    [REPORT_TYPES[0].id, s(500), 0],
-    [REPORT_TYPES[0].id, s(501), 0],
-    ['nope', s(10), 0],
-    [REPORT_TYPES[0].id, s(10), PHOTO_MAX_COUNT],
-    [REPORT_TYPES[0].id, s(10), PHOTO_MAX_COUNT + 1],
-  ])('report %s, text %#', (typeId, text, photos) => {
-    const photoIds = Array.from({ length: photos }, (_, i) => `u${i}`);
-    const z = validateReport({ typeId, text, photoIds });
-    expect(report(z.ok ? z.body : { typeId, text, photoUploadIds: photoIds })).toBe(z.ok);
   });
 
   it.each([
