@@ -196,7 +196,11 @@ describe('delivery methods in the order detail', () => {
     // KAN-271: routing in the restaurant's own map app (Neshan / Balad), never the other methods.
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
     await user.click(within(d).getByRole('button', { name: 'مسیریابی با نشان' }));
-    expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('https://neshan.org/maps/'), '_blank', 'noopener');
+    expect(openSpy).toHaveBeenCalledWith(
+      expect.stringContaining('https://neshan.org/maps/'),
+      '_blank',
+      'noopener',
+    );
     expect(within(d).getByRole('button', { name: 'مسیریابی با بلد' })).toBeInTheDocument();
     openSpy.mockRestore();
     expect(within(d).getByText('نقدی هنگام تحویل؛ پیک رستوران از مشتری می‌گیرد')).toBeInTheDocument();

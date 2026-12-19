@@ -114,7 +114,9 @@ export function detailView(o: Order, now: number): OrderDetailView {
     area: o.areaText || undefined,
     phone: phoneView(o) ?? undefined,
     address: o.recipient?.phoneFull ? (o.recipient.address ?? undefined) : undefined,
-    location: o.recipient?.phoneFull ? { lat: o.recipient.lat ?? undefined, lng: o.recipient.lng ?? undefined } : null,
+    location: o.recipient?.phoneFull
+      ? { lat: o.recipient.lat ?? undefined, lng: o.recipient.lng ?? undefined }
+      : null,
     courier: o.courier?.name
       ? { name: o.courier.name, sub: o.courier.statusText ? toFaDigits(o.courier.statusText) : undefined }
       : null,

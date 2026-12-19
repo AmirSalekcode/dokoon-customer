@@ -4,7 +4,13 @@ import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
 import { formatMoney } from '@/lib/format';
 import { panelApi } from '../../api/client';
-import { consumeDebtReturn, onDebtReturn, redirectGateway, type DebtGateway, type DebtReturn } from '../../reports/debtPay';
+import {
+  consumeDebtReturn,
+  onDebtReturn,
+  redirectGateway,
+  type DebtGateway,
+  type DebtReturn,
+} from '../../reports/debtPay';
 import { debtView } from '../../reports/finance';
 import { useReports } from '../../state/reports';
 import s from './reports.module.css';

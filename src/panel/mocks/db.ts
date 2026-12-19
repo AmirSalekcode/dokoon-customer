@@ -107,8 +107,7 @@ export function transition(
       else if (s === 'prep') {
         order.status = 'cancelled';
         endedAt.set(order.id!, Date.now());
-      }
-      else
+      } else
         return {
           ok: false,
           code: s === 'rejected' || s === 'expired' ? 'ALREADY_ANSWERED' : 'INVALID_TRANSITION',

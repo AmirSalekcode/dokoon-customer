@@ -12,13 +12,18 @@ test('own courier: checkout names the courier, online payment, tracking shows on
   await page.addInitScript(() => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
-    localStorage.setItem('dk-consent', JSON.stringify({ version: 1, analytics: false, decidedAt: '2026-11-18' }));
+    localStorage.setItem(
+      'dk-consent',
+      JSON.stringify({ version: 1, analytics: false, decidedAt: '2026-11-18' }),
+    );
     localStorage.setItem('dk-launch', JSON.stringify({ seenOnboarding: true, cityId: 'shahreza' }));
     localStorage.setItem(
       'dk-cart',
       JSON.stringify({
         restaurant: { id: 'burger', name: 'برگر لاین' },
-        lines: [{ lineId: 'b1', foodId: 'b1', title: 'چیزبرگر دوبل', unitPrice: 260000, qty: 1, options: [] }],
+        lines: [
+          { lineId: 'b1', foodId: 'b1', title: 'چیزبرگر دوبل', unitPrice: 260000, qty: 1, options: [] },
+        ],
         note: '',
         promoCode: '',
       }),
@@ -37,7 +42,10 @@ test('own courier: checkout names the courier, online payment, tracking shows on
 
   const co = screen(page, 'checkout');
   const method = co.getByRole('radiogroup', { name: 'روش تحویل' });
-  await expect(method.getByRole('radio', { name: /ارسال با پیک رستوران/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(method.getByRole('radio', { name: /ارسال با پیک رستوران/ })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
   await expect(method.getByRole('radio', { name: /مراجعهٔ حضوری/ })).toBeVisible();
   await expect(method.getByRole('radio', { name: /ارسال با پیک دکون/ })).toHaveCount(0);
 

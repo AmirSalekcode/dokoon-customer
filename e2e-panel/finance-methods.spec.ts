@@ -14,7 +14,8 @@ interface Row {
   cashReceivedByRestaurant: number;
   restaurantDue: number;
 }
-const rows = (JSON.parse(readFileSync('contract/finance-examples.json', 'utf8')) as { examples: Row[] }).examples;
+const rows = (JSON.parse(readFileSync('contract/finance-examples.json', 'utf8')) as { examples: Row[] })
+  .examples;
 const fa = (n: number) => new Intl.NumberFormat('fa-IR').format(n);
 const digits = (n: number) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 const money = (n: number) => `${fa(n)} تومان`;
@@ -28,10 +29,7 @@ test.beforeEach(async ({ page }) => {
 async function openHistoryOrder(page: Page, no: string) {
   await openPanel(page);
   await page.getByRole('tab', { name: 'تاریخچه' }).click();
-  await page
-    .getByRole('group', { name: 'بازه‌ی تاریخچه' })
-    .getByRole('button', { name: 'همه' })
-    .click();
+  await page.getByRole('group', { name: 'بازه‌ی تاریخچه' }).getByRole('button', { name: 'همه' }).click();
   const tile = page.getByTestId('order-tile').filter({ has: page.getByText(`#${no}`, { exact: true }) });
   const more = page.getByRole('button', { name: 'نمایش سفارش‌های قدیمی‌تر' });
   await expect(async () => {
@@ -51,7 +49,8 @@ rows.forEach((row, i) => {
     await expect(line(`کمیسیون دکون (${fa(row.commissionRate)}٪)`)).toContainText(minus(row.commission));
     await expect(line('هزینه‌ی پیک دکون')).toContainText(minus(row.dokoonCourierFee));
     await expect(line('نقدی که رستوران گرفته')).toContainText(minus(row.cashReceivedByRestaurant));
-    const due = row.restaurantDue > 0 ? 'طلب شما از دکون' : row.restaurantDue < 0 ? 'بدهی شما به دکون' : 'تسویه‌شده';
+    const due =
+      row.restaurantDue > 0 ? 'طلب شما از دکون' : row.restaurantDue < 0 ? 'بدهی شما به دکون' : 'تسویه‌شده';
     await expect(fin.getByText(due, { exact: true })).toBeVisible();
     await expect(fin).toContainText(money(Math.abs(row.restaurantDue)));
   });
