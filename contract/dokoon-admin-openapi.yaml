@@ -325,6 +325,61 @@ paths:
         '400': {$ref: '#/components/responses/Problem'}
         '403': {$ref: '#/components/responses/Problem'}
         '409': {$ref: '#/components/responses/Problem'}
+  /admin/sheba-requests:
+    get:
+      tags: [partners]
+      summary: Pending Sheba change requests of restaurants and couriers (KAN-227, super admin only). Old and new Sheba are always masked; the holder name is compared with the owner name by the server.
+      x-roles: [super]
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [PENDING, APPROVED, REJECTED], default: PENDING}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ShebaRequestPage'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/sheba-requests/{id}/decision:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [partners]
+      summary: Approve (the new Sheba becomes active) or reject (the reason is sent to the applicant by SMS). Risky, audited. The reason is required either way (RiskConfirm), also when the holder name does not match.
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/ReviewDecision'}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ShebaRequest'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/dish-photos:
+    get:
+      tags: [partners]
+      summary: Dish photos waiting for review (KAN-227); a photo is shown to customers only once approved
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - {name: status, in: query, schema: {type: string, enum: [PENDING, APPROVED, REJECTED], default: PENDING}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/DishPhotoPage'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/dish-photos/{id}/decision:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [partners]
+      summary: Approve a dish photo, or reject it with a reason (shown to the restaurant). Audited.
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/PhotoDecision'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/DishPhoto'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
   /admin/couriers:
     get:
       tags: [couriers]
@@ -950,6 +1005,56 @@ components:
                   statusLabel: {type: string, description: 'Persian status text from the server'}
                   total: {type: integer, description: toman}
                   createdAt: {type: string, format: date-time}
+    ReviewDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: {type: string, enum: [APPROVE, REJECT]}
+    ShebaRequest:
+      type: object
+      required: [id, kind, name, ownerName, holderName, bank, oldSheba, newSheba, holderMatches, otpVerified, submittedAt, status]
+      properties:
+        id: {type: string}
+        kind: {$ref: '#/components/schemas/RegistrationKind'}
+        name: {type: string}
+        ownerName: {type: string}
+        holderName: {type: string, description: 'account holder of the new Sheba (bank lookup by the server)'}
+        bank: {type: string}
+        oldSheba: {type: [string, 'null'], description: masked by the server}
+        newSheba: {type: string, description: masked by the server}
+        holderMatches: {type: boolean}
+        otpVerified: {type: boolean, description: 'a fresh SMS code was confirmed when the request was made'}
+        submittedAt: {type: string, format: date-time}
+        status: {type: string, enum: [PENDING, APPROVED, REJECTED]}
+    ShebaRequestPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/ShebaRequest'}}}}
+    PhotoDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: {type: string, enum: [APPROVE, REJECT]}
+        reason: {type: string, minLength: 5, maxLength: 500, description: 'required for REJECT, shown to the restaurant'}
+      if: {properties: {decision: {const: REJECT}}}
+      then: {required: [decision, reason]}
+    DishPhoto:
+      type: object
+      required: [id, dishName, restaurantId, restaurantName, photoUrl, submittedAt, status]
+      properties:
+        id: {type: string}
+        dishName: {type: string}
+        restaurantId: {type: string}
+        restaurantName: {type: string}
+        photoUrl: {type: string, description: 'https; short-lived while the photo is pending'}
+        submittedAt: {type: string, format: date-time}
+        status: {type: string, enum: [PENDING, APPROVED, REJECTED]}
+        rejectReason: {type: [string, 'null']}
+        cityId: {type: string}
+    DishPhotoPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/DishPhoto'}}}}
     AdminCourierRow:
       type: object
       required: [id, name, phone, rating, deliveriesToday, status, online]

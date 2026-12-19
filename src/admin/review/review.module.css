@@ -1,0 +1,12 @@
+/* Review queues (KAN-227). Light only, tokens only. */
+.tabs {
+  display: flex;
+  gap: var(--sp-2);
+}
+.thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: var(--r-md);
+  background: var(--soft);
+}

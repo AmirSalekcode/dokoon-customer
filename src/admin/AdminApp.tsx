@@ -14,6 +14,8 @@ import ActivityLogPage from './pages/ActivityLogPage';
 import DashboardPage from './dashboard/DashboardPage';
 import CustomerProfilePage from './customers/CustomerProfilePage';
 import CustomersPage from './customers/CustomersPage';
+import DishPhotosPage from './review/DishPhotosPage';
+import ShebaRequestsPage from './review/ShebaRequestsPage';
 import CourierProfilePage from './couriers/CourierProfilePage';
 import CouriersPage from './couriers/CouriersPage';
 import LiveOrdersPage from './orders/LiveOrdersPage';
@@ -72,6 +74,8 @@ export function AdminApp() {
   else if (route === 'request') page = <RequestDetailPage />;
   else if (route === 'customers') page = <CustomersPage />;
   else if (route === 'customer') page = <CustomerProfilePage />;
+  else if (route === 'shebaRequests') page = <ShebaRequestsPage />;
+  else if (route === 'dishPhotos') page = <DishPhotosPage />;
   else if (route === 'couriers') page = <CouriersPage />;
   else if (route === 'courier') page = <CourierProfilePage />;
   else if (route === 'restaurants') page = <RestaurantsPage />;
