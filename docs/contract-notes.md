@@ -539,3 +539,8 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     settlement rule (still undecided).
 
 74. **Customer contract cleanup (KAN-264, D-228).** `POST /orders/{id}/report` and `POST /support/messages` are removed from `contract/dokoon-openapi.yaml` (both were deprecated; nothing in the customer app or site uses them any more): «مشکل این سفارش» and the free-text feedback of «امتیاز به دکون» are tickets (`POST /support/tickets`, reason `other` for the latter; `orderId` for a problem with an order). Backend: drop the two routes for customers. `Order.step` stays deprecated (the clients render `stages`). Notification `target.screen = order` («سفارش شما آمادهٔ تحویل است», PICKUP) opens that order's tracking, like `track`. The restaurant partner's own `POST /r/support/messages` is unaffected (KAN-269).
+
+75. **All orders (KAN-218).** `GET /admin/orders` (city-scoped) searches by `q` (order number or the customer's phone — the server normalizes
+    digits and compares the whole number) and filters by `status`, `fulfillmentType` + `deliveryProvider` («روش تحویل» of the order: DOKOON =
+    DELIVERY+DOKOON, RESTAURANT = DELIVERY+RESTAURANT, PICKUP = PICKUP), `restaurantId` and Tehran days `from`/`to`. Rows carry the masked phone
+    only. Excel uses `GET /admin/exports/orders` with the same `q` and `filters[...]` names as the list.
