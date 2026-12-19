@@ -13,7 +13,7 @@ export const MOCK_LIMITS: components['schemas']['OrderLimits'] = {
   customerMin: 10,
 };
 
-interface Seed extends Omit<LiveOrder, 'stageSince'> {
+export interface Seed extends Omit<LiveOrder, 'stageSince'> {
   ageMin: number;
 }
 const base = {
@@ -26,7 +26,7 @@ const base = {
   courierAssigned: false,
   customerUnreachable: false,
 };
-const SEED: Seed[] = [
+export const SEED: Seed[] = [
   { ...base, id: 'o1', number: '1041', status: 'AWAIT_PAY', paymentState: 'UNKNOWN', ageMin: 8, attempts: 1 },
   { ...base, id: 'o2', number: '1042', status: 'NEW', ageMin: 5, attempts: 2 },
   {
@@ -107,7 +107,7 @@ export const orderHandlers = [
 
 /* ---- all orders (KAN-218) ---- */
 type OrderRow = components['schemas']['OrderRow'];
-type Full = OrderRow & { phoneFull: string };
+export type Full = OrderRow & { phoneFull: string };
 const RESTS = [
   { id: 'r1', name: 'رستوران سنتی شهرضا' },
   { id: 'r2', name: 'پیتزا ناپل' },
@@ -116,7 +116,7 @@ const STATUSES: OrderRow['status'][] = ['DELIVERED', 'DELIVERED', 'CANCELLED', '
 const T0 = Date.parse('2026-12-17T09:00:00Z');
 const DAYMS = 86_400_000;
 /** 45 demo orders, newest first; full phones stay in this module, only the masked one is sent. */
-const ALL: Full[] = Array.from({ length: 45 }, (_, i) => {
+export const ALL: Full[] = Array.from({ length: 45 }, (_, i) => {
   const kind = i % 3;
   const phoneFull = `0913${String(1000000 + i * 7919).slice(-7)}`;
   return {

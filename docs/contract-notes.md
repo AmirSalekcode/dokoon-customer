@@ -546,3 +546,11 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     only. Excel uses `GET /admin/exports/orders` with the same `q` and `filters[...]` names as the list.
 
 76. **Restaurant contract leftovers (KAN-271, D-229).** (a) `Order.urgentCallUntil` (`date-time | null`) is added to `restaurant/dokoon-restaurant-openapi.yaml`, same meaning as the customer and courier fields: open order = far future, after delivery or cancel = end + `activeOrderGraceMinutes`, `null` = hidden. (b) `POST /r/support/messages` is removed (tickets replace it). (c) `POST /r/debt/payment`: the gateway callback must redirect to `https://panel.dokoonapp.ir/reports?debtPay=ok|fail|cancel` (web) or, for the Android app, `ir.dokoonapp.restaurant://reports?debtPay=ok|fail|cancel`; the value is only a hint, the panel re-reads `GET /r/debt`. Backend: implement all three.
+77. **Order detail (KAN-219).** `GET /admin/orders/{id}` returns the timeline (only steps the method has; PICKUP has no courier step and no
+    ON_WAY), the payment (state + id), the courier (masked phone), the call log and `OrderMoney` — every number stored on the order at
+    placement (`grossTotal`, the order's own `commissionRate` and `commission` = floor(12 % of the whole order incl. delivery fee),
+    `customerPays`, `dokoonCourierFee`, `restaurantShare`, `cashHeldByRestaurant`, signed `restaurantDue`); the panel only displays them.
+    `canCancel` + `cancelConsequence` (Persian refund text) and `canAssignCourier` (DOKOON orders in progress) are the server's.
+    `POST /admin/orders/{id}/cancel` is risky (RiskConfirm + Idempotency-Key, audited). `PUT /admin/orders/{id}/courier` picks from
+    `GET /admin/couriers?status=online`; 400 `NOT_DOKOON_ORDER` for other methods, 409 `COURIER_TAKEN` when another courier accepted.
+    `POST /admin/orders/{id}/calls` stores `party`, `outcome` (fixed list) and a plain-text note (≤ 500).

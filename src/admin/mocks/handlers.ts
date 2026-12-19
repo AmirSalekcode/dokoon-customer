@@ -1,6 +1,13 @@
 import { http, HttpResponse } from 'msw';
 import { CSRF_COOKIE } from '@/api/sessionAdapter';
 import type { components } from '../api/schema';
+import {
+  addCallMock,
+  assignCourierMock,
+  cancelOrderMock,
+  orderDetailFor,
+  resetOrderDetails,
+} from './orderDetail';
 import { orderHandlers, ordersExport } from './orders';
 
 /**
@@ -45,6 +52,7 @@ const ACCOUNTS: Record<string, Me> = {
 
 type Audit = components['schemas']['AuditEntry'];
 const ACTIONS: Record<string, string> = {
+  ORDER_CANCELLED: 'لغو سفارش',
   PASSWORD_CHANGED: 'تغییر رمز عبور',
   RESTAURANT_SUSPENDED: 'تعلیق رستوران',
   RESTAURANT_REACTIVATED: 'رفع تعلیق رستوران',
@@ -239,6 +247,7 @@ export function resetAdminMock() {
   couriers = seedCouriers();
   shebaRequests = seedSheba();
   dishPhotos = seedPhotos();
+  resetOrderDetails();
   customers = seedCustomers();
   customerSearch.last = '';
   requests = seedRequests();
@@ -1144,6 +1153,63 @@ export const adminHandlers = [
   http.get(p('/banner-destinations'), () => {
     if (!signedIn()) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
     return HttpResponse.json(DESTINATIONS);
+  }),
+  http.get(p('/orders/:id'), ({ params }) => {
+    if (params.id === 'live') return undefined; // the live list has its own handler
+    const g = gate();
+    if ('res' in g) return g.res;
+    const d = orderDetailFor(String(params.id));
+    return d ? HttpResponse.json(d) : problem(404, 'NOT_FOUND', 'سفارش پیدا نشد.');
+  }),
+  http.post(p('/orders/:id/cancel'), async ({ params, request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const id = String(params.id);
+    const d = orderDetailFor(id);
+    if (!d) return problem(404, 'NOT_FOUND', 'سفارش پیدا نشد.');
+    const b = (await request.json()) as { reason?: string; password?: string };
+    const bad = checkConfirm(b);
+    if (bad) return bad;
+    if (!d.canCancel) return problem(409, 'CONFLICT', 'وضعیت سفارش هم‌زمان تغییر کرد.');
+    logAudit(
+      g.me,
+      'ORDER_CANCELLED',
+      { id, name: `سفارش ${d.number}` },
+      d.status,
+      'CANCELLED',
+      b.reason ?? '',
+      'order',
+    );
+    cancelOrderMock(id);
+    return HttpResponse.json(orderDetailFor(id));
+  }),
+  http.put(p('/orders/:id/courier'), async ({ params, request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const id = String(params.id);
+    const d = orderDetailFor(id);
+    if (!d) return problem(404, 'NOT_FOUND', 'سفارش پیدا نشد.');
+    if (d.deliveryProvider !== 'DOKOON')
+      return problem(400, 'NOT_DOKOON_ORDER', 'فقط سفارش پیک دکون پیک تعیین می‌شود.');
+    const { courierId } = (await request.json()) as { courierId: string };
+    const c = courierFor(g.me, courierId);
+    if (!c) return problem(400, 'VALIDATION', 'پیک انتخاب‌شده معتبر نیست.');
+    assignCourierMock(id, { id: c.id, name: c.name, phone: c.phone });
+    return HttpResponse.json(orderDetailFor(id));
+  }),
+  http.post(p('/orders/:id/calls'), async ({ params, request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const id = String(params.id);
+    if (!orderDetailFor(id)) return problem(404, 'NOT_FOUND', 'سفارش پیدا نشد.');
+    const b = (await request.json()) as {
+      party: 'CUSTOMER' | 'RESTAURANT' | 'COURIER';
+      outcome: 'ANSWERED' | 'NO_ANSWER' | 'BUSY' | 'WRONG_NUMBER' | 'CALL_LATER';
+      note: string;
+    };
+    if (typeof b.note !== 'string' || b.note.length > 500)
+      return problem(400, 'VALIDATION', 'یادداشت بیش از ۵۰۰ نویسه است.');
+    return HttpResponse.json(addCallMock(id, g.me.name, b), { status: 201 });
   }),
   ...orderHandlers,
 ];

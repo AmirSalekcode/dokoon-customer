@@ -8,7 +8,8 @@ import { formatMoney, toFaDigits } from '@/lib/format';
 import { goUrl, pathOf, useAdminRouter } from '../router/router';
 import s from './LiveOrdersPage.module.css';
 import { POLL_MS } from './liveFeed';
-import { deliveryMethod, METHOD_LABEL, orderHref } from './method';
+import { deliveryMethod, METHOD_LABEL } from './method';
+import { OrderLink } from './OrderLink';
 import {
   ACTION_LABEL,
   CAUSE_LABEL,
@@ -47,9 +48,9 @@ function Card({ order, limits, now }: { order: LiveOrder; limits: OrderLimits; n
   const stuck = stuckState(order, limits, now);
   const method = deliveryMethod(order);
   const link = (label: string, cls: string) => (
-    <a className={cls} href={orderHref(order.id)} aria-label={`${label}، سفارش ${toFaDigits(order.number)}`}>
+    <OrderLink id={order.id} className={cls} label={`${label}، سفارش ${toFaDigits(order.number)}`}>
       {label}
-    </a>
+    </OrderLink>
   );
   return (
     <li className={[s.card, stuck ? s.stuck : ''].join(' ')}>

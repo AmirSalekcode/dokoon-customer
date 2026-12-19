@@ -550,6 +550,205 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * One order (KAN-219) — timeline, payment, money, courier, call log
+         * @description Every number is the server's (D-204): `money` holds the values stored on the order at placement; the panel never computes them. `fulfillmentType` + `deliveryProvider` are the order's own (D-203). The timeline only lists steps the method has (PICKUP: no courier step, no ON_WAY). `canCancel` / `cancelConsequence` (Persian text of what happens to the money, e.g. the refund) and `canAssignCourier` (only DOKOON orders in progress) are decided by the server. Phones are masked.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderDetail"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an order (risky, audited; the server refunds per its rules and the money reversal is idempotent) */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderDetail"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders/{id}/courier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Assign or change the courier of a DOKOON order (audited)
+         * @description Only for deliveryProvider DOKOON (400 NOT_DOKOON_ORDER otherwise). 409 COURIER_TAKEN when another courier accepted meanwhile.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        courierId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderDetail"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders/{id}/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a line to the order's call log (plain text, stored and returned as text) */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CallLogInput"];
+                };
+            };
+            responses: {
+                /** @description created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CallLogEntry"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/audit": {
         parameters: {
             query?: never;
@@ -2250,6 +2449,87 @@ export interface components {
         };
         OrderPage: components["schemas"]["Page"] & {
             items: components["schemas"]["OrderRow"][];
+        };
+        /** @enum {string} */
+        OrderStep: "CREATED" | "PAID" | "ACCEPTED" | "PREPARING" | "READY" | "ON_WAY" | "DELIVERED" | "CANCELLED" | "REFUSED";
+        OrderTimelineEntry: {
+            step: components["schemas"]["OrderStep"];
+            /** Format: date-time */
+            at: string;
+            actor: {
+                /** @enum {string} */
+                kind: "CUSTOMER" | "RESTAURANT" | "COURIER" | "ADMIN" | "SYSTEM";
+                name: string;
+            };
+        };
+        /** @description Stored on the order at placement (toman). commissionRate is the order's own rate; a later rate change never alters it. */
+        OrderMoney: {
+            itemsTotal: number;
+            restaurantDiscount: number;
+            deliveryFee: number;
+            grossTotal: number;
+            commissionRate: number;
+            commission: number;
+            dokoonDiscount: number;
+            customerPays: number;
+            dokoonCourierFee: number;
+            restaurantShare: number;
+            cashHeldByRestaurant: number;
+            /** @description restaurantShare − cashHeldByRestaurant; positive = Dokoon owes the restaurant, negative = the restaurant owes Dokoon */
+            restaurantDue: number;
+        };
+        CallLogEntry: {
+            id: string;
+            /** Format: date-time */
+            at: string;
+            admin: string;
+            /** @enum {string} */
+            party: "CUSTOMER" | "RESTAURANT" | "COURIER";
+            /** @enum {string} */
+            outcome: "ANSWERED" | "NO_ANSWER" | "BUSY" | "WRONG_NUMBER" | "CALL_LATER";
+            /** @description plain text */
+            note: string;
+        };
+        CallLogInput: {
+            /** @enum {string} */
+            party: "CUSTOMER" | "RESTAURANT" | "COURIER";
+            /** @enum {string} */
+            outcome: "ANSWERED" | "NO_ANSWER" | "BUSY" | "WRONG_NUMBER" | "CALL_LATER";
+            note: string;
+        };
+        OrderDetail: {
+            id: string;
+            number: string;
+            /** Format: date-time */
+            createdAt: string;
+            restaurant: {
+                id: string;
+                name: string;
+            };
+            /** @description masked */
+            customerPhone: string;
+            status: components["schemas"]["OrderStatus"];
+            fulfillmentType: components["schemas"]["FulfillmentType"];
+            deliveryProvider: components["schemas"]["DeliveryProvider"] | null;
+            /** @enum {string} */
+            payMethod: "ONLINE" | "CASH";
+            payment: {
+                /** @enum {string} */
+                state: "PAID" | "CASH" | "UNKNOWN" | "FAILED" | "REFUNDED";
+                paymentId: string | null;
+            };
+            money: components["schemas"]["OrderMoney"];
+            courier: {
+                id: string;
+                name: string;
+                /** @description masked */
+                phone: string;
+            } | null;
+            timeline: components["schemas"]["OrderTimelineEntry"][];
+            callLog: components["schemas"]["CallLogEntry"][];
+            canCancel: boolean;
+            cancelConsequence: string | null;
+            canAssignCourier: boolean;
         };
         DashboardAlert: {
             /** @description machine code, e.g. PAYMENT_UNCERTAIN, STUCK_ORDERS, OPEN_TICKETS */

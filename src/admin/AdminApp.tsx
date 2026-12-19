@@ -18,6 +18,7 @@ import DishPhotosPage from './review/DishPhotosPage';
 import ShebaRequestsPage from './review/ShebaRequestsPage';
 import CourierProfilePage from './couriers/CourierProfilePage';
 import CouriersPage from './couriers/CouriersPage';
+import OrderDetailPage from './orders/OrderDetailPage';
 import AllOrdersPage from './orders/AllOrdersPage';
 import LiveOrdersPage from './orders/LiveOrdersPage';
 import LoginPage from './pages/LoginPage';
@@ -68,6 +69,7 @@ export function AdminApp() {
   else if (route === 'login') page = status === 'signedIn' ? null : <LoginPage />;
   else if (route === 'forbidden' || access(ROUTES[route].roles, me) === 'forbidden')
     page = errorPage('e403', () => goUrl('/'));
+  else if (route === 'order') page = <OrderDetailPage />;
   else if (route === 'orders') page = <AllOrdersPage />;
   else if (route === 'live') page = <LiveOrdersPage />;
   else if (route === 'log') page = <ActivityLogPage />;

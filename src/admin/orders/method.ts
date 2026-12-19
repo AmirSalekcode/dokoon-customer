@@ -1,3 +1,4 @@
+import { pathOf } from '../router/router';
 import type { components } from '../api/schema';
 
 type Order = Pick<components['schemas']['LiveOrder'], 'fulfillmentType' | 'deliveryProvider'>;
@@ -17,5 +18,5 @@ export const METHOD_LABEL: Record<DeliveryMethod, string> = {
   PICKUP: 'حضوری',
 };
 
-/** Where an order's detail opens (screen added by KAN-219). */
-export const orderHref = (id: string) => `/orders/${encodeURIComponent(id)}`;
+/** Where an order's detail opens (KAN-219). */
+export const orderHref = (id: string) => pathOf('order', { id });
