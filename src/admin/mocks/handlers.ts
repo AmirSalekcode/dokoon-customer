@@ -46,6 +46,9 @@ type Audit = components['schemas']['AuditEntry'];
 const ACTIONS: Record<string, string> = {
   PASSWORD_CHANGED: 'تغییر رمز عبور',
   RESTAURANT_SUSPENDED: 'تعلیق رستوران',
+  RESTAURANT_REACTIVATED: 'رفع تعلیق رستوران',
+  RESTAURANT_DELIVERY_CHANGED: 'تغییر نوع پیک رستوران',
+  RESTAURANT_COMMISSION_CHANGED: 'تغییر کمیسیون رستوران',
   FINANCE_SETTINGS_CHANGED: 'تغییر تنظیمات مالی',
   CITY_CREATED: 'ساخت شهر',
   EXPORT: 'خروجی اکسل',
@@ -220,10 +223,117 @@ const challenge = () => ({ challengeId: 'demo-challenge', resendAfterSec: 60, co
 export function resetAdminMock() {
   Object.assign(state, { failures: 0, lockedUntil: 0, pending: null });
   audit = seedAudit();
+  rests = seedRestaurants();
 }
 
 /** The demo activity log (tests). */
 export const mockAudit = () => audit;
+
+type RestRow = components['schemas']['AdminRestaurantRow'];
+type RestProfile = components['schemas']['AdminRestaurantProfile'];
+type RestDelivery = components['schemas']['AdminRestaurantDelivery'];
+const DEFAULT_COMMISSION = 12;
+interface MockRest extends RestProfile {
+  delivery: RestDelivery;
+}
+function seedRestaurants(): MockRest[] {
+  const mk = (
+    id: string,
+    name: string,
+    owner: string,
+    cityId: string,
+    rating: number | null,
+    orders30d: number,
+    status: 'ACTIVE' | 'SUSPENDED',
+    online: boolean,
+    commissionRate: number | null = null,
+  ): MockRest => ({
+    id,
+    name,
+    owner,
+    cityId,
+    cityName: CITIES.find((c) => c.id === cityId)?.name ?? '',
+    rating,
+    orders30d,
+    status,
+    online,
+    phone: '0913***4521',
+    shebaMasked: 'IR62**************************12',
+    menu: [
+      { category: 'کباب', count: 8 },
+      { category: 'خوراک', count: 5 },
+      { category: 'نوشیدنی', count: 6 },
+    ],
+    stats: { orders30d, revenue30d: orders30d * 420_000 },
+    finance: { commissionRate, debtCap: null },
+    defaultCommissionRate: DEFAULT_COMMISSION,
+    delivery: { deliveryProvider: 'DOKOON', ownCourierFee: null, ownCourierRadiusKm: null, history: [] },
+  });
+  return [
+    mk('r1', 'رستوران سنتی شهرضا', 'حسین کریمی', 'shahreza', 4.7, 412, 'ACTIVE', true),
+    mk('r2', 'پیتزا ناپل', 'مریم احمدی', 'shahreza', 4.4, 268, 'ACTIVE', false, 10),
+    mk('r3', 'ساندویچ کاظم', 'کاظم رضایی', 'shahreza', 3.9, 97, 'SUSPENDED', false),
+    mk('r4', 'کبابی نائین', 'علی نوری', 'nain', 4.2, 150, 'ACTIVE', true),
+    mk('r5', 'فست‌فود جم', 'سارا موسوی', 'jam', null, 0, 'ACTIVE', false),
+  ];
+}
+let rests = seedRestaurants();
+/** The demo restaurants (tests). */
+export const mockRestaurants = () => rests;
+const restRow = (r: MockRest): RestRow => ({
+  id: r.id,
+  name: r.name,
+  owner: r.owner,
+  cityId: r.cityId,
+  rating: r.rating,
+  orders30d: r.orders30d,
+  status: r.status,
+  online: r.online,
+});
+const profileOf = (r: MockRest): RestProfile => {
+  const { delivery: _d, ...rest } = r;
+  void _d;
+  return rest;
+};
+/** A city admin reaches only its own city (the server decides; the mock does the same). */
+const restFor = (me: Me, id: string) => {
+  const r = rests.find((x) => x.id === id);
+  return r && (me.role === 'super' || r.cityId === me.city?.id) ? r : null;
+};
+const gate = (): { me: Me } | { res: Response } => {
+  const me = signedIn();
+  return me ? { me } : { res: problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.') };
+};
+const checkConfirm = (b: { reason?: string; password?: string }) =>
+  b.password !== DEMO_PASSWORD
+    ? problem(400, 'CONFIRM_PASSWORD_INVALID', 'رمز عبور نادرست است.')
+    : (b.reason ?? '').trim().length < 10
+      ? problem(400, 'VALIDATION', 'دلیل را کامل‌تر بنویسید.')
+      : null;
+const logAudit = (
+  me: Me,
+  action: string,
+  target: MockRest,
+  before: unknown,
+  after: unknown,
+  reason: string,
+) => {
+  const entry: Audit = {
+    id: `L${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
+    at: new Date().toISOString(),
+    actor: { id: me.id, name: me.name },
+    action,
+    actionLabel: ACTIONS[action] ?? action,
+    target: `restaurant:${target.id}`,
+    targetLabel: target.name,
+    before,
+    after,
+    reason,
+    ip: '192.168.1.24',
+  };
+  audit = [entry, ...audit];
+  return entry;
+};
 
 export const adminHandlers = [
   http.post(p('/auth/login'), async ({ request }) => {
@@ -347,6 +457,121 @@ export const adminHandlers = [
       ...audit,
     ];
     return new HttpResponse(null, { status: 204 });
+  }),
+  http.get(p('/restaurants'), ({ request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const u = new URL(request.url).searchParams;
+    const q = (u.get('q') ?? '').trim();
+    const status = u.get('status');
+    const page = Math.max(1, Number(u.get('page')) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(u.get('pageSize')) || 20));
+    const city = g.me.role === 'city' ? g.me.city?.id : u.get('cityId');
+    const rows = rests
+      .filter((r) => !city || r.cityId === city)
+      .filter((r) => !q || r.name.includes(q) || r.owner.includes(q))
+      .filter(
+        (r) =>
+          !status ||
+          (status === 'suspended'
+            ? r.status === 'SUSPENDED'
+            : r.status === 'ACTIVE' && (status !== 'online' || r.online)),
+      );
+    return HttpResponse.json({
+      page,
+      pageSize,
+      total: rows.length,
+      items: rows.slice((page - 1) * pageSize, page * pageSize).map(restRow),
+    });
+  }),
+  http.get(p('/restaurants/:id'), ({ params }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const r = restFor(g.me, String(params.id));
+    return r ? HttpResponse.json(profileOf(r)) : problem(404, 'NOT_FOUND', 'رستوران پیدا نشد.');
+  }),
+  http.put(p('/restaurants/:id/suspension'), async ({ params, request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const r = restFor(g.me, String(params.id));
+    if (!r) return problem(404, 'NOT_FOUND', 'رستوران پیدا نشد.');
+    const b = (await request.json()) as { suspended: boolean; reason?: string; password?: string };
+    const bad = checkConfirm(b);
+    if (bad) return bad;
+    const next = b.suspended ? 'SUSPENDED' : 'ACTIVE';
+    if (r.status === next) return problem(409, 'CONFLICT', 'وضعیت رستوران هم‌زمان تغییر کرد.');
+    logAudit(
+      g.me,
+      b.suspended ? 'RESTAURANT_SUSPENDED' : 'RESTAURANT_REACTIVATED',
+      r,
+      r.status,
+      next,
+      b.reason ?? '',
+    );
+    r.status = next;
+    if (b.suspended) r.online = false;
+    return HttpResponse.json(profileOf(r));
+  }),
+  http.get(p('/restaurants/:id/delivery'), ({ params }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const r = restFor(g.me, String(params.id));
+    return r ? HttpResponse.json(r.delivery) : problem(404, 'NOT_FOUND', 'رستوران پیدا نشد.');
+  }),
+  http.put(p('/restaurants/:id/delivery'), async ({ params, request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const r = restFor(g.me, String(params.id));
+    if (!r) return problem(404, 'NOT_FOUND', 'رستوران پیدا نشد.');
+    const b = (await request.json()) as components['schemas']['DeliverySettingsInput'] & {
+      reason?: string;
+      password?: string;
+    };
+    const bad = checkConfirm(b);
+    if (bad) return bad;
+    if (b.deliveryProvider === 'RESTAURANT' && (b.ownCourierFee == null || !b.ownCourierRadiusKm))
+      return problem(400, 'VALIDATION', 'برای پیک رستوران، هزینه‌ی ارسال و محدوده لازم است.');
+    const before = r.delivery.deliveryProvider;
+    const entry = logAudit(
+      g.me,
+      'RESTAURANT_DELIVERY_CHANGED',
+      r,
+      before,
+      b.deliveryProvider,
+      b.reason ?? '',
+    );
+    r.delivery = {
+      deliveryProvider: b.deliveryProvider,
+      ownCourierFee: b.deliveryProvider === 'RESTAURANT' ? (b.ownCourierFee ?? null) : null,
+      ownCourierRadiusKm: b.deliveryProvider === 'RESTAURANT' ? (b.ownCourierRadiusKm ?? null) : null,
+      history: [entry, ...r.delivery.history],
+    };
+    return HttpResponse.json(r.delivery);
+  }),
+  http.put(p('/restaurants/:id/finance-overrides'), async ({ params, request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    if (g.me.role !== 'super') return problem(403, 'FORBIDDEN_ROLE', 'این بخش فقط برای سوپر ادمین است.');
+    const r = restFor(g.me, String(params.id));
+    if (!r) return problem(404, 'NOT_FOUND', 'رستوران پیدا نشد.');
+    const b = (await request.json()) as components['schemas']['FinanceOverrides'] & {
+      reason?: string;
+      password?: string;
+    };
+    const bad = checkConfirm(b);
+    if (bad) return bad;
+    if (b.commissionRate !== null && (b.commissionRate < 0 || b.commissionRate > 100))
+      return problem(400, 'VALIDATION', 'درصد کمیسیون باید بین ۰ تا ۱۰۰ باشد.');
+    logAudit(
+      g.me,
+      'RESTAURANT_COMMISSION_CHANGED',
+      r,
+      r.finance.commissionRate ?? 'پیش‌فرض',
+      b.commissionRate ?? 'پیش‌فرض',
+      b.reason ?? '',
+    );
+    r.finance = { commissionRate: b.commissionRate, debtCap: b.debtCap };
+    return HttpResponse.json(r.finance);
   }),
   http.get(p('/banner-destinations'), () => {
     if (!signedIn()) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');

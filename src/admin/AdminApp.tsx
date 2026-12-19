@@ -13,6 +13,8 @@ import { loadMe, signOut, startIdleTimer, useAdminSession } from './auth/session
 import ActivityLogPage from './pages/ActivityLogPage';
 import DashboardPage from './dashboard/DashboardPage';
 import LoginPage from './pages/LoginPage';
+import RestaurantProfilePage from './restaurants/RestaurantProfilePage';
+import RestaurantsPage from './restaurants/RestaurantsPage';
 import { goUrl, initAdminRouter, pathOf, ROUTES, safeAfter, useAdminRouter } from './router/router';
 import { AdminShell } from './shell/AdminShell';
 
@@ -57,6 +59,8 @@ export function AdminApp() {
   else if (route === 'forbidden' || access(ROUTES[route].roles, me) === 'forbidden')
     page = errorPage('e403', () => goUrl('/'));
   else if (route === 'log') page = <ActivityLogPage />;
+  else if (route === 'restaurants') page = <RestaurantsPage />;
+  else if (route === 'restaurant') page = <RestaurantProfilePage />;
   else page = <DashboardPage />;
   const shelled = !failed && status === 'signedIn' && route !== 'login';
 

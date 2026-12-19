@@ -592,6 +592,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/restaurants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Restaurants of the city (KAN-223) — search by name/owner, status filter, paged */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                    q?: string;
+                    /** @description online = open now, active = not suspended */
+                    status?: "online" | "active" | "suspended";
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminRestaurantPage"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/restaurants/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Restaurant profile (KAN-223) — info, menu categories (read-only), commission and stats; Sheba always masked */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminRestaurantProfile"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/restaurants/{id}/suspension": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Suspend or reactivate a restaurant (risky, audited; a suspended restaurant takes no orders) */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SuspensionInput"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminRestaurantProfile"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/restaurants/{id}/delivery": {
         parameters: {
             query?: never;
@@ -1397,6 +1534,43 @@ export interface components {
         DeliveryProvider: "RESTAURANT" | "DOKOON";
         /** @enum {string} */
         FulfillmentType: "DELIVERY" | "PICKUP";
+        SuspensionInput: {
+            suspended: boolean;
+        };
+        AdminRestaurantRow: {
+            id: string;
+            name: string;
+            owner: string;
+            rating: number | null;
+            orders30d: number;
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED";
+            online: boolean;
+            cityId?: string;
+        };
+        AdminRestaurantPage: components["schemas"]["Page"] & {
+            items: components["schemas"]["AdminRestaurantRow"][];
+        };
+        AdminRestaurantProfile: components["schemas"]["AdminRestaurantRow"] & {
+            /** @description masked by the server */
+            phone: string;
+            cityName: string;
+            /** @description always masked by the server (D-193); the panel never shows more */
+            shebaMasked: string | null;
+            /** @description read-only (the restaurant edits its menu) */
+            menu: {
+                category: string;
+                count: number;
+            }[];
+            stats: {
+                orders30d: number;
+                /** @description toman */
+                revenue30d: number;
+            };
+            finance: components["schemas"]["FinanceOverrides"];
+            /** @description the global default shown when finance.commissionRate is null; applies to the whole order incl. delivery fee (D-204) */
+            defaultCommissionRate: number;
+        };
         DeliverySettingsInput: {
             deliveryProvider: components["schemas"]["DeliveryProvider"];
             ownCourierFee?: number | null;
@@ -1410,7 +1584,7 @@ export interface components {
             history: components["schemas"]["AuditEntry"][];
         };
         FinanceOverrides: {
-            /** @description percent; null = global default */
+            /** @description percent, at most one decimal; null = global default */
             commissionRate: number | null;
             /** @description toman; null = global default */
             debtCap: number | null;

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { changePasswordSchema, codeSchema, identifierSchema, loginPasswordSchema } from './auth';
 import { riskConfirmSchema } from './risk';
+import { commissionSchema, deliveryFormSchema } from './restaurant';
 
 /**
  * KAN-208: every rule of the admin zod schemas (src/admin/validation) is also written in
@@ -80,5 +81,34 @@ describe('RiskConfirm (KAN-213)', () => {
   it.each(['', 'p', 'x'.repeat(128), 'x'.repeat(129)])('password %#', (password) => {
     const body = { reason: 'a'.repeat(10), password };
     expect(confirm(body)).toBe(riskConfirmSchema.safeParse(body).success);
+  });
+});
+
+describe('restaurant forms (KAN-223)', () => {
+  const delivery = bodyValidator('/admin/restaurants/{id}/delivery', 'put');
+  const confirm = { reason: 'تغییر به درخواست رستوران', password: 'x' };
+  it.each([
+    [{ deliveryProvider: 'DOKOON' }],
+    [{ deliveryProvider: 'RESTAURANT' }],
+    [{ deliveryProvider: 'RESTAURANT', ownCourierFee: 15000, ownCourierRadiusKm: 2.5 }],
+    [{ deliveryProvider: 'RESTAURANT', ownCourierFee: 15000, ownCourierRadiusKm: 0 }],
+    [{ deliveryProvider: 'RESTAURANT', ownCourierFee: 15000, ownCourierRadiusKm: 3 }],
+  ])('delivery body %j', (body) => {
+    const z = deliveryFormSchema.safeParse(
+      'ownCourierFee' in body
+        ? {
+            ...body,
+            ownCourierFee: String(body.ownCourierFee),
+            ownCourierRadiusKm: String(body.ownCourierRadiusKm),
+          }
+        : body,
+    );
+    expect(delivery({ ...body, ...confirm })).toBe(z.success);
+  });
+
+  const finance = bodyValidator('/admin/restaurants/{id}/finance-overrides', 'put');
+  it.each([null, 0, 12, 12.5, 100, 100.5, -1])('commission %s', (rate) => {
+    const z = commissionSchema.safeParse(rate === null ? '' : String(rate));
+    expect(finance({ commissionRate: rate, debtCap: null, ...confirm })).toBe(z.success);
   });
 });

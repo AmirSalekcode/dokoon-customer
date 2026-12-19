@@ -1,0 +1,105 @@
+/* Admin restaurants (KAN-223). Light only, tokens only. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.sub {
+  margin: 0;
+  color: var(--mu);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  color: var(--primary);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+}
+.link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.head h2 {
+  margin: 0;
+  flex: 1 1 auto;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  border-block-end: 2px solid var(--ln);
+}
+.tab {
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-block-end: 3px solid transparent;
+  background: none;
+  color: var(--mu);
+  font: inherit;
+  cursor: pointer;
+}
+.tab[aria-selected='true'] {
+  border-block-end-color: var(--primary);
+  color: var(--ink);
+  font-weight: var(--fw-bold);
+}
+.tab:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-width: 560px;
+}
+.kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+}
+.kv dt {
+  color: var(--mu);
+}
+.kv dd {
+  margin: 0;
+}
+.radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--touch);
+}
+.note {
+  margin: 0;
+  color: var(--mu);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.err {
+  color: var(--primary);
+}
