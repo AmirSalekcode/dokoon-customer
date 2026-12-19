@@ -25,7 +25,7 @@ export function PhoneAction({ phone, label, copyLabel, mode, showNumber = false 
 
   if (mode === 'tel')
     return (
-      <a className={s.call} href={`tel:${phone}`} aria-label={label}>
+      <a className={s.call} href={`tel:${phone}`}>
         <Icon name="phone" size={20} />
         <span>{label}</span>
         {showNumber ? <bdi className={s.num}>{fa}</bdi> : null}

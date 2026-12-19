@@ -80,6 +80,11 @@
   direction: ltr;
   unicode-bidi: isolate;
 }
+/* the number on the orange call button: white and large bold text (WCAG large text, 3:1) */
+.call .num {
+  color: inherit;
+  font-size: var(--fs-20);
+}
 .copyBtn {
   min-width: var(--touch);
   min-height: var(--touch);
