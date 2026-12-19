@@ -8,15 +8,17 @@ import { useSession } from '@/auth/session';
 import { useCart } from '@/cart/cart';
 import { useAddresses } from '@/features/addresses';
 import { toDraft } from '@/features/checkout';
+import * as D from '@/mocks/data';
 import { server } from '@/mocks/node';
 import { useNav } from '@/nav/nav';
 import type { Route } from '@/nav/types';
 import { useToast } from '@/ui/toast';
 import { CancelOrderScreen } from './order/CancelOrderScreen';
 import { RateOrderScreen } from './order/RateOrderScreen';
-import { ReportScreen } from './order/ReportScreen';
 import { TrackScreen } from './order/TrackScreen';
 
+const stagesFor = (m: 'DOKOON' | 'RESTAURANT' | 'PICKUP', current: string) =>
+  D.stagesFor(m, current as never, Date.now(), 60_000);
 const nav = () => useNav.getState();
 const top = () => nav().stack.at(-1)!;
 let orderId = '';
@@ -91,7 +93,7 @@ describe('<TrackScreen /> — spec §4 track', () => {
 
   it('contact rows: restaurant always; courier only once on the way', async () => {
     render(<TrackScreen route={trackRoute()} />);
-    expect(await screen.findByRole('link', { name: 'تماس با کباب‌سرای نقش‌جهان' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'تماس با رستوران' })).toHaveAttribute(
       'href',
       'tel:03100000001',
     );
@@ -102,6 +104,7 @@ describe('<TrackScreen /> — spec §4 track', () => {
     serveAt({
       status: 'ON_THE_WAY',
       step: 3,
+      stages: stagesFor('DOKOON', 'ON_THE_WAY'),
       courier: { name: 'رضا محمدی', phone: '09130000000' },
       canCancel: false,
     });
@@ -115,7 +118,13 @@ describe('<TrackScreen /> — spec §4 track', () => {
   });
 
   it('delivered: rate button; no ETA', async () => {
-    serveAt({ status: 'DELIVERED', step: 4, canCancel: false, canRate: true });
+    serveAt({
+      status: 'DELIVERED',
+      step: 4,
+      stages: stagesFor('DOKOON', 'DELIVERED'),
+      canCancel: false,
+      canRate: true,
+    });
     render(<TrackScreen route={trackRoute()} />);
     await userEvent.click(await screen.findByRole('button', { name: 'امتیاز به سفارش' }));
     expect(top()).toMatchObject({ screen: 'rateorder', params: { orderId } });
@@ -133,17 +142,18 @@ describe('<TrackScreen /> — spec §4 track', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     render(<TrackScreen route={trackRoute()} />);
     await screen.findByRole('list', { name: 'مراحل سفارش' });
-    serveAt({ status: 'PREPARING', step: 2, canCancel: false });
+    serveAt({ status: 'PREPARING', step: 2, stages: stagesFor('DOKOON', 'PREPARING'), canCancel: false });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(15_000);
     });
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('در حال آماده‌سازی'));
   });
 
-  it('«گزارش مشکل» → report', async () => {
+  it('«مشکل این سفارش» opens a ticket with this order (the old report screen is gone, D-228)', async () => {
     render(<TrackScreen route={trackRoute()} />);
-    await userEvent.click(await screen.findByRole('button', { name: 'گزارش مشکل' }));
-    expect(top()).toMatchObject({ screen: 'report', params: { orderId } });
+    expect(screen.queryByRole('button', { name: 'گزارش مشکل' })).toBeNull();
+    await userEvent.click(await screen.findByRole('button', { name: 'مشکل این سفارش' }));
+    expect(top()).toMatchObject({ screen: 'newticket', params: { orderId } });
   });
 
   it('back from track returns to the exact previous screen', async () => {
@@ -155,6 +165,117 @@ describe('<TrackScreen /> — spec §4 track', () => {
   it('unknown order → 404 page', async () => {
     render(<TrackScreen route={{ key: 't', screen: 'track', params: { orderId: 'zzz' } }} />);
     await waitFor(() => expect(top()).toMatchObject({ screen: 'error', params: { kind: 'e404' } }));
+  });
+});
+
+const STAGE_LABELS = (list: HTMLElement) =>
+  within(list)
+    .getAllByRole('listitem')
+    .map((i) => i.textContent);
+
+describe('<TrackScreen /> — delivery method (KAN-264, D-208)', () => {
+  it('Dokoon courier: six server stages, «آمادهٔ تحویل به پیک», method row, courier + restaurant calls', async () => {
+    serveAt({
+      status: 'ON_THE_WAY',
+      step: 3,
+      fulfillmentType: 'DELIVERY',
+      deliveryProvider: 'DOKOON',
+      stages: stagesFor('DOKOON', 'ON_THE_WAY'),
+      courier: { name: 'رضا محمدی', phone: '09130000000' },
+    });
+    render(<TrackScreen route={trackRoute()} />);
+    const list = await screen.findByRole('list', { name: 'مراحل سفارش' });
+    expect(STAGE_LABELS(list)).toEqual([
+      'ثبت شد',
+      'تأیید رستوران',
+      'در حال آماده‌سازی',
+      'آمادهٔ تحویل به پیک',
+      'در راه',
+      'تحویل شد',
+    ]);
+    expect(within(list).getAllByRole('listitem')[4]).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByRole('region', { name: 'جزئیات سفارش' })).toHaveTextContent('ارسال با پیک دکون');
+    expect(screen.getByRole('link', { name: 'تماس با پیک: رضا محمدی' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'تماس با رستوران' })).toBeInTheDocument();
+  });
+
+  it('own courier: five stages without READY, no courier info even if sent, only «تماس با رستوران»', async () => {
+    serveAt({
+      status: 'ON_THE_WAY',
+      step: 3,
+      fulfillmentType: 'DELIVERY',
+      deliveryProvider: 'RESTAURANT',
+      stages: stagesFor('RESTAURANT', 'ON_THE_WAY'),
+      courier: { name: 'رضا محمدی', phone: '09130000000' },
+    });
+    render(<TrackScreen route={trackRoute()} />);
+    const list = await screen.findByRole('list', { name: 'مراحل سفارش' });
+    expect(STAGE_LABELS(list)).toEqual([
+      'ثبت شد',
+      'تأیید رستوران',
+      'در حال آماده‌سازی',
+      'در راه',
+      'تحویل شد',
+    ]);
+    expect(screen.getByRole('region', { name: 'جزئیات سفارش' })).toHaveTextContent('ارسال با پیک رستوران');
+    expect(await screen.findByRole('link', { name: 'تماس با رستوران' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /تماس با پیک/ })).toBeNull();
+    expect(screen.queryByText(/رضا محمدی/)).toBeNull();
+  });
+
+  it('pickup: address with Neshan/Balad, order number, «آمادهٔ تحویل است», no fee row, restaurant call only', async () => {
+    serveAt({
+      status: 'READY',
+      step: 2,
+      fulfillmentType: 'PICKUP',
+      deliveryProvider: null,
+      stages: stagesFor('PICKUP', 'READY'),
+      pickup: {
+        address: 'شهرضا، خیابان امام، پلاک ۴',
+        location: { lat: 32.01, lng: 51.86 },
+        restaurantPhone: '03177770000',
+      },
+      address: undefined,
+      courier: null,
+      canCancel: false,
+      totals: { items: 420000, fee: 0, discount: 0, total: 420000 },
+    });
+    render(<TrackScreen route={trackRoute()} />);
+    const list = await screen.findByRole('list', { name: 'مراحل سفارش' });
+    expect(STAGE_LABELS(list)).toEqual([
+      'ثبت شد',
+      'تأیید رستوران',
+      'در حال آماده‌سازی',
+      'آمادهٔ تحویل',
+      'تحویل شد',
+    ]);
+    expect(screen.getByRole('status')).toHaveTextContent('سفارش شما آمادهٔ تحویل است');
+    const place = screen.getByRole('region', { name: 'محل تحویل' });
+    expect(place).toHaveTextContent('شهرضا، خیابان امام، پلاک ۴');
+    expect(within(place).getByRole('button', { name: 'مسیریابی با نشان' })).toBeInTheDocument();
+    expect(within(place).getByRole('button', { name: 'مسیریابی با بلد' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'جزئیات سفارش' })).toHaveTextContent('مراجعهٔ حضوری');
+    expect(screen.getByRole('region', { name: 'جزئیات سفارش' })).not.toHaveTextContent('آدرس تحویل');
+    expect(screen.getByText(/سفارش ۱۰/)).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'تماس با رستوران' })).toHaveAttribute(
+      'href',
+      'tel:03177770000',
+    );
+    expect(screen.queryByRole('link', { name: /تماس با پیک/ })).toBeNull();
+    expect(screen.queryByText('هزینه‌ی ارسال')).toBeNull();
+  });
+
+  it('pickup with cash is paid at the restaurant', async () => {
+    serveAt({
+      fulfillmentType: 'PICKUP',
+      deliveryProvider: null,
+      stages: stagesFor('PICKUP', 'PLACED'),
+      payMethod: 'cash',
+      paymentStatus: 'cash_due',
+    });
+    render(<TrackScreen route={trackRoute()} />);
+    expect(await screen.findByRole('region', { name: 'جزئیات سفارش' })).toHaveTextContent('نقدی در رستوران');
+    expect(screen.getByText('زمان تقریبی آماده شدن: ۲۵ تا ۳۵ دقیقه')).toBeInTheDocument();
   });
 });
 
@@ -202,20 +323,6 @@ describe('<CancelOrderScreen /> — spec §4 cancel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'تأیید لغو سفارش' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('رستوران سفارش را پذیرفته است');
     expect(top().screen).toBe('cancel');
-  });
-});
-
-describe('<ReportScreen /> — spec §4 report', () => {
-  it('type + text required → «ثبت شد» → back to track', async () => {
-    nav().push('report', { orderId });
-    render(<ReportScreen route={{ key: 'r', screen: 'report', params: { orderId } }} />);
-    const send = screen.getByRole('button', { name: 'ثبت گزارش' });
-    expect(send).toBeDisabled();
-    await userEvent.click(screen.getByRole('radio', { name: 'تأخیر در تحویل' }));
-    await userEvent.type(screen.getByLabelText('توضیح مشکل'), 'یک ساعت دیر رسید');
-    await userEvent.click(send);
-    await waitFor(() => expect(top().screen).toBe('track'));
-    expect(useToast.getState().toasts[0]?.text).toBe('گزارش شما ثبت شد');
   });
 });
 

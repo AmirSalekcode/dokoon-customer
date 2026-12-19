@@ -27,6 +27,42 @@ beforeEach(() => {
 
 const ready = () => screen.findByRole('heading', { level: 1, name: 'کباب‌سرای نقش‌جهان' });
 
+describe('<RestaurantScreen /> — delivery method (KAN-264, D-207)', () => {
+  const delivery = () => screen.findByRole('group', { name: 'روش تحویل' });
+
+  it('Dokoon courier: courier type, fee and pickup availability', async () => {
+    render(<RestaurantScreen route={route('naghsh')} />);
+    const box = await delivery();
+    expect(box).toHaveTextContent('ارسال با پیک دکون');
+    expect(box).toHaveTextContent('هزینه‌ی ارسال ۴۵٬۰۰۰ تومان');
+    expect(box).toHaveTextContent('مراجعهٔ حضوری ممکن است');
+  });
+
+  it('own courier: «ارسال با پیک رستوران»', async () => {
+    useNav.getState().push('restaurant', { restaurantId: 'burger' });
+    render(<RestaurantScreen route={route('burger')} />);
+    expect(await delivery()).toHaveTextContent('ارسال با پیک رستوران');
+  });
+
+  it('no courier chosen yet: pickup only, no delivery fee', async () => {
+    server.use(
+      http.get('*/v1/restaurants/naghsh', async () => {
+        const base = D.restaurants.find((r) => r.id === 'naghsh')!;
+        return HttpResponse.json({
+          ...base,
+          deliveryProvider: null,
+          deliveryAvailable: false,
+          pickupAvailable: true,
+        });
+      }),
+    );
+    render(<RestaurantScreen route={route('naghsh')} />);
+    const box = await delivery();
+    expect(box).toHaveTextContent('فقط مراجعهٔ حضوری');
+    expect(box).not.toHaveTextContent('هزینه‌ی ارسال');
+  });
+});
+
 describe('<RestaurantScreen /> — spec §2 restaurant', () => {
   it('header shows rating, ETA (display only), delivery fee and hours — no minimum order', async () => {
     render(<RestaurantScreen route={route('naghsh')} />);

@@ -1,13 +1,12 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { finishAuth, useAuthFlow } from '@/auth/flow';
 import { useSession } from '@/auth/session';
 import { server } from '@/mocks/node';
 import { useNav } from '@/nav/nav';
 import type { Route, RouteParams, ScreenId } from '@/nav/types';
-import { useToast } from '@/ui/toast';
-import { ReportScreen } from '../order/ReportScreen';
 import { AboutScreen } from './AboutScreen';
 import { ApplyScreen } from './ApplyScreen';
 import { InviteScreen } from './InviteScreen';
@@ -22,7 +21,6 @@ const open = (screen: ScreenId, params?: RouteParams): Route => {
   nav().push(screen, params);
   return top();
 };
-const toastText = () => useToast.getState().toasts[0]?.text;
 const login = () =>
   useSession.getState().setSession({
     accessToken: 'a',
@@ -71,13 +69,12 @@ describe('<SocialScreen /> — spec §6 social', () => {
   });
 });
 
-describe('<RateAppScreen /> — spec §6 rateapp', () => {
-  it('stars required; thanks after sending', async () => {
-    login();
-    let body: { text?: string } = {};
+describe('<RateAppScreen /> — spec §6 rateapp (D-228)', () => {
+  it('stars alone: thanks, no account and no request', async () => {
+    let calls = 0;
     server.use(
-      http.post('*/v1/support/messages', async ({ request }) => {
-        body = (await request.json()) as { text?: string };
+      http.post('*/v1/support/tickets', () => {
+        calls++;
         return new HttpResponse(null, { status: 201 });
       }),
     );
@@ -85,11 +82,46 @@ describe('<RateAppScreen /> — spec §6 rateapp', () => {
     const send = screen.getByRole('button', { name: 'ثبت امتیاز' });
     expect(send).toBeDisabled();
     await userEvent.click(screen.getByRole('radio', { name: '۵ ستاره' }));
-    await userEvent.type(screen.getByLabelText('نظر یا پیشنهاد شما (اختیاری)'), 'عالیه');
     await userEvent.click(send);
     expect(await screen.findByRole('heading', { name: 'ممنون از امتیاز شما' })).toBeInTheDocument();
-    expect(body.text).toContain('امتیاز به اپ: ۵ از ۵');
+    expect(calls).toBe(0);
+  });
+
+  it('free text becomes a ticket with reason «سایر», stars included', async () => {
+    login();
+    let body: { reasonCode?: string; text?: string; orderId?: unknown } = {};
+    server.use(
+      http.post('*/v1/support/tickets', async ({ request }) => {
+        body = (await request.json()) as typeof body;
+        return HttpResponse.json({ id: 'tk-new', number: '5100' }, { status: 201 });
+      }),
+    );
+    render(<RateAppScreen route={open('rateapp')} />);
+    await userEvent.click(screen.getByRole('radio', { name: '۴ ستاره' }));
+    await userEvent.type(screen.getByLabelText('نظر یا پیشنهاد شما (اختیاری)'), 'عالیه');
+    await userEvent.click(screen.getByRole('button', { name: 'ثبت امتیاز' }));
+    expect(await screen.findByRole('heading', { name: 'ممنون از امتیاز شما' })).toBeInTheDocument();
+    expect(body.reasonCode).toBe('other');
+    expect(body.text).toContain('امتیاز به اپ: ۴ از ۵');
     expect(body.text).toContain('عالیه');
+    expect(body.orderId).toBeNull();
+  });
+
+  it('a guest with text goes to login and comes back to the same screen with the draft', async () => {
+    useSession.getState().clear();
+    nav().push('rateapp');
+    render(<RateAppScreen route={nav().stack.at(-1)!} />);
+    await userEvent.click(screen.getByRole('radio', { name: '۳ ستاره' }));
+    await userEvent.type(screen.getByLabelText('نظر یا پیشنهاد شما (اختیاری)'), 'پیشنهاد دارم');
+    await userEvent.click(screen.getByRole('button', { name: 'ثبت امتیاز' }));
+    expect(top().screen).toBe('login');
+    expect(useAuthFlow.getState().intent).toEqual({
+      screen: 'rateapp',
+      params: { stars: '3', text: 'پیشنهاد دارم' },
+    });
+    finishAuth();
+    expect(top()).toMatchObject({ screen: 'rateapp', params: { stars: '3', text: 'پیشنهاد دارم' } });
+    expect(nav().stack.filter((r) => r.screen === 'rateapp')).toHaveLength(1);
   });
 });
 
@@ -169,51 +201,6 @@ describe('<ApplyScreen /> — spec §6 apply', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'همکاری با پیک' })).toBeInTheDocument();
     expect(screen.getByLabelText('نوع وسیله‌ی نقلیه')).toBeInTheDocument();
     expect(screen.getByLabelText('محدوده‌ی فعالیت')).toBeInTheDocument();
-  });
-});
-
-describe('report photo (POST /uploads) — spec §4 report', () => {
-  it('an optional photo is uploaded and sent as photoUploadIds', async () => {
-    login();
-    let body: Record<string, unknown> = {};
-    let uploadType = '';
-    server.use(
-      // jsdom + MSW cannot stream a multipart body into the handler (it aborts), so the default mock
-      // (which parses the file) is covered by e2e/more.spec.ts in a real browser instead.
-      http.post('*/v1/uploads', ({ request }) => {
-        uploadType = request.headers.get('content-type') ?? '';
-        return HttpResponse.json({ id: 'up7', url: 'mock-upload://up7' }, { status: 201 });
-      }),
-      http.post('*/v1/orders/o1/report', async ({ request }) => {
-        body = (await request.json()) as Record<string, unknown>;
-        return new HttpResponse(null, { status: 201 });
-      }),
-    );
-    nav().push('track', { orderId: 'o1' });
-    render(<ReportScreen route={open('report', { orderId: 'o1' })} />);
-    await userEvent.click(screen.getByRole('radio', { name: 'غذا کامل نبود' }));
-    await userEvent.type(screen.getByLabelText('توضیح مشکل'), 'نوشابه نبود');
-    const file = new File(['x'], 'food.jpg', { type: 'image/jpeg' });
-    await userEvent.upload(screen.getByLabelText('افزودن عکس (اختیاری)'), file);
-    const photos = await screen.findByRole('list', { name: 'عکس‌ها' });
-    expect(within(photos).getAllByRole('listitem')).toHaveLength(1);
-    await userEvent.click(screen.getByRole('button', { name: 'ثبت گزارش' }));
-    await waitFor(() => expect(top().screen).toBe('track'));
-    expect(toastText()).toBe('گزارش شما ثبت شد');
-    expect(uploadType).toMatch(/^multipart\/form-data; boundary=/);
-    expect(body).toMatchObject({
-      typeId: 'missing',
-      text: 'نوشابه نبود',
-      photoUploadIds: [expect.stringMatching(/^up\d+$/)],
-    });
-  });
-
-  it('a too-large file is rejected before upload', async () => {
-    login();
-    render(<ReportScreen route={open('report', { orderId: 'o1' })} />);
-    const big = new File([new Uint8Array(6 * 1024 * 1024)], 'big.jpg', { type: 'image/jpeg' });
-    await userEvent.upload(screen.getByLabelText('افزودن عکس (اختیاری)'), big);
-    expect(await screen.findByRole('alert')).toHaveTextContent('حجم عکس باید کمتر از ۵ مگابایت باشد');
   });
 });
 

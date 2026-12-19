@@ -5,14 +5,19 @@ import { ContactRow } from '@/components/library/ContactRow';
 import { ErrorState } from '@/components/library/ErrorState';
 import { InfoList } from '@/components/library/InfoList';
 import { LoadingState } from '@/components/library/LoadingState';
+import { PickupPlace } from '@/components/library/PickupPlace';
 import { PriceSummary } from '@/components/library/PriceSummary';
 import { StepBar } from '@/components/library/StepBar';
 import { TopBar } from '@/components/library/TopBar';
 import { summaryRows } from '@/features/checkout';
 import {
   ACTIVE_STATUSES as ACTIVE,
+  etaLine,
+  isLastStage,
+  orderContacts,
+  orderMethodTitle,
   payText,
-  STEP_LABELS,
+  stageSteps,
   statusText,
   type OrderLineVM,
 } from '@/features/orderStatus';
@@ -40,10 +45,13 @@ export function TrackScreen({ route }: ScreenProps) {
 
   const body = () => {
     if (!o) return error ? <ErrorState onRetry={reload} /> : <LoadingState variant="list" />;
-    const step = o.step ?? 0;
+    const pickup = o.fulfillmentType === 'PICKUP';
     const active = ACTIVE.has(o.status ?? '');
     const lines = (o.lines ?? []) as unknown as OrderLineVM[];
-    const phone = rest.status === 'success' ? rest.data?.phone : undefined;
+    const { restaurantPhone, courier } = orderContacts(
+      o,
+      rest.status === 'success' ? rest.data?.phone : undefined,
+    );
     return (
       <div className={s.body}>
         <div className={s.head}>
@@ -53,39 +61,37 @@ export function TrackScreen({ route }: ScreenProps) {
         <p className={[s.status, !active && s.off].filter(Boolean).join(' ')} role="status">
           {statusText(o)}
         </p>
-        {active ? (
-          <StepBar
-            steps={STEP_LABELS.map((label, i) => ({
-              label,
-              state: i < step || step === 4 ? 'done' : i === step ? 'cur' : 'todo',
-            }))}
-          />
-        ) : null}
-        {active && step < 4 && o.etaMin != null && o.etaMax != null ? (
-          <p className={s.eta}>
-            زمان تقریبی تحویل: {toFaDigits(o.etaMin)} تا {toFaDigits(o.etaMax)} دقیقه
-          </p>
+        {active ? <StepBar steps={stageSteps(o)} /> : null}
+        {active && !isLastStage(o) && o.etaMin != null && o.etaMax != null ? (
+          <p className={s.eta}>{etaLine(o, toFaDigits, o.etaMin, o.etaMax)}</p>
         ) : null}
 
         <section aria-label="تماس" className={s.stack}>
-          {phone ? (
-            <ContactRow title={o.restaurant?.name ?? ''} sub={toFaDigits(phone)} href={`tel:${phone}`} />
+          {restaurantPhone ? (
+            <ContactRow title="رستوران" sub={toFaDigits(restaurantPhone)} href={`tel:${restaurantPhone}`} />
           ) : null}
-          {o.courier?.phone && step >= 3 ? (
+          {courier ? (
             <ContactRow
-              title={`پیک: ${o.courier.name ?? ''}`}
-              sub={formatPhone(o.courier.phone)}
+              title={`پیک: ${courier.name}`}
+              sub={formatPhone(courier.phone)}
               art="dk-mix"
-              href={`tel:${o.courier.phone}`}
+              href={`tel:${courier.phone}`}
             />
           ) : null}
         </section>
 
+        {pickup && o.pickup?.address ? (
+          <section aria-label="محل تحویل" className={s.stack}>
+            <PickupPlace address={o.pickup.address} location={o.pickup.location} />
+          </section>
+        ) : null}
+
         <section aria-label="جزئیات سفارش">
           <InfoList
             rows={[
-              { label: 'آدرس تحویل', value: o.address?.fullText ?? '—' },
-              { label: 'روش پرداخت', value: payText(o.payMethod, o.paymentStatus) },
+              { label: 'روش تحویل', value: orderMethodTitle(o) },
+              ...(pickup ? [] : [{ label: 'آدرس تحویل', value: o.address?.fullText ?? '—' }]),
+              { label: 'روش پرداخت', value: payText(o.payMethod, o.paymentStatus, o.fulfillmentType) },
               ...(o.note ? [{ label: 'یادداشت', value: o.note }] : []),
             ]}
           />
@@ -107,6 +113,7 @@ export function TrackScreen({ route }: ScreenProps) {
               itemsTotal: o.totals?.items,
               deliveryFee: o.totals?.fee,
               discount: o.totals?.discount,
+              fulfillmentType: o.fulfillmentType,
             })}
             totalLabel="مبلغ کل"
             totalValue={formatMoney(o.totals?.total ?? 0)}
@@ -124,8 +131,13 @@ export function TrackScreen({ route }: ScreenProps) {
               لغو سفارش
             </Button>
           ) : null}
-          <Button size="lg" block variant="secondary" onClick={() => push('report', { orderId })}>
-            گزارش مشکل
+          <Button
+            size="lg"
+            block
+            variant="secondary"
+            onClick={() => push('newticket', { orderId, orderNumber: o.number ?? '' })}
+          >
+            مشکل این سفارش
           </Button>
           {/* Support for this order (KAN-267): urgent call while the server allows it + a ticket with this order. */}
           <Button size="lg" block variant="ghost" icon="phone" onClick={() => push('support', { orderId })}>

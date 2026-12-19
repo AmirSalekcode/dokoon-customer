@@ -13,6 +13,10 @@ export interface RestaurantHeaderData {
   reviews?: string;
   eta?: string;
   feeShort?: string;
+  /** «ارسال با پیک دکون · هزینه‌ی ارسال …» (D-207); shown with the pickup line when given. */
+  delivery?: string;
+  /** «مراجعهٔ حضوری ممکن است» / «فقط مراجعهٔ حضوری». */
+  pickup?: string;
   hours?: string;
   isOpen?: boolean;
   /** e.g. «فردا ساعت ۹:۰۰» */
@@ -93,6 +97,12 @@ export function RestaurantHeader({ r, onBack, onFav, onShare, hideFav }: Restaur
             هزینه ارسال
           </div>
         </div>
+        {r.delivery || r.pickup ? (
+          <div className={s.dl} role="group" aria-label="روش تحویل">
+            {r.delivery ? <span>{r.delivery}</span> : null}
+            {r.pickup ? <span>{r.pickup}</span> : null}
+          </div>
+        ) : null}
         <div className={s.rw}>
           <span>
             ساعت کاری: <b>{r.hours}</b>

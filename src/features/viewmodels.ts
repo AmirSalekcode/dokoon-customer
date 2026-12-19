@@ -7,6 +7,7 @@ import type { RestaurantCardData } from '@/components/library/RestaurantCard';
 import type { RestaurantHeaderData } from '@/components/library/RestaurantHeader';
 import type { FoodCardData } from '@/components/library/FoodCard';
 import type { FoodGroupVM } from '@/components/library/FoodDetails';
+import { deliveryTitle } from '@/features/checkoutModel';
 import { discountBadge, discountPercent, endsText, isActive } from '@/lib/discount';
 import { formatDecimal, formatEtaRange, formatNumber, toFaDigits } from '@/lib/format';
 
@@ -34,10 +35,31 @@ export function toRestaurantCardVM(r: RestaurantCard): RestaurantCardData {
   };
 }
 
+/**
+ * «روش تحویل» of a restaurant as the customer sees it (D-207): which courier it uses with the fee, and
+ * whether the customer can collect the order. A restaurant without a courier is pickup only.
+ */
+export function deliveryInfoVM(
+  r: Pick<Restaurant, 'deliveryProvider' | 'deliveryAvailable' | 'pickupAvailable' | 'fee'>,
+): { delivery: string; pickup: string } {
+  const delivers = !!r.deliveryProvider && r.deliveryAvailable !== false;
+  const fee = r.fee ? `هزینه‌ی ارسال ${formatNumber(r.fee)} تومان` : 'ارسال رایگان';
+  return {
+    delivery: delivers ? `${deliveryTitle(r.deliveryProvider)} · ${fee}` : 'ارسال با پیک ندارد',
+    pickup:
+      r.pickupAvailable === false
+        ? 'مراجعهٔ حضوری ممکن نیست'
+        : delivers
+          ? 'مراجعهٔ حضوری ممکن است'
+          : 'فقط مراجعهٔ حضوری',
+  };
+}
+
 export function toRestaurantHeaderVM(r: Restaurant): RestaurantHeaderData {
   const c = toRestaurantCardVM(r);
   return {
     ...c,
+    ...deliveryInfoVM(r),
     cover: r.coverUrl,
     art: r.coverUrl,
     feeShort: r.fee ? formatNumber(r.fee) : 'رایگان',

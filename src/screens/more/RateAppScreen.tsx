@@ -1,51 +1,66 @@
 import { useId, useState } from 'react';
 import { api } from '@/api/client';
-import { isLoggedIn } from '@/auth/flow';
+import { isLoggedIn, useAuthFlow } from '@/auth/flow';
 import { Button } from '@/components/base/Button';
 import { StarPicker } from '@/components/library/StarPicker';
 import { TopBar } from '@/components/library/TopBar';
 import { Icon } from '@/components/primitives/Icon';
+import { useTicketSender } from '@/features/supportApi';
 import { toFaDigits } from '@/lib/format';
 import { useNav } from '@/nav/nav';
+import { toast } from '@/ui/toast';
 import type { ScreenProps } from '../registry';
 import s from './more.module.css';
 
 const LABELS = ['خیلی بد', 'بد', 'معمولی', 'خوب', 'عالی'];
 
 /**
- * Rate the app (screen-specs §6 rateapp). There is no dedicated endpoint yet, so the rating is sent
- * to support as a message (POST /support/messages). Store links (Bazaar/Myket/Play) are still open.
+ * Rate the app (screen-specs §6 rateapp). Stars alone need no account and go nowhere yet (store links
+ * Bazaar/Myket/Play are still open). Free text is feedback to support: a ticket with the reason «سایر»
+ * (D-228, the old POST /support/messages is gone). That needs an account; after login the user returns
+ * here with the stars and text kept.
  */
-export function RateAppScreen(_: ScreenProps) {
-  const { back, push } = useNav.getState();
-  const [stars, setStars] = useState(0);
-  const [text, setText] = useState('');
+export function RateAppScreen({ route }: ScreenProps) {
+  const { back } = useNav.getState();
+  const [stars, setStars] = useState(Math.min(5, Number(route.params.stars) || 0));
+  const [text, setText] = useState(route.params.text ?? '');
+  const send = useTicketSender();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const textId = useId();
 
   const submit = async () => {
+    if (!text.trim()) {
+      setDone(true);
+      return;
+    }
     if (!isLoggedIn()) {
-      push('login');
+      // Replace this screen with login; after login the same screen opens again with the draft.
+      useAuthFlow.getState().setIntent({ screen: 'rateapp', params: { stars: String(stars), text } });
+      useNav.getState().setTop('login');
       return;
     }
     setBusy(true);
     setError('');
-    const lines = [`امتیاز به اپ: ${toFaDigits(stars)} از ${toFaDigits(5)}`];
-    if (text.trim()) lines.push(text.trim());
-    try {
-      const { error: err } = await api.POST('/support/messages', { body: { text: lines.join('\n') } });
-      if (err !== undefined) {
-        setError((err as { message?: string }).message || 'ثبت امتیاز انجام نشد.');
-        return;
-      }
-      setDone(true);
-    } catch {
-      setError('اتصال برقرار نشد. دوباره تلاش کنید.');
-    } finally {
-      setBusy(false);
-    }
+    const res = await send(
+      (key) =>
+        api.POST('/support/tickets', {
+          params: { header: { 'Idempotency-Key': key } },
+          body: {
+            reasonCode: 'other',
+            text: `امتیاز به اپ: ${toFaDigits(stars)} از ${toFaDigits(5)}\n${text.trim()}`,
+            attachmentIds: [],
+            orderId: null,
+          },
+        }),
+      () => {
+        toast('نظر شما به پشتیبانی رسید', 'success');
+        setDone(true);
+      },
+    );
+    if (!res.ok) setError(res.message);
+    setBusy(false);
   };
 
   return (

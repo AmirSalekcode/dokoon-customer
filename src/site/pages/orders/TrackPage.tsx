@@ -3,10 +3,20 @@ import { useCart } from '@/cart/cart';
 import { Button } from '@/components/base/Button';
 import { ContactRow } from '@/components/library/ContactRow';
 import { InfoList } from '@/components/library/InfoList';
+import { PickupPlace } from '@/components/library/PickupPlace';
 import { PriceSummary } from '@/components/library/PriceSummary';
 import { StepBar } from '@/components/library/StepBar';
 import { summaryRows } from '@/features/checkoutModel';
-import { ACTIVE_STATUSES, payText, STEP_LABELS, statusText, type OrderLineVM } from '@/features/orderStatus';
+import {
+  ACTIVE_STATUSES,
+  isLastStage,
+  orderContacts,
+  orderMethodTitle,
+  payText,
+  stageSteps,
+  statusText,
+  type OrderLineVM,
+} from '@/features/orderStatus';
 import { Art } from '@/components/primitives/Art';
 import { formatMoney, formatPhone, toFaDigits } from '@/lib/format';
 import { unwrap } from '@/api/useApi';
@@ -51,12 +61,13 @@ export default function TrackPage() {
       <h1 className={s.title}>پیگیری سفارش</h1>
       <AsyncView loading="detail" state={order} empty={{ title: 'سفارش پیدا نشد' }}>
         {(o) => {
-          const step = o.step ?? 0;
+          const pickup = o.fulfillmentType === 'PICKUP';
+          const contacts = orderContacts(o, phone);
           const active = ACTIVE_STATUSES.has(o.status ?? '');
           const delivered = o.status === 'DELIVERED';
           const lines = (o.lines ?? []) as unknown as OrderLineVM[];
           const restaurant = { id: o.restaurant?.id ?? '', name: o.restaurant?.name ?? '' };
-          const showEta = active && step < 4 && o.etaMin != null && o.etaMax != null;
+          const showEta = active && !isLastStage(o) && o.etaMin != null && o.etaMax != null;
           const runReorder = async (fromDialog: boolean) => {
             setBusy(true);
             const ok = await reorderToCart(id, restaurant);
@@ -83,40 +94,38 @@ export default function TrackPage() {
                   </p>
                   {showEta ? (
                     <div className={s.eta}>
-                      <small>زمان تقریبی تحویل</small>
+                      <small>{pickup ? 'زمان تقریبی آماده شدن' : 'زمان تقریبی تحویل'}</small>
                       <b>
                         {toFaDigits(o.etaMin!)} تا {toFaDigits(o.etaMax!)} دقیقه
                       </b>
                     </div>
                   ) : null}
                 </div>
-                {active ? (
-                  <StepBar
-                    steps={STEP_LABELS.map((label, i) => ({
-                      label,
-                      state: i < step || step === 4 ? 'done' : i === step ? 'cur' : 'todo',
-                    }))}
-                  />
-                ) : null}
+                {active ? <StepBar steps={stageSteps(o)} /> : null}
                 <section aria-label="تماس" className={s.stack}>
-                  {phone ? (
+                  {contacts.restaurantPhone ? (
                     <ContactRow
                       nameFromContent
-                      title={o.restaurant?.name ?? ''}
-                      sub={toFaDigits(phone)}
-                      href={`tel:${phone}`}
+                      title="رستوران"
+                      sub={toFaDigits(contacts.restaurantPhone)}
+                      href={`tel:${contacts.restaurantPhone}`}
                     />
                   ) : null}
-                  {o.courier?.phone && step >= 3 ? (
+                  {contacts.courier ? (
                     <ContactRow
                       nameFromContent
-                      title={`پیک: ${o.courier.name ?? ''}`}
-                      sub={formatPhone(o.courier.phone)}
+                      title={`پیک: ${contacts.courier.name}`}
+                      sub={formatPhone(contacts.courier.phone)}
                       art="dk-mix"
-                      href={`tel:${o.courier.phone}`}
+                      href={`tel:${contacts.courier.phone}`}
                     />
                   ) : null}
                 </section>
+                {pickup && o.pickup?.address ? (
+                  <section aria-label="محل تحویل" className={s.stack}>
+                    <PickupPlace address={o.pickup.address} location={o.pickup.location} />
+                  </section>
+                ) : null}
                 <div className={s.acts}>
                   {delivered ? (
                     <Button size="lg" block disabled={busy} onClick={onReorder}>
@@ -157,8 +166,9 @@ export default function TrackPage() {
                   rows={[
                     { label: 'کد سفارش', value: toFaDigits(o.number ?? '') || '—' },
                     { label: 'رستوران', value: o.restaurant?.name ?? '—' },
-                    { label: 'آدرس تحویل', value: o.address?.fullText ?? '—' },
-                    { label: 'روش پرداخت', value: payText(o.payMethod, o.paymentStatus) },
+                    { label: 'روش تحویل', value: orderMethodTitle(o) },
+                    ...(pickup ? [] : [{ label: 'آدرس تحویل', value: o.address?.fullText ?? '—' }]),
+                    { label: 'روش پرداخت', value: payText(o.payMethod, o.paymentStatus, o.fulfillmentType) },
                     ...(o.note ? [{ label: 'یادداشت', value: o.note }] : []),
                   ]}
                 />
@@ -175,6 +185,7 @@ export default function TrackPage() {
                     itemsTotal: o.totals?.items,
                     deliveryFee: o.totals?.fee,
                     discount: o.totals?.discount,
+                    fulfillmentType: o.fulfillmentType,
                   })}
                   totalLabel="مبلغ کل"
                   totalValue={formatMoney(o.totals?.total ?? 0)}

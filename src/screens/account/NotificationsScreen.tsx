@@ -17,7 +17,8 @@ const dateFmt = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long'
 /** Notification `target` ({screen, id}) → app route. Unknown targets just mark read. */
 function routeFor(target?: { screen?: string; id?: string } | null): [ScreenId, RouteParams] | null {
   if (!target?.screen || !target.id) return null;
-  if (target.screen === 'track') return ['track', { orderId: target.id }];
+  // `order` is what the server sends for «سفارش شما آمادهٔ تحویل است» (pickup, contract): it opens tracking.
+  if (target.screen === 'track' || target.screen === 'order') return ['track', { orderId: target.id }];
   if (target.screen === 'restaurant') return ['restaurant', { restaurantId: target.id }];
   if (target.screen === 'campaign') return ['campaign', { campaignId: target.id }];
   // A support answer opens that ticket (D-212).

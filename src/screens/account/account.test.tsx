@@ -95,6 +95,15 @@ describe('<OrdersScreen /> — spec §4 orders', () => {
     expect(top()).toMatchObject({ screen: 'track', params: { orderId: 'o1' } });
   });
 
+  it('every card names its delivery method (KAN-264)', async () => {
+    render(<OrdersScreen route={route()} />);
+    expect(await screen.findByRole('button', { name: /سفارش ۱۰۲۵۴/ })).toHaveTextContent('ارسال با پیک دکون');
+    await userEvent.click(screen.getByRole('tab', { name: 'گذشته' }));
+    expect(await screen.findByRole('button', { name: /سفارش ۱۰۱۹۸/ })).toHaveTextContent(
+      'ارسال با پیک رستوران',
+    );
+  });
+
   it('past tab: «سفارش مجدد» fills the cart with current prices and opens it', async () => {
     render(<OrdersScreen route={route()} />);
     await userEvent.click(screen.getByRole('tab', { name: 'گذشته' }));

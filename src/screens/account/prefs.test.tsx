@@ -53,6 +53,28 @@ describe('<NotificationsScreen /> — spec §6 notifs', () => {
     expect(top()).toMatchObject({ screen: 'track', params: { orderId: 'o1' } });
   });
 
+  it('«سفارش شما آمادهٔ تحویل است» (target order) opens that order’s tracking', async () => {
+    server.use(
+      http.get('*/v1/notifications', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'nt9',
+              title: 'سفارش شما آمادهٔ تحویل است',
+              body: 'می‌توانید از رستوران تحویل بگیرید.',
+              createdAt: '2026-12-19T09:00:00Z',
+              target: { screen: 'order', id: 'o1' },
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+    );
+    render(<NotificationsScreen route={open('notifs')} />);
+    await userEvent.click(await screen.findByRole('button', { name: /سفارش شما آمادهٔ تحویل است/ }));
+    expect(top()).toMatchObject({ screen: 'track', params: { orderId: 'o1' } });
+  });
+
   it('restaurant target opens the restaurant', async () => {
     render(<NotificationsScreen route={open('notifs')} />);
     await userEvent.click(await screen.findByRole('button', { name: /۱۵٪ تخفیف اولین سفارش/ }));

@@ -124,7 +124,20 @@ test('checkout: pickup hides the address, shows the restaurant and pays cash at 
   }
   await co.getByRole('radio', { name: /پرداخت نقدی در رستوران/ }).click();
   await co.getByRole('button', { name: /^ثبت سفارش/ }).click();
-  await expect(screen(page, 'paid').getByRole('heading', { name: 'سفارش شما ثبت شد' })).toBeVisible();
+  const paid = screen(page, 'paid');
+  await expect(paid.getByRole('heading', { name: 'سفارش شما ثبت شد' })).toBeVisible();
+  // KAN-264: the result names the method and pickup cash is paid at the restaurant.
+  await expect(paid).toContainText('روش تحویل: مراجعهٔ حضوری');
+  await expect(paid).toContainText('مبلغ قابل پرداخت در رستوران');
+  await paid.getByRole('button', { name: 'پیگیری سفارش' }).click();
+  const track = screen(page, 'track');
+  const place = track.getByRole('region', { name: 'محل تحویل' });
+  await expect(place).toContainText('نبش کوچه‌ی ۴');
+  await expect(place.getByRole('button', { name: 'مسیریابی با نشان' })).toBeVisible();
+  await expect(place.getByRole('button', { name: 'مسیریابی با بلد' })).toBeVisible();
+  await expect(track.getByRole('region', { name: 'جزئیات سفارش' })).not.toContainText('آدرس تحویل');
+  await expect(track.getByRole('link', { name: 'تماس با رستوران' })).toBeVisible();
+  await expect(track.getByRole('link', { name: /تماس با پیک/ })).toHaveCount(0);
 });
 
 test('checkout: the restaurant changes its courier after the quote → new method and amount, confirm again', async ({

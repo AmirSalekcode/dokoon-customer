@@ -7,10 +7,10 @@ import { PaidScreen } from './PaidScreen';
 
 const nav = () => useNav.getState();
 const top = () => nav().stack.at(-1)!;
-const route = (method: string): Route => ({
+const route = (method: string, extra: Record<string, string> = {}): Route => ({
   key: 'paid',
   screen: 'paid',
-  params: { orderId: 'o9', number: '10301', method, total: '465000' },
+  params: { orderId: 'o9', number: '10301', method, total: '465000', ...extra },
 });
 
 beforeEach(() => {
@@ -29,6 +29,23 @@ describe('<PaidScreen /> — spec §3 paid', () => {
   it('online: «پرداخت موفق»', () => {
     render(<PaidScreen route={route('online')} />);
     expect(screen.getByText('پرداخت موفق')).toBeInTheDocument();
+    expect(screen.queryByText(/هنگام تحویل/)).toBeNull();
+  });
+
+  it('shows the delivery method: Dokoon courier, own courier, pickup (KAN-264)', () => {
+    const { rerender } = render(
+      <PaidScreen route={route('online', { fulfillment: 'DELIVERY', provider: 'DOKOON' })} />,
+    );
+    expect(screen.getByText('روش تحویل: ارسال با پیک دکون')).toBeInTheDocument();
+    rerender(<PaidScreen route={route('online', { fulfillment: 'DELIVERY', provider: 'RESTAURANT' })} />);
+    expect(screen.getByText('روش تحویل: ارسال با پیک رستوران')).toBeInTheDocument();
+    rerender(<PaidScreen route={route('online', { fulfillment: 'PICKUP', provider: '' })} />);
+    expect(screen.getByText('روش تحویل: مراجعهٔ حضوری')).toBeInTheDocument();
+  });
+
+  it('pickup + cash: «مبلغ قابل پرداخت در رستوران»', () => {
+    render(<PaidScreen route={route('cash', { fulfillment: 'PICKUP', provider: '' })} />);
+    expect(screen.getByText('مبلغ قابل پرداخت در رستوران: ۴۶۵٬۰۰۰ تومان')).toBeInTheDocument();
     expect(screen.queryByText(/هنگام تحویل/)).toBeNull();
   });
 

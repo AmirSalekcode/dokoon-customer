@@ -7,6 +7,8 @@ import { buildPath, type RouteName } from '../router/routes';
  */
 const WITH_ID: Record<string, RouteName> = {
   track: 'track',
+  // «سفارش شما آمادهٔ تحویل است» (pickup, KAN-264): the server's target `order` opens tracking.
+  order: 'track',
   restaurant: 'restaurant',
   campaign: 'campaign',
   ticket: 'ticket',

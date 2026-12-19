@@ -72,6 +72,22 @@ describe('orders page', () => {
     expect(useRouter.getState().url).toBe('/orders/o10301');
   });
 
+  it('names the delivery method on every card (KAN-264)', async () => {
+    api.pages['active:'] = {
+      items: [
+        order('o1', { fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' }),
+        order('o2', { fulfillmentType: 'DELIVERY', deliveryProvider: 'RESTAURANT' }),
+        order('o3', { fulfillmentType: 'PICKUP', deliveryProvider: null }),
+      ],
+      nextCursor: null,
+    };
+    open('/orders');
+    render(<OrdersPage />);
+    expect(await screen.findByText(/ارسال با پیک دکون · پرداخت نقدی/)).toBeTruthy();
+    expect(screen.getByText(/ارسال با پیک رستوران · پرداخت نقدی/)).toBeTruthy();
+    expect(screen.getByText(/مراجعهٔ حضوری · پرداخت نقدی/)).toBeTruthy();
+  });
+
   it('keeps the tab in the URL (replace, so back leaves the page) and shows the empty state', async () => {
     open('/orders');
     render(<OrdersPage />);
