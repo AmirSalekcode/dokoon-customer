@@ -28,6 +28,14 @@ const settlement: Settlement = {
   cashSales: 500,
   commissionPercent: 12.5,
   commissionAmount: 7,
+  grossTotal: 2000,
+  dokoonCourierFees: 3,
+  cashReceivedByRestaurant: 4,
+  adjustments: -5,
+  debtCarriedIn: 6,
+  debtCarriedOut: 0,
+  net: 42,
+  netKind: 'due',
   netPayable: 42,
   shebaMasked: 'IR62 **** 4567',
   paidAt: '2026-11-12T10:00:00Z',
@@ -43,7 +51,12 @@ describe('no local calculation', () => {
 
   it('settlement rows show the server amounts and the stored rate', () => {
     const rows = settlementRows(settlement);
-    expect(rows.find((r) => r.label === 'مبلغ قابل واریز')?.value).toBe('۴۲ تومان');
+    expect(rows.find((r) => r.label === 'طلب شما از دکون')?.value).toBe('۴۲ تومان');
+    expect(rows.find((r) => r.label === 'جمع کل سفارش‌ها (با ارسال)')?.value).toBe('۲٬۰۰۰ تومان');
+    expect(rows.find((r) => r.label === 'هزینه‌ی پیک دکون')?.value).toBe('− ۳ تومان');
+    expect(rows.find((r) => r.label === 'نقدی که رستوران گرفته')?.value).toBe('− ۴ تومان');
+    expect(rows.find((r) => r.label === 'اصلاح بازگشت وجه')?.value).toBe('− ۵ تومان');
+    expect(rows.find((r) => r.label.startsWith('بدهی دوره‌های قبل'))?.value).toBe('− ۶ تومان');
     expect(rows.find((r) => r.label.startsWith('کمیسیون دکون'))).toEqual({
       label: 'کمیسیون دکون (۱۲٫۵٪)',
       value: '− ۷ تومان',
@@ -51,6 +64,15 @@ describe('no local calculation', () => {
     expect(rows.find((r) => r.label === 'شبای مقصد')?.value).toBe('⁦IR۶۲ **** ۴۵۶۷⁩');
     expect(rows.find((r) => r.label === 'تاریخ واریز')?.value).toMatch(/آبان/);
     expect(settlementRow(settlement)).toMatchObject({ title: 'هفته‌ی ۴ آبان', meta: '۴۲ تومان', dot: false });
+  });
+
+  it('a negative net shows as debt, carried to the next period', () => {
+    const debt = { ...settlement, net: -80, netKind: 'debt' as const, debtCarriedOut: 80, netPayable: 0 };
+    const rows = settlementRows(debt);
+    expect(rows.find((r) => r.label === 'بدهی شما به دکون')?.value).toBe('۸۰ تومان');
+    expect(rows.find((r) => r.label === 'بدهی منتقل‌شده به دوره‌ی بعد')?.value).toBe('۸۰ تومان');
+    expect(settlementRow(debt).sub).toMatch(/^بدهی به دکون · /);
+    expect(settlementRow(debt).meta).toBe('۸۰ تومان');
   });
 
   it('unpaid settlements have a dot and their status text', () => {
@@ -71,10 +93,10 @@ describe('no local calculation', () => {
 
   it('the cash row is labelled «نمونه» only when the host shows sample numbers', () => {
     const cash = () => settlementRows(settlement).find((r) => r.label.startsWith('فروش نقدی'))!.label;
-    expect(cash()).toBe('فروش نقدی (پیک دریافت کرده)');
+    expect(cash()).toBe('فروش نقدی');
     setReportDisplay({ sampleNumbers: true });
     try {
-      expect(cash()).toBe('فروش نقدی (پیک دریافت کرده) · نمونه');
+      expect(cash()).toBe('فروش نقدی · نمونه');
     } finally {
       setReportDisplay({ sampleNumbers: false });
     }

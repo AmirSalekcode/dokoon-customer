@@ -30,6 +30,7 @@ import {
   statusTone,
   totalText,
 } from './present';
+import { orderFinanceView } from '../reports/finance';
 import { printReceipt, usePrint } from './print';
 
 /** «+۵ دقیقه» on a preparing order (contract: `extend` 1..30). */
@@ -107,6 +108,7 @@ export function detailView(o: Order, now: number): OrderDetailView {
     note: o.note || undefined,
     rows: [{ label: 'جمع غذاها', value: totalText(o) }],
     total: totalText(o),
+    finance: o.finance ? orderFinanceView(o.finance) : undefined,
     pay: o.payment === 'cash' ? 'cash' : 'online',
     payText: payText(o),
     customer: o.customerName ?? '',

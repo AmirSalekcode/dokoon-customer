@@ -1,4 +1,4 @@
-import type { DocType, Notification, Order } from '../api/types';
+import type { DebtBalance, DocType, Notification, Order } from '../api/types';
 
 /**
  * Realtime events of the restaurant contract (`x-realtime`). Envelope `{ event, data }` is our
@@ -12,6 +12,7 @@ export const REALTIME_EVENTS = [
   'notification.created',
   'doc.required',
   'ticket.answered',
+  'debt.updated',
 ] as const;
 
 export type RealtimeEventName = (typeof REALTIME_EVENTS)[number];
@@ -23,6 +24,7 @@ export type RealtimeMessage =
   | { event: 'order.expired'; data: { orderId: string } }
   | { event: 'notification.created'; data: Notification }
   | { event: 'doc.required'; data: DocType }
-  | { event: 'ticket.answered'; data: { ticketId: string } };
+  | { event: 'ticket.answered'; data: { ticketId: string } }
+  | { event: 'debt.updated'; data: DebtBalance };
 
 export type { SocketFactory, SocketLike } from '@/lib/socket';

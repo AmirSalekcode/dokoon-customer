@@ -18,7 +18,15 @@ const paid: Settlement = {
   cashSales: 3_100_000,
   commissionPercent: 12,
   commissionAmount: 1_860_000,
-  netPayable: 13_640_000,
+  grossTotal: 15_500_000,
+  dokoonCourierFees: 500_000,
+  cashReceivedByRestaurant: 3_100_000,
+  adjustments: 0,
+  debtCarriedIn: 0,
+  debtCarriedOut: 0,
+  net: 10_040_000,
+  netKind: 'due',
+  netPayable: 10_040_000,
   shebaMasked: 'IR62 **** 4567',
   paidAt: '2026-11-18T08:00:00Z',
 };
@@ -29,22 +37,26 @@ describe('settlement statement (one settlement)', () => {
     const rows = settlementStatementRows(paid);
     const value = (label: string) => rows.find((r) => r[0] === label)?.[1];
     expect(value('فروش آنلاین (تومان)')).toBe(12_400_000);
-    expect(value('فروش نقدی — پیک دریافت کرده (تومان)')).toBe(3_100_000);
+    expect(value('فروش نقدی (تومان)')).toBe(3_100_000);
+    expect(value('جمع کل سفارش‌ها با ارسال (تومان)')).toBe(15_500_000);
+    expect(value('هزینه‌ی پیک دکون (تومان)')).toBe(500_000);
+    expect(value('نقدی که رستوران گرفته (تومان)')).toBe(3_100_000);
     expect(value('درصد کمیسیون دکون')).toBe(12);
     expect(value('کمیسیون دکون (تومان)')).toBe(1_860_000);
-    expect(value('مبلغ قابل واریز (تومان)')).toBe(13_640_000);
+    expect(value('مبلغ قابل واریز (تومان)')).toBe(10_040_000);
+    expect(value('نوع خالص')).toBe('طلب شما از دکون');
     expect(value('شبای مقصد')).toBe('IR62 **** 4567');
     expect(value('تاریخ واریز (میلادی)')).toBe('2026-11-18');
     expect(String(value('تاریخ واریز'))).toMatch(/^۱۴۰۵\/۰۸\/۲۷$/);
     // Every numeric cell is one of the server's values (no totals or differences added).
-    const server = new Set([12_400_000, 3_100_000, 12, 1_860_000, 13_640_000]);
+    const server = new Set([12_400_000, 3_100_000, 12, 1_860_000, 10_040_000, 15_500_000, 500_000, 0]);
     for (const r of rows) if (typeof r[1] === 'number') expect(server.has(r[1])).toBe(true);
   });
 
   it('a pending settlement has no payment date; a missing number stays empty', () => {
     const rows = settlementStatementRows({ id: 'x', status: 'pending', onlineSales: 5 });
     expect(rows.some((r) => String(r[0]).startsWith('تاریخ واریز'))).toBe(false);
-    expect(rows.find((r) => r[0] === 'فروش نقدی — پیک دریافت کرده (تومان)')?.[1]).toBeNull();
+    expect(rows.find((r) => r[0] === 'فروش نقدی (تومان)')?.[1]).toBeNull();
   });
 });
 
@@ -56,17 +68,43 @@ describe('all settlements table', () => {
     ]);
     expect(rows[0]).toEqual(SETTLEMENTS_HEADER);
     expect(rows).toHaveLength(3);
-    expect(rows[1].slice(0, 8)).toEqual([
+    expect(rows[1].slice(0, 15)).toEqual([
       'هفته‌ی ۲ آذر',
       's-12',
       'واریز شد',
       12_400_000,
       3_100_000,
+      15_500_000,
       12,
       1_860_000,
-      13_640_000,
+      500_000,
+      3_100_000,
+      0,
+      0,
+      10_040_000,
+      0,
+      10_040_000,
     ]);
-    expect(rows[2][8]).toBe('');
+    expect(rows[2][15]).toBe('');
+    expect(rows[0]).toHaveLength(rows[1].length);
+  });
+
+  it('rows add up: gross − commission − courier fee − cash received ± adjustments − debt in = net', () => {
+    const sum = (r: Settlement) =>
+      (r.grossTotal ?? 0) -
+      (r.commissionAmount ?? 0) -
+      (r.dokoonCourierFees ?? 0) -
+      (r.cashReceivedByRestaurant ?? 0) +
+      (r.adjustments ?? 0) -
+      (r.debtCarriedIn ?? 0);
+    expect(sum(paid)).toBe(paid.net);
+    const debt: Settlement = {
+      ...paid,
+      cashReceivedByRestaurant: 20_000_000,
+      net: -6_860_000,
+      netKind: 'debt',
+    };
+    expect(sum(debt)).toBe(debt.net);
   });
 });
 

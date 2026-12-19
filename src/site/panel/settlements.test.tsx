@@ -75,9 +75,9 @@ describe('settlement detail', () => {
     open('/panel/settlements');
     await userEvent.setup().click(await screen.findByRole('button', { name: /هفته‌ی ۴ آبان/ }));
     expect(here()).toBe('/panel/settlements/s2');
-    const list = (await screen.findByText('مبلغ قابل واریز')).closest('dl')!;
+    const list = (await screen.findByText('طلب شما از دکون')).closest('dl')!;
     expect(within(list).getByText('کمیسیون دکون (۱۲٪)')).toBeInTheDocument();
-    expect(within(list).getByText('فروش نقدی (پیک دریافت کرده) · نمونه')).toBeInTheDocument();
+    expect(within(list).getByText('فروش نقدی · نمونه')).toBeInTheDocument();
     expect(within(list).getByText(/IR/)).toHaveTextContent('****');
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.queryByRole('spinbutton')).toBeNull();

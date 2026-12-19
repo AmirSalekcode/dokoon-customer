@@ -1,5 +1,6 @@
 import { Icon } from '@/components/primitives/Icon';
 import type { OrderTone } from '../orders/present';
+import type { FinanceView } from '../reports/finance';
 import s from './OrderDetail.module.css';
 
 export interface OrderDetailView {
@@ -20,6 +21,8 @@ export interface OrderDetailView {
   total: string;
   pay: 'online' | 'cash';
   payText: string;
+  /** Server finance numbers formatted (KAN-266); absent until the server sends them. */
+  finance?: FinanceView;
   customer: string;
   area?: string;
   /** Customer phone as the server sent it; `tel` only when it is the full number (own courier, D-211). */
@@ -131,6 +134,32 @@ export function OrderDetail({
           <span>{o.payText}</span>
         </div>
       </section>
+
+      {o.finance ? (
+        <section className={s.card} aria-labelledby="od-fin" data-testid="order-finance">
+          <h3 id="od-fin" className={s.t}>
+            حساب مالی سفارش
+          </h3>
+          <div className={s.fin}>
+            {o.finance.rows.map((r) => (
+              <div key={r.key} className={s.row}>
+                <span>{r.label}</span>
+                <b>{r.value}</b>
+              </div>
+            ))}
+            {o.finance.adjustments.map((a, i) => (
+              <div key={i} className={[s.row, s.finAdj].join(' ')}>
+                <span>{a.label}</span>
+                <b>{a.value}</b>
+              </div>
+            ))}
+          </div>
+          <div className={[s.finDue, o.finance.due.kind === 'debt' && s.finDebt].filter(Boolean).join(' ')}>
+            <span>{o.finance.due.label}</span>
+            <span>{o.finance.due.value}</span>
+          </div>
+        </section>
+      ) : null}
 
       <section className={s.card} aria-labelledby="od-who">
         <h3 id="od-who" className={s.t}>

@@ -128,3 +128,50 @@
   justify-content: space-between;
   gap: var(--sp-3);
 }
+.bannerCap {
+  margin: 0;
+  padding: var(--sp-3);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--pr2);
+  background: var(--soft);
+  color: var(--pr2);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  line-height: 1.8;
+}
+.debtList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+}
+.debtList > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-size: var(--fs-14);
+}
+.debtList dt {
+  color: var(--mu);
+}
+.debtList dd {
+  margin: 0;
+  font-weight: var(--fw-xbold);
+}
+.offsets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: var(--fs-14);
+}
+.offsets li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.offsets span {
+  color: var(--mu);
+}

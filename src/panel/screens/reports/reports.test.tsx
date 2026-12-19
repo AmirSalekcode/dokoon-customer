@@ -82,10 +82,17 @@ describe('settlements', () => {
     await user.click(row);
     expect(route()).toMatchObject({ screen: 'settle', params: { id: 's2' } });
     await screen.findByRole('heading', { name: 'واریز شد' });
-    const list = screen.getByText('مبلغ قابل واریز').closest('dl')!;
+    const list = screen.getByText('طلب شما از دکون').closest('dl')!;
     expect(within(list).getByText('کمیسیون دکون (۱۲٪)')).toBeInTheDocument();
     expect(within(list).getByText('− ۴٬۲۱۲٬۰۰۰ تومان')).toBeInTheDocument();
-    expect(within(list).getByText('۲۶٬۷۸۸٬۰۰۰ تومان')).toBeInTheDocument();
+    expect(within(list).getByText('جمع کل سفارش‌ها (با ارسال)').nextSibling).toHaveTextContent(
+      '۳۵٬۱۰۰٬۰۰۰ تومان',
+    );
+    expect(within(list).getByText('هزینه‌ی پیک دکون').nextSibling).toHaveTextContent('− ۲٬۶۰۰٬۰۰۰ تومان');
+    expect(within(list).getByText('نقدی که رستوران گرفته').nextSibling).toHaveTextContent(
+      '− ۱٬۵۰۰٬۰۰۰ تومان',
+    );
+    expect(within(list).getByText('طلب شما از دکون').nextSibling).toHaveTextContent('۲۶٬۷۸۸٬۰۰۰ تومان');
     await user.click(screen.getByRole('button', { name: 'بازگشت' }));
     expect(route().screen).toBe('reports');
   });
@@ -120,5 +127,81 @@ describe('settlements', () => {
     expect((create.mock.calls[0] as unknown as [Blob])[0].type).toContain('spreadsheetml');
     expect(useToast.getState().toasts[0]?.text).toBe('صورت‌حساب دانلود شد');
     click.mockRestore();
+  });
+});
+
+// KAN-266: debt to Dokoon — balance, 80 percent warning, cap banner, online payment, live updates.
+describe('debt', () => {
+  const card = () => screen.getByTestId('debt-card');
+  const withDebt = (toman: number) => {
+    localStorage.setItem('dk-mock-debt', String(toman));
+    resetPanelMockDb();
+  };
+
+  it('shows the balance and how the last settlement offset it; no banner below the warning level', async () => {
+    await openReports();
+    await within(card()).findByText('۱۲۶٬۰۰۰ تومان');
+    expect(within(card()).getByText('۳٬۰۰۰٬۰۰۰ تومان')).toBeInTheDocument();
+    expect(within(card()).getByRole('list', { name: 'کسر بدهی در تسویه‌های اخیر' })).toBeInTheDocument();
+    expect(within(card()).queryByRole('alert')).toBeNull();
+  });
+
+  it('warns from 80 percent of the cap', async () => {
+    withDebt(2_500_000);
+    await openReports();
+    expect(await within(card()).findByRole('alert')).toHaveTextContent('۲٬۴۰۰٬۰۰۰');
+  });
+
+  it('at the cap a banner says cash is off for new orders and why', async () => {
+    withDebt(3_000_000);
+    await openReports();
+    expect(await within(card()).findByRole('alert')).toHaveTextContent(
+      'پرداخت نقدی سفارش‌های تازه موقتاً بسته',
+    );
+  });
+
+  it('«پرداخت بدهی» uses the server amount; success updates the balance and the banner goes', async () => {
+    withDebt(3_000_000);
+    const { setDebtGateway } = await import('./DebtCard');
+    setDebtGateway({ open: async () => 'ok' });
+    const user = await openReports();
+    await user.click(await within(card()).findByRole('button', { name: 'پرداخت بدهی ۳٬۰۰۰٬۰۰۰ تومان' }));
+    expect(await within(card()).findByText(/پرداخت بدهی انجام شد/)).toBeInTheDocument();
+    await waitFor(() => expect(useReports.getState().debt.data?.outstanding).toBe(0));
+    expect(within(card()).queryByRole('button', { name: /پرداخت بدهی/ })).toBeNull();
+    expect(within(card()).queryByText(/موقتاً بسته/)).toBeNull();
+  });
+
+  it.each([
+    ['fail', 'پرداخت انجام نشد'],
+    ['cancel', 'پرداخت لغو شد'],
+    ['ok', 'پرداخت بدهی انجام شد'],
+  ])('gateway return %s shows its state', async (r, text) => {
+    window.history.replaceState({}, '', `/?debtPay=${r}`);
+    await openReports();
+    expect(await within(card()).findByText(new RegExp(text))).toBeInTheDocument();
+    expect(window.location.search).toBe('');
+  });
+
+  it('a failed payment start says so and keeps the balance', async () => {
+    server.use(
+      http.post('*/v1/r/debt/payment', () => HttpResponse.json({ code: 'X', message: 'x' }, { status: 422 })),
+    );
+    const { setDebtGateway } = await import('./DebtCard');
+    setDebtGateway({ open: async () => 'ok' });
+    const user = await openReports();
+    await user.click(await within(card()).findByRole('button', { name: /^پرداخت بدهی/ }));
+    expect(await within(card()).findByText('پرداخت شروع نشد. دوباره تلاش کنید.')).toBeInTheDocument();
+  });
+
+  it('debt.updated replaces the balance live', async () => {
+    await openReports();
+    await within(card()).findByText('۱۲۶٬۰۰۰ تومان');
+    const { debtState } = await import('../../mocks/data');
+    const { testStream } = await import('../../test/session');
+    const { act } = await import('@testing-library/react');
+    act(() => testStream.emit({ event: 'debt.updated', data: debtState(2_450_000) }));
+    expect(await within(card()).findByText('۲٬۴۵۰٬۰۰۰ تومان')).toBeInTheDocument();
+    expect(within(card()).getByRole('alert')).toBeInTheDocument();
   });
 });

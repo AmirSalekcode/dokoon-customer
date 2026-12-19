@@ -1,5 +1,6 @@
 import { buildXlsx, XLSX_MIME, type XlsxCell } from '@/lib/xlsx';
 import type { Settlement } from '../api/types';
+import { DUE_LABEL } from './finance';
 import { SETTLE_STATUS } from './present';
 
 /**
@@ -31,9 +32,17 @@ export function settlementStatementRows(s: Settlement): XlsxCell[][] {
     ['شناسه‌ی تسویه', s.id ?? ''],
     ['وضعیت', status(s)],
     ['فروش آنلاین (تومان)', num(s.onlineSales)],
-    ['فروش نقدی — پیک دریافت کرده (تومان)', num(s.cashSales)],
+    ['فروش نقدی (تومان)', num(s.cashSales)],
+    ['جمع کل سفارش‌ها با ارسال (تومان)', num(s.grossTotal)],
     ['درصد کمیسیون دکون', num(s.commissionPercent)],
     ['کمیسیون دکون (تومان)', num(s.commissionAmount)],
+    ['هزینه‌ی پیک دکون (تومان)', num(s.dokoonCourierFees)],
+    ['نقدی که رستوران گرفته (تومان)', num(s.cashReceivedByRestaurant)],
+    ['اصلاح بازگشت وجه (تومان)', num(s.adjustments)],
+    ['بدهی دوره‌های قبل (تومان)', num(s.debtCarriedIn)],
+    ['خالص (تومان؛ منفی = بدهی)', num(s.net)],
+    ['نوع خالص', s.netKind ? DUE_LABEL[s.netKind] : ''],
+    ['بدهی منتقل‌شده به دوره‌ی بعد (تومان)', num(s.debtCarriedOut)],
     ['مبلغ قابل واریز (تومان)', num(s.netPayable)],
     ['شبای مقصد', s.shebaMasked ?? ''],
   ];
@@ -48,8 +57,15 @@ export const SETTLEMENTS_HEADER = [
   'وضعیت',
   'فروش آنلاین (تومان)',
   'فروش نقدی (تومان)',
+  'جمع کل با ارسال (تومان)',
   'درصد کمیسیون',
   'کمیسیون (تومان)',
+  'هزینه‌ی پیک دکون (تومان)',
+  'نقدی رستوران (تومان)',
+  'اصلاح بازگشت وجه (تومان)',
+  'بدهی دوره‌های قبل (تومان)',
+  'خالص (تومان؛ منفی = بدهی)',
+  'بدهی منتقل‌شده (تومان)',
   'قابل واریز (تومان)',
   'تاریخ واریز',
   'تاریخ واریز (میلادی)',
@@ -68,8 +84,15 @@ export function settlementsTableRows(list: Settlement[]): XlsxCell[][] {
         status(s),
         num(s.onlineSales),
         num(s.cashSales),
+        num(s.grossTotal),
         num(s.commissionPercent),
         num(s.commissionAmount),
+        num(s.dokoonCourierFees),
+        num(s.cashReceivedByRestaurant),
+        num(s.adjustments),
+        num(s.debtCarriedIn),
+        num(s.net),
+        num(s.debtCarriedOut),
         num(s.netPayable),
         paidFa,
         paidIso,
@@ -88,7 +111,7 @@ export function settlementsXlsx(list: Settlement[]): Blob {
   const bytes = buildXlsx([
     {
       name: 'تسویه‌ها',
-      widths: [22, 14, 22, 18, 18, 12, 16, 18, 14, 14, 26],
+      widths: [22, 14, 22, 18, 18, 18, 12, 16, 16, 16, 16, 16, 16, 16, 18, 14, 14, 26],
       rows: settlementsTableRows(list),
     },
   ]);

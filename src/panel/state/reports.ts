@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { panelApi, type PanelApi } from '../api/client';
-import type { Report, Settlement } from '../api/types';
+import type { DebtBalance, Report, Settlement } from '../api/types';
 import { showFullPageError } from '../errors/fullPage';
 
 export type Period = 'today' | 'week' | 'month';
@@ -14,9 +14,14 @@ interface ReportsState {
   period: Period;
   reports: Record<Period, Load<Report>>;
   settlements: Load<Settlement[]>;
+  debt: Load<DebtBalance>;
   setPeriod: (p: Period) => void;
   loadReport: (p: Period, api?: PanelApi) => Promise<void>;
   loadSettlements: (api?: PanelApi) => Promise<void>;
+  /** `GET /r/debt`; failures stay inline (the debt card has its own retry). */
+  loadDebt: (api?: PanelApi) => Promise<void>;
+  /** `debt.updated` (D-219): the server's new balance replaces the old one. */
+  applyDebt: (d: DebtBalance) => void;
   reset: () => void;
 }
 
@@ -28,6 +33,7 @@ export const useReports = create<ReportsState>((set, get) => ({
   period: 'today',
   reports: { today: idle(), week: idle(), month: idle() },
   settlements: idle(),
+  debt: idle(),
 
   setPeriod: (period) => set({ period }),
 
@@ -56,6 +62,24 @@ export const useReports = create<ReportsState>((set, get) => ({
     }
   },
 
+  loadDebt: async (api = panelApi()) => {
+    set({ debt: { ...get().debt, status: 'loading' } });
+    try {
+      const { data, error } = await api.GET('/r/debt');
+      if (error !== undefined || !data) throw error ?? new Error('empty debt');
+      set({ debt: { status: 'ready', data } });
+    } catch {
+      set({ debt: { ...get().debt, status: 'error' } });
+    }
+  },
+
+  applyDebt: (d) => set({ debt: { status: 'ready', data: d } }),
+
   reset: () =>
-    set({ period: 'today', reports: { today: idle(), week: idle(), month: idle() }, settlements: idle() }),
+    set({
+      period: 'today',
+      reports: { today: idle(), week: idle(), month: idle() },
+      settlements: idle(),
+      debt: idle(),
+    }),
 }));

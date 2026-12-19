@@ -174,6 +174,18 @@ describe('delivery methods in the order detail', () => {
   };
   const phoneLink = (d: HTMLElement) => within(d).queryByRole('link', { name: /تماس با مشتری/ });
 
+  // KAN-266: the finance block shows the server numbers; a negative due is a debt.
+  it('finance block: gross, commission, courier fee, cash received and the debt, as sent', async () => {
+    resetPanelMockDb();
+    await boot();
+    act(() => usePanelNav.getState().push('order', { id: 'f7' }));
+    const fin = await screen.findByTestId('order-finance');
+    expect(within(fin).getByText('۵۵۰٬۰۰۰ تومان')).toBeInTheDocument();
+    expect(within(fin).getByText('کمیسیون دکون (۱۲٪)')).toBeInTheDocument();
+    expect(within(fin).getByText('− ۶۶٬۰۰۰ تومان')).toBeInTheDocument();
+    expect(within(fin).getByText('بدهی شما به دکون').nextSibling).toHaveTextContent('۶۶٬۰۰۰ تومان');
+  });
+
   it('own courier: label, full phone + call and address, «ارسال شد» → «تحویل داده شد», masked again after', async () => {
     const user = userEvent.setup();
     const d = await open('o8');

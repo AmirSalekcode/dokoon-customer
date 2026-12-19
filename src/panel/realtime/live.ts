@@ -4,6 +4,7 @@ import { apiBaseUrl } from '@/lib/apiBase';
 import { panelApi } from '../api/client';
 import { usePanelNav } from '../nav/nav';
 import { useOrders } from '../state/orders';
+import { useReports } from '../state/reports';
 import { createLiveClient, type LiveClient, type LiveStatus } from './client';
 import type { RealtimeMessage, SocketFactory } from './events';
 
@@ -93,6 +94,7 @@ function onStatus(status: LiveStatus) {
 
 function dispatch(msg: RealtimeMessage) {
   useOrders.getState().apply(msg);
+  if (msg.event === 'debt.updated') useReports.getState().applyDebt(msg.data);
   for (const fn of listeners) {
     try {
       fn(msg);
