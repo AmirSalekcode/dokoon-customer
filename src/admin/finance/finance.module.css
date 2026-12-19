@@ -14,3 +14,58 @@
   flex-wrap: wrap;
   gap: var(--sp-1);
 }
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-lg);
+  background: var(--sf);
+}
+.block h3 {
+  margin: 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--sp-3);
+}
+.tier {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: var(--sp-2);
+  align-items: end;
+}
+.note {
+  margin: 0;
+  color: var(--mu);
+  font-size: var(--fs-sm);
+}
+.err {
+  margin: 0;
+  color: var(--danger);
+}
+.scroll {
+  overflow-x: auto;
+}
+.report {
+  width: 100%;
+  border-collapse: collapse;
+}
+.report th,
+.report td {
+  padding: var(--sp-2) var(--sp-3);
+  border-block-end: 1px solid var(--ln);
+  text-align: start;
+}
+.report .num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+}
