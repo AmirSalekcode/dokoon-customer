@@ -47,6 +47,8 @@ const ACTIONS: Record<string, string> = {
   PASSWORD_CHANGED: 'تغییر رمز عبور',
   RESTAURANT_SUSPENDED: 'تعلیق رستوران',
   RESTAURANT_REACTIVATED: 'رفع تعلیق رستوران',
+  COURIER_SUSPENDED: 'تعلیق پیک',
+  COURIER_REACTIVATED: 'رفع تعلیق پیک',
   RESTAURANT_DELIVERY_CHANGED: 'تغییر نوع پیک رستوران',
   RESTAURANT_COMMISSION_CHANGED: 'تغییر کمیسیون رستوران',
   FINANCE_SETTINGS_CHANGED: 'تغییر تنظیمات مالی',
@@ -224,6 +226,7 @@ export function resetAdminMock() {
   Object.assign(state, { failures: 0, lockedUntil: 0, pending: null });
   audit = seedAudit();
   rests = seedRestaurants();
+  couriers = seedCouriers();
 }
 
 /** The demo activity log (tests). */
@@ -313,10 +316,11 @@ const checkConfirm = (b: { reason?: string; password?: string }) =>
 const logAudit = (
   me: Me,
   action: string,
-  target: MockRest,
+  target: { id: string; name: string },
   before: unknown,
   after: unknown,
   reason: string,
+  kind = 'restaurant',
 ) => {
   const entry: Audit = {
     id: `L${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
@@ -324,7 +328,7 @@ const logAudit = (
     actor: { id: me.id, name: me.name },
     action,
     actionLabel: ACTIONS[action] ?? action,
-    target: `restaurant:${target.id}`,
+    target: `${kind}:${target.id}`,
     targetLabel: target.name,
     before,
     after,
@@ -333,6 +337,55 @@ const logAudit = (
   };
   audit = [entry, ...audit];
   return entry;
+};
+
+type CourierProfile = components['schemas']['AdminCourierProfile'];
+function seedCouriers(): CourierProfile[] {
+  const mk = (
+    id: string,
+    name: string,
+    phone: string,
+    cityId: string,
+    rating: number | null,
+    deliveriesToday: number,
+    status: 'ACTIVE' | 'SUSPENDED',
+    online: boolean,
+    documents: CourierProfile['documents'],
+  ): CourierProfile => ({
+    id,
+    name,
+    phone,
+    cityId,
+    cityName: CITIES.find((c) => c.id === cityId)?.name ?? '',
+    rating,
+    deliveriesToday,
+    status,
+    online,
+    shebaMasked: 'IR38**************************47',
+    earned: deliveriesToday * 38_000 * 12,
+    cashInHand: deliveriesToday * 21_000,
+    documents,
+  });
+  return [
+    mk('c1', 'رضا کاظمی', '0913***2210', 'shahreza', 4.8, 9, 'ACTIVE', true, [
+      { key: 'national-card', label: 'کارت ملی', expiresAt: null },
+      { key: 'insurance', label: 'بیمه‌ی موتور', expiresAt: '2027-06-01' },
+    ]),
+    mk('c2', 'مهدی صالحی', '0936***1123', 'shahreza', 4.1, 0, 'ACTIVE', false, [
+      { key: 'national-card', label: 'کارت ملی', expiresAt: null },
+      { key: 'insurance', label: 'بیمه‌ی موتور', expiresAt: '2026-12-25' },
+      { key: 'license', label: 'گواهینامه', expiresAt: '2026-11-01' },
+    ]),
+    mk('c3', 'امید توکلی', '0913***9988', 'shahreza', 3.6, 0, 'SUSPENDED', false, []),
+    mk('c4', 'پیمان نوری', '0917***3030', 'nain', null, 2, 'ACTIVE', true, []),
+  ];
+}
+let couriers = seedCouriers();
+/** The demo couriers (tests). */
+export const mockCouriers = () => couriers;
+const courierFor = (me: Me, id: string) => {
+  const c = couriers.find((x) => x.id === id);
+  return c && (me.role === 'super' || c.cityId === me.city?.id) ? c : null;
 };
 
 export const adminHandlers = [
@@ -572,6 +625,70 @@ export const adminHandlers = [
     );
     r.finance = { commissionRate: b.commissionRate, debtCap: b.debtCap };
     return HttpResponse.json(r.finance);
+  }),
+  http.get(p('/couriers'), ({ request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const u = new URL(request.url).searchParams;
+    const q = (u.get('q') ?? '').trim();
+    const status = u.get('status');
+    const page = Math.max(1, Number(u.get('page')) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(u.get('pageSize')) || 20));
+    const city = g.me.role === 'city' ? g.me.city?.id : u.get('cityId');
+    const rows = couriers
+      .filter((c) => !city || c.cityId === city)
+      .filter((c) => !q || c.name.includes(q))
+      .filter(
+        (c) =>
+          !status ||
+          (status === 'suspended'
+            ? c.status === 'SUSPENDED'
+            : c.status === 'ACTIVE' && (status !== 'online' || c.online)),
+      );
+    return HttpResponse.json({
+      page,
+      pageSize,
+      total: rows.length,
+      items: rows.slice((page - 1) * pageSize, page * pageSize).map((c) => ({
+        id: c.id,
+        name: c.name,
+        phone: c.phone,
+        cityId: c.cityId,
+        rating: c.rating,
+        deliveriesToday: c.deliveriesToday,
+        status: c.status,
+        online: c.online,
+      })),
+    });
+  }),
+  http.get(p('/couriers/:id'), ({ params }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const c = courierFor(g.me, String(params.id));
+    return c ? HttpResponse.json(c) : problem(404, 'NOT_FOUND', 'پیک پیدا نشد.');
+  }),
+  http.put(p('/couriers/:id/suspension'), async ({ params, request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const c = courierFor(g.me, String(params.id));
+    if (!c) return problem(404, 'NOT_FOUND', 'پیک پیدا نشد.');
+    const b = (await request.json()) as { suspended: boolean; reason?: string; password?: string };
+    const bad = checkConfirm(b);
+    if (bad) return bad;
+    const next = b.suspended ? 'SUSPENDED' : 'ACTIVE';
+    if (c.status === next) return problem(409, 'CONFLICT', 'وضعیت پیک هم‌زمان تغییر کرد.');
+    logAudit(
+      g.me,
+      b.suspended ? 'COURIER_SUSPENDED' : 'COURIER_REACTIVATED',
+      c,
+      c.status,
+      next,
+      b.reason ?? '',
+      'courier',
+    );
+    c.status = next;
+    if (b.suspended) c.online = false;
+    return HttpResponse.json(c);
   }),
   http.get(p('/banner-destinations'), () => {
     if (!signedIn()) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
