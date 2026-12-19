@@ -115,8 +115,8 @@ export function SettleScreen({ route }: PanelScreenProps) {
             <InfoList rows={settlementRows(load.data)} />
             <p className={s.warn}>
               درصد کمیسیون را دکون تعیین می‌کند و هر تغییر از قبل به شما اطلاع داده می‌شود؛ هر تسویه با درصد
-              همان دوره حساب شده است. پول نقد سفارش‌ها را پیک می‌گیرد و دکون همراه فروش آنلاین به شما واریز
-              می‌کند.
+              همان دوره حساب شده است. کمیسیون از کل مبلغ سفارش، با هزینه‌ی ارسال، گرفته می‌شود. اگر خالص منفی
+              باشد، بدهی شما به تسویه‌ی بعدی منتقل می‌شود.
             </p>
             <section className={s.section} aria-labelledby="settle-dl">
               <h2 id="settle-dl" className={s.sh}>

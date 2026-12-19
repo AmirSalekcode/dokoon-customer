@@ -24,6 +24,7 @@ import {
   topFoodRows,
 } from '../../reports/present';
 import { PERIOD_LABEL, PERIODS, useReports, type Period } from '../../state/reports';
+import { DebtCard } from './DebtCard';
 import s from './reports.module.css';
 
 function PeriodReport({ period }: { period: Period }) {
@@ -141,8 +142,8 @@ function Settlements() {
         {list?.length ? <ExportAll list={list} /> : null}
       </div>
       <p className={s.note}>
-        سهم رستوران از سفارش‌های آنلاین و نقدی هر هفته به حساب شبا واریز می‌شود. پول نقد را پیک از مشتری
-        می‌گیرد و دکون در تسویه به شما می‌پردازد.
+        هر هفته سهم رستوران (جمع سفارش‌ها منهای کمیسیون و هزینه‌ی پیک دکون) به شبا واریز می‌شود. اگر بدهی به
+        دکون دارید، از همین مبلغ کم می‌شود.
       </p>
       {reportDisplay().sampleNumbers ? <p className={s.note}>{SAMPLE_NOTE}</p> : null}
       {body}
@@ -168,6 +169,7 @@ export function ReportsScreen() {
           <PeriodReport key={period} period={period} />
         </div>
         <div className={s.col}>
+          <DebtCard />
           <Settlements />
         </div>
       </div>

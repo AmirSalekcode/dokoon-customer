@@ -1,6 +1,7 @@
 import { formatDecimal, formatMoney, formatNumber, toFaDigits } from '@/lib/format';
 import type { Report, Settlement } from '../api/types';
 import { reportDisplay } from './display';
+import { DUE_LABEL, dueKind, minus, signedMoney } from './finance';
 
 /*
  * View mapping of reports and settlements. Pure formatting: amounts, counts, percentages and comparison
@@ -102,28 +103,40 @@ export function settlementRow(s: Settlement) {
   const status = paid && s.paidAt ? `واریز شد · ${dateText(s.paidAt)}` : SETTLE_STATUS[s.status ?? 'pending'];
   return {
     title: toFaDigits(s.title ?? ''),
-    sub: status + rateText(s),
-    meta: formatMoney(s.netPayable ?? 0),
+    sub: (s.netKind === 'debt' ? 'بدهی به دکون · ' : '') + status + rateText(s),
+    meta: formatMoney(Math.abs(s.net ?? s.netPayable ?? 0)),
     dot: !paid,
   };
 }
 
-/** Detail rows; the commission rate is the one stored in this settlement (read-only, D-95). */
+/**
+ * Detail rows (KAN-266): gross − commission − Dokoon courier fee − cash the restaurant received ± adjustments
+ * − debt carried in = net. Every figure is the server's; the commission rate is the one stored in this
+ * settlement (read-only, D-95). Negative net = debt carried to the next period.
+ */
 export function settlementRows(s: Settlement) {
   const rows = [
     { label: 'فروش آنلاین', value: formatMoney(s.onlineSales ?? 0) },
     {
-      label: `فروش نقدی (پیک دریافت کرده)${reportDisplay().sampleNumbers ? ' · نمونه' : ''}`,
+      label: `فروش نقدی${reportDisplay().sampleNumbers ? ' · نمونه' : ''}`,
       value: formatMoney(s.cashSales ?? 0),
     },
+    { label: 'جمع کل سفارش‌ها (با ارسال)', value: formatMoney(s.grossTotal ?? 0) },
     {
       label: `کمیسیون دکون (${formatDecimal(s.commissionPercent ?? 0)}٪)`,
-      value: `− ${formatMoney(s.commissionAmount ?? 0)}`,
+      value: minus(s.commissionAmount ?? 0),
     },
-    { label: 'مبلغ قابل واریز', value: formatMoney(s.netPayable ?? 0) },
-    // LTR isolate: «IR62 **** … 4567» keeps its order inside the RTL list.
-    { label: 'شبای مقصد', value: `⁦${toFaDigits(s.shebaMasked ?? '')}⁩` },
+    { label: 'هزینه‌ی پیک دکون', value: minus(s.dokoonCourierFees ?? 0) },
+    { label: 'نقدی که رستوران گرفته', value: minus(s.cashReceivedByRestaurant ?? 0) },
   ];
+  if (s.adjustments) rows.push({ label: 'اصلاح بازگشت وجه', value: signedMoney(s.adjustments) });
+  if (s.debtCarriedIn) rows.push({ label: 'بدهی دوره‌های قبل (کسر شد)', value: minus(s.debtCarriedIn) });
+  const kind = s.netKind ?? dueKind(s.net ?? 0);
+  rows.push({ label: DUE_LABEL[kind], value: formatMoney(Math.abs(s.net ?? 0)) });
+  if (s.debtCarriedOut)
+    rows.push({ label: 'بدهی منتقل‌شده به دوره‌ی بعد', value: formatMoney(s.debtCarriedOut) });
+  // LTR isolate: «IR62 **** … 4567» keeps its order inside the RTL list.
+  rows.push({ label: 'شبای مقصد', value: `\u2066${toFaDigits(s.shebaMasked ?? '')}\u2069` });
   if (s.status === 'paid' && s.paidAt) rows.push({ label: 'تاریخ واریز', value: dateText(s.paidAt) });
   return rows;
 }
