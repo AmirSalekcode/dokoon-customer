@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { LazyOverlayHost as PanelOverlayHost, LazyPrintHost as PrintHost } from './hosts';
 import { ToastHost } from '@/components/base/Toast';
 import { LoadingState } from '@/components/library/LoadingState';
 import { ArtSprite } from '@/components/primitives/ArtSprite';
@@ -7,11 +8,10 @@ import { initConnectivity, initSystemBack } from '@/nav/systemBack';
 import { initPanelDeepLinks } from '../native/app';
 import { checkPanelConfig } from '../api/appConfig';
 import { panelApi } from '../api/client';
+import { usePanelSession } from '../api/session';
 import { bootPanel } from '../auth/flow';
 import { isPanelTab, usePanelNav, type PanelTab } from '../nav/nav';
-import { PanelOverlayHost } from './PanelOverlayHost';
 import { useShiftLive } from './useShiftLive';
-import { PrintHost } from '../orders/print';
 import { panelScreenFor, SHELL_SCREENS } from '../screens/registry';
 import { useRestaurant } from '../state/restaurant';
 import { countByTab, useOrders } from '../state/orders';
@@ -78,6 +78,8 @@ export function PanelShell() {
   const resetTo = usePanelNav((st) => st.resetTo);
   const profile = useRestaurant((st) => st.profile);
   const switching = useRestaurant((st) => st.switching);
+  // Overlays (new-order alert, prep, reasons) and the receipt exist only after sign-in: the login page never loads them.
+  const signedIn = usePanelSession((st) => !!st.accessToken);
   const [booted, setBooted] = useState(false);
   const newCount = useOrders((st) => countByTab(st.byId).new);
   // Badge on the orders tab = number of new orders (screen specs §2).
@@ -153,11 +155,11 @@ export function PanelShell() {
               <PanelScreenHost />
             </div>
           </div>
-          <PanelOverlayHost />
+          {signedIn ? <PanelOverlayHost /> : null}
         </>
       )}
       <ToastHost />
-      <PrintHost />
+      {signedIn ? <PrintHost /> : null}
     </div>
   );
 }

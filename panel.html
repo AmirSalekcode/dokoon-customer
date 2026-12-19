@@ -35,7 +35,23 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Static first paint (app shell): visible from the HTML itself, replaced when React mounts. -->
+      <div
+        style="
+          min-height: 100dvh;
+          display: grid;
+          place-items: center;
+          background: var(--bg);
+          color: var(--ink);
+          font:
+            800 24px system-ui,
+            sans-serif;
+        "
+      >
+        <span>دکون <span style="color: var(--primary)">رستوران</span></span>
+      </div>
+    </div>
     <noscript>برای استفاده از پنل دکون رستوران، جاوااسکریپت مرورگر را فعال کنید.</noscript>
     <script type="module" src="/src/panel/main.tsx"></script>
   </body>
