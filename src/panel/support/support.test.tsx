@@ -143,7 +143,7 @@ describe('new ticket', () => {
 
   it('from the open order: priority line + a ticket that carries the order id', async () => {
     const user = await boot();
-    await user.click(screen.getByRole('tab', { name: 'جدید ۲' }));
+    await user.click(screen.getByRole('tab', { name: /^جدید/ }));
     await user.click(screen.getAllByRole('button', { name: /^جزئیات سفارش/ })[0]);
     await waitFor(() => expect(route().screen).toBe('order'));
     const card = await screen.findByRole('region', { name: 'سفارش جاری' });

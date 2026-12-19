@@ -7,6 +7,7 @@ import { usePanelNav, type PanelScreen } from '../nav/nav';
 import { useRestaurant } from '../state/restaurant';
 import { canAutoStartShift } from '../native/app';
 import { beginShift, endShift, useShift } from '../state/shift';
+import { preloadPostLoginScreens } from '../screens/registry';
 
 /**
  * Restaurant sign-in flow (KAN-59, restaurant screen specs §1):
@@ -61,7 +62,10 @@ export function enter(status: AuthStatus | null, { keepErrors = false } = {}) {
   const screen = autoShift ? 'orders' : routeFor(status);
   const nav = usePanelNav.getState();
   const errors = keepErrors ? nav.stack.filter((r) => r.screen === 'error') : [];
-  if (status === 'active') void useRestaurant.getState().load();
+  if (status === 'active') {
+    void useRestaurant.getState().load();
+    preloadPostLoginScreens(); // post-login screens are separate chunks (perf: login loads only what it needs)
+  }
   nav.resetTo(screen);
   if (autoShift) void beginShift({ navigate: false });
   for (const e of errors) usePanelNav.getState().push('error', e.params);
