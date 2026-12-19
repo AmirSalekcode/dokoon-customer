@@ -22,6 +22,8 @@ export const ROUTES = {
   restaurant: { path: '/restaurant', roles: BOTH },
   couriers: { path: '/couriers', roles: BOTH },
   courier: { path: '/courier', roles: BOTH },
+  shebaRequests: { path: '/sheba-requests', roles: SUPER },
+  dishPhotos: { path: '/dish-photos', roles: BOTH },
   customers: { path: '/customers', roles: BOTH },
   customer: { path: '/customer', roles: BOTH },
   orders: { path: '/orders', roles: BOTH },
