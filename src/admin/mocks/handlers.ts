@@ -48,6 +48,9 @@ const ACTIONS: Record<string, string> = {
   PASSWORD_CHANGED: 'تغییر رمز عبور',
   RESTAURANT_SUSPENDED: 'تعلیق رستوران',
   RESTAURANT_REACTIVATED: 'رفع تعلیق رستوران',
+  REGISTRATION_APPROVED: 'تأیید ثبت‌نام',
+  REGISTRATION_REJECTED: 'رد ثبت‌نام',
+  DOCUMENT_VIEWED: 'مشاهده‌ی مدرک',
   COURIER_SUSPENDED: 'تعلیق پیک',
   COURIER_REACTIVATED: 'رفع تعلیق پیک',
   RESTAURANT_DELIVERY_CHANGED: 'تغییر نوع پیک رستوران',
@@ -228,6 +231,8 @@ export function resetAdminMock() {
   audit = seedAudit();
   rests = seedRestaurants();
   couriers = seedCouriers();
+  requests = seedRequests();
+  Object.assign(viewUrlState, { calls: 0, expireFirst: false });
 }
 
 /** The demo activity log (tests). */
@@ -387,6 +392,85 @@ export const mockCouriers = () => couriers;
 const courierFor = (me: Me, id: string) => {
   const c = couriers.find((x) => x.id === id);
   return c && (me.role === 'super' || c.cityId === me.city?.id) ? c : null;
+};
+
+type Req = components['schemas']['RegistrationRequest'];
+function seedRequests(): Req[] {
+  const doc = (key: string, label: string, description: string): Req['documents'][number] => ({
+    key,
+    label,
+    type: 'IMAGE',
+    description,
+  });
+  const sheba: Req['documents'][number] = {
+    key: 'sheba',
+    label: 'شماره‌ی شبا',
+    type: 'TEXT',
+    maskedValue: 'IR••••••••••••••••••••42',
+  };
+  const mk = (
+    id: string,
+    kind: Req['kind'],
+    name: string,
+    applicant: string,
+    phone: string,
+    area: string,
+    submittedAt: string,
+    documents: Req['documents'],
+    cityId = 'shahreza',
+  ): Req => ({ id, kind, name, applicant, phone, area, submittedAt, status: 'PENDING', documents, cityId });
+  return [
+    mk(
+      'q1',
+      'RESTAURANT',
+      'رستوران گل‌سرخ',
+      'علی مهدوی',
+      '0913***1818',
+      'شهرضا، بلوار امام',
+      '2026-12-18T08:00:00Z',
+      [
+        doc('license', 'پروانه‌ی کسب', 'تصویر · ۱٫۲ مگابایت'),
+        doc('owner-id', 'کارت ملی مالک', 'تصویر · ۰٫۸ مگابایت'),
+        doc('unit-photo', 'عکس واحد', 'تصویر · ۲٫۱ مگابایت'),
+        sheba,
+      ],
+    ),
+    mk(
+      'q2',
+      'RESTAURANT',
+      'سرای پدر',
+      'پدرام شیرازی',
+      '0917***5050',
+      'شهرضا، خیابان شریعتی',
+      '2026-12-17T08:00:00Z',
+      [doc('license', 'پروانه‌ی کسب', 'تصویر · ۱٫۰ مگابایت'), sheba],
+    ),
+    mk('q3', 'COURIER', 'کیان صالحی', 'کیان صالحی', '0936***1123', 'شهرضا', '2026-12-19T06:00:00Z', [
+      doc('national-card', 'کارت ملی', 'تصویر · ۰٫۹ مگابایت'),
+      doc('license', 'گواهینامه', 'تصویر · ۱٫۱ مگابایت'),
+      doc('insurance', 'بیمه‌ی موتور', 'تصویر · ۱٫۴ مگابایت'),
+    ]),
+    mk(
+      'q4',
+      'COURIER',
+      'امید رحیمی',
+      'امید رحیمی',
+      '0913***9988',
+      'نائین',
+      '2026-12-18T09:00:00Z',
+      [doc('national-card', 'کارت ملی', 'تصویر · ۰٫۸ مگابایت')],
+      'nain',
+    ),
+  ];
+}
+let requests = seedRequests();
+/** The demo registration requests (tests). */
+export const mockRequests = () => requests;
+/** Tests: the next signed URL is already expired (the viewer must ask again). */
+export const viewUrlState = { calls: 0, expireFirst: false };
+const requestFor = (me: Me, id: string) => {
+  const r = requests.find((x) => x.id === id);
+  return r && (me.role === 'super' || r.cityId === me.city?.id) ? r : null;
 };
 
 export const adminHandlers = [
@@ -690,6 +774,95 @@ export const adminHandlers = [
     c.status = next;
     if (b.suspended) c.online = false;
     return HttpResponse.json(c);
+  }),
+  http.get(p('/registration-requests'), ({ request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const u = new URL(request.url).searchParams;
+    const kind = u.get('kind');
+    if (kind !== 'RESTAURANT' && kind !== 'COURIER')
+      return problem(400, 'VALIDATION', 'نوع درخواست لازم است.');
+    const status = u.get('status') ?? 'PENDING';
+    const q = (u.get('q') ?? '').trim();
+    const page = Math.max(1, Number(u.get('page')) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(u.get('pageSize')) || 20));
+    const city = g.me.role === 'city' ? g.me.city?.id : u.get('cityId');
+    const rows = requests
+      .filter((r) => r.kind === kind && r.status === status && (!city || r.cityId === city))
+      .filter((r) => !q || r.name.includes(q) || r.applicant.includes(q))
+      .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+    return HttpResponse.json({
+      page,
+      pageSize,
+      total: rows.length,
+      items: rows.slice((page - 1) * pageSize, page * pageSize).map(({ documents: _d, ...row }) => {
+        void _d;
+        return row;
+      }),
+    });
+  }),
+  http.get(p('/registration-requests/:id'), ({ params }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const r = requestFor(g.me, String(params.id));
+    return r ? HttpResponse.json(r) : problem(404, 'NOT_FOUND', 'درخواست پیدا نشد.');
+  }),
+  http.post(p('/registration-requests/:id/documents/:docKey/view-url'), ({ params }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const r = requestFor(g.me, String(params.id));
+    const d = r?.documents.find((x) => x.key === params.docKey && x.type !== 'TEXT');
+    if (!r || !d) return problem(404, 'NOT_FOUND', 'مدرک پیدا نشد.');
+    viewUrlState.calls += 1;
+    logAudit(
+      g.me,
+      'DOCUMENT_VIEWED',
+      { id: r.id, name: `${r.name} · ${d.label}` },
+      null,
+      'لینک امضاشده',
+      '',
+      'request',
+    );
+    const past = viewUrlState.expireFirst && viewUrlState.calls === 1;
+    return HttpResponse.json(
+      {
+        url: `https://files.dokoon.example/doc/${r.id}-${d.key}.svg?sig=${viewUrlState.calls}`,
+        expiresAt: new Date(Date.now() + (past ? -1000 : 120_000)).toISOString(),
+      },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
+  }),
+  http.get(
+    'https://files.dokoon.example/doc/:name',
+    () =>
+      new HttpResponse(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="#eee"/><text x="160" y="105" text-anchor="middle" font-size="20">sample</text></svg>',
+        { headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' } },
+      ),
+  ),
+  http.post(p('/registration-requests/:id/decision'), async ({ params, request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const r = requestFor(g.me, String(params.id));
+    if (!r) return problem(404, 'NOT_FOUND', 'درخواست پیدا نشد.');
+    const b = (await request.json()) as components['schemas']['RegistrationDecision'];
+    const reason = (b.reason ?? '').trim();
+    if (b.decision === 'REJECT' && reason.length < 5)
+      return problem(400, 'VALIDATION', 'دلیل رد را بنویسید.');
+    if (r.status !== 'PENDING') return problem(409, 'CONFLICT', 'این درخواست قبلاً بررسی شد.');
+    const ok = b.decision === 'APPROVE';
+    r.status = ok ? 'APPROVED' : 'REJECTED';
+    r.rejectReason = ok ? null : reason;
+    logAudit(
+      g.me,
+      ok ? 'REGISTRATION_APPROVED' : 'REGISTRATION_REJECTED',
+      r,
+      'PENDING',
+      r.status,
+      reason,
+      'request',
+    );
+    return HttpResponse.json(r);
   }),
   http.get(p('/banner-destinations'), () => {
     if (!signedIn()) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');

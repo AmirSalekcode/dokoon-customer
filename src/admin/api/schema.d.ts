@@ -672,6 +672,187 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/registration-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Registration requests of restaurants or couriers, newest first (KAN-225). Default status PENDING. */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                    kind: components["schemas"]["RegistrationKind"];
+                    status?: "PENDING" | "APPROVED" | "REJECTED";
+                    q?: string;
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RegistrationRequestPage"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/registration-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** One request with its documents. The document list is data-driven (`GET /r/doc-types`, `GET /c/doc-types`), never a fixed list. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RegistrationRequest"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/registration-requests/{id}/documents/{docKey}/view-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                docKey: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A short-lived signed URL to view one document (private storage). Every call is written to the activity log by the server. Answer is `Cache-Control no-store`; the panel never stores the URL and asks again when it expires or fails. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    docKey: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentViewUrl"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/registration-requests/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve (account is activated, SMS to the applicant) or reject (the reason is sent to the applicant). Audited. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RegistrationDecision"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RegistrationRequest"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/couriers": {
         parameters: {
             query?: never;
@@ -1804,6 +1985,52 @@ export interface components {
         FulfillmentType: "DELIVERY" | "PICKUP";
         SuspensionInput: {
             suspended: boolean;
+        };
+        /** @enum {string} */
+        RegistrationKind: "RESTAURANT" | "COURIER";
+        RegistrationRequestRow: {
+            id: string;
+            kind: components["schemas"]["RegistrationKind"];
+            name: string;
+            applicant: string;
+            /** @description masked by the server */
+            phone: string;
+            area: string;
+            /** Format: date-time */
+            submittedAt: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED";
+            cityId?: string;
+        };
+        RegistrationRequestPage: components["schemas"]["Page"] & {
+            items: components["schemas"]["RegistrationRequestRow"][];
+        };
+        RegistrationDocument: {
+            key: string;
+            /** @description from the doc type */
+            label: string;
+            /** @enum {string} */
+            type: "IMAGE" | "FILE" | "TEXT";
+            /** @description e.g. size or file type */
+            description?: string;
+            /** @description TEXT documents only (e.g. Sheba), always masked */
+            maskedValue?: string | null;
+        };
+        RegistrationRequest: components["schemas"]["RegistrationRequestRow"] & {
+            documents: components["schemas"]["RegistrationDocument"][];
+            rejectReason?: string | null;
+        };
+        DocumentViewUrl: {
+            /** @description https signed URL */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        RegistrationDecision: {
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+            /** @description required for REJECT, sent to the applicant */
+            reason?: string;
         };
         AdminCourierRow: {
             id: string;

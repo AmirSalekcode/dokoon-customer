@@ -4,6 +4,7 @@ import Ajv2020 from 'ajv/dist/2020';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { changePasswordSchema, codeSchema, identifierSchema, loginPasswordSchema } from './auth';
+import { rejectReasonSchema } from './request';
 import { riskConfirmSchema } from './risk';
 import { commissionSchema, deliveryFormSchema } from './restaurant';
 
@@ -110,5 +111,20 @@ describe('restaurant forms (KAN-223)', () => {
   it.each([null, 0, 12, 12.5, 100, 100.5, -1])('commission %s', (rate) => {
     const z = commissionSchema.safeParse(rate === null ? '' : String(rate));
     expect(finance({ commissionRate: rate, debtCap: null, ...confirm })).toBe(z.success);
+  });
+});
+
+describe('registration decision (KAN-225)', () => {
+  const decision = bodyValidator('/admin/registration-requests/{id}/decision');
+  it('approve needs no reason', () => {
+    expect(decision({ decision: 'APPROVE' })).toBe(true);
+  });
+  it.each(['', '    ', 'abcd', 'abcde', 'x'.repeat(500), 'x'.repeat(501)])('reject reason %#', (reason) => {
+    const z = rejectReasonSchema.safeParse(reason);
+    // The contract does not trim; compare on the trimmed text the panel sends.
+    expect(decision({ decision: 'REJECT', reason: z.success ? z.data : reason.trim() })).toBe(z.success);
+  });
+  it('reject without a reason is refused', () => {
+    expect(decision({ decision: 'REJECT' })).toBe(false);
   });
 });

@@ -31,6 +31,7 @@ tags:
   - {name: cities}
   - {name: restaurants}
   - {name: couriers}
+  - {name: partners}
   - {name: finance}
   - {name: support}
   - {name: marketing}
@@ -232,6 +233,58 @@ paths:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ExportTable'}}}}
         '403': {$ref: '#/components/responses/Problem'}
         '404': {$ref: '#/components/responses/Problem'}
+  /admin/registration-requests:
+    get:
+      tags: [partners]
+      summary: Registration requests of restaurants or couriers, newest first (KAN-225). Default status PENDING.
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - {name: kind, in: query, required: true, schema: {$ref: '#/components/schemas/RegistrationKind'}}
+        - {name: status, in: query, schema: {type: string, enum: [PENDING, APPROVED, REJECTED], default: PENDING}}
+        - {name: q, in: query, schema: {type: string, maxLength: 100}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RegistrationRequestPage'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/registration-requests/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    get:
+      tags: [partners]
+      summary: One request with its documents. The document list is data-driven (`GET /r/doc-types`, `GET /c/doc-types`), never a fixed list.
+      x-city-scoped: true
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RegistrationRequest'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /admin/registration-requests/{id}/documents/{docKey}/view-url:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, maxLength: 64}}
+      - {name: docKey, in: path, required: true, schema: {type: string, maxLength: 64}}
+    post:
+      tags: [partners]
+      summary: A short-lived signed URL to view one document (private storage). Every call is written to the activity log by the server. Answer is `Cache-Control no-store`; the panel never stores the URL and asks again when it expires or fails.
+      x-city-scoped: true
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/DocumentViewUrl'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /admin/registration-requests/{id}/decision:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [partners]
+      summary: Approve (account is activated, SMS to the applicant) or reject (the reason is sent to the applicant). Audited.
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/RegistrationDecision'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RegistrationRequest'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
   /admin/couriers:
     get:
       tags: [couriers]
@@ -767,6 +820,57 @@ components:
       required: [suspended]
       properties:
         suspended: {type: boolean}
+    RegistrationKind:
+      type: string
+      enum: [RESTAURANT, COURIER]
+    RegistrationRequestRow:
+      type: object
+      required: [id, kind, name, applicant, phone, area, submittedAt, status]
+      properties:
+        id: {type: string}
+        kind: {$ref: '#/components/schemas/RegistrationKind'}
+        name: {type: string}
+        applicant: {type: string}
+        phone: {type: string, description: 'masked by the server'}
+        area: {type: string}
+        submittedAt: {type: string, format: date-time}
+        status: {type: string, enum: [PENDING, APPROVED, REJECTED]}
+        cityId: {type: string}
+    RegistrationRequestPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/RegistrationRequestRow'}}}}
+    RegistrationDocument:
+      type: object
+      required: [key, label, type]
+      properties:
+        key: {type: string}
+        label: {type: string, description: 'from the doc type'}
+        type: {type: string, enum: [IMAGE, FILE, TEXT]}
+        description: {type: string, description: 'e.g. size or file type'}
+        maskedValue: {type: [string, 'null'], description: 'TEXT documents only (e.g. Sheba), always masked'}
+    RegistrationRequest:
+      allOf:
+        - $ref: '#/components/schemas/RegistrationRequestRow'
+        - type: object
+          required: [documents]
+          properties:
+            documents: {type: array, items: {$ref: '#/components/schemas/RegistrationDocument'}}
+            rejectReason: {type: [string, 'null']}
+    DocumentViewUrl:
+      type: object
+      required: [url, expiresAt]
+      properties:
+        url: {type: string, description: 'https signed URL'}
+        expiresAt: {type: string, format: date-time}
+    RegistrationDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: {type: string, enum: [APPROVE, REJECT]}
+        reason: {type: string, minLength: 5, maxLength: 500, description: 'required for REJECT, sent to the applicant'}
+      if: {properties: {decision: {const: REJECT}}}
+      then: {required: [decision, reason]}
     AdminCourierRow:
       type: object
       required: [id, name, phone, rating, deliveriesToday, status, online]
