@@ -31,6 +31,7 @@ tags:
   - {name: cities}
   - {name: restaurants}
   - {name: couriers}
+  - {name: customers}
   - {name: partners}
   - {name: finance}
   - {name: support}
@@ -282,6 +283,45 @@ paths:
         content: {application/json: {schema: {$ref: '#/components/schemas/RegistrationDecision'}}}
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RegistrationRequest'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/customers:
+    get:
+      tags: [customers]
+      summary: Customers of the city (KAN-226) — masked phone, search by name or by normalized full phone (ASCII digits, 09…), status filter, paged
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - {name: q, in: query, description: 'name, or a full mobile number in ASCII digits (the panel normalizes Persian digits, spaces and dashes first)', schema: {type: string, maxLength: 100}}
+        - {name: status, in: query, schema: {type: string, enum: [active, blocked]}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminCustomerPage'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/customers/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    get:
+      tags: [customers]
+      summary: Customer profile with recent orders (KAN-226). No gift credit — the wallet is an open decision (D-198).
+      x-city-scoped: true
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminCustomerProfile'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /admin/customers/{id}/block:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    put:
+      tags: [customers]
+      summary: Block or unblock a customer (risky, audited; a blocked customer cannot place orders)
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/BlockInput'}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminCustomerProfile'}}}}
         '400': {$ref: '#/components/responses/Problem'}
         '403': {$ref: '#/components/responses/Problem'}
         '409': {$ref: '#/components/responses/Problem'}
@@ -871,6 +911,45 @@ components:
         reason: {type: string, minLength: 5, maxLength: 500, description: 'required for REJECT, sent to the applicant'}
       if: {properties: {decision: {const: REJECT}}}
       then: {required: [decision, reason]}
+    BlockInput:
+      type: object
+      required: [blocked]
+      properties:
+        blocked: {type: boolean}
+    AdminCustomerRow:
+      type: object
+      required: [id, name, phone, orders, totalSpent, status]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        phone: {type: string, description: 'masked by the server'}
+        orders: {type: integer, minimum: 0}
+        totalSpent: {type: integer, minimum: 0, description: toman}
+        status: {type: string, enum: [ACTIVE, BLOCKED]}
+        cityId: {type: string}
+    AdminCustomerPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/AdminCustomerRow'}}}}
+    AdminCustomerProfile:
+      allOf:
+        - $ref: '#/components/schemas/AdminCustomerRow'
+        - type: object
+          required: [cityName, recentOrders]
+          properties:
+            cityName: {type: string}
+            recentOrders:
+              type: array
+              items:
+                type: object
+                required: [id, number, restaurantName, statusLabel, total, createdAt]
+                properties:
+                  id: {type: string}
+                  number: {type: string}
+                  restaurantName: {type: string}
+                  statusLabel: {type: string, description: 'Persian status text from the server'}
+                  total: {type: integer, description: toman}
+                  createdAt: {type: string, format: date-time}
     AdminCourierRow:
       type: object
       required: [id, name, phone, rating, deliveriesToday, status, online]

@@ -60,7 +60,7 @@ export const NAV: readonly NavGroup[] = [
       },
       { key: 'couriers', label: 'پیک‌ها', icon: 'cour', route: 'couriers', also: ['courier'] },
       { key: 'creq', label: 'درخواست پیک‌ها', icon: 'cour', route: 'courierRequests' },
-      { key: 'custs', label: 'مشتری‌ها', icon: 'cust' },
+      { key: 'custs', label: 'مشتری‌ها', icon: 'cust', route: 'customers', also: ['customer'] },
       { key: 'shebaq', label: 'تغییر شماره‌ی شبا', icon: 'fin', superOnly: true },
       { key: 'photos', label: 'عکس غذاها', icon: 'rest' },
     ],
