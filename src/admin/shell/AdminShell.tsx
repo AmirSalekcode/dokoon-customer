@@ -58,7 +58,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     key={i.key}
                     href={url}
                     className={s.mi}
-                    aria-current={route === i.route ? 'page' : undefined}
+                    aria-current={
+                      route === i.route || (route && i.also?.includes(route)) ? 'page' : undefined
+                    }
                     onClick={follow(url)}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">

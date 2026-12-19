@@ -25,6 +25,8 @@ export interface NavItem {
   superOnly?: boolean;
   /** Set once the screen exists; an item without a route is not shown yet. */
   route?: RouteName;
+  /** Detail routes that live under this item (the header and the active mark stay on it). */
+  also?: readonly RouteName[];
 }
 export interface NavGroup {
   title: string;
@@ -48,7 +50,7 @@ export const NAV: readonly NavGroup[] = [
   {
     title: 'همکاران',
     items: [
-      { key: 'rests', label: 'رستوران‌ها', icon: 'rest' },
+      { key: 'rests', label: 'رستوران‌ها', icon: 'rest', route: 'restaurants', also: ['restaurant'] },
       { key: 'rreq', label: 'درخواست رستوران‌ها', icon: 'rest' },
       { key: 'couriers', label: 'پیک‌ها', icon: 'cour' },
       { key: 'creq', label: 'درخواست پیک‌ها', icon: 'cour' },
@@ -108,7 +110,7 @@ export function navTitle(
   nav: readonly NavGroup[] = NAV,
 ): { group: string; label: string } | null {
   for (const g of nav) {
-    const item = g.items.find((i) => i.route === route);
+    const item = g.items.find((i) => i.route === route || i.also?.includes(route));
     if (item) return { group: g.title, label: item.label };
   }
   return null;

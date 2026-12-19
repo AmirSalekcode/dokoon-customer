@@ -207,6 +207,45 @@ paths:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ExportTable'}}}}
         '403': {$ref: '#/components/responses/Problem'}
         '404': {$ref: '#/components/responses/Problem'}
+  /admin/restaurants:
+    get:
+      tags: [restaurants]
+      summary: Restaurants of the city (KAN-223) — search by name/owner, status filter, paged
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - {name: q, in: query, schema: {type: string, maxLength: 100}}
+        - {name: status, in: query, schema: {type: string, enum: [online, active, suspended]}, description: 'online = open now, active = not suspended'}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminRestaurantPage'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/restaurants/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    get:
+      tags: [restaurants]
+      summary: Restaurant profile (KAN-223) — info, menu categories (read-only), commission and stats; Sheba always masked
+      x-city-scoped: true
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminRestaurantProfile'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /admin/restaurants/{id}/suspension:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    put:
+      tags: [restaurants]
+      summary: Suspend or reactivate a restaurant (risky, audited; a suspended restaurant takes no orders)
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/SuspensionInput'}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminRestaurantProfile'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
   /admin/restaurants/{id}/delivery:
     parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
     get:
@@ -618,6 +657,48 @@ components:
     FulfillmentType:
       type: string
       enum: [DELIVERY, PICKUP]
+    SuspensionInput:
+      type: object
+      required: [suspended]
+      properties:
+        suspended: {type: boolean}
+    AdminRestaurantRow:
+      type: object
+      required: [id, name, owner, rating, orders30d, status, online]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        owner: {type: string}
+        rating: {type: [number, 'null'], minimum: 0, maximum: 5}
+        orders30d: {type: integer, minimum: 0}
+        status: {type: string, enum: [ACTIVE, SUSPENDED]}
+        online: {type: boolean}
+        cityId: {type: string}
+    AdminRestaurantPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/AdminRestaurantRow'}}}}
+    AdminRestaurantProfile:
+      allOf:
+        - $ref: '#/components/schemas/AdminRestaurantRow'
+        - type: object
+          required: [phone, cityName, shebaMasked, menu, stats, finance, defaultCommissionRate]
+          properties:
+            phone: {type: string, description: 'masked by the server'}
+            cityName: {type: string}
+            shebaMasked: {type: [string, 'null'], description: 'always masked by the server (D-193); the panel never shows more'}
+            menu:
+              type: array
+              description: read-only (the restaurant edits its menu)
+              items: {type: object, required: [category, count], properties: {category: {type: string}, count: {type: integer, minimum: 0}}}
+            stats:
+              type: object
+              required: [orders30d, revenue30d]
+              properties:
+                orders30d: {type: integer, minimum: 0}
+                revenue30d: {type: integer, minimum: 0, description: toman}
+            finance: {$ref: '#/components/schemas/FinanceOverrides'}
+            defaultCommissionRate: {type: number, minimum: 0, maximum: 100, description: 'the global default shown when finance.commissionRate is null; applies to the whole order incl. delivery fee (D-204)'}
     DeliverySettingsInput:
       type: object
       required: [deliveryProvider]
@@ -639,7 +720,7 @@ components:
       type: object
       required: [commissionRate, debtCap]
       properties:
-        commissionRate: {type: [number, 'null'], minimum: 0, maximum: 100, description: 'percent; null = global default'}
+        commissionRate: {type: [number, 'null'], minimum: 0, maximum: 100, description: 'percent, at most one decimal; null = global default'}
         debtCap: {type: [integer, 'null'], minimum: 0, description: 'toman; null = global default'}
     FinanceSettings:
       type: object
