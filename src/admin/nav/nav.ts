@@ -51,9 +51,15 @@ export const NAV: readonly NavGroup[] = [
     title: 'همکاران',
     items: [
       { key: 'rests', label: 'رستوران‌ها', icon: 'rest', route: 'restaurants', also: ['restaurant'] },
-      { key: 'rreq', label: 'درخواست رستوران‌ها', icon: 'rest' },
+      {
+        key: 'rreq',
+        label: 'درخواست رستوران‌ها',
+        icon: 'rest',
+        route: 'restaurantRequests',
+        also: ['request'],
+      },
       { key: 'couriers', label: 'پیک‌ها', icon: 'cour', route: 'couriers', also: ['courier'] },
-      { key: 'creq', label: 'درخواست پیک‌ها', icon: 'cour' },
+      { key: 'creq', label: 'درخواست پیک‌ها', icon: 'cour', route: 'courierRequests' },
       { key: 'custs', label: 'مشتری‌ها', icon: 'cust' },
       { key: 'shebaq', label: 'تغییر شماره‌ی شبا', icon: 'fin', superOnly: true },
       { key: 'photos', label: 'عکس غذاها', icon: 'rest' },

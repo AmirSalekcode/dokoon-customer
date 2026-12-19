@@ -16,6 +16,8 @@ import CourierProfilePage from './couriers/CourierProfilePage';
 import CouriersPage from './couriers/CouriersPage';
 import LiveOrdersPage from './orders/LiveOrdersPage';
 import LoginPage from './pages/LoginPage';
+import RequestDetailPage from './requests/RequestDetailPage';
+import RequestsPage from './requests/RequestsPage';
 import RestaurantProfilePage from './restaurants/RestaurantProfilePage';
 import RestaurantsPage from './restaurants/RestaurantsPage';
 import { goUrl, initAdminRouter, pathOf, ROUTES, safeAfter, useAdminRouter } from './router/router';
@@ -63,6 +65,9 @@ export function AdminApp() {
     page = errorPage('e403', () => goUrl('/'));
   else if (route === 'live') page = <LiveOrdersPage />;
   else if (route === 'log') page = <ActivityLogPage />;
+  else if (route === 'restaurantRequests') page = <RequestsPage key="r" kind="RESTAURANT" />;
+  else if (route === 'courierRequests') page = <RequestsPage key="c" kind="COURIER" />;
+  else if (route === 'request') page = <RequestDetailPage />;
   else if (route === 'couriers') page = <CouriersPage />;
   else if (route === 'courier') page = <CourierProfilePage />;
   else if (route === 'restaurants') page = <RestaurantsPage />;
