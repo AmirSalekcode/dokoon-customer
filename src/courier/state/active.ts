@@ -13,6 +13,7 @@ import { COURIER_TOAST_MS, useOnline } from './online';
  * `useOnline.setActive`. The customer's address and phone live only here, only until delivery (KAN-97
  * clears them).
  */
+/** Note: the stage `pickup` is collecting the food at the restaurant, not `PICKUP` fulfillment (customer collects; never a courier order, D-208). */
 export const STAGE_LABEL: Record<OrderStage, string> = {
   toRest: 'در راه رستوران',
   pickup: 'تحویل‌گیری از رستوران',
@@ -36,6 +37,9 @@ export interface TripInfo {
  * those leave memory the moment the order is delivered (courier rule 2).
  */
 export interface TripDone {
+  id?: string;
+  /** End of the post-delivery urgent-call grace (server value, D-222); null = no call. */
+  urgentCallUntil?: string | null;
   no?: number;
   rest?: string;
   earn: number;

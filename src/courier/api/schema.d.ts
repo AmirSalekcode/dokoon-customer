@@ -723,6 +723,11 @@ export interface paths {
                         "application/json": {
                             earn?: number;
                             cashMismatch?: boolean;
+                            /**
+                             * Format: date-time
+                             * @description deliveredAt + activeOrderGraceMinutes (D-222); null = no call after delivery
+                             */
+                            urgentCallUntil?: string | null;
                         };
                     };
                 };
@@ -874,6 +879,45 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/c/faq": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** پرسش‌های پرتکرار پیک؛ متن از پنل ادمین (D-221)، نه از کد اپ. پاسخ نقدی قاعده‌ی تسویه‌ی قطعی‌نشده را نمی‌سازد */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            q: string;
+                            a: string;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1253,6 +1297,11 @@ export interface components {
             cash?: boolean;
             due?: number;
             earn?: number;
+            /**
+             * Format: date-time
+             * @description show «تماس فوری» until this time; open order = far-future instant (9999-12-31T23:59:59Z), after delivery = deliveredAt + activeOrderGraceMinutes; null = hidden. Server decides, the app only compares with the clock (D-222)
+             */
+            urgentCallUntil?: string | null;
         };
         /** @description فقط سفارش‌های DELIVERY + DOKOON (فیلتر سرور، D-208) */
         HistoryItem: {
