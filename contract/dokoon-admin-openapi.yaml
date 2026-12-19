@@ -201,6 +201,67 @@ paths:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/OrderPage'}}}}
         '400': {$ref: '#/components/responses/Problem'}
         '401': {$ref: '#/components/responses/Problem'}
+  /admin/orders/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    get:
+      tags: [orders]
+      summary: One order (KAN-219) — timeline, payment, money, courier, call log
+      description: >-
+        Every number is the server's (D-204): `money` holds the values stored on the order at placement; the panel
+        never computes them. `fulfillmentType` + `deliveryProvider` are the order's own (D-203). The timeline only
+        lists steps the method has (PICKUP: no courier step, no ON_WAY). `canCancel` / `cancelConsequence`
+        (Persian text of what happens to the money, e.g. the refund) and `canAssignCourier` (only DOKOON orders in
+        progress) are decided by the server. Phones are masked.
+      x-city-scoped: true
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/OrderDetail'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /admin/orders/{id}/cancel:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [orders]
+      summary: Cancel an order (risky, audited; the server refunds per its rules and the money reversal is idempotent)
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/RiskConfirm'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/OrderDetail'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/orders/{id}/courier:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    put:
+      tags: [orders]
+      summary: Assign or change the courier of a DOKOON order (audited)
+      description: 'Only for deliveryProvider DOKOON (400 NOT_DOKOON_ORDER otherwise). 409 COURIER_TAKEN when another courier accepted meanwhile.'
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [courierId], properties: {courierId: {type: string, maxLength: 64}}}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/OrderDetail'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/orders/{id}/calls:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [orders]
+      summary: Add a line to the order's call log (plain text, stored and returned as text)
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/CallLogInput'}}}
+      responses:
+        '201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/CallLogEntry'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
   /admin/audit:
     get:
       tags: [audit]
@@ -803,6 +864,71 @@ components:
           required: [items]
           properties:
             items: {type: array, items: {$ref: '#/components/schemas/OrderRow'}}
+    OrderStep:
+      type: string
+      enum: [CREATED, PAID, ACCEPTED, PREPARING, READY, ON_WAY, DELIVERED, CANCELLED, REFUSED]
+    OrderTimelineEntry:
+      type: object
+      required: [step, at, actor]
+      properties:
+        step: {$ref: '#/components/schemas/OrderStep'}
+        at: {type: string, format: date-time}
+        actor: {type: object, required: [kind, name], properties: {kind: {type: string, enum: [CUSTOMER, RESTAURANT, COURIER, ADMIN, SYSTEM]}, name: {type: string}}}
+    OrderMoney:
+      type: object
+      description: 'Stored on the order at placement (toman). commissionRate is the order''s own rate; a later rate change never alters it.'
+      required: [itemsTotal, restaurantDiscount, deliveryFee, grossTotal, commissionRate, commission, dokoonDiscount, customerPays, dokoonCourierFee, restaurantShare, cashHeldByRestaurant, restaurantDue]
+      properties:
+        itemsTotal: {type: integer}
+        restaurantDiscount: {type: integer}
+        deliveryFee: {type: integer}
+        grossTotal: {type: integer}
+        commissionRate: {type: number, minimum: 0, maximum: 100}
+        commission: {type: integer}
+        dokoonDiscount: {type: integer}
+        customerPays: {type: integer}
+        dokoonCourierFee: {type: integer}
+        restaurantShare: {type: integer}
+        cashHeldByRestaurant: {type: integer}
+        restaurantDue: {type: integer, description: 'restaurantShare − cashHeldByRestaurant; positive = Dokoon owes the restaurant, negative = the restaurant owes Dokoon'}
+    CallLogEntry:
+      type: object
+      required: [id, at, admin, party, outcome, note]
+      properties:
+        id: {type: string}
+        at: {type: string, format: date-time}
+        admin: {type: string}
+        party: {type: string, enum: [CUSTOMER, RESTAURANT, COURIER]}
+        outcome: {type: string, enum: [ANSWERED, NO_ANSWER, BUSY, WRONG_NUMBER, CALL_LATER]}
+        note: {type: string, maxLength: 500, description: 'plain text'}
+    CallLogInput:
+      type: object
+      required: [party, outcome, note]
+      properties:
+        party: {type: string, enum: [CUSTOMER, RESTAURANT, COURIER]}
+        outcome: {type: string, enum: [ANSWERED, NO_ANSWER, BUSY, WRONG_NUMBER, CALL_LATER]}
+        note: {type: string, maxLength: 500}
+    OrderDetail:
+      type: object
+      required: [id, number, createdAt, restaurant, customerPhone, status, fulfillmentType, deliveryProvider, payMethod, payment, money, courier, timeline, callLog, canCancel, cancelConsequence, canAssignCourier]
+      properties:
+        id: {type: string}
+        number: {type: string}
+        createdAt: {type: string, format: date-time}
+        restaurant: {type: object, required: [id, name], properties: {id: {type: string}, name: {type: string}}}
+        customerPhone: {type: string, description: masked}
+        status: {$ref: '#/components/schemas/OrderStatus'}
+        fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
+        deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}]}
+        payMethod: {type: string, enum: [ONLINE, CASH]}
+        payment: {type: object, required: [state, paymentId], properties: {state: {type: string, enum: [PAID, CASH, UNKNOWN, FAILED, REFUNDED]}, paymentId: {type: [string, 'null']}}}
+        money: {$ref: '#/components/schemas/OrderMoney'}
+        courier: {oneOf: [{type: object, required: [id, name, phone], properties: {id: {type: string}, name: {type: string}, phone: {type: string, description: masked}}}, {type: 'null'}]}
+        timeline: {type: array, items: {$ref: '#/components/schemas/OrderTimelineEntry'}}
+        callLog: {type: array, items: {$ref: '#/components/schemas/CallLogEntry'}}
+        canCancel: {type: boolean}
+        cancelConsequence: {type: [string, 'null']}
+        canAssignCourier: {type: boolean}
     DashboardAlert:
       type: object
       required: [code, title, text, tone, screen]

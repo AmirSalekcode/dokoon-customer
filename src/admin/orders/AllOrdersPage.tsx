@@ -10,7 +10,8 @@ import type { ListQuery } from '../table/listQuery';
 import { useListData, useListQuery } from '../table/useList';
 import type { components } from '../api/schema';
 import s from './AllOrdersPage.module.css';
-import { deliveryMethod, DELIVERY_METHODS, METHOD_LABEL, orderHref } from './method';
+import { deliveryMethod, DELIVERY_METHODS, METHOD_LABEL } from './method';
+import { OrderLink } from './OrderLink';
 import { ORDERS_QUERY, ORDER_STATUSES, ORDER_STATUS_LABEL, serverFilters } from './orderFilters';
 
 type Row = components['schemas']['OrderRow'];
@@ -179,9 +180,9 @@ function Orders() {
         searchPlaceholder="شماره‌ی سفارش یا شماره‌ی مشتری"
         toolbar={toolbar}
         actions={(o) => (
-          <a className={s.open} href={orderHref(o.id)} aria-label={`جزئیات سفارش ${o.number}`}>
+          <OrderLink id={o.id} className={s.open} label={`جزئیات سفارش ${o.number}`}>
             جزئیات
-          </a>
+          </OrderLink>
         )}
       />
     </>
