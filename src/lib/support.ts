@@ -70,9 +70,9 @@ export function urgentCallOpen(until: string | null | undefined, now = Date.now(
 }
 
 /**
- * `urgentCallUntil` for an order the app knows is still active (restaurant: new/prep/ready/way; courier: the
- * active order). The restaurant and courier orders carry no server time (only the customer's does), so while
- * the order is open the urgent call is offered with no end; the grace after delivery needs a server field.
+ * The open-ended `urgentCallUntil` for an order that is still active. The restaurant app uses it as a client
+ * stand-in (its orders carry no such field yet); the courier server sends this same instant for an open order
+ * and `deliveredAt + grace` after delivery (KAN-265), so the courier app only reads the server value.
  */
 export const WHILE_ACTIVE = '9999-12-31T23:59:59.000Z';
 

@@ -411,6 +411,28 @@ export const supportBase = {
   activeOrderGraceMinutes: 15,
   attachments: SAMPLE_ATTACHMENTS,
 };
+/**
+ * The courier FAQ as the admin panel would serve it (`GET /c/faq`, D-221): mock SERVER data, never app content.
+ * The cash answer states no settlement rule: the courier cash settlement is undecided (courier rule 5).
+ */
+export const courierFaq = [
+  {
+    q: 'اگر مشتری جواب نداد چه کنم؟',
+    a: 'دو بار تماس بگیرید، ۵ دقیقه صبر کنید و از صفحه‌ی سفارش «مشتری در دسترس نیست» را بزنید. اگر راهنمایی لازم داشتید از همان صفحه تماس فوری بگیرید یا تیکت ثبت کنید.',
+  },
+  {
+    q: 'نقدی که از مشتری گرفتم چه می‌شود؟',
+    a: 'در سفارش نقدی پول را از مشتری می‌گیرید و هنگام تحویل مبلغ دریافتی را وارد می‌کنید. اگر با مبلغ سفارش فرق داشت، مغایرت گزارش می‌شود. روش تسویه‌ی نقدی هنوز قطعی نشده و اعداد بخش درآمد نمونه‌اند.',
+  },
+  {
+    q: 'چرا موقعیتم ثبت می‌شود؟',
+    a: 'فقط وقتی آنلاین هستید یا سفارش دارید تا نزدیک‌ترین پیک پیشنهاد شود. با آفلاین شدن متوقف می‌شود.',
+  },
+  {
+    q: 'مدرکم نزدیک انقضاست؛ چه کنم؟',
+    a: 'از «حساب ← مدارک من» روی «بارگذاری مجدد» بزنید و عکس مدرک تازه را بفرستید. تا بررسی مدیر شهر وضعیت «در حال بررسی» است.',
+  },
+];
 export const ticketReasons: TicketReasonData[] = [
   { code: 'order', label: 'مشکل یک سفارش', orderRequired: true },
   { code: 'earnings', label: 'درآمد و تسویه' },

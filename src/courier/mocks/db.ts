@@ -6,6 +6,8 @@ import type {
   OrderStage,
   Settlement,
 } from '../api/types';
+import { supportSettings } from '@/sharedMocks/support';
+import { WHILE_ACTIVE } from '@/lib/support';
 import * as D from './data';
 
 /**
@@ -130,7 +132,13 @@ export function acceptOffer(id: string, now = Date.now()): Result<ActiveOrder> {
     return db.orderOf[id] ? fail(409, 'OFFER_EXPIRED') : fail(404, 'NOT_FOUND');
   }
   drop(id);
-  db.active = { ...structuredClone(db.orderOf[id]), id: `ord-${id}`, stage: 'toRest' };
+  // Open order: the urgent call has no end yet (server value; after delivery it is deliveredAt + grace).
+  db.active = {
+    ...structuredClone(db.orderOf[id]),
+    id: `ord-${id}`,
+    stage: 'toRest',
+    urgentCallUntil: WHILE_ACTIVE,
+  };
   return { ok: true, value: db.active };
 }
 
@@ -189,7 +197,7 @@ export function deliver(
   id: string,
   cashCollected: unknown,
   now = Date.now(),
-): Result<{ earn: number; cashMismatch: boolean }> {
+): Result<{ earn: number; cashMismatch: boolean; urgentCallUntil: string }> {
   const found = activeById(id);
   if (!found.ok) return found;
   const order = found.value;
@@ -217,7 +225,8 @@ export function deliver(
     ...(collected !== undefined ? { cashCollected: collected } : {}),
   });
   db.active = null;
-  return { ok: true, value: { earn: order.earn!, cashMismatch } };
+  const grace = supportSettings(D.supportBase, 'dkc-mock-support', now).activeOrderGraceMinutes;
+  return { ok: true, value: { earn: order.earn!, cashMismatch, urgentCallUntil: iso(now + grace * 60_000) } };
 }
 
 /** Location is only taken while online or with an active order (courier rule 3). */

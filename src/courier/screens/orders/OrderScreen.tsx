@@ -29,7 +29,6 @@ import {
 } from '../../order/actions';
 import type { SheetSpec } from '../../shell/overlays';
 import { OrderSupportCard } from '@/components/library/SupportPages';
-import { WHILE_ACTIVE } from '@/lib/support';
 import { courierSupportApi } from '../../support/api';
 import { courierSupportNav } from '../../support/nav';
 import { useActiveOrder, type TripDone, type TripInfo } from '../../state/active';
@@ -242,14 +241,24 @@ function Summary({ done }: { done: TripDone }) {
     ...(done.cash && done.cashMismatch ? [{ label: 'مغایرت', value: 'گزارش شد' }] : []),
   ];
   return (
-    <TripSummary
-      earn={formatMoney(done.earn)}
-      rows={rows}
-      onDone={() => {
-        useActiveOrder.getState().clearDone();
-        useCourierNav.getState().resetTo('orders');
-      }}
-    />
+    <>
+      <TripSummary
+        earn={formatMoney(done.earn)}
+        rows={rows}
+        onDone={() => {
+          useActiveOrder.getState().clearDone();
+          useCourierNav.getState().resetTo('orders');
+        }}
+      />
+      {/* The direct call lasts `activeOrderGraceMinutes` after delivery: the server's urgentCallUntil (D-222). */}
+      {done.id ? (
+        <OrderSupportCard
+          api={courierSupportApi}
+          order={{ id: done.id, number: String(done.no ?? ''), urgentCallUntil: done.urgentCallUntil ?? null }}
+          onProblem={() => courierSupportNav.newTicket({ id: done.id ?? '', number: String(done.no ?? '') })}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -334,7 +343,7 @@ export function OrderScreen() {
         {/* Direct call + a ticket that carries this order (KAN-269, D-212). */}
         <OrderSupportCard
           api={courierSupportApi}
-          order={{ id: order.id ?? '', number: String(order.no ?? ''), urgentCallUntil: WHILE_ACTIVE }}
+          order={{ id: order.id ?? '', number: String(order.no ?? ''), urgentCallUntil: order.urgentCallUntil ?? null }}
           onProblem={() => courierSupportNav.newTicket({ id: order.id ?? '', number: String(order.no ?? '') })}
         />
         <div className={s.links}>

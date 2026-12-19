@@ -161,6 +161,8 @@ export async function deliver(cashCollected?: number): Promise<boolean> {
       const r = (data ?? {}) as DeliverResult;
       const mismatch = cash && (r.cashMismatch ?? cashCollected !== order.due);
       useActiveOrder.getState().finish({
+        id: order.id,
+        urgentCallUntil: r.urgentCallUntil ?? null,
         no: order.no,
         rest: order.rest,
         earn: r.earn ?? order.earn ?? 0,

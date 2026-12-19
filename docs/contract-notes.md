@@ -525,3 +525,15 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     socket is down the panel polls the list every 15 s. `GET /admin/settings/order-limits` gives the stuck limits in minutes (payment
     unknown / restaurant / courier / customer; initial 5 / 3 / 5 / 10, server only). The panel decides «stuck» (elapsed > limit of the
     owner) and the suggested action; «پیک پیدا نشد» and «تعیین پیک» only for DOKOON, «تماس با رستوران» for RESTAURANT, PICKUP waits for the customer.
+73. **Courier: only DOKOON deliveries, urgent call grace, admin FAQ (KAN-265, D-227).** (a) The filter is the server's:
+    `/c/offers`, `/c/orders/active`, the `order.*`/`offer.*` stream events, `/c/orders/history` and the aggregates of
+    `/c/earnings` and `/c/settlements` cover only `fulfillmentType=DELIVERY` + `deliveryProvider=DOKOON`; the app has
+    no filter code (tests prove the mock pool, offers, active order, stream seeds and history). The stage name
+    `pickup` of `ActiveOrder.stage` (collecting food at the restaurant) is **not** `PICKUP` fulfillment (customer
+    collects at the restaurant); it is a different word for a different thing. (b) `ActiveOrder.urgentCallUntil`
+    (date-time or null) is the end of the direct support call, decided by the server: an open order sends a far-future
+    instant (`9999-12-31T23:59:59Z`), after delivery it is `deliveredAt + activeOrderGraceMinutes` (D-222). The
+    `deliver` response carries the same field, because `/c/orders/active` answers `204` after delivery and the app
+    keeps no customer data; the app only compares it with the clock (`null` or past → ticket only). (c) `GET /c/faq`
+    returns `[{q, a}]` like `/r/faq`, written in the admin panel (D-221); the cash answer must not state a courier
+    settlement rule (still undecided).

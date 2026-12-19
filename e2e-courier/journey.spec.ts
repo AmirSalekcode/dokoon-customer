@@ -40,7 +40,7 @@ test('a whole shift: online → offer → cash delivery → history → offline'
     .click();
   await done.click();
   await expect(top(page).getByRole('heading', { name: /^سفارش تحویل شد،/ })).toBeVisible();
-  await top(page).getByRole('button').last().click();
+  await top(page).getByRole('button', { name: 'بازگشت به سفارش‌ها' }).click();
   await expect(top(page)).toHaveAttribute('data-screen', 'orders');
 
   // The trip is now the newest one in the history.

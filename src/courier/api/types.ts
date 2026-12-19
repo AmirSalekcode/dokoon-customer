@@ -98,4 +98,6 @@ export interface Settlement {
 export interface DeliverResult {
   earn?: number;
   cashMismatch?: boolean;
+  /** deliveredAt + `activeOrderGraceMinutes` (D-222); the urgent call follows it. */
+  urgentCallUntil?: string | null;
 }
