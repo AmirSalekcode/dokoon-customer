@@ -51,6 +51,8 @@ const ACTIONS: Record<string, string> = {
   REGISTRATION_APPROVED: 'تأیید ثبت‌نام',
   REGISTRATION_REJECTED: 'رد ثبت‌نام',
   DOCUMENT_VIEWED: 'مشاهده‌ی مدرک',
+  CUSTOMER_BLOCKED: 'مسدود کردن مشتری',
+  CUSTOMER_UNBLOCKED: 'رفع مسدودی مشتری',
   COURIER_SUSPENDED: 'تعلیق پیک',
   COURIER_REACTIVATED: 'رفع تعلیق پیک',
   RESTAURANT_DELIVERY_CHANGED: 'تغییر نوع پیک رستوران',
@@ -231,6 +233,8 @@ export function resetAdminMock() {
   audit = seedAudit();
   rests = seedRestaurants();
   couriers = seedCouriers();
+  customers = seedCustomers();
+  customerSearch.last = '';
   requests = seedRequests();
   Object.assign(viewUrlState, { calls: 0, expireFirst: false });
 }
@@ -471,6 +475,65 @@ export const viewUrlState = { calls: 0, expireFirst: false };
 const requestFor = (me: Me, id: string) => {
   const r = requests.find((x) => x.id === id);
   return r && (me.role === 'super' || r.cityId === me.city?.id) ? r : null;
+};
+
+type CustomerProfile = components['schemas']['AdminCustomerProfile'];
+/** Full numbers stay in the mock "server" only; the panel never receives them. */
+const CUSTOMER_PHONES: Record<string, string> = {
+  u1: '09131234567',
+  u2: '09361110022',
+  u3: '09175550033',
+  u4: '09120004444',
+};
+function seedCustomers(): CustomerProfile[] {
+  const order = (n: number, restaurantName: string, statusLabel: string, total: number) => ({
+    id: `o${n}`,
+    number: String(1000 + n),
+    restaurantName,
+    statusLabel,
+    total,
+    createdAt: `2026-12-1${n}T12:00:00Z`,
+  });
+  const mk = (
+    id: string,
+    name: string,
+    phone: string,
+    cityId: string,
+    orders: number,
+    totalSpent: number,
+    status: 'ACTIVE' | 'BLOCKED',
+    recentOrders: CustomerProfile['recentOrders'],
+  ): CustomerProfile => ({
+    id,
+    name,
+    phone,
+    cityId,
+    cityName: CITIES.find((c) => c.id === cityId)?.name ?? '',
+    orders,
+    totalSpent,
+    status,
+    recentOrders,
+  });
+  return [
+    mk('u1', 'زهرا محمدی', '0913***4567', 'shahreza', 14, 2_840_000, 'ACTIVE', [
+      order(8, 'رستوران سنتی شهرضا', 'تحویل شد', 420_000),
+      order(7, 'پیتزا ناپل', 'لغو شد', 310_000),
+    ]),
+    mk('u2', 'حسین رضایی', '0936***0022', 'shahreza', 3, 540_000, 'ACTIVE', []),
+    mk('u3', 'مینا کریمی', '0917***0033', 'shahreza', 22, 5_100_000, 'BLOCKED', [
+      order(9, 'ساندویچ کاظم', 'تحویل شد', 150_000),
+    ]),
+    mk('u4', 'سعید نوری', '0912***4444', 'nain', 1, 90_000, 'ACTIVE', []),
+  ];
+}
+let customers = seedCustomers();
+/** The demo customers (tests). */
+export const mockCustomers = () => customers;
+/** The last `q` the customers list received (tests: proves the panel normalized the phone). */
+export const customerSearch = { last: '' };
+const customerFor = (me: Me, id: string) => {
+  const c = customers.find((x) => x.id === id);
+  return c && (me.role === 'super' || c.cityId === me.city?.id) ? c : null;
 };
 
 export const adminHandlers = [
@@ -863,6 +926,63 @@ export const adminHandlers = [
       'request',
     );
     return HttpResponse.json(r);
+  }),
+  http.get(p('/customers'), ({ request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const u = new URL(request.url).searchParams;
+    const q = (u.get('q') ?? '').trim();
+    customerSearch.last = q;
+    const status = u.get('status');
+    const page = Math.max(1, Number(u.get('page')) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(u.get('pageSize')) || 20));
+    const city = g.me.role === 'city' ? g.me.city?.id : u.get('cityId');
+    const rows = customers
+      .filter((c) => !city || c.cityId === city)
+      .filter((c) => !q || c.name.includes(q) || CUSTOMER_PHONES[c.id] === q)
+      .filter((c) => !status || c.status === status.toUpperCase());
+    return HttpResponse.json({
+      page,
+      pageSize,
+      total: rows.length,
+      items: rows.slice((page - 1) * pageSize, page * pageSize).map((c) => ({
+        id: c.id,
+        name: c.name,
+        phone: c.phone,
+        cityId: c.cityId,
+        orders: c.orders,
+        totalSpent: c.totalSpent,
+        status: c.status,
+      })),
+    });
+  }),
+  http.get(p('/customers/:id'), ({ params }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const c = customerFor(g.me, String(params.id));
+    return c ? HttpResponse.json(c) : problem(404, 'NOT_FOUND', 'مشتری پیدا نشد.');
+  }),
+  http.put(p('/customers/:id/block'), async ({ params, request }) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const c = customerFor(g.me, String(params.id));
+    if (!c) return problem(404, 'NOT_FOUND', 'مشتری پیدا نشد.');
+    const b = (await request.json()) as { blocked: boolean; reason?: string; password?: string };
+    const bad = checkConfirm(b);
+    if (bad) return bad;
+    const next = b.blocked ? 'BLOCKED' : 'ACTIVE';
+    if (c.status === next) return problem(409, 'CONFLICT', 'وضعیت مشتری هم‌زمان تغییر کرد.');
+    logAudit(
+      g.me,
+      b.blocked ? 'CUSTOMER_BLOCKED' : 'CUSTOMER_UNBLOCKED',
+      c,
+      c.status,
+      next,
+      b.reason ?? '',
+      'customer',
+    );
+    c.status = next;
+    return HttpResponse.json(c);
   }),
   http.get(p('/banner-destinations'), () => {
     if (!signedIn()) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
