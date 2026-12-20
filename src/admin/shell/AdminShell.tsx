@@ -5,6 +5,7 @@ import { CityPicker } from '../components/CityPicker';
 import { NAV_ICONS, navFor, navTitle } from '../nav/nav';
 import { ChangePasswordDialog } from '../pages/ChangePasswordDialog';
 import { pathOf, useAdminRouter } from '../router/router';
+import { PauseBanner } from './PauseBanner';
 import { AccountMenu, roleLabel } from './AccountMenu';
 import s from './AdminShell.module.css';
 import { useDrawer } from './useDrawer';
@@ -102,6 +103,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           {me.role === 'super' ? <CityPicker /> : null}
           <AccountMenu me={me} onChangePassword={() => setChanging(true)} />
         </header>
+        <PauseBanner />
         <main className={s.pg} id="main">
           {children}
         </main>

@@ -316,3 +316,11 @@
     transition: none;
   }
 }
+
+.pause {
+  padding: var(--sp-2) var(--sp-6);
+  background: var(--soft);
+  color: var(--danger);
+  font-weight: var(--fw-bold);
+  border-block-end: 1px solid var(--ln);
+}

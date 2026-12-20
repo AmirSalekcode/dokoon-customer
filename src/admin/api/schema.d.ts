@@ -916,7 +916,192 @@ export interface paths {
                 401: components["responses"]["Problem"];
             };
         };
+        /** Change the stuck-order limits (KAN-237). Super only; risky — reason + password, audited with before/after. Applies to every city. */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OrderLimitsUpdate"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderLimits"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settings/general": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** General settings (KAN-237) — brand, minimum app version, legal texts, Dokoon settlement account (Sheba masked). Super only. There is no receiving card number (no card-to-card). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GeneralSettings"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        /** Save general settings. Risky — reason + password, audited. `settlementSheba` is write-only (omit it to keep the saved one); the response only ever has the masked value. */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GeneralSettingsUpdate"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GeneralSettings"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settings/order-pauses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Per-city «توقف سفارش‌گیری» state (KAN-237). Both roles read it (a city admin only its own city) — the header banner shows the paused ones. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["CityPause"][];
+                        };
+                    };
+                };
+                401: components["responses"]["Problem"];
+            };
+        };
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settings/order-pauses/{cityId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Pause or resume ordering in one city. Super only; risky — reason + password, audited. Running orders continue; customers of the city see `message` while paused. */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    cityId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CityPauseUpdate"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CityPause"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -3815,6 +4000,40 @@ export interface components {
             courierMin: number;
             customerMin: number;
         };
+        OrderLimitsUpdate: components["schemas"]["OrderLimits"] & components["schemas"]["RiskConfirm"];
+        GeneralSettings: {
+            brand: string;
+            /** @description Apps older than this must update */
+            minVersion: string;
+            terms: string;
+            privacy: string;
+            settlementHolder: string;
+            /** @description e.g. IR76********9887766 */
+            settlementShebaMasked: string;
+        };
+        GeneralSettingsUpdate: {
+            brand: string;
+            minVersion: string;
+            terms: string;
+            privacy: string;
+            settlementHolder: string;
+            /** @description write-only; omit to keep */
+            settlementSheba?: string;
+        } & components["schemas"]["RiskConfirm"];
+        CityPause: {
+            cityId: string;
+            cityName: string;
+            paused: boolean;
+            /** @description shown to customers of the city while paused */
+            message: string;
+            /** Format: date-time */
+            since: string | null;
+        };
+        CityPauseUpdate: {
+            paused: boolean;
+            /** @description required (5..200) when paused = true */
+            message: string;
+        } & components["schemas"]["RiskConfirm"];
         /** @enum {string} */
         OrderStatus: "AWAIT_PAY" | "NEW" | "PREPARING" | "READY" | "ON_WAY" | "DELIVERED" | "CANCELLED" | "REFUSED";
         OrderRow: {

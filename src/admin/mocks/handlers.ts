@@ -9,6 +9,7 @@ import {
   resetOrderDetails,
 } from './orderDetail';
 import { commissionExport, makeFinanceHandlers, resetFinanceMock, settlementsExport } from './finance';
+import { makeSettingsHandlers, resetSettingsMock } from './settings';
 import { makeAdminsHandlers, resetAdminsMock } from './admins';
 import { makeCityHandlers, resetCityMock } from './cities';
 import { makeMarketingHandlers, resetMarketingMock } from './marketing';
@@ -59,6 +60,10 @@ const ACCOUNTS: Record<string, Me> = {
 type Audit = components['schemas']['AuditEntry'];
 const ACTIONS: Record<string, string> = {
   ORDER_CANCELLED: 'لغو سفارش',
+  ORDER_LIMITS_CHANGED: 'تغییر سقف گیرکردن سفارش',
+  GENERAL_SETTINGS_CHANGED: 'ویرایش تنظیمات عمومی',
+  SETTLEMENT_SHEBA_CHANGED: 'تغییر شبای حساب تسویه‌ی دکون',
+  ORDER_PAUSE_CHANGED: 'توقف/ادامه‌ی سفارش‌گیری شهر',
   ADMIN_CREATED: 'ساخت ادمین',
   ADMIN_STATUS_CHANGED: 'تغییر وضعیت ادمین',
   CITY_UPDATED: 'ویرایش شهر',
@@ -283,6 +288,7 @@ export function resetAdminMock() {
   resetSupportMock();
   resetCityMock();
   resetAdminsMock();
+  resetSettingsMock();
   requests = seedRequests();
   Object.assign(viewUrlState, { calls: 0, expireFirst: false });
 }
@@ -1263,5 +1269,6 @@ export const adminHandlers = [
   ...makeMarketingHandlers({ signedIn, problem, logAudit }),
   ...makeSupportHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makeCityHandlers({ signedIn, problem, checkConfirm, logAudit }),
+  ...makeSettingsHandlers({ signedIn, problem, checkConfirm, logAudit, cities: () => CITIES }),
   ...makeAdminsHandlers({ signedIn, problem, checkConfirm, logAudit, cities: () => CITIES }),
 ];

@@ -30,6 +30,7 @@ tags:
   - {name: me}
   - {name: cities}
   - {name: admins}
+  - {name: settings}
   - {name: restaurants}
   - {name: couriers}
   - {name: customers}
@@ -308,6 +309,65 @@ paths:
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/OrderLimits'}}}}
         '401': {$ref: '#/components/responses/Problem'}
+    put:
+      tags: [settings]
+      summary: Change the stuck-order limits (KAN-237). Super only; risky — reason + password, audited with before/after. Applies to every city.
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/OrderLimitsUpdate'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/OrderLimits'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/settings/general:
+    get:
+      tags: [settings]
+      summary: General settings (KAN-237) — brand, minimum app version, legal texts, Dokoon settlement account (Sheba masked). Super only. There is no receiving card number (no card-to-card).
+      x-roles: [super]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/GeneralSettings'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+    put:
+      tags: [settings]
+      summary: Save general settings. Risky — reason + password, audited. `settlementSheba` is write-only (omit it to keep the saved one); the response only ever has the masked value.
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/GeneralSettingsUpdate'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/GeneralSettings'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/settings/order-pauses:
+    get:
+      tags: [settings]
+      summary: Per-city «توقف سفارش‌گیری» state (KAN-237). Both roles read it (a city admin only its own city) — the header banner shows the paused ones.
+      x-city-scoped: true
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/CityPause'}}}}}}}
+        '401': {$ref: '#/components/responses/Problem'}
+  /admin/settings/order-pauses/{cityId}:
+    put:
+      tags: [settings]
+      summary: Pause or resume ordering in one city. Super only; risky — reason + password, audited. Running orders continue; customers of the city see `message` while paused.
+      x-roles: [super]
+      parameters:
+        - {name: cityId, in: path, required: true, schema: {type: string, maxLength: 64}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/CityPauseUpdate'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/CityPause'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
   /admin/orders:
     get:
       tags: [orders]
@@ -1242,10 +1302,53 @@ components:
       type: object
       required: [paymentUnknownMin, restaurantMin, courierMin, customerMin]
       properties:
-        paymentUnknownMin: {type: integer, minimum: 1}
-        restaurantMin: {type: integer, minimum: 1}
-        courierMin: {type: integer, minimum: 1}
-        customerMin: {type: integer, minimum: 1}
+        paymentUnknownMin: {type: integer, minimum: 1, maximum: 240}
+        restaurantMin: {type: integer, minimum: 1, maximum: 240}
+        courierMin: {type: integer, minimum: 1, maximum: 240}
+        customerMin: {type: integer, minimum: 1, maximum: 240}
+    OrderLimitsUpdate:
+      allOf:
+        - $ref: '#/components/schemas/OrderLimits'
+        - $ref: '#/components/schemas/RiskConfirm'
+    GeneralSettings:
+      type: object
+      required: [brand, minVersion, terms, privacy, settlementHolder, settlementShebaMasked]
+      properties:
+        brand: {type: string, minLength: 1, maxLength: 40}
+        minVersion: {type: string, pattern: '^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$', description: 'Apps older than this must update'}
+        terms: {type: string, maxLength: 20000}
+        privacy: {type: string, maxLength: 20000}
+        settlementHolder: {type: string, minLength: 1, maxLength: 80}
+        settlementShebaMasked: {type: string, description: 'e.g. IR76********9887766'}
+    GeneralSettingsUpdate:
+      allOf:
+        - type: object
+          required: [brand, minVersion, terms, privacy, settlementHolder]
+          properties:
+            brand: {type: string, minLength: 1, maxLength: 40}
+            minVersion: {type: string, pattern: '^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$'}
+            terms: {type: string, maxLength: 20000}
+            privacy: {type: string, maxLength: 20000}
+            settlementHolder: {type: string, minLength: 1, maxLength: 80}
+            settlementSheba: {type: string, pattern: '^IR[0-9]{24}$', description: 'write-only; omit to keep'}
+        - $ref: '#/components/schemas/RiskConfirm'
+    CityPause:
+      type: object
+      required: [cityId, cityName, paused, message, since]
+      properties:
+        cityId: {type: string}
+        cityName: {type: string}
+        paused: {type: boolean}
+        message: {type: string, maxLength: 200, description: 'shown to customers of the city while paused'}
+        since: {type: [string, 'null'], format: date-time}
+    CityPauseUpdate:
+      allOf:
+        - type: object
+          required: [paused, message]
+          properties:
+            paused: {type: boolean}
+            message: {type: string, maxLength: 200, description: 'required (5..200) when paused = true'}
+        - $ref: '#/components/schemas/RiskConfirm'
     OrderStatus:
       type: string
       enum: [AWAIT_PAY, NEW, PREPARING, READY, ON_WAY, DELIVERED, CANCELLED, REFUSED]
@@ -1550,7 +1653,7 @@ components:
       properties:
         name: {type: string, minLength: 2, maxLength: 60}
         mobile: {type: string, pattern: '^09[0-9]{9}$'}
-        email: {type: string, maxLength: 254, pattern: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'}
+        email: {type: string, maxLength: 254, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'}
         role: {$ref: '#/components/schemas/AdminRole'}
         cityId: {type: string, maxLength: 64, description: 'required when role = city; must be omitted for super'}
     AdminAccountCreate:
