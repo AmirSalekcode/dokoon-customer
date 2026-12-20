@@ -31,6 +31,8 @@ export const ROUTES = {
   live: { path: '/live', roles: BOTH },
   payments: { path: '/payments', roles: BOTH },
   payment: { path: '/payment', roles: BOTH },
+  paymentMismatches: { path: '/payments/mismatches', roles: BOTH },
+  paymentRules: { path: '/payments/rules', roles: BOTH },
   restaurantRequests: { path: '/requests/restaurants', roles: BOTH },
   courierRequests: { path: '/requests/couriers', roles: BOTH },
   request: { path: '/request', roles: BOTH },

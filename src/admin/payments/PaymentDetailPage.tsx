@@ -58,7 +58,13 @@ export default function PaymentDetailPage() {
   const [attempt, setAttempt] = useState(0);
   const [inquiring, setInquiring] = useState(false);
   const sending = useRef(false);
-  const [ask, setAsk] = useState<Ask | null>(null);
+  const wantsRefund = useAdminRouter((st) => st.query.get('refund') === '1');
+  const [ask, setAskState] = useState<Ask | null>(null);
+  const [autoDone, setAutoDone] = useState(false);
+  const setAsk = (a: Ask | null) => {
+    setAutoDone(true);
+    setAskState(a);
+  };
   const refundResult = useRef<RefundResult | null>(null);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -248,7 +254,8 @@ export default function PaymentDetailPage() {
           </Button>
         )}
       </div>
-      {ask?.kind === 'form' && (
+      {(ask?.kind === 'form' ||
+        (!ask && !autoDone && wantsRefund && p.actions.includes('REFUND') && p.refundableAmount > 0)) && (
         <RefundFormDialog
           payment={p}
           onClose={() => setAsk(null)}

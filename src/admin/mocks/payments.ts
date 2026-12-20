@@ -94,7 +94,7 @@ function seed(): Row[] {
       gatewayRef: 'ZB-884103',
       gatewayStatusText: 'موفق',
       mismatch: { type: 'VERIFIED_WITHOUT_SETTLEMENT', status: 'OPEN' },
-      actions: ['REFUND'],
+      actions: ['INQUIRY', 'REFUND'],
       verifiedAt: at(1499),
       orderSentAt: at(1499),
       trail: [
@@ -393,6 +393,25 @@ export function makePaymentHandlers(d: PaymentDeps) {
         return d.problem(409, 'NOT_INQUIRABLE', 'برای این پرداخت استعلام لازم نیست.');
       inquiryMock.calls += 1;
       const before = row.state;
+      if (row.state === 'SUCCESS') {
+        // Already verified (a settlement mismatch): the gateway only confirms; nothing changes.
+        d.logAudit(
+          g.me,
+          'PAYMENT_INQUIRY',
+          { id: row.id, name: `پرداخت ${row.id}` },
+          before,
+          before,
+          '',
+          'payment',
+        );
+        const body = {
+          answered: true,
+          message: 'درگاه پرداخت را تأیید کرد؛ تسویه‌ی درگاه هنوز نرسیده است.',
+          payment: detail(row),
+        };
+        if (key) answers.set(`${row.id}:${key}`, body);
+        return HttpResponse.json(body);
+      }
       const tries = row.trail.filter((t) => t.text.startsWith('استعلام')).length + 1;
       // The gateway answers on the second try for a pending payment and at once for a charged one.
       const answered = row.state !== 'PENDING' || tries >= 2;
