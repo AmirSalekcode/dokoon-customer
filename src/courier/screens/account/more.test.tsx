@@ -137,7 +137,8 @@ describe('support and cookies', () => {
     render(<CourierApp />);
     await userEvent.click(within(top()).getByRole('button', { name: /پشتیبانی/ }));
     expect(screens()).toEqual(['account', 'support']);
-    const q1 = within(top()).getByRole('button', { name: 'اگر مشتری جواب نداد چه کنم؟' });
+    // The FAQ comes from the support settings request: wait for it, do not race it.
+    const q1 = await within(top()).findByRole('button', { name: 'اگر مشتری جواب نداد چه کنم؟' });
     await userEvent.click(q1);
     expect(q1).toHaveAttribute('aria-expanded', 'true');
     await userEvent.click(within(top()).getByRole('button', { name: 'چرا موقعیتم ثبت می‌شود؟' }));
