@@ -1,0 +1,20 @@
+/* Admin cities & zones (KAN-235). Light only, tokens only. */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+.hours {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  min-inline-size: 0;
+}
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}

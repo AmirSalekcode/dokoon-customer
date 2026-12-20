@@ -3481,6 +3481,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/city-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All cities with centre, delivery zone, working hours and counts (KAN-235). Super only; the menu item is hidden for a city admin and the server answers 403. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["AdminCityConfig"][];
+                        };
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        /** Open a city (KAN-235). Always created inactive («به‌زودی»); activate it with PUT once zone and hours are complete. Risky — reason + password, audited. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminCityCreate"];
+                };
+            };
+            responses: {
+                /** @description created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminCityConfig"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/city-settings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit a city or switch it on/off (KAN-235). Risky — reason + password, audited with before/after. Activating needs a zone and at least one working day. */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminCityUpdate"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminCityConfig"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3801,6 +3919,39 @@ export interface components {
             name: string;
             /** @description false = «به‌زودی» */
             active: boolean;
+        };
+        /** @description Per weekday (0 = Saturday … 6 = Friday) up to two non-overlapping ranges, 24h `HH:mm`, `from` < `to`. A day without an entry is closed. */
+        CityHours: {
+            days: {
+                day: number;
+                ranges: {
+                    from: string;
+                    to: string;
+                }[];
+            }[];
+        };
+        AdminCityInput: {
+            name: string;
+            /** @description Coordinates only (never a map-provider id). Inside Iran. */
+            center: {
+                lat: number;
+                lng: number;
+            };
+            /** @description Delivery zone: a circle around the centre */
+            radiusKm: number;
+            hours: components["schemas"]["CityHours"];
+            /** @description Overrides the global support phone for this city; empty = use the global one. */
+            supportPhone?: string | null;
+        };
+        AdminCityCreate: components["schemas"]["AdminCityInput"] & components["schemas"]["RiskConfirm"];
+        AdminCityUpdate: components["schemas"]["AdminCityInput"] & {
+            active: boolean;
+        } & components["schemas"]["RiskConfirm"];
+        AdminCityConfig: components["schemas"]["AdminCityInput"] & {
+            id: string;
+            active: boolean;
+            restaurantCount: number;
+            courierCount: number;
         };
         DestinationOption: {
             id: string;
