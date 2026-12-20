@@ -1,0 +1,107 @@
+/* Admin payments (KAN-220..222). Light only, tokens only; no green. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.sub {
+  margin: 0;
+  color: var(--mu);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  color: var(--primary);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+}
+.link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.head h2 {
+  margin: 0;
+  flex: 1 1 auto;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--sp-3);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  box-shadow: var(--sh-card);
+}
+.card h3 {
+  margin: 0;
+  font-size: var(--fs-16);
+}
+.kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+}
+.kv dt {
+  color: var(--mu);
+}
+.kv dd {
+  margin: 0;
+  font-weight: var(--fw-bold);
+}
+.hint {
+  margin: 0;
+  color: var(--mu);
+  font-size: var(--fs-sm);
+}
+.notice {
+  margin: 0;
+  padding: var(--sp-3);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-lg);
+  background: var(--soft);
+}
+.trail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trail li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.trail time {
+  color: var(--mu);
+  font-size: var(--fs-sm);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}

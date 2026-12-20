@@ -53,9 +53,12 @@ describe('dashboard (mock API)', () => {
   it('an alert links to its screen only when that screen exists; the rest are plain text', async () => {
     render(<AdminApp />);
     await screen.findByRole('list', { name: 'آمار امروز' });
-    // Payments, live orders, tickets and Sheba are not built yet: no link, still shown.
+    // Tickets and Sheba are not built yet: no link, still shown; payments are built.
     expect(screen.getByText('۵ شکایت جدید').closest('a')).toBeNull();
-    expect(screen.getByText('۳ پرداخت نامشخص یا کسرشده').closest('a')).toBeNull();
+    expect(screen.getByText('۳ پرداخت نامشخص یا کسرشده').closest('a')).toHaveAttribute(
+      'href',
+      '/payments?pays=act',
+    );
   });
 
   it('a city admin does not get the super-only alert', async () => {

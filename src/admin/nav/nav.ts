@@ -44,7 +44,7 @@ export const NAV: readonly NavGroup[] = [
     items: [
       { key: 'live', label: 'سفارش‌های زنده', icon: 'orders', route: 'live' },
       { key: 'orders', label: 'همه‌ی سفارش‌ها', icon: 'orders', route: 'orders', also: ['order'] },
-      { key: 'pays', label: 'پرداخت‌ها', icon: 'pay' },
+      { key: 'pays', label: 'پرداخت‌ها', icon: 'pay', route: 'payments', also: ['payment'] },
     ],
   },
   {
