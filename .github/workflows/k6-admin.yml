@@ -1,0 +1,55 @@
+# KAN-238: real load run of the admin panel's k6 scenarios (perf/admin) against STAGING.
+# Only on demand or on schedule, never on pull requests, never against the mock and NEVER against production.
+# Target and test account come from repository secrets; while K6_ADMIN_BASE_URL is not set there is no staging
+# (owner release gate) and every job reports «اجرا نشد» instead of numbers.
+name: k6 admin load (staging)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 2 * * 6' # Saturday 06:00 Tehran
+
+permissions:
+  contents: read
+
+concurrency:
+  group: k6-admin
+  cancel-in-progress: false
+
+jobs:
+  load:
+    name: k6 ${{ matrix.scenario }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        scenario: [live-orders, payments, big-lists, export]
+    env:
+      K6_ADMIN_BASE_URL: ${{ secrets.K6_ADMIN_BASE_URL }}
+      K6_ADMIN_IDENTIFIER: ${{ secrets.K6_ADMIN_IDENTIFIER }}
+      K6_ADMIN_PASSWORD: ${{ secrets.K6_ADMIN_PASSWORD }}
+      K6_ADMIN_OTP_CODE: ${{ secrets.K6_ADMIN_OTP_CODE }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Staging configured?
+        id: target
+        run: |
+          if [ -z "$K6_ADMIN_BASE_URL" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "### k6 ${{ matrix.scenario }}: اجرا نشد — staging (K6_ADMIN_BASE_URL) تنظیم نشده است." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.target.outputs.run == 'true'
+        uses: grafana/setup-k6-action@v1
+      - if: steps.target.outputs.run == 'true'
+        name: k6 run (ramp 0 → 50 → 200 → 0; p95 < 500 ms, errors < 1%)
+        run: k6 run --summary-export "k6-admin-${{ matrix.scenario }}.json" "perf/admin/${{ matrix.scenario }}.js"
+      - if: always() && steps.target.outputs.run == 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: k6-admin-${{ matrix.scenario }}
+          path: k6-admin-*.json
+          retention-days: 30

@@ -31,6 +31,7 @@ export default tseslint.config(
       'dist-courier',
       'dist-site',
       'dist-site-mock',
+      'dist-admin-mock',
       'dist-admin',
       'dev-dist',
       'storybook-static',

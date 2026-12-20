@@ -8,6 +8,7 @@
 //   node perf/backend/mock-server.mjs            (PORT defaults to 4020)
 import { createHash, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
+import { adminApi } from './admin-routes.mjs';
 
 const PORT = Number(process.env.PORT || 4020);
 const PREFIX = '/v1';
@@ -239,6 +240,7 @@ const server = createServer((req, res) => {
   if (url.pathname === '/healthz') return json(res, 200, { ok: true });
   if (!url.pathname.startsWith(PREFIX)) return json(res, 404, { code: 'NOT_FOUND' });
   const path = url.pathname.slice(PREFIX.length);
+  if (adminApi(req, res, path, url)) return;
   const bearer = req.headers.authorization?.startsWith('Bearer ');
   const session = bearer ? null : sessionOf(req);
   const open = /^\/(r\/)?auth\/otp\//.test(path);

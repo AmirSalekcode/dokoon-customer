@@ -45,6 +45,9 @@ jobs:
       # Admin panel (KAN-207): its own bundle and scan.
       - run: npm run build:admin
       - run: npm run secrets:scan:dist-admin
+      # KAN-238: no demo accounts in the production admin build; the mock build must still carry them.
+      - run: npm run check:no-demo:admin
+      - run: npm run check:demo:admin-mock
       # KAN-175 (D-159): initial JS ≤ 170 KB gzip, no panel chunk in the first load.
       - run: npm run check:budget:site
       # KAN-128: no design sample data in the production site build; the mock build must still carry it.
@@ -229,7 +232,7 @@ jobs:
         run: |
           node perf/backend/mock-server.mjs > backend-mock.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4020/healthz && break; sleep 0.5; done
-          for f in perf/site/*.js; do
+          for f in perf/site/*.js perf/admin/*.js; do
             echo "::group::$f"
             k6 inspect "$f" > /dev/null
             k6 run --vus 1 --iterations 1 --quiet "$f"

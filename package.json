@@ -59,6 +59,8 @@
     "secrets:scan:dist-admin": "node scripts/secret-scan.mjs dist-admin",
     "check:no-demo:site": "node scripts/check-no-demo.mjs dist-site",
     "check:demo:site-mock": "vite build --config vite.site.config.ts --mode mock --outDir dist-site-mock && node scripts/check-no-demo.mjs dist-site-mock --expect-demo",
+    "check:no-demo:admin": "node scripts/check-no-demo.mjs dist-admin --set=admin",
+    "check:demo:admin-mock": "vite build --config vite.admin.config.ts --mode mock --outDir dist-admin-mock && node scripts/check-no-demo.mjs dist-admin-mock --expect-demo --set=admin",
     "check:budget:site": "node scripts/check-bundle-budget.mjs dist-site --html site.html --budget-kb 170 --forbid assets/Panel",
     "preview:perf": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "preview:panel:perf": "vite preview --config vite.panel.config.ts --host 127.0.0.1 --port 4175 --strictPort",
