@@ -84,6 +84,8 @@ const ACTIONS: Record<string, string> = {
   BANNER_CREATED: 'ساخت بنر',
   BANNER_EDITED: 'ویرایش بنر',
   BANNER_STATUS: 'تغییر وضعیت بنر',
+  CODE_CREATED: 'ساخت کد تخفیف',
+  CODE_STATUS: 'تغییر وضعیت کد تخفیف',
   SETTLEMENT_PAID: 'ثبت واریز تسویه',
   SETTLEMENT_COPY: 'کپی اطلاعات تسویه',
   EXPORT: 'خروجی اکسل',

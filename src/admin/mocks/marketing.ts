@@ -3,6 +3,9 @@ import type { components } from '../api/schema';
 
 /** Marketing mock (KAN-232+, mock builds and tests only): banners. The server derives nothing else the panel shows. */
 type Banner = components['schemas']['Banner'];
+type Code = components['schemas']['DiscountCode'];
+type CodeInput = components['schemas']['DiscountCodeInput'];
+type Preview = components['schemas']['DiscountPreview'];
 type BannerInput = components['schemas']['BannerInput'];
 type Me = components['schemas']['AdminMe'];
 type Problem = (status: number, code: string, message: string) => Response;
@@ -67,9 +70,108 @@ let banners = seedBanners();
 export const mockBanners = () => banners;
 export const marketingMock = { uploads: 0 };
 
+function seedCodes(): Code[] {
+  const base = { cap: null, minOrder: null, restaurant: null, personal: null, perUserLimit: 1 };
+  return [
+    {
+      ...base,
+      id: 'c1',
+      code: 'YALDA20',
+      kind: 'CAMPAIGN',
+      payer: 'DOKOON',
+      type: 'PERCENT',
+      value: 20,
+      cap: 60_000,
+      minOrder: 150_000,
+      usageLimit: 500,
+      used: 120,
+      expiresDay: dayFrom(10),
+      enabled: true,
+    },
+    {
+      ...base,
+      id: 'c2',
+      code: 'NAPEL15',
+      kind: 'CAMPAIGN',
+      payer: 'RESTAURANT',
+      restaurant: { id: 'r2', name: DEST_NAMES.r2 },
+      type: 'AMOUNT',
+      value: 15_000,
+      usageLimit: 50,
+      used: 50,
+      expiresDay: dayFrom(30),
+      enabled: true,
+    },
+    {
+      ...base,
+      id: 'c3',
+      code: 'AZAR10',
+      kind: 'CAMPAIGN',
+      payer: 'DOKOON',
+      type: 'PERCENT',
+      value: 10,
+      usageLimit: 100,
+      used: 7,
+      expiresDay: dayFrom(-4),
+      enabled: true,
+    },
+    {
+      ...base,
+      id: 'c4',
+      code: 'REF8K2QX',
+      kind: 'PERSONAL_REFUND',
+      payer: 'DOKOON',
+      type: 'AMOUNT',
+      value: 185_000,
+      usageLimit: 1,
+      used: 0,
+      expiresDay: dayFrom(80),
+      enabled: true,
+      personal: {
+        customerName: 'مریم احمدی',
+        orderId: 'o1042',
+        orderNumber: '۱۰۴۲',
+        createdBy: 'نماینده‌ی شهرضا',
+        createdAt: '2026-12-18T10:00:00Z',
+      },
+    },
+  ];
+}
+let codes = seedCodes();
+export const mockCodes = () => codes;
+export const COMMISSION_RATE = 12;
+
 export function resetMarketingMock() {
   banners = seedBanners();
+  codes = seedCodes();
   marketingMock.uploads = 0;
+}
+
+/** The server's split of a sample order (food 500 000 + delivery 50 000). The rate is floored (D-209). */
+export function previewFor(b: {
+  payer: 'DOKOON' | 'RESTAURANT';
+  type: 'PERCENT' | 'AMOUNT';
+  value: number;
+  cap?: number | null;
+}): Preview {
+  const itemsTotal = 500_000;
+  const deliveryFee = 50_000;
+  let discount = b.type === 'PERCENT' ? Math.floor((itemsTotal * b.value) / 100) : b.value;
+  if (b.cap) discount = Math.min(discount, b.cap);
+  discount = Math.min(discount, itemsTotal);
+  const dokoon = b.payer === 'DOKOON';
+  const gross = itemsTotal + deliveryFee - (dokoon ? 0 : discount);
+  const commission = Math.floor((gross * COMMISSION_RATE) / 100);
+  return {
+    itemsTotal,
+    deliveryFee,
+    discount,
+    customerPays: dokoon ? gross - discount : gross,
+    commissionRate: COMMISSION_RATE,
+    commission,
+    restaurantShare: gross - commission,
+    dokoonCost: dokoon ? discount : 0,
+  };
 }
 
 export function makeMarketingHandlers(d: MarketingDeps) {
@@ -103,6 +205,97 @@ export function makeMarketingHandlers(d: MarketingDeps) {
     b.endDay < b.startDay ||
     ((b.destination.kind === 'rest' || b.destination.kind === 'cat') && !b.destination.id);
   return [
+    http.get(p('/discount-codes'), ({ request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const u = new URL(request.url).searchParams;
+      const kind = u.get('kind');
+      const q = (u.get('q') ?? '').toUpperCase();
+      const page = Math.max(1, Number(u.get('page')) || 1);
+      const pageSize = Math.min(100, Math.max(1, Number(u.get('pageSize')) || 20));
+      const rows = codes.filter((c) => (!kind || c.kind === kind) && (!q || c.code.includes(q)));
+      return HttpResponse.json({
+        items: rows.slice((page - 1) * pageSize, page * pageSize),
+        total: rows.length,
+      });
+    }),
+    http.post(p('/discount-codes/preview'), async ({ request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const b = (await request.json()) as Parameters<typeof previewFor>[0];
+      if (!b.value || b.value < 1) return d.problem(400, 'VALIDATION', 'مقدار تخفیف معتبر نیست.');
+      return HttpResponse.json(previewFor(b));
+    }),
+    http.post(p('/discount-codes'), async ({ request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const b = (await request.json()) as CodeInput;
+      if (
+        !/^[A-Z0-9]{4,20}$/.test(b.code) ||
+        b.expiresDay < dayFrom(0) ||
+        (b.payer === 'RESTAURANT' && !b.restaurantId)
+      )
+        return d.problem(400, 'VALIDATION', 'اطلاعات کد کامل نیست.');
+      if (codes.some((c) => c.code === b.code))
+        return d.problem(409, 'CODE_TAKEN', 'این کد قبلاً ساخته شده است.');
+      const created: Code = {
+        id: `c${codes.length + 10}`,
+        code: b.code,
+        kind: 'CAMPAIGN',
+        payer: b.payer,
+        restaurant: b.restaurantId
+          ? { id: b.restaurantId, name: DEST_NAMES[b.restaurantId] ?? b.restaurantId }
+          : null,
+        type: b.type,
+        value: b.value,
+        cap: b.cap ?? null,
+        minOrder: b.minOrder ?? null,
+        usageLimit: b.usageLimit,
+        perUserLimit: b.perUserLimit,
+        used: 0,
+        expiresDay: b.expiresDay,
+        enabled: true,
+        personal: null,
+      };
+      codes = [created, ...codes];
+      d.logAudit(g.me, 'CODE_CREATED', { id: created.id, name: created.code }, '—', 'ساخته شد', '', 'code');
+      return HttpResponse.json(created, { status: 201 });
+    }),
+    http.post(p('/discount-codes/:id/status'), async ({ params, request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const old = codes.find((x) => x.id === params.id);
+      if (!old) return d.problem(404, 'NOT_FOUND', 'کد پیدا نشد.');
+      if (old.kind === 'PERSONAL_REFUND')
+        return d.problem(409, 'CONFLICT', 'کد شخصی بازپرداخت از اینجا تغییر نمی‌کند.');
+      const b = (await request.json()) as { enabled: boolean };
+      const next = { ...old, enabled: b.enabled };
+      codes = codes.map((x) => (x.id === old.id ? next : x));
+      d.logAudit(
+        g.me,
+        'CODE_STATUS',
+        { id: old.id, name: old.code },
+        old.enabled ? 'فعال' : 'غیرفعال',
+        b.enabled ? 'فعال' : 'غیرفعال',
+        '',
+        'code',
+      );
+      return HttpResponse.json(next);
+    }),
+    http.get(p('/discount-codes/:id/usage'), ({ params }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const c = codes.find((x) => x.id === params.id);
+      if (!c) return d.problem(404, 'NOT_FOUND', 'کد پیدا نشد.');
+      const items = Array.from({ length: Math.min(c.used, 3) }, (_, i) => ({
+        orderId: `o${2000 + i}`,
+        orderNumber: String(2000 + i),
+        customerMasked: `0912•••${1000 + i}`,
+        amount: 40_000 + i * 1000,
+        at: `2026-12-1${i + 5}T12:00:00Z`,
+      }));
+      return HttpResponse.json({ items, total: c.used });
+    }),
     http.get(p('/banners'), ({ request }) => {
       const g = gate();
       if ('res' in g) return g.res;

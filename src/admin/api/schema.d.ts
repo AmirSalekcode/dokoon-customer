@@ -589,6 +589,218 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/discount-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Discount codes of the city (KAN-233) — campaign codes made here and read-only personal refund codes of cash orders (D-218) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                    kind?: components["schemas"]["DiscountCodeKind"];
+                    /** @description part of the code */
+                    q?: string;
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DiscountCodePage"];
+                    };
+                };
+                401: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        /** Create a CAMPAIGN code. payer DOKOON = Dokoon pays the discount (the restaurant keeps its full share); payer RESTAURANT = taken from that restaurant's share (needs `restaurantId`). 409 CODE_TAKEN when the code exists. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DiscountCodeInput"];
+                };
+            };
+            responses: {
+                /** @description created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DiscountCode"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/discount-codes/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Server-computed split of a sample order (food 500 000, delivery 50 000 toman) for a code being typed. The panel never computes commission or share (D-204). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DiscountPreviewInput"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DiscountPreview"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/discount-codes/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch a campaign code on or off (a personal refund code cannot be switched here — 409) */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DiscountCode"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/discount-codes/{id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Usage report of one code — orders that used it, newest first (customer phone masked by the server) */
+        get: {
+            parameters: {
+                query?: {
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DiscountUsagePage"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/dashboard": {
         parameters: {
             query?: never;
@@ -3612,6 +3824,94 @@ export interface components {
             imageId: string;
             /** Format: uri */
             url: string;
+        };
+        /** @enum {string} */
+        DiscountCodeKind: "CAMPAIGN" | "PERSONAL_REFUND";
+        /** @enum {string} */
+        DiscountPayer: "DOKOON" | "RESTAURANT";
+        /** @enum {string} */
+        DiscountType: "PERCENT" | "AMOUNT";
+        DiscountCode: {
+            id: string;
+            code: string;
+            kind: components["schemas"]["DiscountCodeKind"];
+            payer: components["schemas"]["DiscountPayer"];
+            restaurant?: {
+                id: string;
+                name: string;
+            } | null;
+            type: components["schemas"]["DiscountType"];
+            /** @description percent (1–90) or toman */
+            value: number;
+            /** @description toman, per order; null = no cap */
+            cap?: number | null;
+            /** @description toman; null = none */
+            minOrder?: number | null;
+            usageLimit: number;
+            perUserLimit: number;
+            used: number;
+            /** @description Tehran day, last day it works (inclusive) */
+            expiresDay: string;
+            enabled: boolean;
+            /** @description PERSONAL_REFUND only (D-218) */
+            personal?: {
+                customerName: string;
+                orderId: string;
+                orderNumber: string;
+                /** @description admin who made the refund */
+                createdBy: string;
+                /** Format: date-time */
+                createdAt: string;
+            } | null;
+        };
+        DiscountCodePage: {
+            items: components["schemas"]["DiscountCode"][];
+            total: number;
+        };
+        DiscountCodeInput: {
+            code: string;
+            payer: components["schemas"]["DiscountPayer"];
+            /** @description required when payer = RESTAURANT */
+            restaurantId?: string;
+            type: components["schemas"]["DiscountType"];
+            value: number;
+            cap?: number | null;
+            minOrder?: number | null;
+            usageLimit: number;
+            perUserLimit: number;
+            /** @description not before today */
+            expiresDay: string;
+        };
+        DiscountPreviewInput: {
+            payer: components["schemas"]["DiscountPayer"];
+            type: components["schemas"]["DiscountType"];
+            value: number;
+            cap?: number | null;
+        };
+        /** @description All server numbers (floored commission, D-209). Dokoon-courier fee is not part of the sample. */
+        DiscountPreview: {
+            itemsTotal: number;
+            deliveryFee: number;
+            discount: number;
+            customerPays: number;
+            commissionRate: number;
+            commission: number;
+            restaurantShare: number;
+            /** @description what Dokoon pays for the discount (0 when the restaurant pays) */
+            dokoonCost: number;
+        };
+        DiscountUsage: {
+            orderId: string;
+            orderNumber: string;
+            customerMasked: string;
+            /** @description toman discounted */
+            amount: number;
+            /** Format: date-time */
+            at: string;
+        };
+        DiscountUsagePage: {
+            items: components["schemas"]["DiscountUsage"][];
+            total: number;
         };
         /**
          * @description D-207. «روش تحویل» of an order = fulfillmentType + deliveryProvider: DOKOON, RESTAURANT or PICKUP (deliveryProvider null).
