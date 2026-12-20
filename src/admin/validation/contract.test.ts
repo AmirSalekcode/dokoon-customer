@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { changePasswordSchema, codeSchema, identifierSchema, loginPasswordSchema } from './auth';
 import { rejectReasonSchema } from './request';
+import { parseGeneral, parseLimits } from './settings';
 import { riskConfirmSchema } from './risk';
 import { commissionSchema, deliveryFormSchema } from './restaurant';
 
@@ -139,5 +140,43 @@ describe('POST /admin/payments/{id}/refunds (KAN-221)', () => {
     expect(refund({ ...ok, amount: 5, payer: 'CUSTOMER' })).toBe(false);
     expect(refund({ ...ok, amount: 5, reasonCode: 'x' })).toBe(false);
     expect(refund({ amount: 5, reasonCode: 'other', reason: ok.reason, password: ok.password })).toBe(false);
+  });
+});
+
+describe('settings bodies (KAN-237)', () => {
+  const limits = bodyValidator('/admin/settings/order-limits', 'put');
+  const general = bodyValidator('/admin/settings/general', 'put');
+  const confirm = { reason: 'تنظیم تازه بعد از بررسی', password: 'secret123' };
+  const ok = { paymentUnknownMin: 5, restaurantMin: 3, courierMin: 5, customerMin: 10, ...confirm };
+  it.each(['0', '1', '240', '241', 'x', '1.5'])('limit %s agrees with zod', (v) => {
+    const z = parseLimits({
+      paymentUnknownMin: '5',
+      restaurantMin: v,
+      courierMin: '5',
+      customerMin: '10',
+    });
+    const n = Number(v);
+    expect(limits({ ...ok, restaurantMin: Number.isNaN(n) ? v : n })).toBe(z.ok);
+  });
+  it.each(['IR760170000000100099887766', 'IR12', 'ir760170000000100099887766'])('Sheba %s', (sheba) => {
+    const z = parseGeneral({
+      brand: 'دکون',
+      minVersion: '1.0.0',
+      terms: '',
+      privacy: '',
+      settlementHolder: 'شرکت',
+      settlementSheba: sheba,
+    });
+    const body = {
+      brand: 'دکون',
+      minVersion: '1.0.0',
+      terms: '',
+      privacy: '',
+      settlementHolder: 'شرکت',
+      settlementSheba: sheba,
+      ...confirm,
+    };
+    // zod upper-cases the input; the contract takes the normalized value zod produces
+    expect(general(z.ok ? { ...body, settlementSheba: z.data.settlementSheba } : body)).toBe(z.ok);
   });
 });
