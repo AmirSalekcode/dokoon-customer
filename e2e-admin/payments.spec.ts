@@ -27,3 +27,13 @@ test('payments: refund dialog shows the same card read-only and asks reason + pa
   await dlg.getByRole('button', { name: 'ادامه' }).click();
   await expect(page.getByLabel(/رمز عبور/)).toBeVisible();
 });
+
+// KAN-222: mismatches and the rules page.
+test('payments: mismatch list links to the payment, rules page is readable', async ({ page }) => {
+  await page.goto('/payments/mismatches');
+  await expect(page.getByText('کسر شد ولی سفارش ثبت نشد').first()).toBeVisible();
+  await page.getByRole('link', { name: 'پرداخت P-2001' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: /P-2001/ })).toBeVisible();
+  await page.goto('/payments/rules');
+  await expect(page.getByText('۷. پرداخت تکراری')).toBeVisible();
+});

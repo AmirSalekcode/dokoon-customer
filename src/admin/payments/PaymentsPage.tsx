@@ -7,6 +7,7 @@ import { goUrl, pathOf } from '../router/router';
 import { DataTable, type Column, type ListFilter } from '../table/DataTable';
 import type { ListQuery, ListQueryConfig } from '../table/listQuery';
 import { useListData, useListQuery } from '../table/useList';
+import { PaymentTabs } from './PaymentTabs';
 import s from './payments.module.css';
 import { MISMATCH_LABEL, MISMATCH_STATUS_LABEL, PAYMENT_STATES } from './states';
 
@@ -119,6 +120,7 @@ function Payments() {
   const { status, rows, total, retry } = useListData(load, query);
   return (
     <section className={s.page}>
+      <PaymentTabs current="payments" />
       <p className={s.sub}>
         همه‌ی پرداخت‌های درگاه و نقدی. کارت فقط با بانک و شماره‌ی پوشانده نمایش داده می‌شود و بازپرداخت فقط به
         همان کارت ممکن است.

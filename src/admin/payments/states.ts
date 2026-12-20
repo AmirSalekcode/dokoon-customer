@@ -62,3 +62,22 @@ export function cardText(p: { bank: string | null; cardMasked: string | null }):
 
 /** A full card number has no «•»/«*» mask: a value like that must never be shown or kept. */
 export const isMaskedCard = (v: string) => /[•*]/.test(v);
+
+/**
+ * What each mismatch type means and the usual next step (prototype `ruleOf`). The buttons a row offers are NOT
+ * from here: they are the payment's own `actions` from the server (inquiry, refund).
+ */
+export const MISMATCH_RULES: Record<MismatchType, { rule: string; next: string }> = {
+  CHARGED_WITHOUT_ORDER: {
+    rule: 'از حساب مشتری کسر شده ولی سفارشی ثبت نشده. خطا از سمت ماست.',
+    next: 'بازپرداخت کامل به همان کارت، حداکثر ظرف ۲۴ ساعت.',
+  },
+  VERIFIED_WITHOUT_SETTLEMENT: {
+    rule: 'پرداخت تأیید شده و سفارش عادی است ولی پول هنوز به حساب دکون نرسیده.',
+    next: 'با درگاه پیگیری کنید؛ سهم رستوران بدون انتظار پرداخت می‌شود و مغایرت تا رسیدن پول باز می‌ماند.',
+  },
+  DUPLICATE: {
+    rule: 'برای یک سفارش دو پرداخت معتبر ثبت شده است.',
+    next: 'یک پرداخت می‌ماند و مبلغ دیگری به همان کارت برمی‌گردد.',
+  },
+};
