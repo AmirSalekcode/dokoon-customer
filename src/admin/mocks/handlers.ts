@@ -57,6 +57,7 @@ type Audit = components['schemas']['AuditEntry'];
 const ACTIONS: Record<string, string> = {
   ORDER_CANCELLED: 'لغو سفارش',
   PAYMENT_INQUIRY: 'استعلام پرداخت از درگاه',
+  PAYMENT_REFUND: 'بازپرداخت به همان کارت',
   PASSWORD_CHANGED: 'تغییر رمز عبور',
   RESTAURANT_SUSPENDED: 'تعلیق رستوران',
   RESTAURANT_REACTIVATED: 'رفع تعلیق رستوران',
@@ -1243,6 +1244,6 @@ export const adminHandlers = [
   }),
   ...orderHandlers,
   ...makeFinanceHandlers({ signedIn, problem, checkConfirm, logAudit }),
-  ...makePaymentHandlers({ signedIn, problem, logAudit }),
+  ...makePaymentHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makeMarketingHandlers({ signedIn, problem, logAudit }),
 ];

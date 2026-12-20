@@ -885,6 +885,24 @@ paths:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/InquiryResult'}}}}
         '404': {$ref: '#/components/responses/Problem'}
         '409': {$ref: '#/components/responses/Problem'}
+  /admin/payments/{id}/refunds:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [payments]
+      summary: Refund a payment that has no order (charged without order, duplicate) — same card, same gateway reference (KAN-221, D-236)
+      description: |
+        Same rules as `POST /admin/orders/{id}/refunds`, which the panel uses when the payment has an order. The destination is always the payment's own card through its own gateway reference; there is no field for another card or account. Partial amounts only when the payment's `canPartialRefund` is true (409 GATEWAY_NO_PARTIAL otherwise). 409 REFUND_EXCEEDS above `refundableAmount`.
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/RefundRequest'}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '201': {description: done, content: {application/json: {schema: {$ref: '#/components/schemas/RefundResult'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
   /admin/support/tickets:
     get:
       tags: [support]

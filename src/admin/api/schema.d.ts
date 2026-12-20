@@ -2885,6 +2885,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/payments/{id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refund a payment that has no order (charged without order, duplicate) — same card, same gateway reference (KAN-221, D-236)
+         * @description Same rules as `POST /admin/orders/{id}/refunds`, which the panel uses when the payment has an order. The destination is always the payment's own card through its own gateway reference; there is no field for another card or account. Partial amounts only when the payment's `canPartialRefund` is true (409 GATEWAY_NO_PARTIAL otherwise). 409 REFUND_EXCEEDS above `refundableAmount`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RefundRequest"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description done */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RefundResult"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/support/tickets": {
         parameters: {
             query?: never;
