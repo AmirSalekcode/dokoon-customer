@@ -204,6 +204,71 @@ paths:
         '201': {description: stored, content: {application/json: {schema: {$ref: '#/components/schemas/BannerImage'}}}}
         '400': {$ref: '#/components/responses/Problem'}
         '413': {$ref: '#/components/responses/Problem'}
+  /admin/discount-codes:
+    get:
+      tags: [marketing]
+      summary: Discount codes of the city (KAN-233) — campaign codes made here and read-only personal refund codes of cash orders (D-218)
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/CityId'
+        - {name: kind, in: query, schema: {$ref: '#/components/schemas/DiscountCodeKind'}}
+        - {name: q, in: query, description: 'part of the code', schema: {type: string, maxLength: 20}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/DiscountCodePage'}}}}
+        '401': {$ref: '#/components/responses/Problem'}
+    post:
+      tags: [marketing]
+      summary: Create a CAMPAIGN code. payer DOKOON = Dokoon pays the discount (the restaurant keeps its full share); payer RESTAURANT = taken from that restaurant's share (needs `restaurantId`). 409 CODE_TAKEN when the code exists.
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/DiscountCodeInput'}}}
+      responses:
+        '201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/DiscountCode'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/discount-codes/preview:
+    post:
+      tags: [marketing]
+      summary: Server-computed split of a sample order (food 500 000, delivery 50 000 toman) for a code being typed. The panel never computes commission or share (D-204).
+      x-city-scoped: true
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/DiscountPreviewInput'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/DiscountPreview'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+  /admin/discount-codes/{id}/status:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [marketing]
+      summary: Switch a campaign code on or off (a personal refund code cannot be switched here — 409)
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [enabled], properties: {enabled: {type: boolean}}}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/DiscountCode'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/discount-codes/{id}/usage:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    get:
+      tags: [marketing]
+      summary: Usage report of one code — orders that used it, newest first (customer phone masked by the server)
+      x-city-scoped: true
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/DiscountUsagePage'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
   /admin/dashboard:
     get:
       tags: [dashboard]
@@ -1382,6 +1447,99 @@ components:
       properties:
         imageId: {type: string, maxLength: 64}
         url: {type: string, format: uri}
+    DiscountCodeKind:
+      type: string
+      enum: [CAMPAIGN, PERSONAL_REFUND]
+    DiscountPayer:
+      type: string
+      enum: [DOKOON, RESTAURANT]
+    DiscountType:
+      type: string
+      enum: [PERCENT, AMOUNT]
+    DiscountCode:
+      type: object
+      required: [id, code, kind, payer, type, value, usageLimit, perUserLimit, used, expiresDay, enabled]
+      properties:
+        id: {type: string, maxLength: 64}
+        code: {type: string, pattern: '^[A-Z0-9]{4,20}$'}
+        kind: {$ref: '#/components/schemas/DiscountCodeKind'}
+        payer: {$ref: '#/components/schemas/DiscountPayer'}
+        restaurant: {type: [object, 'null'], required: [id, name], properties: {id: {type: string}, name: {type: string}}}
+        type: {$ref: '#/components/schemas/DiscountType'}
+        value: {type: integer, minimum: 1, description: 'percent (1–90) or toman'}
+        cap: {type: [integer, 'null'], minimum: 1, description: 'toman, per order; null = no cap'}
+        minOrder: {type: [integer, 'null'], minimum: 0, description: 'toman; null = none'}
+        usageLimit: {type: integer, minimum: 1, maximum: 1000000}
+        perUserLimit: {type: integer, minimum: 1, maximum: 1000}
+        used: {type: integer, minimum: 0}
+        expiresDay: {type: string, pattern: '^\d{4}-\d{2}-\d{2}$', description: 'Tehran day, last day it works (inclusive)'}
+        enabled: {type: boolean}
+        personal:
+          type: [object, 'null']
+          description: 'PERSONAL_REFUND only (D-218)'
+          required: [customerName, orderId, orderNumber, createdBy, createdAt]
+          properties:
+            customerName: {type: string}
+            orderId: {type: string}
+            orderNumber: {type: string}
+            createdBy: {type: string, description: 'admin who made the refund'}
+            createdAt: {type: string, format: date-time}
+    DiscountCodePage:
+      type: object
+      required: [items, total]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/DiscountCode'}}
+        total: {type: integer, minimum: 0}
+    DiscountCodeInput:
+      type: object
+      required: [code, payer, type, value, usageLimit, perUserLimit, expiresDay]
+      properties:
+        code: {type: string, pattern: '^[A-Z0-9]{4,20}$'}
+        payer: {$ref: '#/components/schemas/DiscountPayer'}
+        restaurantId: {type: string, maxLength: 64, description: 'required when payer = RESTAURANT'}
+        type: {$ref: '#/components/schemas/DiscountType'}
+        value: {type: integer, minimum: 1}
+        cap: {type: [integer, 'null'], minimum: 1}
+        minOrder: {type: [integer, 'null'], minimum: 0}
+        usageLimit: {type: integer, minimum: 1, maximum: 1000000}
+        perUserLimit: {type: integer, minimum: 1, maximum: 1000}
+        expiresDay: {type: string, pattern: '^\d{4}-\d{2}-\d{2}$', description: 'not before today'}
+    DiscountPreviewInput:
+      type: object
+      required: [payer, type, value]
+      properties:
+        payer: {$ref: '#/components/schemas/DiscountPayer'}
+        type: {$ref: '#/components/schemas/DiscountType'}
+        value: {type: integer, minimum: 1}
+        cap: {type: [integer, 'null'], minimum: 1}
+    DiscountPreview:
+      type: object
+      required: [itemsTotal, deliveryFee, discount, customerPays, commissionRate, commission, restaurantShare, dokoonCost]
+      description: 'All server numbers (floored commission, D-209). Dokoon-courier fee is not part of the sample.'
+      properties:
+        itemsTotal: {type: integer}
+        deliveryFee: {type: integer}
+        discount: {type: integer}
+        customerPays: {type: integer}
+        commissionRate: {type: number}
+        commission: {type: integer}
+        restaurantShare: {type: integer}
+        dokoonCost: {type: integer, description: 'what Dokoon pays for the discount (0 when the restaurant pays)'}
+    DiscountUsage:
+      type: object
+      required: [orderId, orderNumber, customerMasked, amount, at]
+      properties:
+        orderId: {type: string}
+        orderNumber: {type: string}
+        customerMasked: {type: string}
+        amount: {type: integer, description: 'toman discounted'}
+        at: {type: string, format: date-time}
+    DiscountUsagePage:
+      type: object
+      required: [items, total]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/DiscountUsage'}}
+        total: {type: integer, minimum: 0}
     DeliveryProvider:
       type: string
       enum: [RESTAURANT, DOKOON]

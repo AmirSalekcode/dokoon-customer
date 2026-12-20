@@ -35,9 +35,11 @@ export function DayField({
     <div className={pk.field}>
       <span className={pk.label}>{label}</span>
       <JalaliDatePicker months={months} value={value} label={label} onPick={onChange} />
-      <p className={s.sum} aria-live="polite">
-        {value ? `${label}: ${jalaliDayText(value)}` : `${label} را انتخاب کنید.`}
-      </p>
+      {error ? null : (
+        <p className={s.sum} aria-live="polite">
+          {value ? `${label}: ${jalaliDayText(value)}` : `${label} را انتخاب کنید.`}
+        </p>
+      )}
       {error ? (
         <p className={s.err} role="alert">
           {error}

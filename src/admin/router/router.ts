@@ -42,6 +42,7 @@ export const ROUTES = {
   settlementsCourier: { path: '/settlements/couriers', roles: BOTH },
   restaurantDebts: { path: '/restaurant-debts', roles: BOTH },
   banners: { path: '/banners', roles: BOTH },
+  discountCodes: { path: '/discount-codes', roles: BOTH },
   log: { path: '/log', roles: SUPER },
 } satisfies Record<string, RouteDef>;
 export type RouteName = keyof typeof ROUTES;
