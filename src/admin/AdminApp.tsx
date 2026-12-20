@@ -21,6 +21,7 @@ import CouriersPage from './couriers/CouriersPage';
 import OrderDetailPage from './orders/OrderDetailPage';
 import AllOrdersPage from './orders/AllOrdersPage';
 import LiveOrdersPage from './orders/LiveOrdersPage';
+import BannersPage from './marketing/BannersPage';
 import LoginPage from './pages/LoginPage';
 import DebtsPage from './finance/DebtsPage';
 import FinanceSettingsPage from './finance/FinanceSettingsPage';
@@ -76,6 +77,7 @@ export function AdminApp() {
   else if (route === 'order') page = <OrderDetailPage />;
   else if (route === 'orders') page = <AllOrdersPage />;
   else if (route === 'live') page = <LiveOrdersPage />;
+  else if (route === 'banners') page = <BannersPage />;
   else if (route === 'gateways') page = <GatewaysPage />;
   else if (route === 'finance') page = <FinanceSettingsPage />;
   else if (route === 'settlements') page = <SettlementsPage kind="RESTAURANT" />;

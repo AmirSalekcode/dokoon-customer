@@ -84,7 +84,7 @@ export const NAV: readonly NavGroup[] = [
   {
     title: 'بازاریابی',
     items: [
-      { key: 'banners', label: 'بنرها', icon: 'ads' },
+      { key: 'banners', label: 'بنرها', icon: 'ads', route: 'banners' },
       { key: 'codes', label: 'کدهای تخفیف', icon: 'ads' },
     ],
   },
