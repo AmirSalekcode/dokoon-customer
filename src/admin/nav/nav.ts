@@ -105,7 +105,7 @@ export const NAV: readonly NavGroup[] = [
     title: 'مدیریت',
     items: [
       { key: 'cities', label: 'شهرها و محدوده‌ها', icon: 'city', superOnly: true, route: 'cities' },
-      { key: 'admins', label: 'ادمین‌ها و دسترسی‌ها', icon: 'cust', superOnly: true },
+      { key: 'admins', label: 'ادمین‌ها و دسترسی‌ها', icon: 'cust', superOnly: true, route: 'admins' },
       { key: 'settings', label: 'تنظیمات عمومی', icon: 'set', superOnly: true },
       { key: 'log', label: 'گزارش فعالیت', icon: 'log', superOnly: true, route: 'log' },
     ],

@@ -24,6 +24,7 @@ import LiveOrdersPage from './orders/LiveOrdersPage';
 import BannersPage from './marketing/BannersPage';
 import DiscountCodesPage from './marketing/DiscountCodesPage';
 import LoginPage from './pages/LoginPage';
+import AdminsPage from './admins/AdminsPage';
 import CitiesPage from './cities/CitiesPage';
 import SupportSettingsPage from './support/SupportSettingsPage';
 import TicketDetailPage from './support/TicketDetailPage';
@@ -100,6 +101,7 @@ export function AdminApp() {
   else if (route === 'settlements') page = <SettlementsPage kind="RESTAURANT" />;
   else if (route === 'settlementsCourier') page = <SettlementsPage kind="COURIER" />;
   else if (route === 'restaurantDebts') page = <DebtsPage />;
+  else if (route === 'admins') page = <AdminsPage />;
   else if (route === 'cities') page = <CitiesPage />;
   else if (route === 'log') page = <ActivityLogPage />;
   else if (route === 'restaurantRequests') page = <RequestsPage key="r" kind="RESTAURANT" />;
