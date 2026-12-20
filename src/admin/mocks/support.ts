@@ -5,10 +5,12 @@ import type { components } from '../api/schema';
 type Detail = components['schemas']['AdminTicketDetail'];
 type Me = components['schemas']['AdminMe'];
 type Reasons = components['schemas']['AdminTicketReasons']['reasons'];
+type Settings = components['schemas']['AdminSupportSettings'];
 
 export interface SupportDeps {
   signedIn: () => Me | null;
   problem: (status: number, code: string, message: string) => Response;
+  checkConfirm: (b: { reason?: string; password?: string }) => Response | null;
   logAudit: (
     me: Me,
     action: string,
@@ -109,12 +111,30 @@ function seed(): Detail[] {
     mk('t4', 'T-104', 'COURIER', 'حسین پیک', 'earnings', 'SUBMITTED', null, { archived: true }),
   ];
 }
+function seedSettings(): Settings {
+  return {
+    phone: '03112345678',
+    restaurantPriorityPhone: null,
+    workingHours: null,
+    activeOrderGraceMinutes: 15,
+    attachments: { maxCount: 3, maxBytes: 5 * 1024 * 1024, types: ['image/jpeg', 'image/png', 'image/webp'] },
+    reasons: structuredClone(REASONS),
+    rejectReasons: [{ id: 'busy', label: 'شلوغی رستوران', appliesTo: ['DELIVERY', 'PICKUP'] }],
+    cityPhones: [{ cityId: 'shahreza', cityName: 'شهرضا', phone: '03199998888' }],
+    restaurantFaq: [{ q: 'تسویه کی انجام می‌شود؟', a: 'هر هفته.' }],
+  };
+}
+let settings = seedSettings();
+export const mockSupportSettings = () => settings;
 let tickets = seed();
 export const mockTickets = () => tickets;
-export const supportMock = { lastQuery: '' };
+export const supportMock = { lastQuery: '', lastPut: null as unknown, lastKey: '' };
 export function resetSupportMock() {
   tickets = seed();
+  settings = seedSettings();
   supportMock.lastQuery = '';
+  supportMock.lastPut = null;
+  supportMock.lastKey = '';
 }
 
 const digits = (s: string) => s.replace(/[۰-۹]/g, (c) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)));
@@ -127,10 +147,44 @@ export function makeSupportHandlers(d: SupportDeps) {
   };
   const strip = ({ messages: _m, order: _o, ...row }: Detail) => row;
   return [
+    http.get(p('/support/settings'), () => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      // a city admin reads it, with only its own city's phone override
+      const cityPhones = (settings.cityPhones ?? []).filter(
+        (c) => g.me.role === 'super' || c.cityId === g.me.city?.id,
+      );
+      return HttpResponse.json({ ...settings, cityPhones });
+    }),
+    http.put(p('/support/settings'), async ({ request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      if (g.me.role !== 'super')
+        return d.problem(403, 'FORBIDDEN_ROLE', 'فقط سوپر ادمین می‌تواند تنظیمات را تغییر دهد.');
+      const { reason, password, ...body } = (await request.json()) as Settings & {
+        reason?: string;
+        password?: string;
+      };
+      const bad = d.checkConfirm({ reason, password });
+      if (bad) return bad;
+      supportMock.lastPut = body;
+      supportMock.lastKey = request.headers.get('Idempotency-Key') ?? '';
+      settings = { ...body, cityPhones: settings.cityPhones };
+      d.logAudit(
+        g.me,
+        'SUPPORT_SETTINGS_CHANGED',
+        { id: 'support', name: 'تنظیمات پشتیبانی' },
+        '—',
+        'ذخیره شد',
+        reason ?? '',
+        'settings',
+      );
+      return HttpResponse.json(settings);
+    }),
     http.get(p('/support/reasons'), () => {
       const g = gate();
       if ('res' in g) return g.res;
-      return HttpResponse.json({ reasons: REASONS });
+      return HttpResponse.json({ reasons: settings.reasons });
     }),
     http.get(p('/support/tickets'), ({ request }) => {
       const g = gate();
