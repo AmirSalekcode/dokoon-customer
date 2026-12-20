@@ -1,0 +1,98 @@
+/* Admin support inbox (KAN-234+). Light only, tokens only. */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--sp-3);
+  align-items: end;
+}
+.scroll {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: var(--sp-2) var(--sp-3);
+  border-block-end: 1px solid var(--ln);
+  text-align: start;
+  vertical-align: middle;
+}
+.empty {
+  margin: 0;
+  padding: var(--sp-4);
+  color: var(--mu);
+}
+.pager,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-4);
+}
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.msg {
+  padding: var(--sp-3);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.support {
+  background: var(--soft);
+}
+.note {
+  border-style: dashed;
+}
+.who {
+  display: block;
+  color: var(--mu);
+  font-size: var(--fs-sm);
+}
+.photo {
+  display: block;
+  max-inline-size: 200px;
+  margin-block-start: var(--sp-2);
+  border-radius: var(--r-sm);
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-lg);
+  background: var(--sf);
+}
+.side h3 {
+  margin: 0;
+}
+.err {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}

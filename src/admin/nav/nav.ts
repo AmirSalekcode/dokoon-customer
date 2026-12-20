@@ -94,7 +94,10 @@ export const NAV: readonly NavGroup[] = [
       { key: 'codes', label: 'کدهای تخفیف', icon: 'ads', route: 'discountCodes' },
     ],
   },
-  { title: 'پشتیبانی', items: [{ key: 'tickets', label: 'تیکت‌ها و شکایت‌ها', icon: 'sup' }] },
+  {
+    title: 'پشتیبانی',
+    items: [{ key: 'tickets', label: 'تیکت‌ها و شکایت‌ها', icon: 'sup', route: 'tickets', also: ['ticket'] }],
+  },
   {
     title: 'مدیریت',
     items: [

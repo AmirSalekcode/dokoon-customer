@@ -3379,6 +3379,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/support/reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ticket reasons per role for the inbox filter (KAN-234). Both roles may read; editing stays in `/admin/support/settings` (super only). Disabled reasons are included so old tickets keep their label. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTicketReasons"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/support/settings": {
         parameters: {
             query?: never;
@@ -4447,6 +4483,13 @@ export interface components {
         AdminTicketReply: {
             text: string;
             attachmentIds?: string[];
+        };
+        AdminTicketReasons: {
+            reasons: {
+                CUSTOMER?: components["schemas"]["AdminTicketReason"][];
+                RESTAURANT?: components["schemas"]["AdminTicketReason"][];
+                COURIER?: components["schemas"]["AdminTicketReason"][];
+            };
         };
         AdminTicketReason: {
             code: string;
