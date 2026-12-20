@@ -7,7 +7,7 @@ describe('dashboard alert links', () => {
     expect(alertHref('tickets', 'SUBMITTED', 'city')).toBe('/tickets?status=SUBMITTED');
   });
   it('a screen that is not built yet, or not allowed for the role, has no link', () => {
-    expect(alertHref('cities', 'x', 'super')).toBeNull();
+    expect(alertHref('providers', 'x', 'super')).toBeNull();
     expect(alertHref('log', undefined, 'city')).toBeNull();
     expect(alertHref('nope', undefined, 'super')).toBeNull();
   });
