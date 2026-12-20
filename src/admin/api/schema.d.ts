@@ -3422,7 +3422,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Support phones, hours/holidays, urgent-call grace, attachment rules, ticket reasons per role, reject reasons, restaurant FAQ (KAN-244, D-220, D-221) */
+        /** Support phones, hours/holidays, urgent-call grace, attachment rules, ticket reasons per role, reject reasons, restaurant FAQ (KAN-244, D-220, D-221). Both roles read it (a city admin read-only, with its own city's phone); only super edits. */
         get: {
             parameters: {
                 query?: never;
@@ -3443,7 +3443,7 @@ export interface paths {
                 };
             };
         };
-        /** Save support settings (audited). An empty phone hides the call buttons in every app. */
+        /** Save support settings (audited, risky — reason + password). An empty phone hides the call buttons in every app. Disabled reasons stay on old tickets; a reason `code` is never changed or reused. */
         put: {
             parameters: {
                 query?: never;
@@ -3456,7 +3456,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["AdminSupportSettings"];
+                    "application/json": components["schemas"]["AdminSupportSettingsUpdate"];
                 };
             };
             responses: {
@@ -3471,6 +3471,7 @@ export interface paths {
                 };
                 400: components["responses"]["Problem"];
                 403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
             };
         };
         post?: never;
@@ -4497,12 +4498,14 @@ export interface components {
             active: boolean;
             orderRequired?: boolean;
         };
+        AdminSupportSettingsUpdate: components["schemas"]["AdminSupportSettings"] & components["schemas"]["RiskConfirm"];
         /** @description Every value here is edited by admins only (D-221); null phone/hours → hidden in apps (D-220). Initial values: grace 15, attachments 3 × 5 MB JPG/PNG/WebP (D-222). */
         AdminSupportSettings: {
             phone: string | null;
             restaurantPriorityPhone: string | null;
             workingHours: {
                 days?: {
+                    /** @description 0 = Saturday … 6 = Friday */
                     day?: number;
                     ranges?: {
                         from?: string;
@@ -4527,6 +4530,12 @@ export interface components {
                 id: string;
                 label: string;
                 appliesTo: components["schemas"]["FulfillmentType"][];
+            }[];
+            /** @description read-only here: a city's own «تلفن پشتیبانی», when filled, overrides `phone` for that city (edited on the city screen) */
+            cityPhones?: {
+                cityId: string;
+                cityName: string;
+                phone: string;
             }[];
             restaurantFaq?: {
                 q: string;

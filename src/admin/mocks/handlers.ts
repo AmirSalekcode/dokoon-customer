@@ -89,6 +89,7 @@ const ACTIONS: Record<string, string> = {
   CODE_STATUS: 'تغییر وضعیت کد تخفیف',
   TICKET_REPLIED: 'پاسخ به تیکت',
   TICKET_ARCHIVED: 'بایگانی تیکت',
+  SUPPORT_SETTINGS_CHANGED: 'تغییر تنظیمات پشتیبانی',
   SETTLEMENT_PAID: 'ثبت واریز تسویه',
   SETTLEMENT_COPY: 'کپی اطلاعات تسویه',
   EXPORT: 'خروجی اکسل',
@@ -1252,5 +1253,5 @@ export const adminHandlers = [
   ...makeFinanceHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makePaymentHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makeMarketingHandlers({ signedIn, problem, logAudit }),
-  ...makeSupportHandlers({ signedIn, problem, logAudit }),
+  ...makeSupportHandlers({ signedIn, problem, checkConfirm, logAudit }),
 ];

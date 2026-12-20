@@ -1039,22 +1039,23 @@ paths:
   /admin/support/settings:
     get:
       tags: [support]
-      summary: Support phones, hours/holidays, urgent-call grace, attachment rules, ticket reasons per role, reject reasons, restaurant FAQ (KAN-244, D-220, D-221)
-      x-roles: [super]
+      summary: Support phones, hours/holidays, urgent-call grace, attachment rules, ticket reasons per role, reject reasons, restaurant FAQ (KAN-244, D-220, D-221). Both roles read it (a city admin read-only, with its own city's phone); only super edits.
+      x-city-scoped: true
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminSupportSettings'}}}}
     put:
       tags: [support]
-      summary: Save support settings (audited). An empty phone hides the call buttons in every app.
+      summary: Save support settings (audited, risky — reason + password). An empty phone hides the call buttons in every app. Disabled reasons stay on old tickets; a reason `code` is never changed or reused.
       x-roles: [super]
       parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
       requestBody:
         required: true
-        content: {application/json: {schema: {$ref: '#/components/schemas/AdminSupportSettings'}}}
+        content: {application/json: {schema: {$ref: '#/components/schemas/AdminSupportSettingsUpdate'}}}
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminSupportSettings'}}}}
         '400': {$ref: '#/components/responses/Problem'}
         '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
 components:
   securitySchemes:
     session: {type: apiKey, in: cookie, name: dk_admin_session}
@@ -2104,6 +2105,10 @@ components:
         label: {type: string, minLength: 1, maxLength: 60}
         active: {type: boolean}
         orderRequired: {type: boolean}
+    AdminSupportSettingsUpdate:
+      allOf:
+        - $ref: '#/components/schemas/AdminSupportSettings'
+        - $ref: '#/components/schemas/RiskConfirm'
     AdminSupportSettings:
       type: object
       required: [phone, restaurantPriorityPhone, workingHours, activeOrderGraceMinutes, attachments, reasons]
@@ -2113,7 +2118,7 @@ components:
         restaurantPriorityPhone: {type: [string, 'null'], pattern: '^0[0-9]{2,10}$'}
         workingHours:
           oneOf:
-            - {type: object, properties: {days: {type: array, items: {type: object, properties: {day: {type: integer, minimum: 0, maximum: 6}, ranges: {type: array, items: {type: object, properties: {from: {type: string, pattern: '^\d{2}:\d{2}$'}, to: {type: string, pattern: '^\d{2}:\d{2}$'}}}}}}}, timezone: {type: string}, holidays: {type: array, items: {type: string, format: date}}}}
+            - {type: object, properties: {days: {type: array, items: {type: object, properties: {day: {type: integer, minimum: 0, maximum: 6, description: '0 = Saturday … 6 = Friday'}, ranges: {type: array, items: {type: object, properties: {from: {type: string, pattern: '^\d{2}:\d{2}$'}, to: {type: string, pattern: '^\d{2}:\d{2}$'}}}}}}}, timezone: {type: string}, holidays: {type: array, items: {type: string, format: date}}}}
             - {type: 'null'}
         activeOrderGraceMinutes: {type: integer, minimum: 0, maximum: 240}
         attachments: {type: object, required: [maxCount, maxBytes, types], properties: {maxCount: {type: integer, minimum: 0, maximum: 10}, maxBytes: {type: integer, minimum: 1}, types: {type: array, items: {type: string, enum: [image/jpeg, image/png, image/webp]}}}}
@@ -2124,4 +2129,5 @@ components:
             RESTAURANT: {type: array, items: {$ref: '#/components/schemas/AdminTicketReason'}}
             COURIER: {type: array, items: {$ref: '#/components/schemas/AdminTicketReason'}}
         rejectReasons: {type: array, items: {type: object, required: [id, label, appliesTo], properties: {id: {type: string}, label: {type: string}, appliesTo: {type: array, items: {$ref: '#/components/schemas/FulfillmentType'}}}}}
+        cityPhones: {type: array, description: 'read-only here: a city''s own «تلفن پشتیبانی», when filled, overrides `phone` for that city (edited on the city screen)', items: {type: object, required: [cityId, cityName, phone], properties: {cityId: {type: string}, cityName: {type: string}, phone: {type: string, pattern: '^0[0-9]{2,10}$'}}}}
         restaurantFaq: {type: array, items: {type: object, required: [q, a], properties: {q: {type: string, maxLength: 200}, a: {type: string, maxLength: 2000}}}}
