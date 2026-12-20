@@ -371,6 +371,224 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/banners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Home banners of the city (KAN-232), newest first. Status (active / scheduled / ended / off) is derived from `enabled` + the day range, never stored. */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Super admin only (omit = all cities). Ignored for a city admin, whose own city is used. */
+                    cityId?: components["parameters"]["CityId"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BannerList"];
+                    };
+                };
+                401: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        /** Create a banner. The image comes from `POST /admin/uploads/banner-image` (`imageId`); the destination is a kind + id from `/admin/banner-destinations`, never a URL. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BannerInput"];
+                };
+            };
+            responses: {
+                /** @description created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Banner"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/banners/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit a banner (an omitted `imageId` keeps the current image) */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BannerInput"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Banner"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/banners/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch a banner on or off (an ended banner cannot be switched on again — 409) */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Banner"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/uploads/banner-image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a banner image (multipart `file`). The server re-checks the type from the bytes (JPG/PNG/WebP), size ≤ 2 MB and ratio 3:1 (±2 %), re-encodes it and answers an opaque `imageId`. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        file: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description stored */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BannerImage"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                413: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/dashboard": {
         parameters: {
             query?: never;
@@ -3288,6 +3506,58 @@ export interface components {
         BannerDestinations: {
             restaurants: components["schemas"]["DestinationOption"][];
             categories: components["schemas"]["DestinationOption"][];
+        };
+        /**
+         * @description MAIN = بنر اصلی (top of the home screen), PROMO = بنر تبلیغی (between lists)
+         * @enum {string}
+         */
+        BannerKind: "MAIN" | "PROMO";
+        BannerDestination: {
+            /** @enum {string} */
+            kind: "rest" | "cat" | "offers" | "none";
+            /** @description required for rest / cat; taken from /admin/banner-destinations */
+            id?: string;
+            /** @description response only: the restaurant or category name */
+            name?: string;
+        };
+        Banner: {
+            id: string;
+            /** @description admin-only label, never shown to customers */
+            title: string;
+            kind: components["schemas"]["BannerKind"];
+            cityId: string;
+            cityName: string;
+            /**
+             * Format: uri
+             * @description http(s) only
+             */
+            imageUrl: string;
+            /** @description Tehran day, first day shown */
+            startDay: string;
+            /** @description Tehran day, last day shown (inclusive) */
+            endDay: string;
+            destination: components["schemas"]["BannerDestination"];
+            enabled: boolean;
+        };
+        BannerList: {
+            items: components["schemas"]["Banner"][];
+        };
+        BannerInput: {
+            title: string;
+            kind: components["schemas"]["BannerKind"];
+            cityId: string;
+            /** @description required on create */
+            imageId?: string;
+            /** @description not before today on create */
+            startDay: string;
+            /** @description not before startDay */
+            endDay: string;
+            destination: components["schemas"]["BannerDestination"];
+        };
+        BannerImage: {
+            imageId: string;
+            /** Format: uri */
+            url: string;
         };
         /**
          * @description D-207. «روش تحویل» of an order = fulfillmentType + deliveryProvider: DOKOON, RESTAURANT or PICKUP (deliveryProvider null).

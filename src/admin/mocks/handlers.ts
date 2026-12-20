@@ -9,6 +9,7 @@ import {
   resetOrderDetails,
 } from './orderDetail';
 import { commissionExport, makeFinanceHandlers, resetFinanceMock, settlementsExport } from './finance';
+import { makeMarketingHandlers, resetMarketingMock } from './marketing';
 import { orderHandlers, ordersExport } from './orders';
 import { makePaymentHandlers, resetPaymentsMock } from './payments';
 
@@ -79,6 +80,9 @@ const ACTIONS: Record<string, string> = {
   GATEWAY_STATUS: 'تغییر وضعیت درگاه',
   GATEWAY_DEFAULT: 'تغییر درگاه پیش‌فرض',
   GATEWAY_ARCHIVED: 'بایگانی درگاه',
+  BANNER_CREATED: 'ساخت بنر',
+  BANNER_EDITED: 'ویرایش بنر',
+  BANNER_STATUS: 'تغییر وضعیت بنر',
   SETTLEMENT_PAID: 'ثبت واریز تسویه',
   SETTLEMENT_COPY: 'کپی اطلاعات تسویه',
   EXPORT: 'خروجی اکسل',
@@ -262,6 +266,7 @@ export function resetAdminMock() {
   customerSearch.last = '';
   resetFinanceMock();
   resetPaymentsMock();
+  resetMarketingMock();
   requests = seedRequests();
   Object.assign(viewUrlState, { calls: 0, expireFirst: false });
 }
@@ -1239,4 +1244,5 @@ export const adminHandlers = [
   ...orderHandlers,
   ...makeFinanceHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makePaymentHandlers({ signedIn, problem, logAudit }),
+  ...makeMarketingHandlers({ signedIn, problem, logAudit }),
 ];
