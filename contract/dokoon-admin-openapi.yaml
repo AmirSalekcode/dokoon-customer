@@ -601,6 +601,17 @@ paths:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/FinanceSettings'}}}}
         '400': {$ref: '#/components/responses/Problem'}
         '403': {$ref: '#/components/responses/Problem'}
+  /admin/finance-overrides:
+    get:
+      tags: [finance]
+      summary: Restaurants that have their own commission rate or debt cap (KAN-229); the rest follow the global default
+      x-roles: [super]
+      parameters:
+        - {name: q, in: query, schema: {type: string, maxLength: 80}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/FinanceOverrideRowPage'}}}}
   /admin/reports/commission:
     get:
       tags: [finance]
@@ -1370,11 +1381,34 @@ components:
       properties:
         commissionRate: {type: [number, 'null'], minimum: 0, maximum: 100, description: 'percent, at most one decimal; null = global default'}
         debtCap: {type: [integer, 'null'], minimum: 0, description: 'toman; null = global default'}
+    FinanceOverrideRow:
+      type: object
+      required: [restaurantId, name, commissionRate, debtCap]
+      properties:
+        restaurantId: {type: string}
+        name: {type: string}
+        cityId: {type: string}
+        commissionRate: {type: [number, 'null'], description: 'null = global default'}
+        debtCap: {type: [integer, 'null'], description: 'null = global default'}
+    FinanceOverrideRowPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/FinanceOverrideRow'}}}}
     FinanceSettings:
       type: object
       required: [defaultCommissionRate, defaultDebtCap, debtWarnPercent, ownCourierLimits]
       description: 'Initial server values (never in code): commission 12, debt cap 3,000,000, warning 80 (D-215, D-219).'
       properties:
+        courierFeeTiers:
+          type: array
+          description: 'Dokoon-courier delivery fee by distance (DOKOON method only; pickup and restaurant courier never use it). Sorted by upToKm; the last tier has upToKm null. Rendered from the server, never computed in the panel.'
+          maxItems: 12
+          items:
+            type: object
+            required: [upToKm, fee]
+            properties:
+              upToKm: {type: [number, 'null'], exclusiveMinimum: 0, maximum: 100}
+              fee: {type: integer, minimum: 0, maximum: 1000000}
         defaultCommissionRate: {type: number, minimum: 0, maximum: 100}
         defaultDebtCap: {type: [integer, 'null'], minimum: 0}
         debtWarnPercent: {type: integer, minimum: 1, maximum: 100}

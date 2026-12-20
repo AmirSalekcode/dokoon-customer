@@ -8,7 +8,7 @@ import {
   orderDetailFor,
   resetOrderDetails,
 } from './orderDetail';
-import { makeFinanceHandlers, resetFinanceMock, settlementsExport } from './finance';
+import { commissionExport, makeFinanceHandlers, resetFinanceMock, settlementsExport } from './finance';
 import { orderHandlers, ordersExport } from './orders';
 
 /**
@@ -706,6 +706,11 @@ export const adminHandlers = [
     const me = signedIn();
     if (!me) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
     if (params.list === 'orders') return HttpResponse.json(ordersExport(new URL(request.url).searchParams));
+    if (params.list === 'commission') {
+      const { _from, ...table } = commissionExport(new URL(request.url).searchParams);
+      void _from;
+      return HttpResponse.json(table);
+    }
     if (params.list === 'settlements-restaurant' || params.list === 'settlements-courier')
       return HttpResponse.json(
         settlementsExport(

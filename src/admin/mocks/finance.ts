@@ -164,6 +164,60 @@ function seedDebts(): Debt[] {
   ];
 }
 
+type FinanceSettings = components['schemas']['FinanceSettings'];
+type Override = components['schemas']['FinanceOverrideRow'];
+type Report = components['schemas']['CommissionReport'];
+/** The server's initial finance values (live ONLY here and on the server, D-221). */
+const seedFinance = (): FinanceSettings => ({
+  defaultCommissionRate: 12,
+  defaultDebtCap: 3_000_000,
+  debtWarnPercent: 80,
+  ownCourierLimits: { maxFee: 60_000, maxRadiusKm: 6 },
+  courierFeeTiers: [
+    { upToKm: 2, fee: 30_000 },
+    { upToKm: null, fee: 50_000 },
+  ],
+});
+const seedOverrides = (): Override[] => [
+  { restaurantId: 'r2', name: 'پیتزا ناپل', cityId: 'shahreza', commissionRate: 10, debtCap: null },
+  { restaurantId: 'r4', name: 'کبابی نائین', cityId: 'nain', commissionRate: null, debtCap: 1_500_000 },
+];
+let financeSettings = seedFinance();
+const overrides = seedOverrides();
+/** The report rows are the server's numbers for the demo (grossTotal × rate, floored there). */
+const reportRows: Report['rows'] = [
+  {
+    fulfillmentType: 'DELIVERY',
+    deliveryProvider: 'DOKOON',
+    orders: 120,
+    grossTotal: 66_000_000,
+    commission: 7_920_000,
+    dokoonCourierFees: 6_000_000,
+    refundAdjustments: -120_000,
+  },
+  {
+    fulfillmentType: 'DELIVERY',
+    deliveryProvider: 'RESTAURANT',
+    orders: 40,
+    grossTotal: 22_000_000,
+    commission: 2_640_000,
+    dokoonCourierFees: 0,
+    refundAdjustments: 0,
+  },
+  {
+    fulfillmentType: 'PICKUP',
+    deliveryProvider: null,
+    orders: 25,
+    grossTotal: 12_500_000,
+    commission: 1_500_000,
+    dokoonCourierFees: 0,
+    refundAdjustments: 0,
+  },
+];
+/** Report queries that reached the server (tests read the filters). */
+export const reportHits: string[] = [];
+export const putFinanceHits = { count: 0 };
+
 let settlements = seedSettlements();
 let debts = seedDebts();
 const paidKeys = new Map<string, string>();
@@ -178,8 +232,12 @@ export const resetFinanceMock = () => {
   paidKeys.clear();
   copyLog.length = 0;
   payoutHits.count = 0;
+  financeSettings = seedFinance();
+  reportHits.length = 0;
+  putFinanceHits.count = 0;
 };
 export const mockSettlements = () => settlements;
+export const mockFinanceSettings = () => financeSettings;
 
 const scoped = <T extends { cityId?: string }>(rows: T[], me: Me, cityId: string | null) => {
   const city = me.role === 'city' ? me.city?.id : cityId;
@@ -198,6 +256,28 @@ const rowsFor = (me: Me, q: URLSearchParams, get: (k: string) => string | null) 
     (r) => r.kind === kind && (!status || r.status === status) && (!text || r.name.includes(text)),
   );
 };
+
+/** Table of the commission report for «خروجی اکسل» (the server's rows, labels per delivery method). */
+export function commissionExport(q: URLSearchParams) {
+  const label = (r: Report['rows'][number]) =>
+    r.fulfillmentType === 'PICKUP'
+      ? 'حضوری'
+      : r.deliveryProvider === 'RESTAURANT'
+        ? 'پیک رستوران'
+        : 'پیک دکون';
+  return {
+    title: 'گزارش کمیسیون',
+    truncated: false,
+    columns: [
+      { key: 'method', label: 'روش تحویل', kind: 'text' as const },
+      { key: 'orders', label: 'سفارش', kind: 'number' as const },
+      { key: 'grossTotal', label: 'جمع کل (تومان)', kind: 'number' as const },
+      { key: 'commission', label: 'کمیسیون (تومان)', kind: 'number' as const },
+    ],
+    rows: reportRows.map((r) => [label(r), r.orders, r.grossTotal, r.commission]),
+    _from: q.get('filters[from]'),
+  };
+}
 
 /** Table of the settlement list for «خروجی اکسل»: masked Sheba only (called by the shared `/exports/:list` mock). */
 export function settlementsExport(me: Me, kind: 'RESTAURANT' | 'COURIER', q: URLSearchParams) {
@@ -238,7 +318,72 @@ export function makeFinanceHandlers(d: FinanceDeps) {
     return me ? { me } : { res: d.problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.') };
   };
   const find = (me: Me, id: string) => scoped(settlements, me, null).find((r) => r.id === id);
+  const superOnly = (me: Me) =>
+    me.role === 'super' ? null : d.problem(403, 'FORBIDDEN_ROLE', 'این بخش فقط برای سوپر ادمین است.');
   return [
+    http.get(p('/settings/finance'), () => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      return superOnly(g.me) ?? HttpResponse.json(financeSettings);
+    }),
+    http.put(p('/settings/finance'), async ({ request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const denied = superOnly(g.me);
+      if (denied) return denied;
+      putFinanceHits.count += 1;
+      const b = (await request.json()) as FinanceSettings & { reason?: string; password?: string };
+      const bad = d.checkConfirm(b);
+      if (bad) return bad;
+      if (b.defaultCommissionRate < 0 || b.defaultCommissionRate > 100)
+        return d.problem(400, 'VALIDATION', 'درصد کمیسیون باید بین ۰ تا ۱۰۰ باشد.');
+      const before = financeSettings;
+      const { reason: _r, password: _p, ...next } = b;
+      void _r;
+      void _p;
+      d.logAudit(
+        g.me,
+        'FINANCE_SETTINGS_CHANGED',
+        { id: 'finance', name: 'تنظیمات مالی' },
+        before,
+        next,
+        b.reason ?? '',
+        'settings',
+      );
+      financeSettings = next;
+      return HttpResponse.json(financeSettings);
+    }),
+    http.get(p('/finance-overrides'), ({ request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const denied = superOnly(g.me);
+      if (denied) return denied;
+      const q = new URL(request.url).searchParams;
+      const text = (q.get('q') ?? '').trim();
+      return HttpResponse.json(
+        page(
+          overrides.filter((o) => !text || o.name.includes(text)),
+          q,
+        ),
+      );
+    }),
+    http.get(p('/reports/commission'), ({ request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const q = new URL(request.url).searchParams;
+      reportHits.push(q.toString());
+      const from = q.get('from');
+      const to = q.get('to');
+      if (!from || !to || to < from) return d.problem(400, 'VALIDATION', 'بازه‌ی تاریخ نادرست است.');
+      const sum = (k: 'orders' | 'grossTotal' | 'commission') => reportRows.reduce((a, r) => a + r[k], 0);
+      const body: Report = {
+        from,
+        to,
+        rows: reportRows,
+        total: { orders: sum('orders'), grossTotal: sum('grossTotal'), commission: sum('commission') },
+      };
+      return HttpResponse.json(body);
+    }),
     http.get(p('/settlements'), ({ request }) => {
       const g = gate();
       if ('res' in g) return g.res;

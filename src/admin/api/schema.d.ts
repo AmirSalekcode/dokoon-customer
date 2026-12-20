@@ -1894,6 +1894,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/finance-overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Restaurants that have their own commission rate or debt cap (KAN-229); the rest follow the global default */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FinanceOverrideRowPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/reports/commission": {
         parameters: {
             query?: never;
@@ -3035,8 +3075,25 @@ export interface components {
             /** @description toman; null = global default */
             debtCap: number | null;
         };
+        FinanceOverrideRow: {
+            restaurantId: string;
+            name: string;
+            cityId?: string;
+            /** @description null = global default */
+            commissionRate: number | null;
+            /** @description null = global default */
+            debtCap: number | null;
+        };
+        FinanceOverrideRowPage: components["schemas"]["Page"] & {
+            items: components["schemas"]["FinanceOverrideRow"][];
+        };
         /** @description Initial server values (never in code): commission 12, debt cap 3,000,000, warning 80 (D-215, D-219). */
         FinanceSettings: {
+            /** @description Dokoon-courier delivery fee by distance (DOKOON method only; pickup and restaurant courier never use it). Sorted by upToKm; the last tier has upToKm null. Rendered from the server, never computed in the panel. */
+            courierFeeTiers?: {
+                upToKm: number | null;
+                fee: number;
+            }[];
             defaultCommissionRate: number;
             defaultDebtCap: number | null;
             debtWarnPercent: number;
