@@ -72,7 +72,12 @@ test('rate a past order once; the tab lives in the URL', async ({ page }) => {
   const card = page
     .getByRole('listitem')
     .filter({ has: page.getByRole('button', { name: 'امتیاز به سفارش' }) });
-  await expect(card.first()).toBeVisible();
+  // The mock delivers the new order after a few 150 ms stages (5–6 since D-208); the list is fetched
+  // once, so reload until the delivered order is rateable instead of racing the clock.
+  await expect(async () => {
+    await page.reload();
+    await expect(card.first()).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   expect(await noOverflow(page)).toBeLessThanOrEqual(0);
   // Known limits of the shared OrderCard and Badge (docs/site-components.md).
   expect(await axe(page, ORDER_CARD_LIMITS)).toEqual([]);
