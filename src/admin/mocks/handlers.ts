@@ -10,6 +10,7 @@ import {
 } from './orderDetail';
 import { commissionExport, makeFinanceHandlers, resetFinanceMock, settlementsExport } from './finance';
 import { makeMarketingHandlers, resetMarketingMock } from './marketing';
+import { makeSupportHandlers, resetSupportMock } from './support';
 import { orderHandlers, ordersExport } from './orders';
 import { makePaymentHandlers, resetPaymentsMock } from './payments';
 
@@ -86,6 +87,8 @@ const ACTIONS: Record<string, string> = {
   BANNER_STATUS: 'تغییر وضعیت بنر',
   CODE_CREATED: 'ساخت کد تخفیف',
   CODE_STATUS: 'تغییر وضعیت کد تخفیف',
+  TICKET_REPLIED: 'پاسخ به تیکت',
+  TICKET_ARCHIVED: 'بایگانی تیکت',
   SETTLEMENT_PAID: 'ثبت واریز تسویه',
   SETTLEMENT_COPY: 'کپی اطلاعات تسویه',
   EXPORT: 'خروجی اکسل',
@@ -270,6 +273,7 @@ export function resetAdminMock() {
   resetFinanceMock();
   resetPaymentsMock();
   resetMarketingMock();
+  resetSupportMock();
   requests = seedRequests();
   Object.assign(viewUrlState, { calls: 0, expireFirst: false });
 }
@@ -1248,4 +1252,5 @@ export const adminHandlers = [
   ...makeFinanceHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makePaymentHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makeMarketingHandlers({ signedIn, problem, logAudit }),
+  ...makeSupportHandlers({ signedIn, problem, logAudit }),
 ];

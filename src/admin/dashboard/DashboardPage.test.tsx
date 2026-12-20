@@ -53,8 +53,8 @@ describe('dashboard (mock API)', () => {
   it('an alert links to its screen only when that screen exists; the rest are plain text', async () => {
     render(<AdminApp />);
     await screen.findByRole('list', { name: 'آمار امروز' });
-    // Tickets and Sheba are not built yet: no link, still shown; payments are built.
-    expect(screen.getByText('۵ شکایت جدید').closest('a')).toBeNull();
+    // Tickets and payments are built screens, so their alerts link.
+    expect(screen.getByText('۵ شکایت جدید').closest('a')).toHaveAttribute('href', '/tickets');
     expect(screen.getByText('۳ پرداخت نامشخص یا کسرشده').closest('a')).toHaveAttribute(
       'href',
       '/payments?pays=act',
