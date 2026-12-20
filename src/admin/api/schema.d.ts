@@ -2758,7 +2758,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Payments with the card as bank + masked number only (KAN-220, D-233)
+         * Payments with the card as bank + masked number only (KAN-220, D-234)
          * @description City-scoped by the server. No card-to-card exists; only the online gateway and cash. `mismatch` filters the reconciliation list (KAN-222). Every state, mismatch and action is the server's.
          */
         get: {
