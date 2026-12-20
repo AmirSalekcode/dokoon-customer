@@ -1,0 +1,55 @@
+/* Admin marketing: banners, discount codes (KAN-232+). Light only, tokens only. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  justify-content: space-between;
+}
+.thumb {
+  inline-size: 90px;
+  block-size: 30px;
+  border-radius: var(--r-sm);
+  background: var(--soft);
+  object-fit: cover;
+  display: block;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+.scroll {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: var(--sp-2) var(--sp-3);
+  border-block-end: 1px solid var(--ln);
+  text-align: start;
+  vertical-align: middle;
+}
+.empty {
+  margin: 0;
+  padding: var(--sp-4);
+  color: var(--mu);
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--sp-3);
+}
+.err {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+.sum {
+  margin: 0;
+  color: var(--mu);
+  font-size: var(--fs-sm);
+}
