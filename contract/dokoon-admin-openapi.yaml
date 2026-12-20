@@ -29,6 +29,7 @@ tags:
   - {name: auth}
   - {name: me}
   - {name: cities}
+  - {name: admins}
   - {name: restaurants}
   - {name: couriers}
   - {name: customers}
@@ -1094,6 +1095,44 @@ paths:
         '403': {$ref: '#/components/responses/Problem'}
         '404': {$ref: '#/components/responses/Problem'}
         '409': {$ref: '#/components/responses/Problem'}
+  /admin/admins:
+    get:
+      tags: [admins]
+      summary: Admin accounts (KAN-236). Super only. The mobile is masked by the server; no password or hash is ever returned.
+      x-roles: [super]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/AdminAccount'}}}}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+    post:
+      tags: [admins]
+      summary: Create an admin (KAN-236). Risky — reason + the creator's password, audited. The server sends the new admin an SMS link/code to set their own password; the panel never sets or shows one.
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/AdminAccountCreate'}}}
+      responses:
+        '201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/AdminAccount'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/admins/{id}/status:
+    post:
+      tags: [admins]
+      summary: Disable or re-enable an admin (KAN-236). Risky, audited. A disabled admin's sessions end at once. The server refuses (409) disabling yourself or the last active super admin.
+      x-roles: [super]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, maxLength: 64}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/AdminAccountStatus'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminAccount'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
 components:
   securitySchemes:
     session: {type: apiKey, in: cookie, name: dk_admin_session}
@@ -1493,6 +1532,38 @@ components:
             active: {type: boolean}
             restaurantCount: {type: integer, minimum: 0}
             courierCount: {type: integer, minimum: 0}
+    AdminAccount:
+      type: object
+      required: [id, name, mobileMasked, email, role, city, active, lastLoginAt]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        mobileMasked: {type: string, description: 'e.g. 0913***0001'}
+        email: {type: string}
+        role: {$ref: '#/components/schemas/AdminRole'}
+        city: {description: 'required for a city admin, null for a super admin', oneOf: [{$ref: '#/components/schemas/AdminCity'}, {type: 'null'}]}
+        active: {type: boolean}
+        lastLoginAt: {type: [string, 'null'], format: date-time}
+    AdminAccountInput:
+      type: object
+      required: [name, mobile, email, role]
+      properties:
+        name: {type: string, minLength: 2, maxLength: 60}
+        mobile: {type: string, pattern: '^09[0-9]{9}$'}
+        email: {type: string, maxLength: 254, pattern: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'}
+        role: {$ref: '#/components/schemas/AdminRole'}
+        cityId: {type: string, maxLength: 64, description: 'required when role = city; must be omitted for super'}
+    AdminAccountCreate:
+      allOf:
+        - $ref: '#/components/schemas/AdminAccountInput'
+        - $ref: '#/components/schemas/RiskConfirm'
+    AdminAccountStatus:
+      allOf:
+        - type: object
+          required: [active]
+          properties:
+            active: {type: boolean}
+        - $ref: '#/components/schemas/RiskConfirm'
     DestinationOption:
       type: object
       required: [id, name]

@@ -3599,6 +3599,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/admins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin accounts (KAN-236). Super only. The mobile is masked by the server; no password or hash is ever returned. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["AdminAccount"][];
+                        };
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        /** Create an admin (KAN-236). Risky — reason + the creator's password, audited. The server sends the new admin an SMS link/code to set their own password; the panel never sets or shows one. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminAccountCreate"];
+                };
+            };
+            responses: {
+                /** @description created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminAccount"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/admins/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Disable or re-enable an admin (KAN-236). Risky, audited. A disabled admin's sessions end at once. The server refuses (409) disabling yourself or the last active super admin. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminAccountStatus"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminAccount"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3953,6 +4071,31 @@ export interface components {
             restaurantCount: number;
             courierCount: number;
         };
+        AdminAccount: {
+            id: string;
+            name: string;
+            /** @description e.g. 0913***0001 */
+            mobileMasked: string;
+            email: string;
+            role: components["schemas"]["AdminRole"];
+            /** @description required for a city admin, null for a super admin */
+            city: components["schemas"]["AdminCity"] | null;
+            active: boolean;
+            /** Format: date-time */
+            lastLoginAt: string | null;
+        };
+        AdminAccountInput: {
+            name: string;
+            mobile: string;
+            email: string;
+            role: components["schemas"]["AdminRole"];
+            /** @description required when role = city; must be omitted for super */
+            cityId?: string;
+        };
+        AdminAccountCreate: components["schemas"]["AdminAccountInput"] & components["schemas"]["RiskConfirm"];
+        AdminAccountStatus: {
+            active: boolean;
+        } & components["schemas"]["RiskConfirm"];
         DestinationOption: {
             id: string;
             name: string;

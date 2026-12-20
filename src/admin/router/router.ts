@@ -47,6 +47,7 @@ export const ROUTES = {
   ticket: { path: '/ticket', roles: BOTH },
   supportSettings: { path: '/support-settings', roles: BOTH },
   cities: { path: '/cities', roles: SUPER },
+  admins: { path: '/admins', roles: SUPER },
   log: { path: '/log', roles: SUPER },
 } satisfies Record<string, RouteDef>;
 export type RouteName = keyof typeof ROUTES;
