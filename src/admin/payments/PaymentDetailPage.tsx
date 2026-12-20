@@ -8,13 +8,20 @@ import { formatMoney } from '@/lib/format';
 import { toast } from '@/ui/toast';
 import type { components } from '../api/schema';
 import { adminApi } from '../auth/session';
+import { AdminDialog } from '../components/AdminDialog';
+import d from '../components/AdminDialog.module.css';
+import { RiskyActionDialog, type RiskChange } from '../components/RiskyActionDialog';
 import { OrderLink } from '../orders/OrderLink';
 import { goUrl, pathOf, useAdminRouter } from '../router/router';
 import { isOffline } from '../table/useList';
+import { PAYER_LABEL, type RefundValues } from '../validation/refund';
+import { RefundFormDialog } from './RefundFormDialog';
 import s from './payments.module.css';
 import { MISMATCH_LABEL, MISMATCH_STATUS_LABEL, PAYMENT_STATES } from './states';
 
 type Detail = components['schemas']['PaymentDetail'];
+type RefundResult = components['schemas']['RefundResult'];
+type Ask = { kind: 'form' } | { kind: 'risk'; values: RefundValues } | { kind: 'code'; result: RefundResult };
 type State = { kind: 'loading' } | { kind: 'error' | 'offline' | 'missing' } | { kind: 'ready'; p: Detail };
 
 const when = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
@@ -51,6 +58,8 @@ export default function PaymentDetailPage() {
   const [attempt, setAttempt] = useState(0);
   const [inquiring, setInquiring] = useState(false);
   const sending = useRef(false);
+  const [ask, setAsk] = useState<Ask | null>(null);
+  const refundResult = useRef<RefundResult | null>(null);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
@@ -233,7 +242,88 @@ export default function PaymentDetailPage() {
             {inquiring ? 'در حال استعلام…' : 'استعلام از درگاه'}
           </Button>
         )}
+        {p.actions.includes('REFUND') && p.refundableAmount > 0 && (
+          <Button variant="secondary" onClick={() => setAsk({ kind: 'form' })}>
+            {isCash ? 'بازپرداخت (کد تخفیف شخصی)' : 'بازپرداخت به همان کارت'}
+          </Button>
+        )}
       </div>
+      {ask?.kind === 'form' && (
+        <RefundFormDialog
+          payment={p}
+          onClose={() => setAsk(null)}
+          onSubmit={(values) => setAsk({ kind: 'risk', values })}
+        />
+      )}
+      {ask?.kind === 'risk' && (
+        <RiskyActionDialog
+          title={isCash ? 'بازپرداخت سفارش نقدی' : 'بازپرداخت به همان کارت'}
+          text={
+            isCash
+              ? 'پرداخت آنلاینی وجود ندارد؛ برای مشتری یک کد تخفیف شخصی ساخته می‌شود.'
+              : 'مبلغ فقط به همان کارت و از همان درگاه برمی‌گردد و قابل بازگشت نیست.'
+          }
+          changes={refundChanges(p, ask.values)}
+          confirmLabel="ثبت بازپرداخت"
+          successMessage="بازپرداخت ثبت شد."
+          submit={async (c, key) => {
+            const body = { ...ask.values, ...c };
+            const header = { 'Idempotency-Key': key };
+            const r = p.orderId
+              ? await adminApi().POST('/admin/orders/{id}/refunds', {
+                  params: { path: { id: p.orderId }, header },
+                  body,
+                })
+              : await adminApi().POST('/admin/payments/{id}/refunds', {
+                  params: { path: { id: p.id }, header },
+                  body,
+                });
+            refundResult.current = r.data ?? null;
+            return r;
+          }}
+          onDone={() => {
+            const r = refundResult.current;
+            refundResult.current = null;
+            setAsk(r?.personalCode ? { kind: 'code', result: r } : null);
+            reload();
+          }}
+          onClose={() => setAsk(null)}
+          onReload={() => {
+            setAsk(null);
+            reload();
+          }}
+        />
+      )}
+      {ask?.kind === 'code' && ask.result.personalCode && (
+        <AdminDialog title="کد تخفیف شخصی مشتری" onClose={() => setAsk(null)}>
+          <p className={d.text}>
+            این کد فقط همین یک بار نمایش داده می‌شود؛ آن را به مشتری برسانید. مبلغ:{' '}
+            {formatMoney(ask.result.amount)}
+          </p>
+          <bdi dir="ltr" className={s.code}>
+            {ask.result.personalCode.code}
+          </bdi>
+          <div className={d.actions}>
+            <Button onClick={() => setAsk(null)}>بستن</Button>
+          </div>
+        </AdminDialog>
+      )}
     </section>
   );
+}
+
+function refundChanges(p: Detail, v: RefundValues): RiskChange[] {
+  return [
+    {
+      label: 'مبلغ بازپرداخت',
+      before: `قابل بازپرداخت ${formatMoney(p.refundableAmount)}`,
+      after: formatMoney(v.amount),
+    },
+    {
+      label: 'مقصد',
+      before: '—',
+      after: p.state === 'CASH' ? 'کد تخفیف شخصی مشتری' : `${p.cardMasked ?? ''} · ${p.gatewayRef ?? ''}`,
+    },
+    { label: 'هزینه با', before: '—', after: PAYER_LABEL[v.payer] },
+  ];
 }

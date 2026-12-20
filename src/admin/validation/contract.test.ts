@@ -128,3 +128,16 @@ describe('registration decision (KAN-225)', () => {
     expect(decision({ decision: 'REJECT' })).toBe(false);
   });
 });
+
+describe('POST /admin/payments/{id}/refunds (KAN-221)', () => {
+  const refund = bodyValidator('/admin/payments/{id}/refunds');
+  const ok = { payer: 'DOKOON', reasonCode: 'other', reason: 'برگشت پرداخت تکراری', password: 'secret123' };
+  it.each([0, 1, 285000])('amount %s', (amount) => {
+    expect(refund({ ...ok, amount })).toBe(amount >= 1);
+  });
+  it('payer and reason code are required and limited to the lists', () => {
+    expect(refund({ ...ok, amount: 5, payer: 'CUSTOMER' })).toBe(false);
+    expect(refund({ ...ok, amount: 5, reasonCode: 'x' })).toBe(false);
+    expect(refund({ amount: 5, reasonCode: 'other', reason: ok.reason, password: ok.password })).toBe(false);
+  });
+});

@@ -14,6 +14,7 @@ type Row = Detail & { cityId: string };
 
 export interface PaymentDeps {
   signedIn: () => Me | null;
+  checkConfirm: (b: { reason?: string; password?: string }) => Response | null;
   problem: Problem;
   logAudit: (
     me: Me,
@@ -230,12 +231,14 @@ function seed(): Row[] {
 let payments = seed();
 const answers = new Map<string, object>();
 export const inquiryMock = { calls: 0, delayMs: 0 };
+export const refundMock = { calls: 0 };
 export const mockPayments = () => payments;
 export function resetPaymentsMock() {
   payments = seed();
   answers.clear();
   inquiryMock.calls = 0;
   inquiryMock.delayMs = 0;
+  refundMock.calls = 0;
 }
 
 const strip = ({ cityId, trail, refunds, verifiedAt, orderSentAt, ...p }: Row): Payment => (
@@ -268,6 +271,83 @@ export function makePaymentHandlers(d: PaymentDeps) {
   };
   const find = (id: unknown, city: string | null) =>
     payments.find((x) => x.id === id && (!city || x.cityId === city));
+  const refund = async (request: Request, pick: (g: { city: string | null }) => Row | undefined) => {
+    const g = gate();
+    if ('res' in g) return g.res;
+    const row = pick(g);
+    if (!row) return d.problem(404, 'NOT_FOUND', 'پرداخت پیدا نشد.');
+    const b = (await request.json()) as {
+      amount: number;
+      payer: 'RESTAURANT' | 'DOKOON';
+      reasonCode: string;
+      reason?: string;
+      password?: string;
+    };
+    const bad = d.checkConfirm(b);
+    if (bad) return bad;
+    const key = request.headers.get('Idempotency-Key') ?? '';
+    if (key && answers.has(`refund:${row.id}:${key}`))
+      return HttpResponse.json(answers.get(`refund:${row.id}:${key}`), { status: 201 });
+    if (!row.actions.includes('REFUND'))
+      return d.problem(409, 'NOT_REFUNDABLE', 'این پرداخت قابل بازپرداخت نیست.');
+    if (!Number.isInteger(b.amount) || b.amount < 1 || b.amount > row.refundableAmount)
+      return d.problem(409, 'REFUND_EXCEEDS', 'مبلغ از مقدار قابل بازپرداخت بیشتر است.');
+    if (!row.canPartialRefund && b.amount < row.refundableAmount)
+      return d.problem(409, 'GATEWAY_NO_PARTIAL', 'این درگاه بازپرداخت جزئی را پشتیبانی نمی‌کند.');
+    refundMock.calls += 1;
+    const before = row.state;
+    const iso = new Date(NOW).toISOString();
+    let result: object;
+    if (row.state === 'CASH') {
+      result = {
+        method: 'PERSONAL_CODE',
+        amount: b.amount,
+        payer: b.payer,
+        personalCode: {
+          code: `DK-${row.id.slice(-4)}-${refundMock.calls}`,
+          amount: b.amount,
+          expiresAt: iso,
+        },
+      };
+      row.refundedAmount += b.amount;
+      row.refundableAmount -= b.amount;
+    } else {
+      row.refundedAmount += b.amount;
+      row.refundableAmount -= b.amount;
+      row.refunds = [
+        ...row.refunds,
+        {
+          id: `R${row.refunds.length + 1}`,
+          amount: b.amount,
+          state: 'PENDING',
+          createdAt: iso,
+          payer: b.payer,
+        },
+      ];
+      row.trail = [
+        ...row.trail,
+        { at: iso, text: `بازپرداخت ${b.amount.toLocaleString('fa-IR')} تومان به همان کارت ثبت شد` },
+      ];
+      if (row.refundableAmount === 0) {
+        row.state = 'REFUND_PENDING';
+        row.actions = row.actions.filter((a) => a !== 'REFUND');
+      }
+      if (row.mismatch && row.mismatch.type !== 'VERIFIED_WITHOUT_SETTLEMENT')
+        row.mismatch = { ...row.mismatch, status: 'RESOLVED' };
+      result = { method: 'CARD', amount: b.amount, payer: b.payer };
+    }
+    d.logAudit(
+      g.me,
+      'PAYMENT_REFUND',
+      { id: row.id, name: `پرداخت ${row.id}` },
+      before,
+      `${b.amount}`,
+      b.reason ?? '',
+      'payment',
+    );
+    if (key) answers.set(`refund:${row.id}:${key}`, result);
+    return HttpResponse.json(result, { status: 201 });
+  };
   return [
     http.get(p('/payments'), ({ request }) => {
       const q = new URL(request.url).searchParams;
@@ -353,5 +433,13 @@ export function makePaymentHandlers(d: PaymentDeps) {
       if (key) answers.set(`${row.id}:${key}`, body);
       return HttpResponse.json(body);
     }),
+    http.post(p('/payments/:id/refunds'), ({ params, request }) =>
+      refund(request, (g) => find(params.id, g.city)),
+    ),
+    http.post(p('/orders/:id/refunds'), ({ params, request }) =>
+      refund(request, (g) =>
+        payments.find((x) => x.orderId === params.id && (!g.city || x.cityId === g.city)),
+      ),
+    ),
   ];
 }

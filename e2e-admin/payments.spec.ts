@@ -15,3 +15,15 @@ test('payments: open a pending payment and ask the gateway', async ({ page }) =>
   await page.getByRole('button', { name: 'استعلام از درگاه' }).click();
   await expect(page.getByText(/سفارش بعد از تأیید پرداخت/)).toBeVisible();
 });
+
+// KAN-221: refund goes to the same card only; the form has no other card/account field.
+test('payments: refund dialog shows the same card read-only and asks reason + password', async ({ page }) => {
+  await page.goto('/payment?id=P-1042');
+  await page.getByRole('button', { name: 'بازپرداخت به همان کارت' }).click();
+  const dlg = page.getByRole('dialog');
+  await expect(dlg.getByText('ZB-884102')).toBeVisible();
+  await expect(dlg.getByLabel(/شبا|حساب/)).toHaveCount(0);
+  await dlg.getByLabel('دلیل بازپرداخت').selectOption('late');
+  await dlg.getByRole('button', { name: 'ادامه' }).click();
+  await expect(page.getByLabel(/رمز عبور/)).toBeVisible();
+});
