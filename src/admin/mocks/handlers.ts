@@ -11,6 +11,7 @@ import {
 import { commissionExport, makeFinanceHandlers, resetFinanceMock, settlementsExport } from './finance';
 import { makeMarketingHandlers, resetMarketingMock } from './marketing';
 import { orderHandlers, ordersExport } from './orders';
+import { makePaymentHandlers, resetPaymentsMock } from './payments';
 
 /**
  * The admin mock API (mock builds and tests only, ROADMAP-ADMIN §2 «Demo data»). These handlers run in the
@@ -55,6 +56,7 @@ const ACCOUNTS: Record<string, Me> = {
 type Audit = components['schemas']['AuditEntry'];
 const ACTIONS: Record<string, string> = {
   ORDER_CANCELLED: 'لغو سفارش',
+  PAYMENT_INQUIRY: 'استعلام پرداخت از درگاه',
   PASSWORD_CHANGED: 'تغییر رمز عبور',
   RESTAURANT_SUSPENDED: 'تعلیق رستوران',
   RESTAURANT_REACTIVATED: 'رفع تعلیق رستوران',
@@ -263,6 +265,7 @@ export function resetAdminMock() {
   customers = seedCustomers();
   customerSearch.last = '';
   resetFinanceMock();
+  resetPaymentsMock();
   resetMarketingMock();
   requests = seedRequests();
   Object.assign(viewUrlState, { calls: 0, expireFirst: false });
@@ -1240,5 +1243,6 @@ export const adminHandlers = [
   }),
   ...orderHandlers,
   ...makeFinanceHandlers({ signedIn, problem, checkConfirm, logAudit }),
+  ...makePaymentHandlers({ signedIn, problem, logAudit }),
   ...makeMarketingHandlers({ signedIn, problem, logAudit }),
 ];

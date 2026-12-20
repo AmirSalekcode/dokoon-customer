@@ -2750,6 +2750,141 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Payments with the card as bank + masked number only (KAN-220, D-234)
+         * @description City-scoped by the server. No card-to-card exists; only the online gateway and cash. `mismatch` filters the reconciliation list (KAN-222). Every state, mismatch and action is the server's.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    view?: "NEEDS_ACTION" | "REFUNDS" | "SUCCESS" | "FAILED" | "CASH";
+                    mismatch?: "ANY" | "CHARGED_WITHOUT_ORDER" | "VERIFIED_WITHOUT_SETTLEMENT" | "DUPLICATE";
+                    /** @description order number or gateway reference */
+                    q?: string;
+                    page?: components["parameters"]["Page"];
+                    pageSize?: components["parameters"]["PageSize"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** One payment with the gateway trail and its refunds */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentDetail"];
+                    };
+                };
+                404: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/payments/{id}/inquiry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask the gateway for the real state (idempotent; same key = same answer)
+         * @description If the gateway confirms, the order goes to the restaurant; if it says failed, the bank returns the money by itself. Not risky, but audited.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InquiryResult"];
+                    };
+                };
+                404: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/support/tickets": {
         parameters: {
             query?: never;
@@ -3802,6 +3937,79 @@ export interface components {
             ok: boolean;
             latencyMs?: number;
             message?: string;
+        };
+        /**
+         * @description success / awaiting result / failed / debited-not-verified / refund in progress / refunded / cash
+         * @enum {string}
+         */
+        PaymentState: "SUCCESS" | "PENDING" | "FAILED" | "CHARGED_UNVERIFIED" | "REFUND_PENDING" | "REFUNDED" | "CASH";
+        /** @enum {string} */
+        PaymentMismatchType: "CHARGED_WITHOUT_ORDER" | "VERIFIED_WITHOUT_SETTLEMENT" | "DUPLICATE";
+        /** @enum {string} */
+        PaymentAction: "INQUIRY" | "REFUND";
+        /** @description There is NO field for a full card number: the card is bank + masked number only. */
+        Payment: {
+            id: string;
+            /** @description null = charged without an order */
+            orderId: string | null;
+            orderNumber: string | null;
+            state: components["schemas"]["PaymentState"];
+            mismatch: {
+                type: components["schemas"]["PaymentMismatchType"];
+                /** @enum {string} */
+                status: "OPEN" | "CHASING" | "RESOLVED";
+            } | null;
+            bank: string | null;
+            /** @description masked by the server, e.g. 6219 86•• •••• 1102 */
+            cardMasked: string | null;
+            /** @description toman */
+            amount: number;
+            refundedAmount: number;
+            /** @description server value; a refund can never exceed it */
+            refundableAmount: number;
+            gatewayName: string | null;
+            /** @description the reference every refund goes through */
+            gatewayRef: string | null;
+            gatewayStatusText: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description what the server allows now */
+            actions: components["schemas"]["PaymentAction"][];
+            /** @description gateway capability; false hides partial refund (open topic, ROADMAP §5) */
+            canPartialRefund: boolean;
+        };
+        PaymentDetail: components["schemas"]["Payment"] & {
+            /** Format: date-time */
+            verifiedAt: string | null;
+            /**
+             * Format: date-time
+             * @description set only after the gateway verified the payment
+             */
+            orderSentAt: string | null;
+            trail: {
+                /** Format: date-time */
+                at: string;
+                text: string;
+            }[];
+            refunds: {
+                id: string;
+                amount: number;
+                /** @enum {string} */
+                state: "PENDING" | "DONE";
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string|null} */
+                payer?: "RESTAURANT" | "DOKOON" | null;
+            }[];
+        };
+        PaymentPage: components["schemas"]["Page"] & {
+            items: components["schemas"]["Payment"][];
+        };
+        InquiryResult: {
+            /** @description false = the gateway did not answer yet */
+            answered: boolean;
+            message: string;
+            payment: components["schemas"]["PaymentDetail"];
         };
         /** @enum {string} */
         RefundPayer: "RESTAURANT" | "DOKOON";

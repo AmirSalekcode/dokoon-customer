@@ -5,8 +5,7 @@ import { Badge } from '@/components/library/Badge';
 import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
 import { formatMoney, toFaDigits } from '@/lib/format';
-import { alertHref } from '../dashboard/alertLink';
-import { adminApi, useAdminSession } from '../auth/session';
+import { adminApi } from '../auth/session';
 import { RiskyActionDialog } from '../components/RiskyActionDialog';
 import { goUrl, pathOf, useAdminRouter } from '../router/router';
 import { isOffline } from '../table/useList';
@@ -52,7 +51,6 @@ function Kv({ rows }: { rows: readonly (readonly [string, React.ReactNode])[] })
 /** «جزئیات سفارش» (KAN-219): timeline per delivery method, payment, server money, courier, cancel, call log. */
 export default function OrderDetailPage() {
   const id = useAdminRouter((st) => st.query.get('id')) ?? '';
-  const role = useAdminSession((st) => st.me?.role ?? 'city');
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [dialog, setDialog] = useState<'cancel' | 'courier' | null>(null);
@@ -111,7 +109,7 @@ export default function OrderDetailPage() {
   const method = deliveryMethod(o);
   const m = o.money;
   const net = settlement(m);
-  const paymentsHref = alertHref('pays', undefined, role);
+  const paymentHref = pathOf('payment', { id: o.payment.paymentId ?? '' });
   const row = (label: string, v: number) => [label, formatMoney(v)] as const;
 
   return (
@@ -174,19 +172,15 @@ export default function OrderDetailPage() {
               [
                 'پرداخت',
                 o.payment.paymentId ? (
-                  paymentsHref ? (
-                    <a
-                      href={paymentsHref}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        goUrl(paymentsHref);
-                      }}
-                    >
-                      <bdi dir="ltr">{o.payment.paymentId}</bdi>
-                    </a>
-                  ) : (
+                  <a
+                    href={paymentHref}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      goUrl(paymentHref);
+                    }}
+                  >
                     <bdi dir="ltr">{o.payment.paymentId}</bdi>
-                  )
+                  </a>
                 ) : (
                   '—'
                 ),

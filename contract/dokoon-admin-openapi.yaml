@@ -39,6 +39,7 @@ tags:
   - {name: audit}
   - {name: dashboard}
   - {name: orders}
+  - {name: payments}
 paths:
   /admin/auth/login:
     post:
@@ -847,6 +848,42 @@ paths:
         content: {application/json: {schema: {$ref: '#/components/schemas/RiskConfirm'}}}
       responses:
         '204': {description: archived}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/payments:
+    get:
+      tags: [payments]
+      summary: Payments with the card as bank + masked number only (KAN-220, D-234)
+      description: |
+        City-scoped by the server. No card-to-card exists; only the online gateway and cash. `mismatch` filters the reconciliation list (KAN-222). Every state, mismatch and action is the server's.
+      x-city-scoped: true
+      parameters:
+        - {name: view, in: query, schema: {type: string, enum: [NEEDS_ACTION, REFUNDS, SUCCESS, FAILED, CASH]}}
+        - {name: mismatch, in: query, schema: {type: string, enum: [ANY, CHARGED_WITHOUT_ORDER, VERIFIED_WITHOUT_SETTLEMENT, DUPLICATE]}}
+        - {name: q, in: query, schema: {type: string, maxLength: 80}, description: 'order number or gateway reference'}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/PaymentPage'}}}}
+  /admin/payments/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    get:
+      tags: [payments]
+      summary: One payment with the gateway trail and its refunds
+      x-city-scoped: true
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/PaymentDetail'}}}}
+        '404': {$ref: '#/components/responses/Problem'}
+  /admin/payments/{id}/inquiry:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [payments]
+      summary: Ask the gateway for the real state (idempotent; same key = same answer)
+      description: If the gateway confirms, the order goes to the restaurant; if it says failed, the bank returns the money by itself. Not risky, but audited.
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/InquiryResult'}}}}
+        '404': {$ref: '#/components/responses/Problem'}
         '409': {$ref: '#/components/responses/Problem'}
   /admin/support/tickets:
     get:
@@ -1724,6 +1761,71 @@ components:
         ok: {type: boolean}
         latencyMs: {type: integer}
         message: {type: string}
+    PaymentState:
+      type: string
+      description: 'success / awaiting result / failed / debited-not-verified / refund in progress / refunded / cash'
+      enum: [SUCCESS, PENDING, FAILED, CHARGED_UNVERIFIED, REFUND_PENDING, REFUNDED, CASH]
+    PaymentMismatchType: {type: string, enum: [CHARGED_WITHOUT_ORDER, VERIFIED_WITHOUT_SETTLEMENT, DUPLICATE]}
+    PaymentAction: {type: string, enum: [INQUIRY, REFUND]}
+    Payment:
+      type: object
+      description: 'There is NO field for a full card number: the card is bank + masked number only.'
+      required: [id, orderId, orderNumber, state, mismatch, bank, cardMasked, amount, refundedAmount, refundableAmount, gatewayName, gatewayRef, gatewayStatusText, createdAt, actions, canPartialRefund]
+      properties:
+        id: {type: string}
+        orderId: {type: [string, 'null'], description: 'null = charged without an order'}
+        orderNumber: {type: [string, 'null']}
+        state: {$ref: '#/components/schemas/PaymentState'}
+        mismatch:
+          type: [object, 'null']
+          required: [type, status]
+          properties:
+            type: {$ref: '#/components/schemas/PaymentMismatchType'}
+            status: {type: string, enum: [OPEN, CHASING, RESOLVED]}
+        bank: {type: [string, 'null'], maxLength: 40}
+        cardMasked: {type: [string, 'null'], minLength: 8, maxLength: 24, pattern: '^(?=.*[•*]).*$', description: 'masked by the server, e.g. 6219 86•• •••• 1102'}
+        amount: {type: integer, minimum: 0, description: toman}
+        refundedAmount: {type: integer, minimum: 0}
+        refundableAmount: {type: integer, minimum: 0, description: 'server value; a refund can never exceed it'}
+        gatewayName: {type: [string, 'null']}
+        gatewayRef: {type: [string, 'null'], maxLength: 80, description: 'the reference every refund goes through'}
+        gatewayStatusText: {type: [string, 'null'], maxLength: 200}
+        createdAt: {type: string, format: date-time}
+        actions: {type: array, items: {$ref: '#/components/schemas/PaymentAction'}, description: 'what the server allows now'}
+        canPartialRefund: {type: boolean, description: 'gateway capability; false hides partial refund (open topic, ROADMAP §5)'}
+    PaymentDetail:
+      allOf:
+        - $ref: '#/components/schemas/Payment'
+        - type: object
+          required: [verifiedAt, orderSentAt, trail, refunds]
+          properties:
+            verifiedAt: {type: [string, 'null'], format: date-time}
+            orderSentAt: {type: [string, 'null'], format: date-time, description: 'set only after the gateway verified the payment'}
+            trail:
+              type: array
+              items: {type: object, required: [at, text], properties: {at: {type: string, format: date-time}, text: {type: string, maxLength: 300}}}
+            refunds:
+              type: array
+              items:
+                type: object
+                required: [id, amount, state, createdAt]
+                properties:
+                  id: {type: string}
+                  amount: {type: integer, minimum: 1}
+                  state: {type: string, enum: [PENDING, DONE]}
+                  createdAt: {type: string, format: date-time}
+                  payer: {type: [string, 'null'], enum: [RESTAURANT, DOKOON, null]}
+    PaymentPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/Payment'}}}}
+    InquiryResult:
+      type: object
+      required: [answered, message, payment]
+      properties:
+        answered: {type: boolean, description: 'false = the gateway did not answer yet'}
+        message: {type: string, maxLength: 200}
+        payment: {$ref: '#/components/schemas/PaymentDetail'}
     RefundPayer:
       type: string
       enum: [RESTAURANT, DOKOON]
