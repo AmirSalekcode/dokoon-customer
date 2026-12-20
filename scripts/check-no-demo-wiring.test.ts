@@ -35,3 +35,34 @@ describe('wiring (CI, Dockerfile, npm scripts)', () => {
     expect(read('eslint.config.js')).toContain("'dist-site-mock'");
   });
 });
+
+// KAN-238: the same guard for the admin panel's demo accounts.
+describe('admin wiring (CI, Dockerfile, npm scripts)', () => {
+  const read = (f: string) => readFileSync(path.join(__dirname, '..', f), 'utf8');
+  it('npm scripts check the production admin build and that the mock build still carries the data', () => {
+    const { scripts } = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+    expect(scripts['check:no-demo:admin']).toBe('node scripts/check-no-demo.mjs dist-admin --set=admin');
+    expect(scripts['check:demo:admin-mock']).toBe(
+      'vite build --config vite.admin.config.ts --mode mock --outDir dist-admin-mock && node scripts/check-no-demo.mjs dist-admin-mock --expect-demo --set=admin',
+    );
+  });
+  it('CI runs both checks after the production admin build', () => {
+    const ci = read('.github/workflows/ci.yml');
+    const build = ci.indexOf('npm run build:admin');
+    expect(build).toBeGreaterThan(-1);
+    expect(ci.indexOf('npm run check:no-demo:admin')).toBeGreaterThan(build);
+    expect(ci).toContain('npm run check:demo:admin-mock');
+    expect(ci).toContain('perf/admin/*.js');
+  });
+  it('a production admin image refuses to build with demo accounts in it', () => {
+    expect(read('Dockerfile')).toContain(
+      'if [ "$APP" = admin ] && [ "$BUILD_MODE" = production ]; then node scripts/check-no-demo.mjs out --set=admin; fi',
+    );
+  });
+  it('the admin mock output folder is never committed, linted nor sent to Docker', () => {
+    expect(read('.gitignore')).toMatch(/^dist-admin-mock\/$/m);
+    expect(read('.dockerignore')).toMatch(/^dist-admin-mock$/m);
+    expect(read('.prettierignore')).toMatch(/^dist-admin-mock$/m);
+    expect(read('eslint.config.js')).toContain("'dist-admin-mock'");
+  });
+});
