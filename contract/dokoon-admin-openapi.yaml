@@ -701,6 +701,88 @@ paths:
         '400': {$ref: '#/components/responses/Problem'}
         '403': {$ref: '#/components/responses/Problem'}
         '409': {$ref: '#/components/responses/Problem'}
+  /admin/gateways:
+    get:
+      tags: [finance]
+      summary: Payment gateways and the provider choices for a new one (KAN-230, super only)
+      description: 'Secrets are write-only: a gateway is never returned with its key, only `merchantMasked`.'
+      x-roles: [super]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/GatewayList'}}}}
+    post:
+      tags: [finance]
+      summary: Create a gateway (always created as TEST; risky, audited)
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/GatewayInput'}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/Gateway'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/gateways/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    put:
+      tags: [finance]
+      summary: Edit name, fee and (optionally) credentials; new credentials reset `tested` (risky, audited)
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/GatewayEdit'}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Gateway'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /admin/gateways/{id}/test:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [finance]
+      summary: Test the connection; a pass sets `tested` until the credentials change
+      x-roles: [super]
+      responses:
+        '200': {description: result, content: {application/json: {schema: {$ref: '#/components/schemas/GatewayTestResult'}}}}
+        '404': {$ref: '#/components/responses/Problem'}
+  /admin/gateways/{id}/status:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [finance]
+      summary: Activate or deactivate (risky). 409 NOT_TESTED to activate without a passed test; 409 LAST_DEFAULT to deactivate the default or the last active gateway.
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{type: object, required: [status], properties: {status: {type: string, enum: [ACTIVE, OFF]}}}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Gateway'}}}}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/gateways/{id}/default:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [finance]
+      summary: Make this ACTIVE gateway the default for new payments (risky); 409 NOT_ACTIVE otherwise
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/RiskConfirm'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Gateway'}}}}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/gateways/{id}/archive:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [finance]
+      summary: Archive (risky). 409 LAST_DEFAULT for the default gateway; 409 IN_FLIGHT while payments or refunds are in flight (message carries the count).
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/RiskConfirm'}}}
+      responses:
+        '204': {description: archived}
+        '409': {$ref: '#/components/responses/Problem'}
   /admin/support/tickets:
     get:
       tags: [support]
@@ -1483,6 +1565,53 @@ components:
       allOf:
         - $ref: '#/components/schemas/Page'
         - {type: object, required: [items], properties: {items: {type: array, items: {$ref: '#/components/schemas/Settlement'}}}}
+    Gateway:
+      type: object
+      required: [id, name, provider, status, isDefault, feePercent, merchantMasked, tested, inFlight]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        provider: {type: string, description: 'id from `GatewayList.providers`'}
+        providerLabel: {type: string}
+        status: {type: string, enum: [TEST, ACTIVE, OFF]}
+        isDefault: {type: boolean}
+        feePercent: {type: number, minimum: 0, maximum: 10}
+        merchantMasked: {type: string, description: 'masked by the server; the key is never returned'}
+        tested: {type: boolean, description: 'a connection test passed since the credentials last changed'}
+        inFlight: {type: integer, minimum: 0, description: 'payments + refunds still in flight (archive is refused while > 0)'}
+        successRate24h: {type: [integer, 'null'], minimum: 0, maximum: 100}
+        pendingCount: {type: integer, minimum: 0}
+        lastTxnAt: {type: [string, 'null'], format: date-time}
+    GatewayList:
+      type: object
+      required: [items, providers]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Gateway'}}
+        providers: {type: array, items: {type: object, required: [id, label], properties: {id: {type: string}, label: {type: string}}}}
+    GatewayInput:
+      type: object
+      required: [name, provider, merchantId, secret, feePercent]
+      properties:
+        name: {type: string, minLength: 2, maxLength: 40}
+        provider: {type: string, maxLength: 40}
+        merchantId: {type: string, minLength: 6, maxLength: 64, pattern: '^[A-Za-z0-9-]+$'}
+        secret: {type: string, minLength: 8, maxLength: 200, writeOnly: true}
+        feePercent: {type: number, minimum: 0, maximum: 10}
+    GatewayEdit:
+      type: object
+      required: [name, feePercent]
+      properties:
+        name: {type: string, minLength: 2, maxLength: 40}
+        feePercent: {type: number, minimum: 0, maximum: 10}
+        merchantId: {type: string, minLength: 6, maxLength: 64, pattern: '^[A-Za-z0-9-]+$', description: 'omit = unchanged'}
+        secret: {type: string, minLength: 8, maxLength: 200, writeOnly: true, description: 'omit = unchanged'}
+    GatewayTestResult:
+      type: object
+      required: [ok]
+      properties:
+        ok: {type: boolean}
+        latencyMs: {type: integer}
+        message: {type: string}
     RefundPayer:
       type: string
       enum: [RESTAURANT, DOKOON]

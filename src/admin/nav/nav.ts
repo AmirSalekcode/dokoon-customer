@@ -77,7 +77,7 @@ export const NAV: readonly NavGroup[] = [
       },
       { key: 'setlc', label: 'تسویه‌ی پیک‌ها', icon: 'fin', route: 'settlementsCourier' },
       { key: 'fees', label: 'کمیسیون و هزینه‌ی ارسال', icon: 'money', superOnly: true, route: 'finance' },
-      { key: 'gateways', label: 'درگاه‌های پرداخت', icon: 'pay', superOnly: true },
+      { key: 'gateways', label: 'درگاه‌های پرداخت', icon: 'pay', superOnly: true, route: 'gateways' },
       { key: 'providers', label: 'ارائه‌دهندگان ارسال', icon: 'cour', superOnly: true },
     ],
   },

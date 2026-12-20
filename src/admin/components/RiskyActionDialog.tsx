@@ -55,6 +55,7 @@ export function RiskyActionDialog(props: RiskyActionDialogProps) {
   const [fieldErr, setFieldErr] = useState<{ reason?: string; password?: string }>({});
   const [err, setErr] = useState('');
   const [conflict, setConflict] = useState(false);
+  const [conflictText, setConflictText] = useState('');
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
 
@@ -85,7 +86,10 @@ export function RiskyActionDialog(props: RiskyActionDialogProps) {
         toast(props.successMessage, 'success');
         return props.onDone();
       }
-      if (response.status === 409 || response.status === 412) return setConflict(true);
+      if (response.status === 409 || response.status === 412) {
+        setConflictText(p.message ?? '');
+        return setConflict(true);
+      }
       if (response.status === 423) {
         signOut();
         return toast('حساب برای ۱۵ دقیقه قفل شد.', 'error');
@@ -125,6 +129,7 @@ export function RiskyActionDialog(props: RiskyActionDialogProps) {
         {conflict ? (
           <div className={s.conflict} role="alert">
             <b>{CONFLICT}</b>
+            {conflictText ? <span>{conflictText}</span> : null}
             <span>
               کس دیگری همین حالا آن را عوض کرد. دوباره بارگذاری کنید و اگر لازم بود، از نو اقدام کنید.
             </span>

@@ -235,6 +235,9 @@ export const resetFinanceMock = () => {
   financeSettings = seedFinance();
   reportHits.length = 0;
   putFinanceHits.count = 0;
+  gateways = seedGateways();
+  gatewayMock.testOk = true;
+  gatewayMock.lastBody = null;
 };
 export const mockSettlements = () => settlements;
 export const mockFinanceSettings = () => financeSettings;
@@ -311,6 +314,67 @@ export function settlementsExport(me: Me, kind: 'RESTAURANT' | 'COURIER', q: URL
   };
 }
 
+type Gateway = components['schemas']['Gateway'];
+const PROVIDERS = [
+  { id: 'zarinpal', label: 'زرین‌پال' },
+  { id: 'zibal', label: 'زیبال' },
+  { id: 'idpay', label: 'آیدی‌پی' },
+];
+function seedGateways(): Gateway[] {
+  const base = {
+    feePercent: 1,
+    tested: true,
+    inFlight: 0,
+    pendingCount: 0,
+    lastTxnAt: null,
+    successRate24h: null,
+  };
+  return [
+    {
+      ...base,
+      id: 'g1',
+      name: 'درگاه اصلی',
+      provider: 'zarinpal',
+      providerLabel: 'زرین‌پال',
+      status: 'ACTIVE',
+      isDefault: true,
+      merchantMasked: '••••••••••3f9a',
+      successRate24h: 97,
+      pendingCount: 1,
+      lastTxnAt: '2026-12-20T09:00:00Z',
+    },
+    {
+      ...base,
+      id: 'g2',
+      name: 'درگاه پشتیبان',
+      provider: 'idpay',
+      providerLabel: 'آیدی‌پی',
+      status: 'ACTIVE',
+      isDefault: false,
+      merchantMasked: '••••••••••8c21',
+      feePercent: 1.2,
+      successRate24h: 99,
+      inFlight: 2,
+    },
+    {
+      ...base,
+      id: 'g3',
+      name: 'درگاه آزمایشی',
+      provider: 'zibal',
+      providerLabel: 'زیبال',
+      status: 'TEST',
+      isDefault: false,
+      merchantMasked: '••••••••••test',
+      feePercent: 0,
+      tested: false,
+    },
+  ];
+}
+let gateways = seedGateways();
+/** What a mock connection test answers, and what the server received (secrets are never kept). */
+export const gatewayMock = { testOk: true, lastBody: null as unknown };
+export const mockGateways = () => gateways;
+
 export function makeFinanceHandlers(d: FinanceDeps) {
   const p = (path: string) => `*/v1/admin${path}`;
   const gate = () => {
@@ -320,7 +384,156 @@ export function makeFinanceHandlers(d: FinanceDeps) {
   const find = (me: Me, id: string) => scoped(settlements, me, null).find((r) => r.id === id);
   const superOnly = (me: Me) =>
     me.role === 'super' ? null : d.problem(403, 'FORBIDDEN_ROLE', 'این بخش فقط برای سوپر ادمین است.');
+  const gw = (me: Me, id: unknown) => {
+    const denied = superOnly(me);
+    if (denied) return { res: denied };
+    const g = gateways.find((x) => x.id === id);
+    return g ? { g } : { res: d.problem(404, 'NOT_FOUND', 'درگاه پیدا نشد.') };
+  };
+  const command = async (
+    request: Request,
+    me: Me,
+    action: string,
+    g: Gateway,
+    before: string,
+    after: string,
+  ) => {
+    const b = (await request.json()) as { reason?: string; password?: string };
+    const bad = d.checkConfirm(b);
+    if (bad) return bad;
+    d.logAudit(me, action, { id: g.id, name: g.name }, before, after, b.reason ?? '', 'gateway');
+    return null;
+  };
   return [
+    http.get(p('/gateways'), () => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      return superOnly(g.me) ?? HttpResponse.json({ items: gateways, providers: PROVIDERS });
+    }),
+    http.post(p('/gateways'), async ({ request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const denied = superOnly(g.me);
+      if (denied) return denied;
+      const b = (await request.json()) as Record<string, unknown> & {
+        name: string;
+        provider: string;
+        merchantId: string;
+        feePercent: number;
+      };
+      gatewayMock.lastBody = b;
+      const bad = d.checkConfirm(b as { reason?: string; password?: string });
+      if (bad) return bad;
+      const created: Gateway = {
+        id: `g${gateways.length + 10}`,
+        name: b.name,
+        provider: b.provider,
+        providerLabel: PROVIDERS.find((x) => x.id === b.provider)?.label ?? b.provider,
+        status: 'TEST',
+        isDefault: false,
+        feePercent: b.feePercent,
+        merchantMasked: `••••••${b.merchantId.slice(-4)}`,
+        tested: false,
+        inFlight: 0,
+        successRate24h: null,
+        pendingCount: 0,
+        lastTxnAt: null,
+      };
+      gateways = [...gateways, created];
+      d.logAudit(
+        g.me,
+        'GATEWAY_CREATED',
+        { id: created.id, name: created.name },
+        '—',
+        'آزمایشی',
+        String(b.reason ?? ''),
+        'gateway',
+      );
+      return HttpResponse.json(created, { status: 201 });
+    }),
+    http.put(p('/gateways/:id'), async ({ params, request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const r = gw(g.me, params.id);
+      if ('res' in r) return r.res;
+      const b = (await request.json()) as {
+        name: string;
+        feePercent: number;
+        merchantId?: string;
+        secret?: string;
+      };
+      gatewayMock.lastBody = b;
+      const bad = d.checkConfirm(b as { reason?: string; password?: string });
+      if (bad) return bad;
+      Object.assign(r.g, { name: b.name, feePercent: b.feePercent });
+      if (b.merchantId) r.g.merchantMasked = `••••••${b.merchantId.slice(-4)}`;
+      if (b.merchantId || b.secret) r.g.tested = false;
+      d.logAudit(
+        g.me,
+        'GATEWAY_EDITED',
+        { id: r.g.id, name: r.g.name },
+        '—',
+        'ویرایش',
+        String((b as { reason?: string }).reason ?? ''),
+        'gateway',
+      );
+      return HttpResponse.json(r.g);
+    }),
+    http.post(p('/gateways/:id/test'), () => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const ok = gatewayMock.testOk;
+      return HttpResponse.json({
+        ok,
+        latencyMs: 240,
+        message: ok ? 'اتصال برقرار است.' : 'درگاه پاسخ نداد.',
+      });
+    }),
+    http.post(p('/gateways/:id/status'), async ({ params, request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const r = gw(g.me, params.id);
+      if ('res' in r) return r.res;
+      const clone = request.clone();
+      const b = (await clone.json()) as { status: 'ACTIVE' | 'OFF'; reason?: string; password?: string };
+      if (b.status === 'ACTIVE' && !r.g.tested)
+        return d.problem(409, 'NOT_TESTED', 'اول «تست اتصال» باید موفق باشد.');
+      if (b.status === 'OFF' && (r.g.isDefault || gateways.filter((x) => x.status === 'ACTIVE').length < 2))
+        return d.problem(409, 'LAST_DEFAULT', 'همیشه باید یک درگاه فعال و پیش‌فرض داشته باشیم.');
+      const err = await command(request, g.me, 'GATEWAY_STATUS', r.g, r.g.status, b.status);
+      if (err) return err;
+      r.g.status = b.status;
+      return HttpResponse.json(r.g);
+    }),
+    http.post(p('/gateways/:id/default'), async ({ params, request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const r = gw(g.me, params.id);
+      if ('res' in r) return r.res;
+      if (r.g.status !== 'ACTIVE') return d.problem(409, 'NOT_ACTIVE', 'فقط درگاه فعال پیش‌فرض می‌شود.');
+      const err = await command(request, g.me, 'GATEWAY_DEFAULT', r.g, '—', 'پیش‌فرض');
+      if (err) return err;
+      gateways.forEach((x) => (x.isDefault = x.id === r.g.id));
+      return HttpResponse.json(r.g);
+    }),
+    http.post(p('/gateways/:id/archive'), async ({ params, request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const r = gw(g.me, params.id);
+      if ('res' in r) return r.res;
+      if (r.g.isDefault)
+        return d.problem(
+          409,
+          'LAST_DEFAULT',
+          'درگاه پیش‌فرض بایگانی نمی‌شود؛ اول درگاه دیگری را پیش‌فرض کنید.',
+        );
+      if (r.g.inFlight > 0)
+        return d.problem(409, 'IN_FLIGHT', `این درگاه ${r.g.inFlight} پرداخت یا بازپرداخت در جریان دارد.`);
+      const err = await command(request, g.me, 'GATEWAY_ARCHIVED', r.g, r.g.status, 'بایگانی');
+      if (err) return err;
+      gateways = gateways.filter((x) => x.id !== r.g.id);
+      return new HttpResponse(null, { status: 204 });
+    }),
     http.get(p('/settings/finance'), () => {
       const g = gate();
       if ('res' in g) return g.res;
