@@ -68,9 +68,17 @@ function Card({ order, limits, now }: { order: LiveOrder; limits: OrderLimits; n
         <div className={s.why}>
           <b>{CAUSE_LABEL[stuck.cause]}</b>
           <span>مسئول: {OWNER_LABEL[stuck.owner]}</span>
-          <span>
-            {toFaDigits(stuck.elapsedMin)} دقیقه از سقف {toFaDigits(stuck.limitMin)} دقیقه
-          </span>
+          {stuck.byDispatch ? (
+            <span>
+              جست‌وجوی موجی پایان یافت؛ {toFaDigits(stuck.elapsedMin)} دقیقه در این مرحله.
+              {order.dispatch?.customerChoice === 'WAIT' ? ' مشتری منتظر ماند.' : ''}
+              {order.dispatch?.restaurantFault ? ' (نجات سفارش پیک رستوران)' : ''}
+            </span>
+          ) : (
+            <span>
+              {toFaDigits(stuck.elapsedMin)} دقیقه از سقف {toFaDigits(stuck.limitMin)} دقیقه
+            </span>
+          )}
           <span>تعداد تلاش: {toFaDigits(stuck.attempts)}</span>
           {link(ACTION_LABEL[stuck.action], s.act)}
         </div>

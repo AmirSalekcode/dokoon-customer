@@ -16,12 +16,14 @@ export interface Stuck {
   limitMin: number;
   attempts: number;
   action: SuggestedAction;
+  /** «پیک پیدا نشد» comes from the server's dispatch state (end of the last wave, D-245), not from courierMin. */
+  byDispatch?: boolean;
 }
 
 export const CAUSE_LABEL: Record<StuckCause, string> = {
   gw: 'نتیجه‌ی پرداخت از درگاه مشخص نیست',
   rest: 'رستوران پاسخ نداده',
-  cour: 'پیک پیدا نشده',
+  cour: 'پیک پیدا نشد',
   rdel: 'رستوران هنوز سفارش را نفرستاده',
   cust: 'مشتری در دسترس نیست',
 };
@@ -49,6 +51,17 @@ export const elapsedMinutes = (o: Pick<LiveOrder, 'stageSince'>, now: number) =>
  */
 export function stuckState(order: LiveOrder, limits: OrderLimits, now: number): Stuck | null {
   const method = deliveryMethod(order);
+  // D-245: for a Dokoon courier order the end of the last wave replaces the courierMin limit.
+  if (method === 'DOKOON' && !order.courierAssigned && order.dispatch?.state === 'NOT_FOUND')
+    return {
+      cause: 'cour',
+      owner: 'OPS',
+      elapsedMin: elapsedMinutes(order, now),
+      limitMin: 0,
+      attempts: order.attempts,
+      action: 'ASSIGN_COURIER',
+      byDispatch: true,
+    };
   const make = (
     cause: StuckCause,
     owner: StuckOwner,
@@ -70,7 +83,9 @@ export function stuckState(order: LiveOrder, limits: OrderLimits, now: number): 
     case 'READY':
       if (method === 'PICKUP') return make('cust', 'CUSTOMER', limits.customerMin, 'CALL_CUSTOMER');
       if (method === 'RESTAURANT') return make('rdel', 'RESTAURANT', limits.courierMin, 'CALL_RESTAURANT');
-      return order.courierAssigned ? null : make('cour', 'OPS', limits.courierMin, 'ASSIGN_COURIER');
+      if (order.courierAssigned) return null;
+      // The server's dispatch decides (SEARCHING/FOUND are not stuck); no dispatch = the old courierMin rule.
+      return order.dispatch ? null : make('cour', 'OPS', limits.courierMin, 'ASSIGN_COURIER');
     case 'ON_WAY':
       return method !== 'PICKUP' && order.customerUnreachable
         ? make('cust', 'CUSTOMER', limits.customerMin, 'CALL_CUSTOMER')
@@ -90,6 +105,10 @@ const STATUS_LABEL: Record<LiveOrder['status'], string> = {
 /** Step name per method: pickup has no courier step and no «در مسیر»; READY means different things. */
 export function statusLabel(o: LiveOrder): string {
   const method = deliveryMethod(o);
+  if (method === 'DOKOON' && !o.courierAssigned && o.dispatch?.state === 'SEARCHING')
+    return o.status === 'READY'
+      ? 'آماده، در حال جست‌وجوی پیک'
+      : `${STATUS_LABEL[o.status]}، در حال جست‌وجوی پیک`;
   if (o.status === 'READY')
     return method === 'PICKUP'
       ? 'آماده‌ی تحویل به مشتری'

@@ -80,6 +80,20 @@ describe('live orders page (mock API)', () => {
     expect(screen.getByText(/سقف زمان: پرداخت نامشخص ۵ دقیقه/)).toBeInTheDocument();
   });
 
+  it('«پیک پیدا نشد» comes from dispatch.state; a searching order is not stuck (D-245)', async () => {
+    render(<AdminApp />);
+    const list = await screen.findByRole('list', { name: 'سفارش‌های در جریان' });
+    const card = (n: string) =>
+      within(list)
+        .getAllByRole('listitem')
+        .find((c) => within(c).queryByText(`#${n}`))!;
+    expect(within(card('۱۰۴۳')).getByText(/جست‌وجوی موجی پایان یافت/)).toBeInTheDocument();
+    expect(within(card('۱۰۴۳')).getByText(/مشتری منتظر ماند/)).toBeInTheDocument();
+    const searching = card('۱۰۴۷');
+    expect(within(searching).getByText('در حال آماده‌سازی، در حال جست‌وجوی پیک')).toBeInTheDocument();
+    expect(within(searching).queryByText('پیک پیدا نشد')).toBeNull();
+  });
+
   it('«تعیین پیک» exists only on the DOKOON card; the restaurant-courier card says «تماس با رستوران»', async () => {
     render(<AdminApp />);
     const list = await screen.findByRole('list', { name: 'سفارش‌های در جریان' });
@@ -88,9 +102,9 @@ describe('live orders page (mock API)', () => {
         .getAllByRole('listitem')
         .find((c) => within(c).queryByText(`#${n}`))!;
     expect(within(card('۱۰۴۳')).getByRole('link', { name: /^تعیین پیک/ })).toBeInTheDocument();
-    expect(within(card('۱۰۴۳')).getByText('پیک پیدا نشده')).toBeInTheDocument();
+    expect(within(card('۱۰۴۳')).getByText('پیک پیدا نشد')).toBeInTheDocument();
     const own = card('۱۰۴۴');
-    expect(within(own).queryByText('پیک پیدا نشده')).toBeNull();
+    expect(within(own).queryByText('پیک پیدا نشد')).toBeNull();
     expect(within(own).queryByRole('link', { name: /^تعیین پیک/ })).toBeNull();
     expect(within(own).getByRole('link', { name: /^تماس با رستوران/ })).toBeInTheDocument();
     const pickup = card('۱۰۴۵');
