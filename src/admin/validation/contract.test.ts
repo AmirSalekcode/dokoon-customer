@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { changePasswordSchema, codeSchema, identifierSchema, loginPasswordSchema } from './auth';
 import { rejectReasonSchema } from './request';
-import { parseGeneral, parseLimits } from './settings';
+import { parseDispatch, parseFaultPercent, parseGeneral, parseLimits } from './settings';
 import { riskConfirmSchema } from './risk';
 import { commissionSchema, deliveryFormSchema } from './restaurant';
 
@@ -164,6 +164,7 @@ describe('settings bodies (KAN-237)', () => {
       minVersion: '1.0.0',
       terms: '',
       privacy: '',
+      partnerTerms: '',
       settlementHolder: 'شرکت',
       settlementSheba: sheba,
     });
@@ -172,11 +173,52 @@ describe('settings bodies (KAN-237)', () => {
       minVersion: '1.0.0',
       terms: '',
       privacy: '',
+      partnerTerms: '',
       settlementHolder: 'شرکت',
       settlementSheba: sheba,
       ...confirm,
     };
     // zod upper-cases the input; the contract takes the normalized value zod produces
     expect(general(z.ok ? { ...body, settlementSheba: z.data.settlementSheba } : body)).toBe(z.ok);
+  });
+});
+
+describe('dispatch and fault-cost bodies (KAN-274, D-245, D-251)', () => {
+  const dispatch = bodyValidator('/admin/settings/dispatch', 'put');
+  const fault = bodyValidator('/admin/settings/fault-costs', 'put');
+  const confirm = { reason: 'تنظیم تازه بعد از بررسی', password: 'secret123' };
+  it.each([
+    ['0', '60', '3', '60', '60'],
+    ['31', '60', '3', '60', '60'],
+    ['4', '14', '3', '60', '60'],
+    ['4', '60', '0', '60', '60'],
+    ['4', '60', '101', '60', '60'],
+    ['4', '60', '', '600', '15'],
+    ['4', '60', '3', '601', '60'],
+    ['4', '60', '3', '60', '14'],
+  ])('lead %s, wave %ss/%skm, last %ss, repeat %ss agree with zod', (lead, s1, km1, s2, rep) => {
+    const z = parseDispatch({
+      leadMinutes: lead,
+      waves: [
+        { radiusKm: km1, seconds: s1 },
+        { radiusKm: '', seconds: s2 },
+      ],
+      repeatSeconds: rep,
+    });
+    const body = {
+      leadMinutes: Number(lead),
+      waves: [
+        { radiusKm: km1 === '' ? null : Number(km1), seconds: Number(s1) },
+        { radiusKm: null, seconds: Number(s2) },
+      ],
+      repeatSeconds: Number(rep),
+      ...confirm,
+    };
+    expect(dispatch(body)).toBe(z.ok);
+  });
+  it.each(['', '0', '100', '101', '-1', '12.5'])('fault percent %s agrees with zod', (v) => {
+    const z = parseFaultPercent(v);
+    const n = v === '' ? null : Number(v);
+    expect(fault({ faultCancelFeePercent: n, ...confirm })).toBe(z.ok);
   });
 });

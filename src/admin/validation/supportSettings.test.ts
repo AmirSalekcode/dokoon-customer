@@ -92,10 +92,12 @@ describe('support settings form', () => {
   });
   it('reject reasons: appliesTo needs at least one of delivery / pickup', () => {
     const f = base();
-    f.rejects = [{ id: 'busy', label: 'شلوغی', delivery: true, pickup: false, isNew: true }];
+    f.rejects = [
+      { id: 'busy', label: 'شلوغی', delivery: true, pickup: false, fault: 'RESTAURANT', isNew: true },
+    ];
     expect(parseSupport(f)).toMatchObject({
       ok: true,
-      data: { rejectReasons: [{ id: 'busy', appliesTo: ['DELIVERY'] }] },
+      data: { rejectReasons: [{ id: 'busy', fault: 'RESTAURANT', appliesTo: ['DELIVERY'] }] },
     });
     f.rejects[0].delivery = false;
     expect(parseSupport(f).ok).toBe(false);
