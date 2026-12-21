@@ -2,6 +2,7 @@ import { PickupPlace } from '@/components/library/PickupPlace';
 import { Icon } from '@/components/primitives/Icon';
 import type { OrderTone } from '../orders/present';
 import type { FinanceView } from '../reports/finance';
+import { RESCUE_LABEL } from '../orders/rescue';
 import s from './OrderDetail.module.css';
 
 export interface OrderDetailView {
@@ -16,6 +17,10 @@ export interface OrderDetailView {
   /** Prep time / deadline / reason line; '' = none. */
   etaText?: string;
   canAddTime?: boolean;
+  /** Own-courier order the restaurant may hand to a Dokoon courier (server `request_dokoon_courier`). */
+  canRescue?: boolean;
+  /** After a rescue: «پیک شما در دسترس نبود…»; '' = none. */
+  notice?: string;
   items: { q: string; name: string; opt?: string; price: string }[];
   note?: string;
   rows: { label: string; value: string }[];
@@ -46,6 +51,7 @@ export interface OrderDetailProps {
   onPrimary?: () => void;
   onSecondary?: () => void;
   onAddTime?: () => void;
+  onRescue?: () => void;
   onPrint?: () => void;
   /** Paper chooser next to «چاپ رسید» (D-97). */
   paper?: { value: '80mm' | 'a4'; onPick: (p: '80mm' | 'a4') => void };
@@ -70,6 +76,7 @@ export function OrderDetail({
   onPrimary,
   onSecondary,
   onAddTime,
+  onRescue,
   onPrint,
   paper,
 }: OrderDetailProps) {
@@ -82,6 +89,12 @@ export function OrderDetail({
           {o.methodLabel ? <span className={s.method}>{o.methodLabel}</span> : null}
           <span className={s.time}>{o.placed}</span>
         </div>
+        {o.notice ? (
+          <div className={s.eta} role="status">
+            <Icon d={D_BIKE} size={20} />
+            <span>{o.notice}</span>
+          </div>
+        ) : null}
         {o.etaText ? (
           <div className={s.eta}>
             <Icon name="clock" size={20} />
@@ -240,6 +253,12 @@ export function OrderDetail({
             </div>
           ) : null}
         </div>
+        {o.canRescue && onRescue ? (
+          <button type="button" className={s.secondary} onClick={onRescue} disabled={busy}>
+            <Icon d={D_BIKE} size={20} />
+            {RESCUE_LABEL}
+          </button>
+        ) : null}
         {o.secondaryLabel ? (
           <button
             type="button"
