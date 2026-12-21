@@ -10,6 +10,7 @@ import type {
   RestaurantAuth,
   RestaurantSettings,
 } from '../api/types';
+import { orderFinance } from '@/sharedMocks/finance';
 import * as D from './data';
 import {
   db,
@@ -356,6 +357,87 @@ export const panelHandlers = [
   orderAction('reject'),
   orderAction('ready'),
   orderAction('handover'),
+  // ---- own courier unavailable today (D-248), rescue with a Dokoon courier (D-249), terms (D-250) ----
+  http.put(p('/r/courier-availability'), async ({ request }) => {
+    const { available } = (await request.json()) as { available?: boolean };
+    if (typeof available !== 'boolean') return err(400, 'VALIDATION', 'مقدار نامعتبر است');
+    if (db.settings.deliveryProvider !== 'RESTAURANT')
+      return err(409, 'INVALID_TRANSITION', 'این رستوران با پیک خودش ارسال نمی‌کند');
+    const midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    db.settings = {
+      ...db.settings,
+      ownCourierAvailableToday: available,
+      ownCourierUnavailableUntil: available ? null : midnight.toISOString(),
+    };
+    return HttpResponse.json(db.settings);
+  }),
+  http.get(p('/r/terms'), () => HttpResponse.json(D.partnerTerms(db.profile.termsVersion ?? 'v1'))),
+  http.post(p('/r/terms/accept'), async ({ request }) => {
+    const { version } = (await request.json()) as { version?: string };
+    if (version !== db.profile.termsVersion)
+      return err(409, 'TERMS_VERSION_MISMATCH', 'نسخه‌ی قوانین تغییر کرده است؛ دوباره بخوانید');
+    db.profile = { ...db.profile, termsAccepted: true };
+    return HttpResponse.json(db.profile);
+  }),
+  http.post(p('/r/orders/:id/dokoon-courier/quote'), ({ params }) => {
+    const order = findOrder(String(params.id));
+    if (!order) return err(404, 'NOT_FOUND', 'سفارش پیدا نشد');
+    if (!D.allowedActions(order).includes('request_dokoon_courier'))
+      return err(409, 'INVALID_TRANSITION', 'وضعیت این سفارش تغییر کرده است؛ صفحه را تازه کنید');
+    const customerPaidFee = order.deliveryFee ?? 0;
+    const dokoonFee = D.SAMPLE_DOKOON_FEE;
+    return HttpResponse.json({
+      quoteId: `rq-${order.id}`,
+      customerPaidFee,
+      dokoonFee,
+      difference: Math.max(0, dokoonFee - customerPaidFee),
+      termsVersion: db.profile.termsVersion ?? 'v1',
+      expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+    });
+  }),
+  http.post(p('/r/orders/:id/dokoon-courier'), async ({ params, request }) => {
+    const order = findOrder(String(params.id));
+    if (!order) return err(404, 'NOT_FOUND', 'سفارش پیدا نشد');
+    const body = (await request.json()) as { quoteId?: string; acknowledged?: boolean };
+    if (body.acknowledged !== true) return err(400, 'VALIDATION', 'باید هشدار را تأیید کنید');
+    if (body.quoteId !== `rq-${order.id}`)
+      return err(409, 'QUOTE_EXPIRED', 'قیمت منقضی شده است؛ دوباره قیمت بگیرید');
+    if (!D.allowedActions(order).includes('request_dokoon_courier'))
+      return err(409, 'INVALID_TRANSITION', 'وضعیت این سفارش تغییر کرده است؛ صفحه را تازه کنید');
+    const customerPaidFee = order.deliveryFee ?? 0;
+    const difference = Math.max(0, D.SAMPLE_DOKOON_FEE - customerPaidFee);
+    order.deliveryProvider = 'DOKOON';
+    order.providerChange = {
+      from: 'RESTAURANT',
+      to: 'DOKOON',
+      at: new Date().toISOString(),
+      reason: 'RESTAURANT_COURIER_UNAVAILABLE',
+    };
+    // Active orders carry no finance row yet in the mock: start from the fixture row of the old method.
+    order.finance ??= orderFinance(
+      order.payment === 'cash' ? 'cash-restaurant-courier' : 'restaurant-courier',
+    );
+    {
+      const adjustments = [
+        ...(order.finance.adjustments ?? []),
+        {
+          kind: 'COURIER_RESCUE_DIFF' as const,
+          label: 'مابه‌التفاوت پیک دکون',
+          amount: -difference,
+          payer: 'RESTAURANT' as const,
+          at: new Date().toISOString(),
+        },
+      ];
+      order.finance = {
+        ...order.finance,
+        dokoonCourierFee: D.SAMPLE_DOKOON_FEE,
+        restaurantDue: (order.finance.restaurantDue ?? 0) - difference,
+        adjustments,
+      };
+    }
+    return HttpResponse.json(present(order));
+  }),
   http.get(p('/r/reject-reasons'), () => HttpResponse.json(D.rejectReasons)),
 
   // ---- menu ----

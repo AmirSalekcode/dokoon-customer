@@ -119,7 +119,9 @@ function seedSettings(): Settings {
     activeOrderGraceMinutes: 15,
     attachments: { maxCount: 3, maxBytes: 5 * 1024 * 1024, types: ['image/jpeg', 'image/png', 'image/webp'] },
     reasons: structuredClone(REASONS),
-    rejectReasons: [{ id: 'busy', label: 'شلوغی رستوران', appliesTo: ['DELIVERY', 'PICKUP'] }],
+    rejectReasons: [
+      { id: 'busy', label: 'شلوغی رستوران', fault: 'RESTAURANT', appliesTo: ['DELIVERY', 'PICKUP'] },
+    ],
     cityPhones: [{ cityId: 'shahreza', cityName: 'شهرضا', phone: '03199998888' }],
     restaurantFaq: [{ q: 'تسویه کی انجام می‌شود؟', a: 'هر هفته.' }],
   };
