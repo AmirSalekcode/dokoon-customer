@@ -17,6 +17,9 @@ import {
   parseSupport,
   ROLES,
   type ReasonForm,
+  FAULTS,
+  FAULT_LABEL,
+  type Fault,
   type RejectForm,
   type Role,
   type SupportErrors,
@@ -59,6 +62,7 @@ function toForm(x: Settings): SupportForm {
       label: r.label,
       delivery: r.appliesTo.includes('DELIVERY'),
       pickup: r.appliesTo.includes('PICKUP'),
+      fault: r.fault ?? 'NONE',
       isNew: false,
     })),
     faq: (x.restaurantFaq ?? []).map((f) => ({ ...f })),
@@ -367,6 +371,21 @@ export default function SupportSettingsPage({ today: todayProp }: { today?: stri
                 error={err(`reject-${i}-label`)}
               />
               <label>
+                تقصیر{' '}
+                <select
+                  aria-label={`تقصیر (رد ${toFaDigits(i + 1)})`}
+                  value={r.fault}
+                  disabled={!canEdit}
+                  onChange={(e) => setReject(i, { fault: e.target.value as Fault })}
+                >
+                  {FAULTS.map((x) => (
+                    <option key={x} value={x}>
+                      {FAULT_LABEL[x]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
                 <input
                   type="checkbox"
                   checked={r.delivery}
@@ -403,7 +422,10 @@ export default function SupportSettingsPage({ today: todayProp }: { today?: stri
               variant="secondary"
               onClick={() =>
                 put({
-                  rejects: [...f.rejects, { id: '', label: '', delivery: true, pickup: true, isNew: true }],
+                  rejects: [
+                    ...f.rejects,
+                    { id: '', label: '', delivery: true, pickup: true, fault: 'NONE', isNew: true },
+                  ],
                 })
               }
             >
