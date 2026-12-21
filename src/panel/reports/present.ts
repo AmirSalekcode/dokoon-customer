@@ -130,6 +130,10 @@ export function settlementRows(s: Settlement) {
     { label: 'نقدی که رستوران گرفته', value: minus(s.cashReceivedByRestaurant ?? 0) },
   ];
   if (s.adjustments) rows.push({ label: 'اصلاح بازگشت وجه', value: signedMoney(s.adjustments) });
+  // Each rescue difference / fault cost on its own line, with the server's label (D-249, D-251).
+  for (const a of s.adjustmentItems ?? [])
+    if (a.kind === 'COURIER_RESCUE_DIFF' || a.kind === 'GATEWAY_FEE' || a.kind === 'FAULT_CANCEL_FEE')
+      rows.push({ label: a.label, value: signedMoney(a.amount) });
   if (s.debtCarriedIn) rows.push({ label: 'بدهی دوره‌های قبل (کسر شد)', value: minus(s.debtCarriedIn) });
   const kind = s.netKind ?? dueKind(s.net ?? 0);
   rows.push({ label: DUE_LABEL[kind], value: formatMoney(Math.abs(s.net ?? 0)) });
