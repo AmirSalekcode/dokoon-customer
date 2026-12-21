@@ -1,10 +1,13 @@
 import { api } from '@/api/client';
+import { businessError } from '@/api/businessError';
+import type { NoCourierOption } from '@/api/types';
 import { useApi } from '@/api/useApi';
 import { Button } from '@/components/base/Button';
 import { ContactRow } from '@/components/library/ContactRow';
 import { ErrorState } from '@/components/library/ErrorState';
 import { InfoList } from '@/components/library/InfoList';
 import { LoadingState } from '@/components/library/LoadingState';
+import { NoCourierCard } from '@/features/noCourier.card';
 import { PickupPlace } from '@/components/library/PickupPlace';
 import { PriceSummary } from '@/components/library/PriceSummary';
 import { StepBar } from '@/components/library/StepBar';
@@ -21,6 +24,7 @@ import {
   statusText,
   type OrderLineVM,
 } from '@/features/orderStatus';
+import { isSearching, SEARCHING_TEXT, type ChoiceOutcome } from '@/features/noCourier';
 import { useOrder } from '@/features/orders';
 import { formatMoney, formatPhone, toFaDigits } from '@/lib/format';
 import { useNav } from '@/nav/nav';
@@ -43,6 +47,16 @@ export function TrackScreen({ route }: ScreenProps) {
     { fullPageErrors: false },
   );
 
+  const submitChoice = async (choice: NoCourierOption, key: string): Promise<ChoiceOutcome> => {
+    const { error: err } = await api.POST('/orders/{id}/no-courier-choice', {
+      params: { path: { id: orderId }, header: { 'Idempotency-Key': key } },
+      body: { choice },
+    });
+    if (err === undefined) return { ok: true };
+    const e = businessError(err);
+    return { ok: false, code: e?.code, message: e?.message };
+  };
+
   const body = () => {
     if (!o) return error ? <ErrorState onRetry={reload} /> : <LoadingState variant="list" />;
     const pickup = o.fulfillmentType === 'PICKUP';
@@ -62,6 +76,8 @@ export function TrackScreen({ route }: ScreenProps) {
           {statusText(o)}
         </p>
         {active ? <StepBar steps={stageSteps(o)} /> : null}
+        {isSearching(o) ? <p className={s.eta}>{SEARCHING_TEXT}</p> : null}
+        <NoCourierCard order={o} submit={submitChoice} onChanged={reload} />
         {active && !isLastStage(o) && o.etaMin != null && o.etaMax != null ? (
           <p className={s.eta}>{etaLine(o, toFaDigits, o.etaMin, o.etaMax)}</p>
         ) : null}

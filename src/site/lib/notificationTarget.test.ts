@@ -6,6 +6,8 @@ describe('notificationUrl', () => {
   it.each([
     [{ screen: 'track', id: 'o1' }, '/orders/o1'],
     [{ screen: 'order', id: 'o1' }, '/orders/o1'],
+    // «پیکی پیدا نشد» (KAN-275): the notification at NOT_FOUND opens the tracking page.
+    [{ screen: 'track', id: 'o10301' }, '/orders/o10301'],
     [{ screen: 'orders' }, '/orders'],
     [{ screen: 'restaurant', id: 'naghsh' }, '/r/naghsh'],
     [{ screen: 'campaign', id: 'c-1' }, '/campaign/c-1'],

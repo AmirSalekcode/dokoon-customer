@@ -1,0 +1,67 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  box-shadow: var(--sh-card);
+  color: var(--ink);
+}
+.card h2 {
+  margin: 0;
+  font-size: var(--fs-20);
+  font-weight: var(--fw-xbold);
+}
+.sub {
+  margin: 0;
+  color: var(--mu);
+  font-size: var(--fs-14);
+  line-height: 1.8;
+}
+.opt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.hint {
+  margin: 0;
+  color: var(--mu);
+  font-size: var(--fs-13);
+  line-height: 1.7;
+}
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--soft);
+}
+.ask p {
+  margin: 0;
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-14);
+}
+.row {
+  display: flex;
+  gap: var(--sp-2);
+}
+.row > * {
+  flex: 1;
+}
+.alert {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+}
+.found {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--okbg);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-14);
+}

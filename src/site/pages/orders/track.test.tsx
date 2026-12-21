@@ -62,6 +62,50 @@ afterEach(() => {
 
 const placed = { status: 'PLACED', step: 0, canCancel: true, payMethod: 'cash', paymentStatus: 'cash_due' };
 
+describe('track page — «پیکی پیدا نشد» (KAN-275, D-246)', () => {
+  const notFound = {
+    status: 'PREPARING',
+    payMethod: 'online',
+    paymentStatus: 'paid',
+    dispatch: {
+      state: 'NOT_FOUND',
+      startedAt: '2026-12-22T10:00:00Z',
+      options: ['WAIT', 'PICKUP', 'CANCEL'],
+      deliveryFeeRefund: 35000,
+    },
+  };
+  it('shows the searching note, then the card; the choice goes to the server with an Idempotency-Key', async () => {
+    api.orders = [
+      { status: 'PREPARING', dispatch: { state: 'SEARCHING', startedAt: '2026-12-22T10:00:00Z' } },
+    ];
+    open('/orders/o1');
+    render(<TrackPage />);
+    expect(await screen.findByText(/پیک‌های نزدیک رستوران/)).toBeTruthy();
+    expect(screen.queryByText('پیکی پیدا نشد')).toBeNull();
+    cleanup();
+    api.orders = [notFound];
+    api.gets = 0;
+    render(<TrackPage />);
+    expect(await screen.findByRole('heading', { name: 'پیکی پیدا نشد' })).toBeTruthy();
+    expect(screen.getByText(/۳۵٬۰۰۰ تومان.*به همان کارت برمی‌گردد/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'منتظر می‌مانم' }));
+    await waitFor(() =>
+      expect(api.posts.some((p) => p.path === '/orders/{id}/no-courier-choice')).toBe(true),
+    );
+    expect(api.posts.find((p) => p.path === '/orders/{id}/no-courier-choice')?.body).toEqual({
+      choice: 'WAIT',
+    });
+  });
+  it('409 COURIER_FOUND closes the card', async () => {
+    api.orders = [notFound];
+    api.postResult = { error: { code: 'COURIER_FOUND', message: 'پیک پیدا شد' } };
+    open('/orders/o1');
+    render(<TrackPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'منتظر می‌مانم' }));
+    expect(await screen.findByText('پیک پیدا شد؛ سفارش شما به‌زودی در راه است.')).toBeTruthy();
+  });
+});
+
 describe('track page', () => {
   it('follows the server status without a reload and stops when the order is final', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
