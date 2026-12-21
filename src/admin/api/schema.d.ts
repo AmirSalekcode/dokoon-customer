@@ -1021,6 +1021,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/settings/dispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Wave dispatch of Dokoon couriers (D-245, note 93). Super only; the client shows the numbers, the server runs the waves. Initial: lead 4 min, waves 3 km/60 s, 6 km/60 s, whole city/60 s, then every 60 s. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DispatchSettings"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        /** Save dispatch settings. Risky — reason + password, audited with before/after. */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DispatchSettingsUpdate"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DispatchSettings"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settings/fault-costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Restaurant-fault cancel cost (D-251, note 96). `faultCancelFeePercent` null = the restaurant's own commission rate. Super only. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FaultCostSettings"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        /** Save the fault-cancel fee percent. Risky — reason + password, audited. */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FaultCostSettingsUpdate"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FaultCostSettings"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/settings/order-pauses": {
         parameters: {
             query?: never;
@@ -3949,6 +4083,44 @@ export interface components {
             /** @description Persian name of the changed object, e.g. a restaurant name */
             targetLabel?: string;
         };
+        DispatchWave: {
+            /** @description null = whole city */
+            radiusKm: number | null;
+            seconds: number;
+        };
+        DispatchSettings: {
+            /** @description search starts at readyAt minus this, or when the restaurant taps ready, whichever is first */
+            leadMinutes: number;
+            waves: components["schemas"]["DispatchWave"][];
+            /** @description after the last wave the whole city is offered again every N seconds */
+            repeatSeconds: number;
+        };
+        DispatchSettingsUpdate: components["schemas"]["DispatchSettings"] & components["schemas"]["RiskConfirm"];
+        FaultCostSettings: {
+            /** @description percent of the whole order; null = use each restaurant's commission rate (default) */
+            faultCancelFeePercent: number | null;
+            /** @description the global commission rate shown when faultCancelFeePercent is null */
+            readonly defaultPercent: number;
+        };
+        FaultCostSettingsUpdate: {
+            faultCancelFeePercent: number | null;
+        } & components["schemas"]["RiskConfirm"];
+        /** @description DOKOON delivery orders only (D-245). NOT_FOUND = «پیک پیدا نشد» (end of the last wave); the admin can assign a courier by hand. */
+        OrderDispatchInfo: {
+            /** @enum {string} */
+            state: "SEARCHING" | "FOUND" | "NOT_FOUND";
+            /** Format: date-time */
+            startedAt: string;
+            /** @description current wave number while SEARCHING */
+            wave?: number;
+            /**
+             * @description D-246: what the customer chose after NOT_FOUND, null while undecided
+             * @enum {string|null}
+             */
+            customerChoice?: "WAIT" | "PICKUP" | "CANCEL" | null;
+            /** @description true when the order was rescued from an own-courier order (D-251) */
+            restaurantFault?: boolean;
+        };
         /**
          * @description PICKUP orders never reach ON_WAY; READY is «آماده‌ی تحویل به مشتری» for them.
          * @enum {string}
@@ -3981,6 +4153,8 @@ export interface components {
             total: number;
             courierAssigned: boolean;
             customerUnreachable: boolean;
+            /** @description D-245; replaces courierMin for the courier stage: dispatch.state = NOT_FOUND is «پیک پیدا نشد» */
+            dispatch?: components["schemas"]["OrderDispatchInfo"] | null;
         };
         LiveOrders: {
             /** Format: date-time */
@@ -4007,6 +4181,9 @@ export interface components {
             minVersion: string;
             terms: string;
             privacy: string;
+            /** @description D-250: partner terms text for restaurants; a save raises partnerTermsVersion */
+            partnerTerms?: string;
+            readonly partnerTermsVersion?: string;
             settlementHolder: string;
             /** @description e.g. IR76********9887766 */
             settlementShebaMasked: string;
@@ -4016,6 +4193,7 @@ export interface components {
             minVersion: string;
             terms: string;
             privacy: string;
+            partnerTerms?: string;
             settlementHolder: string;
             /** @description write-only; omit to keep */
             settlementSheba?: string;
@@ -4506,6 +4684,8 @@ export interface components {
         RegistrationRequest: components["schemas"]["RegistrationRequestRow"] & {
             documents: components["schemas"]["RegistrationDocument"][];
             rejectReason?: string | null;
+            /** @description D-250: restaurant requests only; the partner terms version accepted at registration (server stores who/when) */
+            acceptedTermsVersion?: string | null;
         };
         DocumentViewUrl: {
             /** @description https signed URL */
@@ -4665,6 +4845,8 @@ export interface components {
                 /** @description toman */
                 revenue30d: number;
             };
+            /** @description D-251: cancels/rejects whose reason has fault = RESTAURANT in the last 30 days; display only, no automatic suspension */
+            faultCancels30d?: number;
             finance: components["schemas"]["FinanceOverrides"];
             /** @description the global default shown when finance.commissionRate is null; applies to the whole order incl. delivery fee (D-204) */
             defaultCommissionRate: number;
@@ -4784,6 +4966,10 @@ export interface components {
             carried?: number;
             /** @description sum of reversing entries of fully cancelled orders */
             reversedAmount?: number;
+            /** @description RESTAURANT only; sum of COURIER_RESCUE_DIFF debits (D-249) */
+            rescueDiff?: number;
+            /** @description RESTAURANT only; sum of GATEWAY_FEE + FAULT_CANCEL_FEE debits (D-251) */
+            faultFees?: number;
             /** Format: date-time */
             paidAt?: string | null;
             holderName: string;
@@ -5042,6 +5228,11 @@ export interface components {
             rejectReasons?: {
                 id: string;
                 label: string;
+                /**
+                 * @description D-251; default NONE
+                 * @enum {string}
+                 */
+                fault?: "RESTAURANT" | "DOKOON" | "CUSTOMER" | "NONE";
                 appliesTo: components["schemas"]["FulfillmentType"][];
             }[];
             /** @description read-only here: a city's own «تلفن پشتیبانی», when filled, overrides `phone` for that city (edited on the city screen) */

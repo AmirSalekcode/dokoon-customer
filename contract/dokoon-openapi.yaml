@@ -211,6 +211,16 @@ paths:
       summary: Only allowed while status = PLACED
       requestBody: {content: {application/json: {schema: {type: object, required: [reasonId], properties: {reasonId: {enum: [mistake, too_slow, change, other]}, text: {type: string, maxLength: 300}}}}}}
       responses: {'200': {description: ok}, '409': {$ref: '#/components/responses/Error'}}
+  /orders/{id}/no-courier-choice:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    post:
+      tags: [orders]
+      summary: 'No courier found (D-246, note 94): WAIT keeps searching, PICKUP turns the order into a pickup order and refunds the delivery fee, CANCEL = full refund. Only offered while order.dispatch.state = NOT_FOUND.'
+      parameters: [{name: Idempotency-Key, in: header, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/NoCourierChoiceInput'}}}}
+      responses:
+        '200': {description: 'the updated order (PICKUP: fulfillmentType PICKUP, pickup filled, totals updated; CANCEL: status CANCELLED)', content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
+        '409': {description: 'COURIER_FOUND (a courier accepted meanwhile; the card closes) or INVALID_TRANSITION (the courier already picked the food up)', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /orders/{id}/rating:
     parameters: [{name: id, in: path, required: true, schema: {type: string}}]
     post:
@@ -236,7 +246,7 @@ paths:
   /notifications/read:
     post: {tags: [profile], requestBody: {content: {application/json: {schema: {type: object, properties: {ids: {type: array, items: {type: string}}, all: {type: boolean}}}}}}, responses: {'204': {description: done}}}
   /content/{key}:
-    parameters: [{name: key, in: path, required: true, schema: {enum: [about, terms, privacy, cookies]}}]
+    parameters: [{name: key, in: path, required: true, schema: {enum: [about, terms, privacy, cookies, partner-terms]}}]
     get: {tags: [content], security: [], responses: {'200': {description: ok, content: {application/json: {schema: {type: object, properties: {title: {type: string}, body: {type: string}, version: {type: string}}}}}}}}
   /support/info:
     get:
@@ -536,6 +546,7 @@ components:
         step: {type: integer, minimum: 0, maximum: 4, deprecated: true, description: 'old 5-step index; use stages (D-208)'}
         fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
         deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}], description: 'snapshot at placement; null for PICKUP'}
+        dispatch: {oneOf: [{$ref: '#/components/schemas/OrderDispatch'}, {type: 'null'}], description: 'DELIVERY + DOKOON only (D-246, note 94); null otherwise. The client shows the searching state and the no-courier card exactly from this object.'}
         stages: {type: array, items: {$ref: '#/components/schemas/OrderStage'}, description: 'per-method steps from the server (D-208); the StepBar renders exactly these'}
         pickup: {$ref: '#/components/schemas/PickupInfo'}
         urgentCallUntil: {type: [string, 'null'], format: date-time, description: 'show «تماس فوری» until this time (active order + activeOrderGraceMinutes after delivery); null = hidden'}
@@ -554,11 +565,27 @@ components:
         placedAt: {type: string, format: date-time}
         canCancel: {type: boolean}
         canRate: {type: boolean}
+    OrderDispatch:
+      type: object
+      required: [state, startedAt]
+      description: 'Server-side wave dispatch summary (D-245/D-246). The waves, radii and seconds are admin settings and never reach the client.'
+      properties:
+        state: {enum: [SEARCHING, FOUND, NOT_FOUND]}
+        startedAt: {type: string, format: date-time, description: 'when the search began (restaurant ready, or readyAt - leadMinutes)'}
+        options: {type: array, items: {$ref: '#/components/schemas/NoCourierOption'}, description: 'present only when state = NOT_FOUND; the card renders exactly these'}
+        deliveryFeeRefund: {type: integer, minimum: 0, description: 'toman returned when PICKUP is chosen (online: to the same card; cash: lowers the amount due); only with state = NOT_FOUND'}
+        restaurantFault: {type: boolean, description: 'true when this NOT_FOUND follows a rescue of an own-courier order (D-251); only changes the wording'}
+    NoCourierOption: {enum: [WAIT, PICKUP, CANCEL]}
+    NoCourierChoiceInput:
+      type: object
+      required: [choice]
+      properties:
+        choice: {$ref: '#/components/schemas/NoCourierOption'}
     OrderStage:
       type: object
       required: [key, label, state]
       properties:
-        key: {enum: [PLACED, ACCEPTED, PREPARING, READY, ON_THE_WAY, DELIVERED]}
+        key: {enum: [PLACED, ACCEPTED, PREPARING, FINDING_COURIER, READY, ON_THE_WAY, DELIVERED], description: 'FINDING_COURIER «در حال پیدا کردن پیک» (D-246, note 94) only for DELIVERY + DOKOON orders, between PREPARING and READY, from the server'}
         label: {type: string, description: 'Persian, per method: READY = «آمادهٔ تحویل به پیک» (DOKOON) or «آمادهٔ تحویل» (PICKUP); RESTAURANT has no READY stage; PICKUP has no ON_THE_WAY and DELIVERED = «تحویل شد»'}
         state: {enum: [done, current, todo]}
         at: {type: [string, 'null'], format: date-time}

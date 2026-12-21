@@ -25,6 +25,10 @@ export type Report = S['Report'];
 export type Settlement = S['Settlement'];
 export type Notification = S['Notification'];
 export type RejectReason = S['RejectReason'];
+// Courier rescue, own-courier availability and partner terms (KAN-273, D-248..D-251).
+export type ProviderChange = S['ProviderChange'];
+export type DokoonCourierQuote = S['DokoonCourierQuote'];
+export type PartnerTerms = S['PartnerTerms'];
 // Delivery method, finance, debt and support (KAN-249, D-207..D-222).
 export type DeliveryProvider = S['DeliveryProvider'];
 export type FulfillmentType = S['FulfillmentType'];

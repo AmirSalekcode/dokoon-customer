@@ -343,6 +343,48 @@ paths:
         '400': {$ref: '#/components/responses/Problem'}
         '403': {$ref: '#/components/responses/Problem'}
         '409': {$ref: '#/components/responses/Problem'}
+  /admin/settings/dispatch:
+    get:
+      tags: [settings]
+      summary: 'Wave dispatch of Dokoon couriers (D-245, note 93). Super only; the client shows the numbers, the server runs the waves. Initial: lead 4 min, waves 3 km/60 s, 6 km/60 s, whole city/60 s, then every 60 s.'
+      x-roles: [super]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/DispatchSettings'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+    put:
+      tags: [settings]
+      summary: Save dispatch settings. Risky — reason + password, audited with before/after.
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/DispatchSettingsUpdate'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/DispatchSettings'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/settings/fault-costs:
+    get:
+      tags: [settings]
+      summary: 'Restaurant-fault cancel cost (D-251, note 96). `faultCancelFeePercent` null = the restaurant''s own commission rate. Super only.'
+      x-roles: [super]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/FaultCostSettings'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+    put:
+      tags: [settings]
+      summary: Save the fault-cancel fee percent. Risky — reason + password, audited.
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/FaultCostSettingsUpdate'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/FaultCostSettings'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
   /admin/settings/order-pauses:
     get:
       tags: [settings]
@@ -1265,6 +1307,46 @@ components:
         ip: {type: string}
         actionLabel: {type: string, description: 'Persian name of the action, e.g. «تغییر رمز عبور»'}
         targetLabel: {type: string, description: 'Persian name of the changed object, e.g. a restaurant name'}
+    DispatchWave:
+      type: object
+      required: [radiusKm, seconds]
+      properties:
+        radiusKm: {type: [number, 'null'], minimum: 1, maximum: 100, description: 'null = whole city'}
+        seconds: {type: integer, minimum: 15, maximum: 600}
+    DispatchSettings:
+      type: object
+      required: [leadMinutes, waves, repeatSeconds]
+      properties:
+        leadMinutes: {type: integer, minimum: 0, maximum: 30, description: 'search starts at readyAt minus this, or when the restaurant taps ready, whichever is first'}
+        waves: {type: array, minItems: 1, maxItems: 5, items: {$ref: '#/components/schemas/DispatchWave'}}
+        repeatSeconds: {type: integer, minimum: 15, maximum: 600, description: 'after the last wave the whole city is offered again every N seconds'}
+    DispatchSettingsUpdate:
+      allOf:
+        - $ref: '#/components/schemas/DispatchSettings'
+        - $ref: '#/components/schemas/RiskConfirm'
+    FaultCostSettings:
+      type: object
+      required: [faultCancelFeePercent, defaultPercent]
+      properties:
+        faultCancelFeePercent: {type: [number, 'null'], minimum: 0, maximum: 100, description: 'percent of the whole order; null = use each restaurant''s commission rate (default)'}
+        defaultPercent: {type: number, readOnly: true, description: 'the global commission rate shown when faultCancelFeePercent is null'}
+    FaultCostSettingsUpdate:
+      allOf:
+        - type: object
+          required: [faultCancelFeePercent]
+          properties:
+            faultCancelFeePercent: {type: [number, 'null'], minimum: 0, maximum: 100}
+        - $ref: '#/components/schemas/RiskConfirm'
+    OrderDispatchInfo:
+      type: object
+      required: [state, startedAt]
+      description: 'DOKOON delivery orders only (D-245). NOT_FOUND = «پیک پیدا نشد» (end of the last wave); the admin can assign a courier by hand.'
+      properties:
+        state: {type: string, enum: [SEARCHING, FOUND, NOT_FOUND]}
+        startedAt: {type: string, format: date-time}
+        wave: {type: integer, minimum: 1, description: 'current wave number while SEARCHING'}
+        customerChoice: {type: [string, 'null'], enum: [WAIT, PICKUP, CANCEL, null], description: 'D-246: what the customer chose after NOT_FOUND, null while undecided'}
+        restaurantFault: {type: boolean, description: 'true when the order was rescued from an own-courier order (D-251)'}
     LiveOrderStatus:
       type: string
       enum: [AWAIT_PAY, NEW, PREPARING, READY, ON_WAY]
@@ -1285,6 +1367,7 @@ components:
         total: {type: integer, minimum: 0, description: 'toman, what the customer pays (server value)'}
         courierAssigned: {type: boolean}
         customerUnreachable: {type: boolean}
+        dispatch: {oneOf: [{$ref: '#/components/schemas/OrderDispatchInfo'}, {type: 'null'}], description: 'D-245; replaces courierMin for the courier stage: dispatch.state = NOT_FOUND is «پیک پیدا نشد»'}
     LiveOrders:
       type: object
       required: [serverTime, items]
@@ -1318,6 +1401,8 @@ components:
         minVersion: {type: string, pattern: '^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$', description: 'Apps older than this must update'}
         terms: {type: string, maxLength: 20000}
         privacy: {type: string, maxLength: 20000}
+        partnerTerms: {type: string, maxLength: 20000, description: 'D-250: partner terms text for restaurants; a save raises partnerTermsVersion'}
+        partnerTermsVersion: {type: string, readOnly: true}
         settlementHolder: {type: string, minLength: 1, maxLength: 80}
         settlementShebaMasked: {type: string, description: 'e.g. IR76********9887766'}
     GeneralSettingsUpdate:
@@ -1329,6 +1414,7 @@ components:
             minVersion: {type: string, pattern: '^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$'}
             terms: {type: string, maxLength: 20000}
             privacy: {type: string, maxLength: 20000}
+            partnerTerms: {type: string, maxLength: 20000}
             settlementHolder: {type: string, minLength: 1, maxLength: 80}
             settlementSheba: {type: string, pattern: '^IR[0-9]{24}$', description: 'write-only; omit to keep'}
         - $ref: '#/components/schemas/RiskConfirm'
@@ -1868,6 +1954,7 @@ components:
           properties:
             documents: {type: array, items: {$ref: '#/components/schemas/RegistrationDocument'}}
             rejectReason: {type: [string, 'null']}
+            acceptedTermsVersion: {type: [string, 'null'], description: 'D-250: restaurant requests only; the partner terms version accepted at registration (server stores who/when)'}
     DocumentViewUrl:
       type: object
       required: [url, expiresAt]
@@ -2042,6 +2129,7 @@ components:
               properties:
                 orders30d: {type: integer, minimum: 0}
                 revenue30d: {type: integer, minimum: 0, description: toman}
+            faultCancels30d: {type: integer, minimum: 0, description: 'D-251: cancels/rejects whose reason has fault = RESTAURANT in the last 30 days; display only, no automatic suspension'}
             finance: {$ref: '#/components/schemas/FinanceOverrides'}
             defaultCommissionRate: {type: number, minimum: 0, maximum: 100, description: 'the global default shown when finance.commissionRate is null; applies to the whole order incl. delivery fee (D-204)'}
     DeliverySettingsInput:
@@ -2161,6 +2249,8 @@ components:
         net: {type: integer, description: 'toman; negative = the partner owes Dokoon'}
         carried: {type: integer, description: 'amount carried to the next settlement when status is DEBTOR'}
         reversedAmount: {type: integer, description: 'sum of reversing entries of fully cancelled orders'}
+        rescueDiff: {type: integer, minimum: 0, description: 'RESTAURANT only; sum of COURIER_RESCUE_DIFF debits (D-249)'}
+        faultFees: {type: integer, minimum: 0, description: 'RESTAURANT only; sum of GATEWAY_FEE + FAULT_CANCEL_FEE debits (D-251)'}
         paidAt: {type: [string, 'null'], format: date-time}
         holderName: {type: string}
         bank: {type: string}
@@ -2400,6 +2490,6 @@ components:
             CUSTOMER: {type: array, items: {$ref: '#/components/schemas/AdminTicketReason'}}
             RESTAURANT: {type: array, items: {$ref: '#/components/schemas/AdminTicketReason'}}
             COURIER: {type: array, items: {$ref: '#/components/schemas/AdminTicketReason'}}
-        rejectReasons: {type: array, items: {type: object, required: [id, label, appliesTo], properties: {id: {type: string}, label: {type: string}, appliesTo: {type: array, items: {$ref: '#/components/schemas/FulfillmentType'}}}}}
+        rejectReasons: {type: array, items: {type: object, required: [id, label, appliesTo], properties: {id: {type: string}, label: {type: string}, fault: {type: string, enum: [RESTAURANT, DOKOON, CUSTOMER, NONE], description: 'D-251; default NONE'}, appliesTo: {type: array, items: {$ref: '#/components/schemas/FulfillmentType'}}}}}
         cityPhones: {type: array, description: 'read-only here: a city''s own «تلفن پشتیبانی», when filled, overrides `phone` for that city (edited on the city screen)', items: {type: object, required: [cityId, cityName, phone], properties: {cityId: {type: string}, cityName: {type: string}, phone: {type: string, pattern: '^0[0-9]{2,10}$'}}}}
         restaurantFaq: {type: array, items: {type: object, required: [q, a], properties: {q: {type: string, maxLength: 200}, a: {type: string, maxLength: 2000}}}}
