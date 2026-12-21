@@ -4,6 +4,7 @@ import { businessError, type BusinessError } from '../api/errors';
 import type { RestaurantSettings } from '../api/types';
 import { showFullPageError } from '../errors/fullPage';
 
+const AVAILABILITY_FAILED = 'وضعیت پیک ذخیره نشد؛ دوباره تلاش کنید';
 const SAVE_FAILED = 'تنظیمات ذخیره نشد؛ دوباره تلاش کنید';
 
 interface SettingsState {
@@ -13,6 +14,8 @@ interface SettingsState {
   load: (api?: PanelApi, opts?: { quiet?: boolean }) => Promise<void>;
   /** `PUT /r/settings`; resolves null when saved, else the error to show inline (message + 422 fields). */
   save: (next: RestaurantSettings, api?: PanelApi) => Promise<BusinessError | null>;
+  /** `PUT /r/courier-availability` (D-248); resolves null when saved, else the error to show. */
+  setCourierAvailable: (available: boolean, api?: PanelApi) => Promise<BusinessError | null>;
   reset: () => void;
 }
 
@@ -41,6 +44,8 @@ export const useSettings = create<SettingsState>((set, get) => ({
       commissionPercent: _c,
       cashEnabled: _e,
       cashDisabledReason: _r,
+      ownCourierAvailableToday: _a,
+      ownCourierUnavailableUntil: _u,
       ...body
     } = next;
     try {
@@ -51,6 +56,18 @@ export const useSettings = create<SettingsState>((set, get) => ({
     } catch (e) {
       showFullPageError(e, () => void get().save(next, api));
       return { code: 'NETWORK', message: SAVE_FAILED };
+    }
+  },
+
+  setCourierAvailable: async (available, api = panelApi()) => {
+    try {
+      const { data, error } = await api.PUT('/r/courier-availability', { body: { available } });
+      if (error !== undefined || !data)
+        return businessError(error) ?? { code: 'UNKNOWN', message: AVAILABILITY_FAILED };
+      set({ settings: { ...get().settings, ...data }, status: 'ready' });
+      return null;
+    } catch {
+      return { code: 'NETWORK', message: AVAILABILITY_FAILED };
     }
   },
 
