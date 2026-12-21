@@ -81,6 +81,11 @@ describe('admin restaurants (mock API)', () => {
     expect(screen.queryByRole('button', { name: /افزودن|ویرایش/ })).toBeNull();
   });
 
+  it('stats show the restaurant-fault cancels of the last 30 days (D-251)', async () => {
+    await openProfile('آمار');
+    expect(screen.getByText('لغو یا رد به تقصیر رستوران، ۳۰ روز')).toBeInTheDocument();
+  });
+
   it('switching to the restaurant courier needs fee and area, then reason + password', async () => {
     const user = await openProfile('نوع پیک');
     await user.click(screen.getByRole('radio', { name: 'پیک خود رستوران' }));
