@@ -67,6 +67,9 @@ test('new restaurant: info → documents → Sheba → submitted → status page
   await visible(page)
     .getByRole('radio', { name: /پیک دکون/ })
     .click();
+  // KAN-278 (D-250): the partner terms must be accepted explicitly before sending.
+  await expect(visible(page).getByRole('button', { name: 'ارسال برای بررسی' })).toBeDisabled();
+  await visible(page).getByRole('switch', { name: 'قوانین همکاری را خوانده‌ام و می‌پذیرم' }).click();
   await visible(page).getByRole('button', { name: 'ارسال برای بررسی' }).click();
   await expect(visible(page).getByRole('heading', { name: 'درخواست شما ثبت شد' })).toBeVisible();
   await visible(page).getByRole('button', { name: 'مشاهده‌ی وضعیت ثبت‌نام' }).click();
@@ -97,6 +100,8 @@ test('new restaurant with its own courier: fee and radius are required', async (
   await v.getByLabel('هزینه‌ی ارسال').fill('30000');
   await expect(send).toBeDisabled();
   await v.getByLabel('شعاع ارسال').fill('5');
+  await expect(send).toBeDisabled(); // terms not accepted yet (D-250)
+  await v.getByRole('switch', { name: 'قوانین همکاری را خوانده‌ام و می‌پذیرم' }).click();
   await send.click();
   await expect(visible(page).getByRole('heading', { name: 'درخواست شما ثبت شد' })).toBeVisible();
 });
