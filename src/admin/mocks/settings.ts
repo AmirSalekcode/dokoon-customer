@@ -6,6 +6,8 @@ import { MOCK_LIMITS } from './orders';
 type Me = components['schemas']['AdminMe'];
 type General = components['schemas']['GeneralSettings'];
 type Pause = components['schemas']['CityPause'];
+type Dispatch = components['schemas']['DispatchSettings'];
+type FaultCosts = components['schemas']['FaultCostSettings'];
 
 export interface SettingsDeps {
   signedIn: () => Me | null;
@@ -29,19 +31,38 @@ const seedGeneral = (): General => ({
   minVersion: '1.0.0',
   terms: 'قوانین و مقررات استفاده از دکون…',
   privacy: 'سیاست حفظ حریم خصوصی دکون…',
+  partnerTerms: 'قوانین همکاری رستوران‌ها: انتخاب و به‌روز نگه‌داشتن روش ارسال مسئولیت رستوران است…',
+  partnerTermsVersion: 'v1',
   settlementHolder: 'شرکت دکون',
   settlementShebaMasked: 'IR76**********9887766',
 });
+/** Initial server values of D-245 / D-251 (admin settings, never client constants). */
+const seedDispatch = (): Dispatch => ({
+  leadMinutes: 4,
+  waves: [
+    { radiusKm: 3, seconds: 60 },
+    { radiusKm: 6, seconds: 60 },
+    { radiusKm: null, seconds: 60 },
+  ],
+  repeatSeconds: 60,
+});
+const seedFault = (): FaultCosts => ({ faultCancelFeePercent: null, defaultPercent: 12 });
+let dispatch = seedDispatch();
+let faultCosts = seedFault();
 let general = seedGeneral();
 let pauses: Record<string, Pause> = {};
 export const settingsMock = { lastBody: null as unknown };
 export const resetSettingsMock = () => {
   general = seedGeneral();
+  dispatch = seedDispatch();
+  faultCosts = seedFault();
   pauses = {};
   Object.assign(MOCK_LIMITS, INITIAL_LIMITS);
   settingsMock.lastBody = null;
 };
 export const mockGeneral = () => general;
+export const mockDispatch = () => dispatch;
+export const mockFaultCosts = () => faultCosts;
 export const mockPauses = () => pauses;
 
 const strip = <T extends { reason?: string; password?: string }>({ reason, password, ...rest }: T) => ({
@@ -101,10 +122,15 @@ export function makeSettingsHandlers(d: SettingsDeps) {
       if (bad) return bad;
       settingsMock.lastBody = rest;
       const { settlementSheba, ...fields } = rest as typeof rest & { settlementSheba?: string };
+      // A saved change of the partner terms raises the version (D-250).
+      const termsChanged = fields.partnerTerms !== undefined && fields.partnerTerms !== general.partnerTerms;
       const shebaChanged = !!settlementSheba;
       general = {
         ...general,
         ...fields,
+        ...(termsChanged
+          ? { partnerTermsVersion: `v${Number(general.partnerTermsVersion?.slice(1) ?? 1) + 1}` }
+          : {}),
         ...(settlementSheba
           ? { settlementShebaMasked: `${settlementSheba.slice(0, 4)}**********${settlementSheba.slice(-7)}` }
           : {}),
@@ -119,6 +145,76 @@ export function makeSettingsHandlers(d: SettingsDeps) {
         'settings',
       );
       return HttpResponse.json(general);
+    }),
+    http.get(p('/settings/dispatch'), () => {
+      const g = gate(true);
+      return 'res' in g ? g.res : HttpResponse.json(dispatch);
+    }),
+    http.put(p('/settings/dispatch'), async ({ request }) => {
+      const g = gate(true);
+      if ('res' in g) return g.res;
+      const { reason, password, rest } = strip(
+        (await request.json()) as Dispatch & { reason?: string; password?: string },
+      );
+      const bad = d.checkConfirm({ reason, password });
+      if (bad) return bad;
+      const okWave = (w: Dispatch['waves'][number]) =>
+        Number.isInteger(w.seconds) &&
+        w.seconds >= 15 &&
+        w.seconds <= 600 &&
+        (w.radiusKm === null || (w.radiusKm >= 1 && w.radiusKm <= 100));
+      if (
+        !(rest.waves?.length >= 1 && rest.waves.length <= 5 && rest.waves.every(okWave)) ||
+        !(rest.leadMinutes >= 0 && rest.leadMinutes <= 30) ||
+        !(rest.repeatSeconds >= 15 && rest.repeatSeconds <= 600)
+      )
+        return d.problem(400, 'VALIDATION', 'مقدارها خارج از بازه‌ی مجاز است.');
+      settingsMock.lastBody = rest;
+      const before = dispatch;
+      dispatch = rest;
+      d.logAudit(
+        g.me,
+        'DISPATCH_SETTINGS_CHANGED',
+        { id: 'dispatch', name: 'جست‌وجوی پیک' },
+        before,
+        rest,
+        reason ?? '',
+        'settings',
+      );
+      return HttpResponse.json(dispatch);
+    }),
+    http.get(p('/settings/fault-costs'), () => {
+      const g = gate(true);
+      return 'res' in g ? g.res : HttpResponse.json(faultCosts);
+    }),
+    http.put(p('/settings/fault-costs'), async ({ request }) => {
+      const g = gate(true);
+      if ('res' in g) return g.res;
+      const { reason, password, rest } = strip(
+        (await request.json()) as {
+          faultCancelFeePercent: number | null;
+          reason?: string;
+          password?: string;
+        },
+      );
+      const bad = d.checkConfirm({ reason, password });
+      if (bad) return bad;
+      const v = rest.faultCancelFeePercent;
+      if (v !== null && !(typeof v === 'number' && v >= 0 && v <= 100))
+        return d.problem(400, 'VALIDATION', 'درصد باید بین ۰ تا ۱۰۰ باشد.');
+      settingsMock.lastBody = rest;
+      const before = faultCosts;
+      faultCosts = { ...faultCosts, faultCancelFeePercent: v };
+      d.logAudit(
+        g.me,
+        'FAULT_COSTS_CHANGED',
+        { id: 'fault-costs', name: 'هزینه‌ی لغو به تقصیر رستوران' },
+        before,
+        faultCosts,
+        reason ?? '',
+        'settings',
+      );
+      return HttpResponse.json(faultCosts);
     }),
     http.get(p('/settings/order-pauses'), () => {
       const g = gate(false);

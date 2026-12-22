@@ -363,7 +363,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** پیشنهادهای نزدیک (فقط محله) */
+        /** پیشنهادهای نزدیک (فقط محله). بعد از D-245 پیشنهاد به‌صورت موجی (۳ کم، ۶ کم، کل شهر) فقط به پیک‌های آنلاین و آزاد همان موج می‌رسد؛ سرور دوباره پیشنهاد می‌دهد و اپ فقط expiresAt را نشان می‌دهد */
         get: {
             parameters: {
                 query?: never;
@@ -1269,8 +1269,13 @@ export interface components {
             minutes?: number;
             earn?: number;
             cash?: boolean;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description end of the current dispatch wave (D-245, note 93); the app only shows the countdown
+             */
             expiresAt?: string;
+            /** @description optional wave number, for logs only; radii and seconds are admin settings and never reach the app */
+            wave?: number;
         };
         ActiveOrder: {
             /** @enum {string} */

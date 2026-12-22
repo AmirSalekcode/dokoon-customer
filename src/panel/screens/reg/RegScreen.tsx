@@ -151,6 +151,8 @@ export function RegScreen({ route }: PanelScreenProps) {
           lng: loc.lng,
           sheba: normalizeSheba(sheba),
           allowCash: cash,
+          // KAN-278 (DR-6) replaces this with the version the applicant accepted on the terms step.
+          acceptedTermsVersion: '',
           ...deliveryBody({ ...method, provider: method.provider }),
           docs: Object.entries(uploaded).map(([docTypeId, uploadId]) => ({ docTypeId, uploadId })),
         },

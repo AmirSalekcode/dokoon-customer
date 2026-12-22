@@ -52,7 +52,7 @@ describe('three delivery methods: transitions and allowedActions (D-208)', () =>
     expect(await order('o8')).toMatchObject({
       deliveryProvider: 'RESTAURANT',
       courier: null,
-      allowedActions: ['ship', 'extend', 'reject', 'call_customer'],
+      allowedActions: ['ship', 'extend', 'reject', 'request_dokoon_courier', 'call_customer'],
     });
     expect((await act('o8', 'ready')).status).toBe(409);
     expect((await act('o8', 'handover')).status).toBe(409);

@@ -873,6 +873,252 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/r/courier-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** RESTAURANT provider only (D-248, note 95): «پیک خودم امروز در دسترس نیست». Temporary; does not change deliveryProvider and resets at the next Tehran midnight (server). */
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        available: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RestaurantSettings"];
+                    };
+                };
+                /** @description INVALID_TRANSITION — the restaurant does not use its own courier */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Partner terms text and version (D-250, note 97); the same body as GET /content/partner-terms but readable before login for registration */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PartnerTerms"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/terms/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the current partner terms (D-250). The server stores who/when/version. 409 when version is not the current one. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RestaurantProfile"];
+                    };
+                };
+                /** @description TERMS_VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/orders/{id}/dokoon-courier/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Price of rescuing an own-courier order with a Dokoon courier (D-249, note 96). Only when allowedActions has request_dokoon_courier. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DokoonCourierQuote"];
+                    };
+                };
+                /** @description INVALID_TRANSITION */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/orders/{id}/dokoon-courier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request a Dokoon courier after the explicit warning (D-249). Customer price is unchanged; the restaurant pays max(0, dokoonFee - customerPaidFee) as COURIER_RESCUE_DIFF. Wave dispatch starts at wave 1. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        quoteId: string;
+                        /** @constant */
+                        acknowledged: true;
+                    };
+                };
+            };
+            responses: {
+                /** @description the order, now deliveryProvider DOKOON with providerChange */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Order"];
+                    };
+                };
+                /** @description QUOTE_EXPIRED (ask for a new quote) or INVALID_TRANSITION */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/r/orders/{id}/ready": {
         parameters: {
             query?: never;
@@ -2067,6 +2313,8 @@ export interface components {
             lng: number;
             sheba: string;
             allowCash?: boolean;
+            /** @description D-250: version of the partner terms the applicant accepted; 422 TERMS_NOT_ACCEPTED when missing or not current */
+            acceptedTermsVersion: string;
             deliveryProvider: components["schemas"]["DeliveryProvider"];
             /** @description required when deliveryProvider = RESTAURANT */
             ownCourierFee?: number | null;
@@ -2113,6 +2361,10 @@ export interface components {
             /** @description read-only debt cap in toman (admin, D-219); null = none set */
             debtLimit?: number | null;
             pendingShebaChange?: boolean;
+            /** @description D-250: false until the current partner terms version is accepted; the panel shows the terms before any other screen */
+            termsAccepted?: boolean;
+            /** @description current partner terms version (D-250) */
+            termsVersion?: string;
         };
         DayHours: {
             /** @description 0 = Saturday */
@@ -2149,6 +2401,15 @@ export interface components {
                 maxFee: number;
                 maxRadiusKm: number;
             } | null;
+            /** @description D-248: RESTAURANT only; true (default) = while the own courier is unavailable today new orders use a Dokoon courier, false = pickup only */
+            fallbackToDokoon?: boolean;
+            /** @description false while «پیک خودم امروز در دسترس نیست» is on (D-248); RESTAURANT only */
+            readonly ownCourierAvailableToday?: boolean;
+            /**
+             * Format: date-time
+             * @description next Tehran midnight while unavailable; the server resets it
+             */
+            readonly ownCourierUnavailableUntil?: string | null;
             readonly commissionPercent?: number;
             /** @description false when allowCash is off or the debt cap is reached (D-219) */
             readonly cashEnabled?: boolean;
@@ -2169,9 +2430,10 @@ export interface components {
          *       DOKOON: new→accept/reject, prep→ready/extend/reject, ready→handover; call_courier while a courier is assigned.
          *       RESTAURANT: new→accept/reject, prep→ship/extend/reject, way→deliver; call_customer while phoneFull.
          *       PICKUP: new→accept/reject, prep→ready/extend/reject, ready→deliver.
+         *       request_dokoon_courier (D-249): DELIVERY + RESTAURANT before ship, via the quote + confirm endpoints.
          * @enum {string}
          */
-        OrderAction: "accept" | "reject" | "extend" | "ready" | "handover" | "ship" | "deliver" | "call_courier" | "call_customer";
+        OrderAction: "accept" | "reject" | "extend" | "ready" | "handover" | "ship" | "deliver" | "call_courier" | "call_customer" | "request_dokoon_courier";
         Recipient: {
             name: string;
             /** @description masked (e.g. 0912***6789) unless phoneFull */
@@ -2207,8 +2469,11 @@ export interface components {
             adjustments?: components["schemas"]["FinanceAdjustment"][];
         };
         FinanceAdjustment: {
-            /** @enum {string} */
-            kind: "REFUND_ADJUSTMENT" | "CANCEL_REVERSAL";
+            /**
+             * @description COURIER_RESCUE_DIFF = max(0, dokoonFee - customerPaidFee) charged to the restaurant (D-249); GATEWAY_FEE + FAULT_CANCEL_FEE = restaurant-fault cancel costs (D-251); all negative amounts (restaurant debt)
+             * @enum {string}
+             */
+            kind: "REFUND_ADJUSTMENT" | "CANCEL_REVERSAL" | "COURIER_RESCUE_DIFF" | "GATEWAY_FEE" | "FAULT_CANCEL_FEE";
             /** @description e.g. «اصلاح بازگشت وجه» (D-217) */
             label: string;
             /** @description signed change of restaurantDue */
@@ -2218,9 +2483,37 @@ export interface components {
             /** Format: date-time */
             at: string;
         };
+        ProviderChange: {
+            from: components["schemas"]["DeliveryProvider"];
+            to: components["schemas"]["DeliveryProvider"];
+            /** Format: date-time */
+            at: string;
+            /** @enum {string} */
+            reason: "RESTAURANT_COURIER_UNAVAILABLE";
+        };
+        /** @description toman, all from the server (D-249). difference = max(0, dokoonFee - customerPaidFee) is what the restaurant pays; the panel only displays it. */
+        DokoonCourierQuote: {
+            quoteId: string;
+            customerPaidFee: number;
+            dokoonFee: number;
+            difference: number;
+            termsVersion: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        PartnerTerms: {
+            title: string;
+            body: string;
+            version: string;
+        };
         RejectReason: {
             id?: string;
             label?: string;
+            /**
+             * @description D-251: who is at fault; RESTAURANT makes the order carry GATEWAY_FEE + FAULT_CANCEL_FEE. Display only (admin-owned).
+             * @enum {string}
+             */
+            fault?: "RESTAURANT" | "DOKOON" | "CUSTOMER" | "NONE";
             /** @description e.g. «آدرس خارج از محدوده است» = [DELIVERY]; hide the reason when the order's type is not listed */
             appliesTo?: components["schemas"]["FulfillmentType"][];
         };
@@ -2238,6 +2531,8 @@ export interface components {
             /** @description 0 for PICKUP */
             deliveryFee?: number;
             allowedActions?: components["schemas"]["OrderAction"][];
+            /** @description set when the order moved from RESTAURANT to DOKOON (D-249) */
+            providerChange?: components["schemas"]["ProviderChange"] | null;
             recipient?: components["schemas"]["Recipient"];
             grossTotal?: number;
             finance?: components["schemas"]["OrderFinance"];
@@ -2379,6 +2674,8 @@ export interface components {
             cashReceivedByRestaurant?: number;
             /** @description sum of refund adjustments and reversals */
             adjustments?: number;
+            /** @description D-249/D-251: every adjustment row incl. COURIER_RESCUE_DIFF, GATEWAY_FEE, FAULT_CANCEL_FEE */
+            adjustmentItems?: components["schemas"]["FinanceAdjustment"][];
             /** @description debt from earlier periods offset here */
             debtCarriedIn?: number;
             /** @description debt left after this settlement (moves to the next period) */

@@ -139,6 +139,39 @@ const OPS: Op[] = [
     status: 200,
   },
   { method: 'post', path: '/r/orders/{id}/ready', url: '/r/orders/o3/ready', status: 200 },
+  {
+    method: 'put',
+    path: '/r/courier-availability',
+    url: '/r/courier-availability',
+    body: { available: false },
+    status: 200,
+    setup: () => {
+      withMethods();
+      db.settings = {
+        ...db.settings,
+        deliveryProvider: 'RESTAURANT',
+        ownCourierFee: 30000,
+        ownCourierRadiusKm: 5,
+      };
+    },
+  },
+  { method: 'get', path: '/r/terms', url: '/r/terms', status: 200 },
+  { method: 'post', path: '/r/terms/accept', url: '/r/terms/accept', body: { version: 'v1' }, status: 200 },
+  {
+    method: 'post',
+    path: '/r/orders/{id}/dokoon-courier/quote',
+    url: '/r/orders/o8/dokoon-courier/quote',
+    status: 200,
+    setup: withMethods,
+  },
+  {
+    method: 'post',
+    path: '/r/orders/{id}/dokoon-courier',
+    url: '/r/orders/o8/dokoon-courier',
+    body: { quoteId: 'rq-o8', acknowledged: true },
+    status: 200,
+    setup: withMethods,
+  },
   { method: 'post', path: '/r/orders/{id}/handover', url: '/r/orders/o4/handover', status: 200 },
   { method: 'post', path: '/r/orders/{id}/ship', url: '/r/orders/o8/ship', status: 200, setup: withMethods },
   {

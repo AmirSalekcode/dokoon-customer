@@ -37,6 +37,12 @@ export const SEED: Seed[] = [
     ageMin: 9,
     attempts: 3,
     restaurant: { id: 'r2', name: 'پیتزا ناپل' },
+    // End of the last wave (D-245): «پیک پیدا نشد»; the customer chose to wait (D-246).
+    dispatch: {
+      state: 'NOT_FOUND',
+      startedAt: new Date(Date.now() - 4 * 60_000).toISOString(),
+      customerChoice: 'WAIT',
+    },
   },
   {
     ...base,
@@ -67,7 +73,15 @@ export const SEED: Seed[] = [
     customerUnreachable: true,
     ageMin: 14,
   },
-  { ...base, id: 'o7', number: '1047', status: 'PREPARING', ageMin: 6 },
+  {
+    ...base,
+    id: 'o7',
+    number: '1047',
+    status: 'PREPARING',
+    ageMin: 6,
+    // The search starts before the food is ready (readyAt - leadMinutes, D-245).
+    dispatch: { state: 'SEARCHING', startedAt: new Date(Date.now() - 90_000).toISOString(), wave: 2 },
+  },
   {
     ...base,
     id: 'o8',

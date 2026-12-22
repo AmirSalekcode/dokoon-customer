@@ -52,6 +52,10 @@ export type FulfillmentType = S['FulfillmentType'];
 export type FulfillmentOption = S['FulfillmentOption'];
 export type PickupInfo = S['PickupInfo'];
 export type OrderStage = S['OrderStage'];
+// Courier dispatch and no-courier choice (KAN-273, D-245..D-247).
+export type OrderDispatch = S['OrderDispatch'];
+export type NoCourierOption = S['NoCourierOption'];
+export type NoCourierChoiceInput = S['NoCourierChoiceInput'];
 export type SupportHours = S['SupportHours'];
 export type SupportSettings = S['SupportSettings'];
 export type SupportInfo = S['SupportInfo'];

@@ -67,7 +67,24 @@ export const profile: RestaurantProfile = {
   // Admin debt cap (D-219; [پیش‌فرض] 3,000,000 as server data, never a client default).
   debtLimit: 3_000_000,
   pendingShebaChange: false,
+  // Partner terms (D-250): accepted by default; `dk-mock-terms=v2` in localStorage raises the version (see db).
+  termsAccepted: true,
+  termsVersion: 'v1',
 };
+
+/** Partner terms text served by the mock (the real text is written in the admin general settings, D-250). */
+export const partnerTerms = (version: string) => ({
+  title: 'قوانین همکاری رستوران‌ها',
+  version,
+  body: [
+    'انتخاب و به‌روز نگه‌داشتن روش ارسال (پیک رستوران یا پیک دکون) مسئولیت رستوران است.',
+    'اگر پیک رستوران در دسترس نباشد و سفارش ثبت شده باشد، مابه‌التفاوت هزینه‌ی پیک دکون از تسویه‌ی بعدی رستوران کم می‌شود.',
+    'هزینه‌های لغو یا ردِ سفارش به تقصیر رستوران (کارمزد درگاه و هزینه‌ی لغو) از تسویه‌ی بعدی کم می‌شود.',
+  ].join('\n'),
+});
+
+/** Sample numbers only (the server prices the rescue, D-249): what a Dokoon courier costs for a mock order. */
+export const SAMPLE_DOKOON_FEE = 45_000;
 
 export const docTypes: DocType[] = [
   {
@@ -104,10 +121,10 @@ export const docTypes: DocType[] = [
 
 /** `appliesTo` hides a reason by data (D-208): «آدرس خارج از محدوده است» never shows for PICKUP. */
 export const rejectReasons: Required<RejectReason>[] = [
-  { id: 'r1', label: 'مواد اولیه تمام شده', appliesTo: ['DELIVERY', 'PICKUP'] },
-  { id: 'r2', label: 'رستوران شلوغ است', appliesTo: ['DELIVERY', 'PICKUP'] },
-  { id: 'r3', label: 'نزدیک ساعت بسته شدن', appliesTo: ['DELIVERY', 'PICKUP'] },
-  { id: 'r4', label: 'آدرس خارج از محدوده است', appliesTo: ['DELIVERY'] },
+  { id: 'r1', label: 'مواد اولیه تمام شده', fault: 'RESTAURANT', appliesTo: ['DELIVERY', 'PICKUP'] },
+  { id: 'r2', label: 'رستوران شلوغ است', fault: 'RESTAURANT', appliesTo: ['DELIVERY', 'PICKUP'] },
+  { id: 'r3', label: 'نزدیک ساعت بسته شدن', fault: 'RESTAURANT', appliesTo: ['DELIVERY', 'PICKUP'] },
+  { id: 'r4', label: 'آدرس خارج از محدوده است', fault: 'NONE', appliesTo: ['DELIVERY'] },
 ];
 
 export const hours: DayHours[] = [
@@ -137,6 +154,9 @@ export const settings: RestaurantSettings = {
   commissionPercent: 12,
   cashEnabled: true,
   cashDisabledReason: null,
+  fallbackToDokoon: true,
+  ownCourierAvailableToday: true,
+  ownCourierUnavailableUntil: null,
 };
 
 export const categories: MenuCategory[] = [
@@ -442,6 +462,8 @@ export function allowedActions(o: Order): OrderAction[] {
       break;
     case 'prep':
       a.push(own ? 'ship' : 'ready', 'extend', 'reject');
+      // Rescue with a Dokoon courier (D-249): own-courier delivery before «در مسیر».
+      if (own) a.push('request_dokoon_courier');
       break;
     case 'ready':
       if (dokoon) a.push('handover');

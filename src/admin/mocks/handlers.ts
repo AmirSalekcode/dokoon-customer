@@ -332,6 +332,7 @@ function seedRestaurants(): MockRest[] {
       { category: 'نوشیدنی', count: 6 },
     ],
     stats: { orders30d, revenue30d: orders30d * 420_000 },
+    faultCancels30d: orders30d > 100 ? 2 : 0,
     finance: { commissionRate, debtCap: null },
     defaultCommissionRate: DEFAULT_COMMISSION,
     delivery: { deliveryProvider: 'DOKOON', ownCourierFee: null, ownCourierRadiusKm: null, history: [] },

@@ -1461,6 +1461,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orders/{id}/no-courier-choice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** No courier found (D-246, note 94): WAIT keeps searching, PICKUP turns the order into a pickup order and refunds the delivery fee, CANCEL = full refund. Only offered while order.dispatch.state = NOT_FOUND. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "Idempotency-Key": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NoCourierChoiceInput"];
+                };
+            };
+            responses: {
+                /** @description the updated order (PICKUP: fulfillmentType PICKUP, pickup filled, totals updated; CANCEL: status CANCELLED) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Order"];
+                    };
+                };
+                /** @description COURIER_FOUND (a courier accepted meanwhile; the card closes) or INVALID_TRANSITION (the courier already picked the food up) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orders/{id}/rating": {
         parameters: {
             query?: never;
@@ -1706,7 +1761,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                key: "about" | "terms" | "privacy" | "cookies";
+                key: "about" | "terms" | "privacy" | "cookies" | "partner-terms";
             };
             cookie?: never;
         };
@@ -1715,7 +1770,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    key: "about" | "terms" | "privacy" | "cookies";
+                    key: "about" | "terms" | "privacy" | "cookies" | "partner-terms";
                 };
                 cookie?: never;
             };
@@ -2450,6 +2505,8 @@ export interface components {
             fulfillmentType?: components["schemas"]["FulfillmentType"];
             /** @description snapshot at placement; null for PICKUP */
             deliveryProvider?: components["schemas"]["DeliveryProvider"] | null;
+            /** @description DELIVERY + DOKOON only (D-246, note 94); null otherwise. The client shows the searching state and the no-courier card exactly from this object. */
+            dispatch?: components["schemas"]["OrderDispatch"] | null;
             /** @description per-method steps from the server (D-208); the StepBar renders exactly these */
             stages?: components["schemas"]["OrderStage"][];
             pickup?: components["schemas"]["PickupInfo"];
@@ -2489,9 +2546,33 @@ export interface components {
             canCancel?: boolean;
             canRate?: boolean;
         };
-        OrderStage: {
+        /** @description Server-side wave dispatch summary (D-245/D-246). The waves, radii and seconds are admin settings and never reach the client. */
+        OrderDispatch: {
             /** @enum {unknown} */
-            key: "PLACED" | "ACCEPTED" | "PREPARING" | "READY" | "ON_THE_WAY" | "DELIVERED";
+            state: "SEARCHING" | "FOUND" | "NOT_FOUND";
+            /**
+             * Format: date-time
+             * @description when the search began (restaurant ready, or readyAt - leadMinutes)
+             */
+            startedAt: string;
+            /** @description present only when state = NOT_FOUND; the card renders exactly these */
+            options?: components["schemas"]["NoCourierOption"][];
+            /** @description toman returned when PICKUP is chosen (online: to the same card; cash: lowers the amount due); only with state = NOT_FOUND */
+            deliveryFeeRefund?: number;
+            /** @description true when this NOT_FOUND follows a rescue of an own-courier order (D-251); only changes the wording */
+            restaurantFault?: boolean;
+        };
+        /** @enum {unknown} */
+        NoCourierOption: "WAIT" | "PICKUP" | "CANCEL";
+        NoCourierChoiceInput: {
+            choice: components["schemas"]["NoCourierOption"];
+        };
+        OrderStage: {
+            /**
+             * @description FINDING_COURIER «در حال پیدا کردن پیک» (D-246, note 94) only for DELIVERY + DOKOON orders, between PREPARING and READY, from the server
+             * @enum {unknown}
+             */
+            key: "PLACED" | "ACCEPTED" | "PREPARING" | "FINDING_COURIER" | "READY" | "ON_THE_WAY" | "DELIVERED";
             /** @description Persian, per method: READY = «آمادهٔ تحویل به پیک» (DOKOON) or «آمادهٔ تحویل» (PICKUP); RESTAURANT has no READY stage; PICKUP has no ON_THE_WAY and DELIVERED = «تحویل شد» */
             label: string;
             /** @enum {unknown} */

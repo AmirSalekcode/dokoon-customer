@@ -417,11 +417,24 @@ const STAGE_LABELS: Record<StageKey, string> = {
   PLACED: 'ثبت شد',
   ACCEPTED: 'تأیید رستوران',
   PREPARING: 'در حال آماده‌سازی',
+  FINDING_COURIER: 'در حال پیدا کردن پیک',
   READY: 'آمادهٔ تحویل',
   ON_THE_WAY: 'در راه',
   DELIVERED: 'تحویل شد',
 };
-export const stageKeys = (m: Method) => STAGE_KEYS[m];
+/** DOKOON stages with the server's «در حال پیدا کردن پیک» step (D-246); `search` false = the plain list. */
+export const stageKeys = (m: Method, search = false) =>
+  search && m === 'DOKOON'
+    ? ([
+        'PLACED',
+        'ACCEPTED',
+        'PREPARING',
+        'FINDING_COURIER',
+        'READY',
+        'ON_THE_WAY',
+        'DELIVERED',
+      ] as StageKey[])
+    : STAGE_KEYS[m];
 export function methodOf(o: Pick<Order, 'fulfillmentType' | 'deliveryProvider'>): Method {
   return o.fulfillmentType === 'PICKUP'
     ? 'PICKUP'
@@ -430,8 +443,14 @@ export function methodOf(o: Pick<Order, 'fulfillmentType' | 'deliveryProvider'>)
       : 'DOKOON';
 }
 /** Stages up to `current` are done (DELIVERED is done when reached), the rest todo. */
-export function stagesFor(m: Method, current: StageKey, startMs: number, stepMs: number): OrderStage[] {
-  const keys = STAGE_KEYS[m];
+export function stagesFor(
+  m: Method,
+  current: StageKey,
+  startMs: number,
+  stepMs: number,
+  search = false,
+): OrderStage[] {
+  const keys = stageKeys(m, search);
   const at = keys.indexOf(current);
   return keys.map((key, i) => ({
     key,
@@ -445,6 +464,7 @@ export const STEP_OF: Record<StageKey, number> = {
   PLACED: 0,
   ACCEPTED: 1,
   PREPARING: 2,
+  FINDING_COURIER: 2,
   READY: 2,
   ON_THE_WAY: 3,
   DELIVERED: 4,

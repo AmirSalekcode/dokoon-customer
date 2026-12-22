@@ -6,6 +6,8 @@ import type {
   AuthResult,
   CreateOrderResult,
   Order,
+  OrderDispatch,
+  NoCourierChoiceInput,
   FulfillmentOption,
   OrderDraft,
   Quote,
@@ -62,6 +64,8 @@ interface MockOrder {
   /** ms epoch when the order became PLACED (cash: at creation; online: after payment). */
   placedMs: number | null;
   rated: boolean;
+  /** NO_COURIER choice already made (D-246): WAIT keeps searching and finds a courier one step later. */
+  waitedAtMs?: number;
 }
 interface MockDb {
   addresses: Address[];
@@ -141,6 +145,22 @@ function stepMs(): number {
     return 30_000;
   }
 }
+/**
+ * Dispatch demo (D-245/D-246, notes 93/94): localStorage `dk-mock-dispatch` = `off` (default: the order has no
+ * searching step, as before) | `found` (searching for one step, then a courier) | `not-found` (searching, then
+ * NOT_FOUND with the three options until the customer chooses). Nothing is a client constant: real values come
+ * from the server's `Order.dispatch`.
+ */
+export type DispatchMode = 'off' | 'found' | 'not-found';
+export function dispatchMode(): DispatchMode {
+  try {
+    const v = globalThis.localStorage?.getItem('dk-mock-dispatch');
+    return v === 'found' || v === 'not-found' ? v : 'off';
+  } catch {
+    return 'off';
+  }
+}
+const SEARCH_FEE_REFUND = (o: Order) => o.totals?.fee ?? 0;
 const COURIER = { name: 'رضا محمدی', phone: '09130000000' };
 
 /**
@@ -152,18 +172,39 @@ function liveOrder(m: MockOrder): Order {
   if (o.status === 'PENDING_PAYMENT' || o.status === 'CANCELED_BY_CUSTOMER' || m.placedMs == null)
     return { ...o, canCancel: false, canRate: false, urgentCallUntil: null };
   const method = D.methodOf(o);
-  const keys = D.stageKeys(method);
+  const mode = dispatchMode();
+  const search = method === 'DOKOON' && mode !== 'off';
+  const keys = D.stageKeys(method, search);
   const ms = stepMs();
-  const i = Math.min(keys.length - 1, Math.floor((Date.now() - m.placedMs) / ms));
+  const searchAt = keys.indexOf('FINDING_COURIER');
+  // not-found: the order stays in the searching step until the customer picks (WAIT: one more searching step).
+  const frozen = search && mode === 'not-found' && m.waitedAtMs === undefined;
+  const elapsed = Math.floor((Date.now() - m.placedMs) / ms);
+  const i = Math.min(keys.length - 1, frozen ? Math.min(elapsed, searchAt) : elapsed);
   const key = keys[i];
+  let dispatch: OrderDispatch | null = null;
+  if (search) {
+    const startedAt = new Date(m.placedMs + searchAt * ms).toISOString();
+    if (i < searchAt) dispatch = null;
+    else if (key === 'FINDING_COURIER' && frozen && elapsed >= searchAt + 1)
+      dispatch = {
+        state: 'NOT_FOUND',
+        startedAt,
+        options: ['WAIT', 'PICKUP', 'CANCEL'],
+        deliveryFeeRefund: SEARCH_FEE_REFUND(o),
+      };
+    else if (key === 'FINDING_COURIER') dispatch = { state: 'SEARCHING', startedAt };
+    else dispatch = { state: 'FOUND', startedAt };
+  }
   const delivered = key === 'DELIVERED';
   const graceMs = customerSupportSettings().activeOrderGraceMinutes * 60_000;
   const end = delivered ? m.placedMs + i * ms : Date.now();
   return {
     ...o,
     step: D.STEP_OF[key],
-    status: key,
-    stages: D.stagesFor(method, key, m.placedMs, ms),
+    status: key === 'FINDING_COURIER' ? 'PREPARING' : key,
+    stages: D.stagesFor(method, key, m.placedMs, ms, search),
+    dispatch,
     courier: method === 'DOKOON' && (key === 'ON_THE_WAY' || delivered) ? COURIER : null,
     paymentStatus: o.payMethod === 'cash' ? (delivered ? 'cash_collected' : 'cash_due') : o.paymentStatus,
     urgentCallUntil: new Date(end + graceMs).toISOString(),
@@ -669,6 +710,54 @@ export const handlers = [
     m.placedMs = null;
     saveDb();
     return HttpResponse.json({});
+  }),
+  http.post(p('/orders/:id/no-courier-choice'), async ({ params, request }) => {
+    if (!request.headers.get('Idempotency-Key'))
+      return err(400, 'IDEMPOTENCY_KEY_REQUIRED', 'کلید یکتایی ارسال نشد');
+    const m = findOrder(params.id);
+    if (!m) return err(404, 'NOT_FOUND', 'سفارش پیدا نشد');
+    const { choice } = (await request.json()) as NoCourierChoiceInput;
+    if (!choice || !['WAIT', 'PICKUP', 'CANCEL'].includes(choice))
+      return validation({ choice: 'یکی از گزینه‌ها را انتخاب کنید' });
+    const live = liveOrder(m);
+    if (live.dispatch?.state === 'FOUND') return err(409, 'COURIER_FOUND', 'پیک پیدا شد');
+    if (live.dispatch?.state !== 'NOT_FOUND')
+      return err(409, 'INVALID_TRANSITION', 'این گزینه دیگر ممکن نیست');
+    if (choice === 'WAIT') {
+      m.waitedAtMs = Date.now();
+      m.placedMs = Date.now() - D.stageKeys('DOKOON', true).indexOf('FINDING_COURIER') * stepMs();
+    } else if (choice === 'PICKUP') {
+      const r = D.restaurants.find((x) => x.id === m.order.restaurant?.id);
+      const fee = m.order.totals?.fee ?? 0;
+      const online = m.order.payMethod === 'online';
+      m.order = {
+        ...m.order,
+        fulfillmentType: 'PICKUP',
+        deliveryProvider: null,
+        address: undefined,
+        pickup: r ? { address: r.address, location: r.location, restaurantPhone: r.phone ?? null } : null,
+        totals: {
+          ...m.order.totals,
+          fee: 0,
+          total: (m.order.totals?.total ?? 0) - fee,
+          refunded: online ? fee : 0,
+        },
+      };
+      // The order continues as a PICKUP order from «آمادهٔ تحویل».
+      m.placedMs = Date.now() - 3 * stepMs();
+      m.waitedAtMs = undefined;
+    } else {
+      const online = m.order.payMethod === 'online';
+      m.order = {
+        ...m.order,
+        status: 'CANCELED_BY_CUSTOMER',
+        paymentStatus: online ? 'refunded' : 'none',
+        totals: { ...m.order.totals, refunded: online ? (m.order.totals?.total ?? 0) : 0 },
+      };
+      m.placedMs = null;
+    }
+    saveDb();
+    return HttpResponse.json(liveOrder(m));
   }),
   http.post(p('/orders/:id/rating'), async ({ params, request }) => {
     const m = findOrder(params.id);
