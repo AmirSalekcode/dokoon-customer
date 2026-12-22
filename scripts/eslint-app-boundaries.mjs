@@ -49,6 +49,7 @@ const SITE_CUSTOMER = [
   'features/checkoutModel',
   'features/fulfillmentChoice',
   'features/orderStatus',
+  'features/noCourier',
   'features/orderForms',
 ];
 /** The panel's explicit public surface for the site's owner panel (src/panel/public[.ts|/]) and its mock API (publicMock, mock builds only). */

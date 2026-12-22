@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/api/client';
-import type { Order } from '@/api/types';
+import type { Order, OrderDispatch } from '@/api/types';
 import { useSession } from '@/auth/session';
 import { useCart } from '@/cart/cart';
 import { useAddresses } from '@/features/addresses';
@@ -69,6 +69,119 @@ beforeEach(async () => {
   nav().push('track', { orderId });
 });
 afterEach(() => vi.useRealTimers());
+
+describe('<TrackScreen /> — «پیکی پیدا نشد» (KAN-275, D-246)', () => {
+  const searchStages = (current: string) => D.stagesFor('DOKOON', current as never, Date.now(), 60_000, true);
+  const notFound: OrderDispatch = {
+    state: 'NOT_FOUND',
+    startedAt: new Date().toISOString(),
+    options: ['WAIT', 'PICKUP', 'CANCEL'],
+    deliveryFeeRefund: 35000,
+  };
+  const posts: { choice: string; key: string | null }[] = [];
+  const choiceHandler = (status = 200, body: Record<string, unknown> = {}) =>
+    server.use(
+      http.post('*/v1/orders/:id/no-courier-choice', async ({ request }) => {
+        posts.push({
+          choice: ((await request.json()) as { choice: string }).choice,
+          key: request.headers.get('Idempotency-Key'),
+        });
+        return HttpResponse.json(body, { status });
+      }),
+    );
+  beforeEach(() => {
+    posts.length = 0;
+  });
+
+  it('SEARCHING: shows the server stage and a note, no card', async () => {
+    serveAt({
+      status: 'PREPARING',
+      stages: searchStages('FINDING_COURIER'),
+      dispatch: { state: 'SEARCHING', startedAt: new Date().toISOString() },
+    });
+    render(<TrackScreen route={trackRoute()} />);
+    expect(await screen.findByText(/پیک‌های نزدیک رستوران/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('در حال پیدا کردن پیک');
+    expect(screen.queryByText('پیکی پیدا نشد')).toBeNull();
+  });
+
+  it('NOT_FOUND: the card shows exactly the server options and the refund amount', async () => {
+    serveAt({
+      status: 'PREPARING',
+      payMethod: 'cash',
+      stages: searchStages('FINDING_COURIER'),
+      dispatch: notFound,
+    });
+    render(<TrackScreen route={trackRoute()} />);
+    expect(await screen.findByRole('heading', { name: 'پیکی پیدا نشد' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'منتظر می‌مانم' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'خودم حضوری تحویل می‌گیرم' })).toBeInTheDocument();
+    expect(screen.getByText(/۳۵٬۰۰۰ تومان.*از مبلغ هنگام تحویل کم می‌شود/)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'لغو سفارش' })[0]).toBeInTheDocument();
+  });
+
+  it('only the options the server sends are shown', async () => {
+    serveAt({
+      status: 'PREPARING',
+      stages: searchStages('FINDING_COURIER'),
+      dispatch: { ...notFound, options: ['WAIT', 'CANCEL'] },
+    });
+    render(<TrackScreen route={trackRoute()} />);
+    await screen.findByRole('heading', { name: 'پیکی پیدا نشد' });
+    expect(screen.queryByRole('button', { name: 'خودم حضوری تحویل می‌گیرم' })).toBeNull();
+  });
+
+  it('WAIT is sent at once with an Idempotency-Key and the order is reloaded', async () => {
+    serveAt({ status: 'PREPARING', stages: searchStages('FINDING_COURIER'), dispatch: notFound });
+    choiceHandler();
+    render(<TrackScreen route={trackRoute()} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'منتظر می‌مانم' }));
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0]).toMatchObject({ choice: 'WAIT' });
+    expect(posts[0].key).toBeTruthy();
+  });
+
+  it('PICKUP asks once more, then sends the choice; انصراف sends nothing', async () => {
+    serveAt({ status: 'PREPARING', stages: searchStages('FINDING_COURIER'), dispatch: notFound });
+    choiceHandler();
+    render(<TrackScreen route={trackRoute()} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'خودم حضوری تحویل می‌گیرم' }));
+    const group = screen.getByRole('group', { name: 'تأیید انتخاب' });
+    await userEvent.click(within(group).getByRole('button', { name: 'انصراف' }));
+    expect(posts).toHaveLength(0);
+    await userEvent.click(screen.getByRole('button', { name: 'خودم حضوری تحویل می‌گیرم' }));
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'تأیید انتخاب' })).getByRole('button', { name: 'تأیید' }),
+    );
+    await waitFor(() => expect(posts.map((x) => x.choice)).toEqual(['PICKUP']));
+  });
+
+  it('409 COURIER_FOUND closes the card and says a courier was found', async () => {
+    serveAt({ status: 'PREPARING', stages: searchStages('FINDING_COURIER'), dispatch: notFound });
+    choiceHandler(409, { code: 'COURIER_FOUND', message: 'پیک پیدا شد' });
+    render(<TrackScreen route={trackRoute()} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'منتظر می‌مانم' }));
+    expect(await screen.findByText('پیک پیدا شد؛ سفارش شما به‌زودی در راه است.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'پیکی پیدا نشد' })).toBeNull();
+  });
+
+  it('offline: shows an error, keeps the card and retries with the same key', async () => {
+    serveAt({ status: 'PREPARING', stages: searchStages('FINDING_COURIER'), dispatch: notFound });
+    const keys: (string | null)[] = [];
+    server.use(
+      http.post('*/v1/orders/:id/no-courier-choice', ({ request }) => {
+        keys.push(request.headers.get('Idempotency-Key'));
+        return keys.length === 1 ? HttpResponse.error() : HttpResponse.json({});
+      }),
+    );
+    render(<TrackScreen route={trackRoute()} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'منتظر می‌مانم' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('اتصال برقرار نشد');
+    await userEvent.click(screen.getByRole('button', { name: 'منتظر می‌مانم' }));
+    await waitFor(() => expect(keys).toHaveLength(2));
+    expect(keys[0]).toBe(keys[1]);
+  });
+});
 
 describe('<TrackScreen /> — spec §4 track', () => {
   it('just placed: step 1 of 5 current, ETA, payment row, items, totals, cancel allowed', async () => {

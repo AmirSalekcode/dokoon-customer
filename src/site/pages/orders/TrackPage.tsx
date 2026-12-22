@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { useCart } from '@/cart/cart';
+import { businessError } from '@/api/businessError';
+import type { NoCourierOption } from '@/api/types';
+import { NoCourierCard } from '@/features/noCourier.card';
+import { isSearching, SEARCHING_TEXT, type ChoiceOutcome } from '@/features/noCourier';
 import { Button } from '@/components/base/Button';
 import { ContactRow } from '@/components/library/ContactRow';
 import { InfoList } from '@/components/library/InfoList';
@@ -56,6 +60,16 @@ export default function TrackPage() {
   const { overlay } = useOverlay();
   const [busy, setBusy] = useState(false);
 
+  const submitChoice = async (choice: NoCourierOption, key: string): Promise<ChoiceOutcome> => {
+    const { error: err } = await siteApi().POST('/orders/{id}/no-courier-choice', {
+      params: { path: { id }, header: { 'Idempotency-Key': key } },
+      body: { choice },
+    });
+    if (err === undefined) return { ok: true };
+    const e = businessError(err);
+    return { ok: false, code: e?.code, message: e?.message };
+  };
+
   return (
     <PageContainer className={s.page}>
       <h1 className={s.title}>پیگیری سفارش</h1>
@@ -102,6 +116,8 @@ export default function TrackPage() {
                   ) : null}
                 </div>
                 {active ? <StepBar steps={stageSteps(o)} /> : null}
+                {isSearching(o) ? <p className={s.heroSub}>{SEARCHING_TEXT}</p> : null}
+                <NoCourierCard order={o} submit={submitChoice} onChanged={order.reload} />
                 <section aria-label="تماس" className={s.stack}>
                   {contacts.restaurantPhone ? (
                     <ContactRow
