@@ -18,6 +18,7 @@ import {
   type DeliveryErrors,
   type DeliveryForm,
 } from '../../delivery/method';
+import { FALLBACK_SUB, FALLBACK_TITLE } from '../../delivery/availability';
 import { usePanelNav } from '../../nav/nav';
 import { askConfirm } from '../../shell/confirm';
 import { PANEL_TOAST_MS } from '../../shell/openSwitch';
@@ -87,7 +88,9 @@ export function DeliveryScreen() {
     methodDirty ||
     (!!cfg &&
       !!saved &&
-      (['allowCash', 'allowExtras', 'etaMin', 'etaMax'] as const).some((k) => cfg[k] !== saved[k]));
+      (['allowCash', 'allowExtras', 'fallbackToDokoon', 'etaMin', 'etaMax'] as const).some(
+        (k) => cfg[k] !== saved[k],
+      ));
   // A restaurant without a method may still save other settings; a chosen method must be complete.
   const methodOk = !!form && (!form.provider || !Object.keys(deliveryFormErrors(form, limits)).length);
   const min = cfg?.etaMin ?? ETA_MIN;
@@ -158,6 +161,14 @@ export function DeliveryScreen() {
               on={!!cfg.allowCash}
               onFlip={() => setCfg({ ...cfg, allowCash: !cfg.allowCash })}
             />
+            {form.provider === 'RESTAURANT' ? (
+              <ToggleRow
+                title={FALLBACK_TITLE}
+                sub={FALLBACK_SUB}
+                on={cfg.fallbackToDokoon !== false}
+                onFlip={() => setCfg({ ...cfg, fallbackToDokoon: cfg.fallbackToDokoon === false })}
+              />
+            ) : null}
             <ToggleRow
               title="افزودنی و گزینه‌ها"
               sub="اگر خاموش باشد، مشتری گزینه‌ای برای غذاها نمی‌بیند"

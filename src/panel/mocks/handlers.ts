@@ -316,6 +316,8 @@ export const panelHandlers = [
       commissionPercent: _c,
       cashEnabled: _e,
       cashDisabledReason: _r,
+      ownCourierAvailableToday: _a,
+      ownCourierUnavailableUntil: _u,
       ...s
     } = (await request.json()) as RestaurantSettings;
     if (s.etaMin !== undefined && s.etaMax !== undefined && s.etaMax < s.etaMin)

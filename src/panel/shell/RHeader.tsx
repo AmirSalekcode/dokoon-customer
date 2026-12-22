@@ -1,4 +1,5 @@
 import { Logo } from '@/components/primitives/Logo';
+import { CourierChip } from '../components/CourierSwitch';
 import s from './RHeader.module.css';
 
 export interface RHeaderProps {
@@ -39,6 +40,7 @@ export function RHeader({ rest, sub, open, busy, onToggle }: RHeaderProps) {
           <span aria-hidden="true">{open ? 'باز' : 'بسته'}</span>
         </button>
       </div>
+      <CourierChip />
     </header>
   );
 }

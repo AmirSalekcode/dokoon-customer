@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/base/Button';
 import { Icon } from '@/components/primitives/Icon';
+import { CourierSwitch } from '../../components/CourierSwitch';
 import { beginShift } from '../../state/shift';
 import { AuthHero } from './AuthHero';
 import s from './auth.module.css';
@@ -36,6 +37,7 @@ export function ShiftScreen() {
             </li>
           ))}
         </ul>
+        <CourierSwitch />
         <Button
           size="lg"
           block
