@@ -103,6 +103,11 @@ describe('step 2: documents', () => {
   });
 });
 
+const TERMS_SWITCH = 'قوانین همکاری را خوانده‌ام و می‌پذیرم';
+async function agreeTerms() {
+  await userEvent.click(await within(top()).findByRole('switch', { name: TERMS_SWITCH }));
+}
+
 describe('step 3 + submit', () => {
   async function toSheba() {
     await openWizard();
@@ -114,7 +119,9 @@ describe('step 3 + submit', () => {
     await upload(/کارت ملی مدیر/, file('id.jpg', 'image/jpeg'));
     await within(top()).findByRole('button', { name: /کارت ملی مدیر، بارگذاری شد/ });
     await userEvent.click(cta('ادامه'));
-    return within(top()).getByLabelText('شماره‌ی شبا (برای تسویه‌حساب)');
+    const field = within(top()).getByLabelText('شماره‌ی شبا (برای تسویه‌حساب)');
+    await agreeTerms();
+    return field;
   }
 
   it('Sheba is checked with the mod-97 checksum before sending', async () => {
@@ -186,6 +193,7 @@ describe('step 3: delivery method', () => {
     await userEvent.click(cta('ادامه'));
     await within(top()).findByRole('radiogroup', { name: 'روش ارسال' });
     await userEvent.type(within(top()).getByLabelText('شماره‌ی شبا (برای تسویه‌حساب)'), VALID_SHEBA);
+    await agreeTerms();
   }
 
   it('the step is «ارسال و تسویه»; sending needs a method', async () => {
@@ -199,6 +207,25 @@ describe('step 3: delivery method', () => {
     expect(cta('ارسال برای بررسی')).toBeDisabled();
     await userEvent.click(within(top()).getByRole('radio', { name: /پیک دکون/ }));
     expect(cta('ارسال برای بررسی')).toBeEnabled();
+  });
+
+  it('sending needs the partner terms accepted and sends the accepted version (D-250)', async () => {
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.post('*/v1/r/registration', async ({ request }) => {
+        body = (await request.clone().json()) as Record<string, unknown>;
+        return undefined;
+      }),
+    );
+    await toStep3();
+    await userEvent.click(within(top()).getByRole('radio', { name: /پیک دکون/ }));
+    expect(cta('ارسال برای بررسی')).toBeEnabled();
+    await userEvent.click(within(top()).getByRole('switch', { name: TERMS_SWITCH })); // untick
+    expect(cta('ارسال برای بررسی')).toBeDisabled();
+    await agreeTerms();
+    await userEvent.click(cta('ارسال برای بررسی'));
+    await within(top()).findByRole('heading', { name: 'درخواست شما ثبت شد' });
+    expect(body).toMatchObject({ acceptedTermsVersion: 'v1' });
   });
 
   it('own courier sends fee and radius', async () => {
