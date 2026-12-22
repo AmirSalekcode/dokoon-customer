@@ -1,4 +1,5 @@
-import type { ComponentType } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
+import { LoadingState } from '@/components/library/LoadingState';
 import type { Route, ScreenId } from '@/nav/types';
 import { ErrorScreen } from './ErrorScreen';
 import { HomeScreen } from './HomeScreen';
@@ -14,7 +15,6 @@ import { AddAddressScreen } from './AddAddressScreen';
 import { PaidScreen } from './PaidScreen';
 import { GatewayScreen } from './GatewayScreen';
 import { PayFailScreen } from './PayFailScreen';
-import { TrackScreen } from './order/TrackScreen';
 import { CancelOrderScreen } from './order/CancelOrderScreen';
 import { RateOrderScreen } from './order/RateOrderScreen';
 import { OrdersScreen } from './account/OrdersScreen';
@@ -48,6 +48,14 @@ export interface ScreenProps {
 }
 
 /** Every ScreenId must map to a real screen — the type makes a missing one a compile error. */
+// Tracking is not needed to paint the start page: its own chunk keeps the first load small (Lighthouse budget).
+const TrackLazy = lazy(() => import('./order/TrackScreen').then((m) => ({ default: m.TrackScreen })));
+const TrackScreen = (props: ScreenProps) => (
+  <Suspense fallback={<LoadingState variant="list" rows={3} />}>
+    <TrackLazy {...props} />
+  </Suspense>
+);
+
 const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
   splash: SplashScreen,
   onboard: OnboardScreen,
