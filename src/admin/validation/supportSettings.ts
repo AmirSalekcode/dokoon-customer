@@ -25,8 +25,18 @@ export interface RejectForm {
   label: string;
   delivery: boolean;
   pickup: boolean;
+  /** Who is at fault (D-251); RESTAURANT makes the cancel carry the fault costs. */
+  fault: Fault;
   isNew: boolean;
 }
+export type Fault = 'RESTAURANT' | 'DOKOON' | 'CUSTOMER' | 'NONE';
+export const FAULTS: readonly Fault[] = ['NONE', 'RESTAURANT', 'DOKOON', 'CUSTOMER'];
+export const FAULT_LABEL: Record<Fault, string> = {
+  NONE: 'بدون تقصیر',
+  RESTAURANT: 'تقصیر رستوران',
+  DOKOON: 'تقصیر دکون',
+  CUSTOMER: 'تقصیر مشتری',
+};
 export interface SupportForm {
   phone: string;
   priorityPhone: string;
@@ -76,7 +86,7 @@ export interface SupportPayload {
   activeOrderGraceMinutes: number;
   attachments: { maxCount: number; maxBytes: number; types: Mime[] };
   reasons: Record<Role, { code: string; label: string; active: boolean; orderRequired?: boolean }[]>;
-  rejectReasons: { id: string; label: string; appliesTo: ('DELIVERY' | 'PICKUP')[] }[];
+  rejectReasons: { id: string; label: string; fault: Fault; appliesTo: ('DELIVERY' | 'PICKUP')[] }[];
   restaurantFaq: { q: string; a: string }[];
 }
 
@@ -141,6 +151,7 @@ export function parseSupport(
     rejectReasons.push({
       id,
       label,
+      fault: r.fault,
       appliesTo: [...(r.delivery ? (['DELIVERY'] as const) : []), ...(r.pickup ? (['PICKUP'] as const) : [])],
     });
   });

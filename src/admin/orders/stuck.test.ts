@@ -133,3 +133,38 @@ describe('sortLive', () => {
     expect(sortLive([a, c, b], LIMITS, NOW).map((o) => o.id)).toEqual(['b', 'c', 'a']);
   });
 });
+
+describe('wave dispatch decides «پیک پیدا نشد» (D-245)', () => {
+  const ready = (o: Partial<LiveOrder>) => order({ status: 'READY', stageSince: ago(1), ...o });
+  const dispatch = (state: 'SEARCHING' | 'FOUND' | 'NOT_FOUND') => ({ state, startedAt: ago(1) });
+  it('SEARCHING is never stuck, however long the stage lasts (no courierMin)', () => {
+    expect(
+      stuckState(ready({ stageSince: ago(30), dispatch: dispatch('SEARCHING') }), LIMITS, NOW),
+    ).toBeNull();
+  });
+  it('NOT_FOUND is stuck at once, with the assign-courier action, before courierMin passes', () => {
+    expect(stuckState(ready({ dispatch: dispatch('NOT_FOUND') }), LIMITS, NOW)).toMatchObject({
+      cause: 'cour',
+      owner: 'OPS',
+      action: 'ASSIGN_COURIER',
+      byDispatch: true,
+    });
+  });
+  it('NOT_FOUND can happen while the food is still being prepared', () => {
+    expect(
+      stuckState(order({ status: 'PREPARING', dispatch: dispatch('NOT_FOUND') }), LIMITS, NOW)?.cause,
+    ).toBe('cour');
+  });
+  it('an assigned courier ends it; without dispatch the old courierMin rule stays', () => {
+    expect(
+      stuckState(ready({ courierAssigned: true, dispatch: dispatch('NOT_FOUND') }), LIMITS, NOW),
+    ).toBeNull();
+    expect(stuckState(ready({ stageSince: ago(6) }), LIMITS, NOW)?.byDispatch).toBeUndefined();
+  });
+  it('labels the searching state', () => {
+    expect(statusLabel(ready({ dispatch: dispatch('SEARCHING') }))).toBe('آماده، در حال جست‌وجوی پیک');
+    expect(statusLabel(order({ status: 'PREPARING', dispatch: dispatch('SEARCHING') }))).toBe(
+      'در حال آماده‌سازی، در حال جست‌وجوی پیک',
+    );
+  });
+});

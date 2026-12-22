@@ -12,9 +12,14 @@ import m from '../marketing/marketing.module.css';
 import s from '../restaurants/restaurants.module.css';
 import {
   LIMIT_KEYS,
+  parseDispatch,
+  parseFaultPercent,
   parseGeneral,
   parseLimits,
   parsePause,
+  type DispatchErrors,
+  type DispatchForm,
+  type DispatchPayload,
   type GeneralErrors,
   type GeneralForm,
   type GeneralPayload,
@@ -27,6 +32,8 @@ import { usePauses } from './pauseStore';
 type Limits = components['schemas']['OrderLimits'];
 type General = components['schemas']['GeneralSettings'];
 type Pause = components['schemas']['CityPause'];
+type Dispatch = components['schemas']['DispatchSettings'];
+type FaultCosts = components['schemas']['FaultCostSettings'];
 
 const LIMIT_LABEL: Record<LimitKey, string> = {
   paymentUnknownMin: 'نتیجه‌ی پرداخت نامشخص (درگاه)',
@@ -49,6 +56,8 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 type Pending =
   | { kind: 'limits'; data: Limits }
   | { kind: 'general'; data: GeneralPayload }
+  | { kind: 'dispatch'; data: DispatchPayload }
+  | { kind: 'fault'; percent: number | null }
   | { kind: 'pause'; city: Pause; paused: boolean; message: string };
 
 const limitsForm = (l: Limits): LimitsForm => ({
@@ -57,11 +66,24 @@ const limitsForm = (l: Limits): LimitsForm => ({
   courierMin: String(l.courierMin),
   customerMin: String(l.customerMin),
 });
+const dispatchForm = (d: Dispatch): DispatchForm => ({
+  leadMinutes: String(d.leadMinutes),
+  waves: d.waves.map((w) => ({
+    radiusKm: w.radiusKm === null ? '' : String(w.radiusKm),
+    seconds: String(w.seconds),
+  })),
+  repeatSeconds: String(d.repeatSeconds),
+});
+const waveText = (w: { radiusKm: number | null; seconds: number }) =>
+  `${w.radiusKm === null ? 'کل شهر' : `${toFaDigits(w.radiusKm)} کیلومتر`}، ${toFaDigits(w.seconds)} ثانیه`;
+const percentText = (p: number | null, def: number) =>
+  p === null ? `نرخ کمیسیون رستوران (پیش‌فرض ${toFaDigits(def)}٪)` : `${toFaDigits(p)}٪ از کل سفارش`;
 const generalForm = (g: General): GeneralForm => ({
   brand: g.brand,
   minVersion: g.minVersion,
   terms: g.terms,
   privacy: g.privacy,
+  partnerTerms: g.partnerTerms ?? '',
   settlementHolder: g.settlementHolder,
   settlementSheba: '',
 });
@@ -77,6 +99,12 @@ export default function SettingsPage() {
   const [pauses, setPauses] = useState<Pause[] | null>(null);
   const [lf, setLf] = useState<LimitsForm | null>(null);
   const [gf, setGf] = useState<GeneralForm | null>(null);
+  const [dispatch, setDispatch] = useState<Dispatch | null>(null);
+  const [fault, setFault] = useState<FaultCosts | null>(null);
+  const [df, setDf] = useState<DispatchForm | null>(null);
+  const [dErr, setDErr] = useState<DispatchErrors>({});
+  const [ff, setFf] = useState('');
+  const [fErr, setFErr] = useState('');
   const [msgs, setMsgs] = useState<Record<string, string>>({});
   const [lErr, setLErr] = useState<LimitsErrors>({});
   const [gErr, setGErr] = useState<GeneralErrors>({});
@@ -93,10 +121,16 @@ export default function SettingsPage() {
       api.GET('/admin/settings/order-limits'),
       api.GET('/admin/settings/general'),
       api.GET('/admin/settings/order-pauses'),
+      api.GET('/admin/settings/dispatch'),
+      api.GET('/admin/settings/fault-costs'),
     ]).then(
-      ([a, b, c]) => {
+      ([a, b, c, d, e]) => {
         if (!live) return;
-        if (!a.data || !b.data || !c.data) return setFailed(true);
+        if (!a.data || !b.data || !c.data || !d.data || !e.data) return setFailed(true);
+        setDispatch(d.data);
+        setDf(dispatchForm(d.data));
+        setFault(e.data);
+        setFf(e.data.faultCancelFeePercent === null ? '' : String(e.data.faultCancelFeePercent));
         setFailed(false);
         setLimits(a.data);
         setLf(limitsForm(a.data));
@@ -113,7 +147,8 @@ export default function SettingsPage() {
   }, [attempt]);
 
   if (failed) return <ErrorState onRetry={reload} />;
-  if (!limits || !general || !pauses || !lf || !gf) return <LoadingState variant="list" rows={4} />;
+  if (!limits || !general || !pauses || !lf || !gf || !dispatch || !df || !fault)
+    return <LoadingState variant="list" rows={4} />;
   const close = () => setPending(null);
   const done = () => {
     close();
@@ -153,6 +188,118 @@ export default function SettingsPage() {
         </Button>
       </Block>
 
+      <Block title="جست‌وجوی پیک دکون">
+        <p className={s.sub}>
+          پیشنهاد سفارش اول به پیک‌های نزدیک رستوران می‌رود؛ اگر کسی نپذیرفت شعاع بزرگ‌تر و بعد کل شهر. بعد از
+          آخرین موج، کل شهر هر چند ثانیه دوباره پیشنهاد می‌گیرد. پایان آخرین موج همان «پیک پیدا نشد» است.
+        </p>
+        <TextField
+          label="شروع جست‌وجو پیش از آماده شدن غذا"
+          ltr
+          numeric
+          maxDigits={2}
+          suffix="دقیقه"
+          value={df.leadMinutes}
+          onChange={(v) => setDf({ ...df, leadMinutes: v })}
+          error={dErr.leadMinutes}
+          hint="هر کدام زودتر: «آماده» زدن رستوران، یا زمان آماده شدن منهای این مقدار."
+        />
+        {df.waves.map((w, i) => (
+          <div key={i} className={m.row}>
+            <strong>موج {toFaDigits(i + 1)}</strong>
+            <TextField
+              label={`شعاع موج ${toFaDigits(i + 1)} (خالی = کل شهر)`}
+              ltr
+              numeric
+              maxDigits={3}
+              suffix="کیلومتر"
+              value={w.radiusKm}
+              onChange={(v) =>
+                setDf({ ...df, waves: df.waves.map((x, j) => (j === i ? { ...x, radiusKm: v } : x)) })
+              }
+              error={dErr[`wave-${i}-radius`]}
+            />
+            <TextField
+              label={`مدت موج ${toFaDigits(i + 1)}`}
+              ltr
+              numeric
+              maxDigits={3}
+              suffix="ثانیه"
+              value={w.seconds}
+              onChange={(v) =>
+                setDf({ ...df, waves: df.waves.map((x, j) => (j === i ? { ...x, seconds: v } : x)) })
+              }
+              error={dErr[`wave-${i}-seconds`]}
+            />
+            <Button
+              variant="ghost"
+              aria-label={`حذف موج ${toFaDigits(i + 1)}`}
+              onClick={() => setDf({ ...df, waves: df.waves.filter((_, j) => j !== i) })}
+            >
+              حذف
+            </Button>
+          </div>
+        ))}
+        {dErr.waves ? (
+          <p role="alert" className={s.sub}>
+            {dErr.waves}
+          </p>
+        ) : null}
+        <Button
+          variant="secondary"
+          onClick={() => setDf({ ...df, waves: [...df.waves, { radiusKm: '', seconds: '60' }] })}
+        >
+          موج تازه
+        </Button>
+        <TextField
+          label="تکرار کل شهر بعد از آخرین موج"
+          ltr
+          numeric
+          maxDigits={3}
+          suffix="ثانیه"
+          value={df.repeatSeconds}
+          onChange={(v) => setDf({ ...df, repeatSeconds: v })}
+          error={dErr.repeatSeconds}
+        />
+        <Button
+          onClick={() => {
+            const r = parseDispatch(df);
+            if (!r.ok) return setDErr(r.errors);
+            setDErr({});
+            setPending({ kind: 'dispatch', data: r.data });
+          }}
+        >
+          ذخیره‌ی جست‌وجوی پیک
+        </Button>
+      </Block>
+
+      <Block title="هزینه‌ی لغو به تقصیر رستوران">
+        <p className={s.sub}>
+          وقتی سفارش به تقصیر رستوران رد یا لغو شود، کارمزد درگاه و این درصد از کل سفارش از تسویه‌ی بعدی
+          رستوران کم می‌شود. خالی = همان نرخ کمیسیون هر رستوران (پیش‌فرض {toFaDigits(fault.defaultPercent)}٪).
+        </p>
+        <TextField
+          label="درصد هزینه‌ی لغو (خالی = نرخ کمیسیون)"
+          ltr
+          numeric
+          maxDigits={5}
+          suffix="درصد"
+          value={ff}
+          onChange={setFf}
+          error={fErr}
+        />
+        <Button
+          onClick={() => {
+            const r = parseFaultPercent(ff);
+            if (!r.ok) return setFErr(r.error);
+            setFErr('');
+            setPending({ kind: 'fault', percent: r.data });
+          }}
+        >
+          ذخیره‌ی هزینه‌ی لغو
+        </Button>
+      </Block>
+
       <Block title="تنظیمات عمومی">
         <TextField label="نام برند" value={gf.brand} onChange={(v) => g({ brand: v })} error={gErr.brand} />
         <TextField
@@ -183,6 +330,14 @@ export default function SettingsPage() {
           value={gf.terms}
           onChange={(v) => g({ terms: v })}
           error={gErr.terms}
+        />
+        <TextField
+          label="قوانین همکاری رستوران‌ها"
+          rows={6}
+          value={gf.partnerTerms}
+          onChange={(v) => g({ partnerTerms: v })}
+          error={gErr.partnerTerms}
+          hint={`نسخه‌ی فعلی: ${general.partnerTermsVersion ?? '—'}. با هر تغییر متن، نسخه بالا می‌رود و رستوران‌ها پیش از ادامه‌ی کار دوباره می‌پذیرند. متن باید صریح بگوید: انتخاب و به‌روز نگه‌داشتن روش ارسال با رستوران است؛ مابه‌التفاوت پیک دکون و هزینه‌های لغو به تقصیر رستوران از تسویه کم می‌شود.`}
         />
         <TextField
           label="حریم خصوصی"
@@ -260,6 +415,68 @@ export default function SettingsPage() {
         />
       ) : null}
 
+      {pending?.kind === 'dispatch' ? (
+        <RiskyActionDialog
+          title="ذخیره‌ی جست‌وجوی پیک"
+          text="از سفارش‌های بعدی با این موج‌ها پیک پیدا می‌شود؛ سفارش‌های در جریان مسیر خود را ادامه می‌دهند."
+          changes={[
+            {
+              label: 'شروع پیش از آماده شدن',
+              before: `${toFaDigits(dispatch.leadMinutes)} دقیقه`,
+              after: `${toFaDigits(pending.data.leadMinutes)} دقیقه`,
+            },
+            {
+              label: 'موج‌ها',
+              before: dispatch.waves.map(waveText).join(' | '),
+              after: pending.data.waves.map(waveText).join(' | '),
+            },
+            {
+              label: 'تکرار کل شهر',
+              before: `${toFaDigits(dispatch.repeatSeconds)} ثانیه`,
+              after: `${toFaDigits(pending.data.repeatSeconds)} ثانیه`,
+            },
+          ]}
+          confirmLabel="ذخیره"
+          tone="primary"
+          successMessage="جست‌وجوی پیک ذخیره شد."
+          submit={(c, key) =>
+            adminApi().PUT('/admin/settings/dispatch', {
+              params: { header: { 'Idempotency-Key': key } },
+              body: { ...pending.data, ...c },
+            })
+          }
+          onDone={done}
+          onClose={close}
+          onReload={done}
+        />
+      ) : null}
+
+      {pending?.kind === 'fault' ? (
+        <RiskyActionDialog
+          title="ذخیره‌ی هزینه‌ی لغو به تقصیر رستوران"
+          text="از لغوها و ردهای بعدی به تقصیر رستوران اعمال می‌شود."
+          changes={[
+            {
+              label: 'هزینه‌ی لغو',
+              before: percentText(fault.faultCancelFeePercent, fault.defaultPercent),
+              after: percentText(pending.percent, fault.defaultPercent),
+            },
+          ]}
+          confirmLabel="ذخیره"
+          tone="primary"
+          successMessage="هزینه‌ی لغو ذخیره شد."
+          submit={(c, key) =>
+            adminApi().PUT('/admin/settings/fault-costs', {
+              params: { header: { 'Idempotency-Key': key } },
+              body: { faultCancelFeePercent: pending.percent, ...c },
+            })
+          }
+          onDone={done}
+          onClose={close}
+          onReload={done}
+        />
+      ) : null}
+
       {pending?.kind === 'general' ? (
         <RiskyActionDialog
           title="ذخیره‌ی تنظیمات عمومی"
@@ -271,6 +488,14 @@ export default function SettingsPage() {
           changes={[
             { label: 'نام برند', before: general.brand, after: pending.data.brand },
             { label: 'حداقل نسخه', before: general.minVersion, after: pending.data.minVersion },
+            {
+              label: 'قوانین همکاری رستوران‌ها',
+              before: `نسخه‌ی ${general.partnerTermsVersion ?? '—'}`,
+              after:
+                pending.data.partnerTerms === (general.partnerTerms ?? '')
+                  ? 'بدون تغییر'
+                  : 'متن تازه (نسخه‌ی تازه)',
+            },
             {
               label: 'شبای حساب تسویه',
               before: general.settlementShebaMasked,

@@ -27,6 +27,8 @@ export interface GeneralForm {
   minVersion: string;
   terms: string;
   privacy: string;
+  /** Partner terms for restaurants (D-250); a changed text raises the version on the server. */
+  partnerTerms: string;
   settlementHolder: string;
   /** Empty = keep the saved one. */
   settlementSheba: string;
@@ -43,6 +45,7 @@ export interface GeneralPayload {
   minVersion: string;
   terms: string;
   privacy: string;
+  partnerTerms: string;
   settlementHolder: string;
   settlementSheba?: string;
 }
@@ -59,6 +62,7 @@ export function parseGeneral(
   if (holder.length < 1 || holder.length > 80) errors.settlementHolder = HOLDER_MSG;
   if (f.terms.length > 20000) errors.terms = TEXT_MSG;
   if (f.privacy.length > 20000) errors.privacy = TEXT_MSG;
+  if (f.partnerTerms.length > 20000) errors.partnerTerms = TEXT_MSG;
   const sheba = normalizeDigits(f.settlementSheba).replace(/\s/g, '').toUpperCase();
   if (sheba !== '' && !/^IR\d{24}$/.test(sheba)) errors.settlementSheba = SHEBA_MSG;
   if (Object.keys(errors).length) return { ok: false, errors };
@@ -69,6 +73,7 @@ export function parseGeneral(
       minVersion: version,
       terms: f.terms,
       privacy: f.privacy,
+      partnerTerms: f.partnerTerms,
       settlementHolder: holder,
       ...(sheba ? { settlementSheba: sheba } : {}),
     },
@@ -83,4 +88,75 @@ export function parsePause(
   const m = message.trim();
   if (m.length > 200 || (paused && m.length < 5)) return { ok: false, error: PAUSE_MSG };
   return { ok: true, data: { paused, message: m } };
+}
+
+/** Courier search (D-245, contract `DispatchSettings`): waves of radius + seconds, then the last wave repeats. */
+export const DISPATCH = {
+  leadMax: 30,
+  waves: { min: 1, max: 5 },
+  radius: { min: 1, max: 100 },
+  seconds: { min: 15, max: 600 },
+} as const;
+export interface WaveForm {
+  /** Empty = the whole city. */
+  radiusKm: string;
+  seconds: string;
+}
+export interface DispatchForm {
+  leadMinutes: string;
+  waves: WaveForm[];
+  repeatSeconds: string;
+}
+export interface DispatchPayload {
+  leadMinutes: number;
+  waves: { radiusKm: number | null; seconds: number }[];
+  repeatSeconds: number;
+}
+export type DispatchErrors = Record<string, string>;
+export const LEAD_MSG = 'عدد صحیح بین ۰ تا ۳۰ دقیقه بنویسید.';
+export const RADIUS_MSG = 'شعاع را بین ۱ تا ۱۰۰ کیلومتر بنویسید، یا برای کل شهر خالی بگذارید.';
+export const SECONDS_MSG = 'مدت را با عدد صحیح بین ۱۵ تا ۶۰۰ ثانیه بنویسید.';
+export const WAVES_MSG = 'تعداد موج‌ها باید بین ۱ تا ۵ باشد.';
+
+const int = (v: string) => {
+  const t = normalizeDigits(v).trim();
+  return /^\d{1,4}$/.test(t) ? Number(t) : NaN;
+};
+export function parseDispatch(
+  f: DispatchForm,
+): { ok: true; data: DispatchPayload } | { ok: false; errors: DispatchErrors } {
+  const errors: DispatchErrors = {};
+  const lead = int(f.leadMinutes);
+  if (!(lead >= 0 && lead <= DISPATCH.leadMax)) errors.leadMinutes = LEAD_MSG;
+  const repeat = int(f.repeatSeconds);
+  if (!(repeat >= DISPATCH.seconds.min && repeat <= DISPATCH.seconds.max)) errors.repeatSeconds = SECONDS_MSG;
+  if (f.waves.length < DISPATCH.waves.min || f.waves.length > DISPATCH.waves.max) errors.waves = WAVES_MSG;
+  const waves = f.waves.map((w, i) => {
+    const raw = normalizeDigits(w.radiusKm).replace(/٫/g, '.').trim();
+    let radiusKm: number | null = null;
+    if (raw !== '') {
+      radiusKm = /^\d{1,3}(\.\d)?$/.test(raw) ? Number(raw) : NaN;
+      if (!(radiusKm >= DISPATCH.radius.min && radiusKm <= DISPATCH.radius.max))
+        errors[`wave-${i}-radius`] = RADIUS_MSG;
+    }
+    const seconds = int(w.seconds);
+    if (!(seconds >= DISPATCH.seconds.min && seconds <= DISPATCH.seconds.max))
+      errors[`wave-${i}-seconds`] = SECONDS_MSG;
+    return { radiusKm, seconds };
+  });
+  return Object.keys(errors).length
+    ? { ok: false, errors }
+    : { ok: true, data: { leadMinutes: lead, waves, repeatSeconds: repeat } };
+}
+
+/** Fault-cancel fee (D-251, contract `FaultCostSettings`): empty = each restaurant's own commission rate. */
+export const FAULT_PERCENT_MSG =
+  'درصد را بین ۰ تا ۱۰۰ بنویسید، یا برای نرخ کمیسیون خود رستوران خالی بگذارید.';
+export function parseFaultPercent(
+  v: string,
+): { ok: true; data: number | null } | { ok: false; error: string } {
+  const t = normalizeDigits(v).replace(/٫/g, '.').trim();
+  if (t === '') return { ok: true, data: null };
+  const n = /^\d{1,3}(\.\d{1,2})?$/.test(t) ? Number(t) : NaN;
+  return n >= 0 && n <= 100 ? { ok: true, data: n } : { ok: false, error: FAULT_PERCENT_MSG };
 }

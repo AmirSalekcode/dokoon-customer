@@ -101,6 +101,18 @@ describe('support settings (mock API)', () => {
     expect(mockSupportSettings().reasons.CUSTOMER?.find((r) => r.code === 'old')?.active).toBe(false);
   });
 
+  it('a reject reason has a fault (D-251) that is saved with the settings', async () => {
+    const user = userEvent.setup();
+    await open();
+    const fault = screen.getByLabelText('تقصیر (رد ۱)');
+    expect(fault).toHaveValue('RESTAURANT');
+    await user.selectOptions(fault, 'DOKOON');
+    await user.click(screen.getByRole('button', { name: 'ذخیره‌ی تنظیمات' }));
+    await confirm(user);
+    await waitFor(() => expect(supportMock.lastPut).not.toBeNull());
+    expect(mockSupportSettings().rejectReasons?.[0]).toMatchObject({ id: 'busy', fault: 'DOKOON' });
+  });
+
   it('a reject reason must apply to delivery or pickup', async () => {
     const user = userEvent.setup();
     await open();

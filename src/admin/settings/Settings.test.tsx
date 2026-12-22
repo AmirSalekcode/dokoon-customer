@@ -5,7 +5,7 @@ import { AdminApp } from '../AdminApp';
 import { useAdminSession } from '../auth/session';
 import { adminHandlers, DEMO_PASSWORD, mockAudit, resetAdminMock } from '../mocks/handlers';
 import { MOCK_LIMITS } from '../mocks/orders';
-import { mockGeneral, mockPauses, settingsMock } from '../mocks/settings';
+import { mockDispatch, mockFaultCosts, mockGeneral, mockPauses, settingsMock } from '../mocks/settings';
 import { usePauses } from './pauseStore';
 
 const REASON = 'تنظیم تازه بعد از بررسی هفته‌ی گذشته';
@@ -80,6 +80,59 @@ describe('settings (mock API)', () => {
     await waitFor(() => expect(mockGeneral().brand).toBe('دکون غذا'));
     expect(settingsMock.lastBody).not.toHaveProperty('settlementSheba');
     expect(mockGeneral().settlementShebaMasked).toMatch(/9887766$/);
+  });
+
+  it('courier search: shows the server waves, refuses bad values, saves with the risky dialog (D-245)', async () => {
+    const user = userEvent.setup();
+    await open();
+    expect(screen.getByLabelText('شروع جست‌وجو پیش از آماده شدن غذا')).toHaveValue('۴');
+    expect(screen.getByLabelText('شعاع موج ۱ (خالی = کل شهر)')).toHaveValue('۳');
+    expect(screen.getByLabelText('شعاع موج ۳ (خالی = کل شهر)')).toHaveValue('');
+    const secs = screen.getByLabelText('مدت موج ۱');
+    await user.clear(secs);
+    await user.type(secs, '5');
+    await user.click(screen.getByRole('button', { name: 'ذخیره‌ی جست‌وجوی پیک' }));
+    expect(screen.getByText(/بین ۱۵ تا ۶۰۰ ثانیه/)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.clear(secs);
+    await user.type(secs, '45');
+    await user.click(screen.getByRole('button', { name: 'حذف موج ۲' }));
+    await user.click(screen.getByRole('button', { name: 'ذخیره‌ی جست‌وجوی پیک' }));
+    await confirm(user, /جست‌وجوی پیک/, 'ذخیره');
+    await waitFor(() =>
+      expect(mockDispatch().waves).toEqual([
+        { radiusKm: 3, seconds: 45 },
+        { radiusKm: null, seconds: 60 },
+      ]),
+    );
+    expect(mockAudit()[0]).toMatchObject({ action: 'DISPATCH_SETTINGS_CHANGED', reason: REASON });
+  });
+
+  it('fault-cancel fee: empty = commission rate; a number is saved (D-251)', async () => {
+    const user = userEvent.setup();
+    await open();
+    const field = screen.getByLabelText(/درصد هزینه‌ی لغو/);
+    expect(field).toHaveValue('');
+    await user.type(field, '150');
+    await user.click(screen.getByRole('button', { name: 'ذخیره‌ی هزینه‌ی لغو' }));
+    expect(screen.getByText(/بین ۰ تا ۱۰۰/)).toBeInTheDocument();
+    await user.clear(field);
+    await user.type(field, '۱۵');
+    await user.click(screen.getByRole('button', { name: 'ذخیره‌ی هزینه‌ی لغو' }));
+    await confirm(user, /هزینه‌ی لغو/, 'ذخیره');
+    await waitFor(() => expect(mockFaultCosts().faultCancelFeePercent).toBe(15));
+  });
+
+  it('partner terms are part of the general settings and raise the version when changed (D-250)', async () => {
+    const user = userEvent.setup();
+    await open();
+    const terms = screen.getByLabelText('قوانین همکاری رستوران‌ها');
+    await user.clear(terms);
+    await user.type(terms, 'متن تازه‌ی قوانین');
+    await user.click(screen.getByRole('button', { name: 'ذخیره‌ی تنظیمات' }));
+    await confirm(user, /تنظیمات عمومی/, 'ذخیره');
+    await waitFor(() => expect(mockGeneral().partnerTermsVersion).toBe('v2'));
+    expect(mockGeneral().partnerTerms).toBe('متن تازه‌ی قوانین');
   });
 
   it('pausing a city needs a message, shows the header banner, and resuming removes it', async () => {

@@ -386,6 +386,8 @@ export default function RestaurantProfilePage() {
               rows={[
                 ['سفارش ۳۰ روز', formatNumber(r.stats.orders30d)],
                 ['فروش ۳۰ روز', formatMoney(r.stats.revenue30d)],
+                // D-251: display only; no automatic suspension.
+                ['لغو یا رد به تقصیر رستوران، ۳۰ روز', formatNumber(r.faultCancels30d ?? 0)],
                 ['امتیاز', r.rating == null ? '—' : toFaDigits(String(r.rating))],
               ]}
             />
