@@ -44,7 +44,7 @@ describe('gate', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'بخش‌های رستوران' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'بازگشت' })).toBeNull();
-    expect(screen.getByText(/^انتخاب و به‌روز نگه‌داشتن روش ارسال \(/)).toBeInTheDocument();
+    expect(await screen.findByText(/^انتخاب و به‌روز نگه‌داشتن روش ارسال \(/)).toBeInTheDocument();
     const go = screen.getByRole('button', { name: 'می‌پذیرم و ادامه' });
     expect(go).toBeDisabled();
     await user.click(screen.getByRole('switch', { name: CHECK }));
