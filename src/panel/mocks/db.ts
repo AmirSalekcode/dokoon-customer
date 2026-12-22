@@ -214,10 +214,30 @@ export function expireDue(now = Date.now()): Order[] {
   return due;
 }
 
+/**
+ * A new order is placed with the restaurant's method of the moment (D-207, D-248): own courier while it is
+ * available; while «پیک خودم امروز در دسترس نیست» is on, a Dokoon courier (`fallbackToDokoon`, default) or
+ * pickup only. A restaurant that never chose a method keeps the Dokoon-courier demo order.
+ */
+function forCurrentMethod(base: Order): Order {
+  const s = db.settings;
+  if (s.deliveryProvider !== 'RESTAURANT') return base;
+  if (s.ownCourierAvailableToday !== false)
+    return { ...base, deliveryProvider: 'RESTAURANT', deliveryFee: s.ownCourierFee ?? 0 };
+  if (s.fallbackToDokoon !== false) return base;
+  return {
+    ...base,
+    fulfillmentType: 'PICKUP',
+    deliveryProvider: null,
+    deliveryFee: 0,
+    areaText: 'مراجعهٔ حضوری',
+  };
+}
+
 /** Adds a new incoming order (live demo / tests). */
 export function addIncomingOrder(now = Date.now()): Order {
   db.seq += 1;
-  const order = D.demoOrder(now, db.seq);
+  const order = forCurrentMethod(D.demoOrder(now, db.seq));
   db.orders.unshift(order);
   return order;
 }

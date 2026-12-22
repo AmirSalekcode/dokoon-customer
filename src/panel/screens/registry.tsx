@@ -5,6 +5,7 @@ import { preloadHosts } from '../shell/hosts';
 import type { PanelScreen } from '../nav/nav';
 import { LoginScreen } from './auth/LoginScreen';
 import { ShiftScreen } from './auth/ShiftScreen';
+import { TermsScreen } from './terms/TermsScreen';
 import { PanelErrorScreen, type PanelScreenProps } from './StackScreens';
 
 /** Fallback while a screen chunk loads: the design system's list skeleton, same as the boot screen. */
@@ -44,7 +45,6 @@ const accountScreen = split(() =>
 const deliveryScreen = split(() =>
   import('./account/DeliveryScreen').then((m) => ({ default: m.DeliveryScreen })),
 );
-const termsScreen = split(() => import('./terms/TermsScreen').then((m) => ({ default: m.TermsScreen })));
 const hoursScreen = split(() => import('./account/HoursScreen').then((m) => ({ default: m.HoursScreen })));
 
 const SCREENS: Record<PanelScreen, ComponentType<PanelScreenProps>> = {
@@ -63,7 +63,7 @@ const SCREENS: Record<PanelScreen, ComponentType<PanelScreenProps>> = {
   sheba: shebaScreen.Component,
   notifs: notifsScreen.Component,
   help: helpScreen.Component,
-  terms: termsScreen.Component,
+  terms: TermsScreen,
   newticket: newTicketScreen.Component,
   ticket: ticketScreen.Component,
   login: LoginScreen,
