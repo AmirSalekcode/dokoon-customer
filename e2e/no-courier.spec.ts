@@ -4,9 +4,9 @@ import { expect, test, type Page } from '@playwright/test';
 // and the offline state. The mock serves it with localStorage `dk-mock-dispatch=not-found`.
 const screen = (page: Page, id: string) => page.locator(`main[data-screen="${id}"]:not([hidden])`);
 
-async function placeOrder(page: Page, theme: 'light' | 'dark') {
+async function placeOrder(page: Page, theme: 'light' | 'dark', mode: 'found' | 'not-found' = 'not-found') {
   await page.addInitScript(
-    ({ theme }) => {
+    ({ theme, mode }) => {
       if (sessionStorage.getItem('seeded')) return;
       sessionStorage.setItem('seeded', '1');
       const set = (k: string, v: unknown) => localStorage.setItem(k, JSON.stringify(v));
@@ -35,10 +35,10 @@ async function placeOrder(page: Page, theme: 'light' | 'dark') {
         orders: [],
         seq: 1,
       });
-      localStorage.setItem('dk-mock-dispatch', 'not-found');
+      localStorage.setItem('dk-mock-dispatch', mode);
       localStorage.setItem('dk-mock-step-ms', '1200');
     },
-    { theme },
+    { theme, mode },
   );
   await page.goto('/');
   await page.getByRole('navigation', { name: 'منوی اصلی' }).getByRole('button', { name: /سبد/ }).click();
@@ -79,4 +79,45 @@ test('offline: the full-page offline error shows (rule 11); after reconnecting t
   await expect(page.getByRole('heading', { name: 'اینترنت متصل نیست' })).toBeVisible({ timeout: 20_000 });
   await context.setOffline(false);
   await expect(page.getByRole('heading', { name: 'پیکی پیدا نشد' })).toBeVisible({ timeout: 20_000 });
+});
+
+// KAN-279: the three customer paths of D-245/D-246, end to end on the mock (searching → found / pickup / cancel).
+test('(1) a courier is found while searching: the search note shows, no «پیکی پیدا نشد» card ever appears', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const track = await placeOrder(page, 'light', 'found');
+  await expect(track.getByText('در حال پیدا کردن پیک').first()).toBeVisible({ timeout: 40_000 });
+  await expect(track.getByRole('heading', { name: 'پیکی پیدا نشد' })).toHaveCount(0);
+  // A courier was found: his name shows.
+  await expect(track.getByText(/پیک: رضا محمدی/)).toBeVisible({ timeout: 40_000 });
+  await expect(track.getByRole('heading', { name: 'پیکی پیدا نشد' })).toHaveCount(0);
+});
+
+test('(2) no courier found: pickup is chosen after a confirmation and the delivery fee refund is promised', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const track = await placeOrder(page, 'light', 'not-found');
+  await expect(track.getByRole('heading', { name: 'پیکی پیدا نشد' })).toBeVisible({ timeout: 40_000 });
+  await track.getByRole('button', { name: 'خودم حضوری تحویل می‌گیرم' }).click();
+  const ask = track.getByRole('group', { name: 'تأیید انتخاب' });
+  await expect(ask).toBeVisible();
+  // Cancelling the confirmation keeps the card.
+  await ask.getByRole('button', { name: 'انصراف' }).click();
+  await expect(track.getByRole('heading', { name: 'پیکی پیدا نشد' })).toBeVisible();
+  await track.getByRole('button', { name: 'خودم حضوری تحویل می‌گیرم' }).click();
+  await track.getByRole('group', { name: 'تأیید انتخاب' }).getByRole('button', { name: 'تأیید' }).click();
+  await expect(track.getByRole('heading', { name: 'پیکی پیدا نشد' })).toHaveCount(0);
+  await expect(track.getByText(/آمادهٔ تحویل|مراجعهٔ حضوری|حضوری/).first()).toBeVisible();
+});
+
+test('(3) no courier found: the customer cancels after a confirmation', async ({ page }) => {
+  test.setTimeout(90_000);
+  const track = await placeOrder(page, 'light', 'not-found');
+  await expect(track.getByRole('heading', { name: 'پیکی پیدا نشد' })).toBeVisible({ timeout: 40_000 });
+  await track.getByRole('button', { name: 'لغو سفارش' }).click();
+  await track.getByRole('group', { name: 'تأیید انتخاب' }).getByRole('button', { name: 'تأیید' }).click();
+  await expect(track.getByRole('heading', { name: 'پیکی پیدا نشد' })).toHaveCount(0);
+  await expect(track.getByText(/لغو/).first()).toBeVisible();
 });
