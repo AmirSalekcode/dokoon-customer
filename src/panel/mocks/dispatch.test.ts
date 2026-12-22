@@ -103,3 +103,25 @@ describe('partner terms (D-250)', () => {
     expect((await call('POST', '/r/terms/accept', { version: terms.version })).status).toBe(200);
   });
 });
+
+describe('new orders follow the courier switch (KAN-279)', () => {
+  const own = (fallback: boolean) =>
+    call('PUT', '/r/settings', {
+      deliveryProvider: 'RESTAURANT',
+      ownCourierFee: 30000,
+      ownCourierRadiusKm: 5,
+      fallbackToDokoon: fallback,
+    });
+
+  it('own courier while available; Dokoon courier while off with the fallback; pickup only without it', async () => {
+    const { addIncomingOrder } = await import('./db');
+    await own(true);
+    expect(addIncomingOrder()).toMatchObject({ deliveryProvider: 'RESTAURANT', deliveryFee: 30000 });
+    await call('PUT', '/r/courier-availability', { available: false });
+    expect(addIncomingOrder()).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' });
+    await own(false);
+    expect(addIncomingOrder()).toMatchObject({ fulfillmentType: 'PICKUP', deliveryFee: 0 });
+    await call('PUT', '/r/courier-availability', { available: true });
+    expect(addIncomingOrder()).toMatchObject({ deliveryProvider: 'RESTAURANT' });
+  });
+});
