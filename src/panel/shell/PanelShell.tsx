@@ -17,6 +17,7 @@ import { useRestaurant } from '../state/restaurant';
 import { countByTab, useOrders } from '../state/orders';
 import { toggleOpen } from './openSwitch';
 import { RBottomNav, type RNavItem } from '@/components/library/RBottomNav';
+import { TermsPage } from '../screens/terms/TermsScreen';
 import { RHeader } from './RHeader';
 import s from './PanelShell.module.css';
 
@@ -81,6 +82,8 @@ export function PanelShell() {
   // Overlays (new-order alert, prep, reasons) and the receipt exist only after sign-in: the login page never loads them.
   const signedIn = usePanelSession((st) => !!st.accessToken);
   const [booted, setBooted] = useState(false);
+  // D-250: before any other screen (also the shift screen) until the current partner terms are accepted.
+  const termsGate = signedIn && profile?.termsAccepted === false;
   const newCount = useOrders((st) => countByTab(st.byId).new);
   // Badge on the orders tab = number of new orders (screen specs §2).
   const navItems = NAV.map((it) =>
@@ -125,6 +128,10 @@ export function PanelShell() {
         <div className={s.boot}>
           <LoadingState variant="list" rows={3} />
         </div>
+      ) : termsGate ? (
+        <main className={s.body} data-screen="terms-gate">
+          <TermsPage gate />
+        </main>
       ) : (
         <>
           {onShell ? (
