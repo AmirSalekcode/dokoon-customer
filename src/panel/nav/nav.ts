@@ -4,6 +4,7 @@ import { createStackNav } from '@/nav/createStackNav';
  * Restaurant panel screens. `order`: detail on phones (params.id); `cats`: menu categories;
  * `dish`: food editor (params.id = edit, params.cat = new food in that category);
  * `settle`: settlement detail (params.id);
+ * `terms`: the partner terms, read-only (the accept gate is rendered by the shell, D-250);
  * `help`: support home (params.orderId = about that order); `newticket` (params.orderId / orderNumber) and
  * `ticket` (params.ticketId): the shared support pages (KAN-269);
  * `group`: option-group editor of the dish being edited (params.i = index, none = new; params.add = add an option).
@@ -24,6 +25,7 @@ export const PANEL_SCREENS = [
   'sheba',
   'notifs',
   'help',
+  'terms',
   'newticket',
   'ticket',
   'login',

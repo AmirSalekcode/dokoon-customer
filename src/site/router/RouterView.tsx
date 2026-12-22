@@ -47,6 +47,7 @@ const PAGES: Partial<Record<RouteName, { Page: ComponentType }>> = {
   ticket: { Page: lazy(() => import('../pages/support/TicketPage')) },
   terms: { Page: lazy(() => import('../pages/static/LegalPage')) },
   privacy: { Page: lazy(() => import('../pages/static/LegalPage')) },
+  partnerTerms: { Page: lazy(() => import('../pages/static/LegalPage')) },
   cookies: { Page: lazy(() => import('../pages/static/LegalPage')) },
   social: { Page: lazy(() => import('../pages/static/SocialsPage')) },
   install: { Page: lazy(() => import('../pages/static/InstallPage')) },

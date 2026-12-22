@@ -66,6 +66,7 @@ export const PROBES: Record<RouteName, Probe> = {
   about: { who: 'guest', url: '/about' },
   terms: { who: 'guest', url: '/terms' },
   privacy: { who: 'guest', url: '/privacy' },
+  partnerTerms: { who: 'guest', url: '/partner-terms' },
   cookies: { who: 'guest', url: '/cookies' },
   social: { who: 'guest', url: '/socials' },
   install: { who: 'guest', url: '/install' },

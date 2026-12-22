@@ -34,6 +34,8 @@ import {
   type DeliveryErrors,
   type DeliveryForm,
 } from '../../delivery/method';
+import { TermsAgree } from '../terms/TermsAgree';
+import { useTerms } from '../../state/terms';
 import { DocsUploader } from './DocsUploader';
 import { fromPct, toPct, type LatLng, currentPosition } from './map';
 import r from './reg.module.css';
@@ -63,6 +65,8 @@ export function RegScreen({ route }: PanelScreenProps) {
   const [cash, setCash] = useState(true);
   const [method, setMethod] = useState<DeliveryForm>({ provider: null, fee: '', km: '' });
   const [fieldErrors, setFieldErrors] = useState<DeliveryErrors>({});
+  const [agree, setAgree] = useState(false);
+  const termsVersion = useTerms((st) => st.terms?.version);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const stepRef = useRef(step);
@@ -134,11 +138,14 @@ export function RegScreen({ route }: PanelScreenProps) {
       : step === 2
         ? docs.kind === 'ready' && required.every((d) => d.id && uploaded[d.id])
         : step === 3
-          ? isValidSheba(sheba) && !Object.keys(deliveryFormErrors(method, null)).length
+          ? isValidSheba(sheba) &&
+            !Object.keys(deliveryFormErrors(method, null)).length &&
+            agree &&
+            !!termsVersion
           : true;
 
   const submit = async () => {
-    if (!loc || !method.provider) return;
+    if (!loc || !method.provider || !termsVersion) return;
     setBusy(true);
     setError('');
     setFieldErrors({});
@@ -151,8 +158,7 @@ export function RegScreen({ route }: PanelScreenProps) {
           lng: loc.lng,
           sheba: normalizeSheba(sheba),
           allowCash: cash,
-          // KAN-278 (DR-6) replaces this with the version the applicant accepted on the terms step.
-          acceptedTermsVersion: '',
+          acceptedTermsVersion: termsVersion,
           ...deliveryBody({ ...method, provider: method.provider }),
           docs: Object.entries(uploaded).map(([docTypeId, uploadId]) => ({ docTypeId, uploadId })),
         },
@@ -304,6 +310,7 @@ export function RegScreen({ route }: PanelScreenProps) {
               on={cash}
               onFlip={() => setCash((c) => !c)}
             />
+            <TermsAgree agree={agree} onAgree={setAgree} />
             {error ? (
               <p className={r.error} role="alert">
                 {error}

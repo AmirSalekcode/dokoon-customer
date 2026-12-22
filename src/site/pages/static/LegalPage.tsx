@@ -6,7 +6,12 @@ import { ContentBody } from './ContentBody';
 import { StaticPage } from './StaticPage';
 import s from './static.module.css';
 
-const TITLES = { terms: 'قوانین و مقررات', privacy: 'حریم خصوصی', cookies: 'سیاست کوکی' };
+const TITLES = {
+  terms: 'قوانین و مقررات',
+  privacy: 'حریم خصوصی',
+  cookies: 'سیاست کوکی',
+  'partner-terms': 'قوانین همکاری رستوران‌ها',
+};
 const EMPTY = { art: 'dk-cafe', title: 'به‌زودی', text: 'متن این صفحه به‌زودی منتشر می‌شود.' };
 
 /**
@@ -15,7 +20,13 @@ const EMPTY = { art: 'dk-cafe', title: 'به‌زودی', text: 'متن این �
  */
 export default function LegalPage({ kind }: { kind?: keyof typeof TITLES }) {
   const route = useRouter((st) => st.match?.name);
-  const key = kind ?? (route === 'privacy' || route === 'cookies' ? route : 'terms');
+  const key =
+    kind ??
+    (route === 'privacy' || route === 'cookies'
+      ? route
+      : route === 'partnerTerms'
+        ? 'partner-terms'
+        : 'terms');
   const content = useContent(key);
   // Dev and mock builds only: reminds that the sample text is not the legal text.
   const demo = useSiteDemo();

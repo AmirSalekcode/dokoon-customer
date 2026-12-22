@@ -196,6 +196,21 @@ describe('content pages', () => {
     expect(await screen.findByText(/پیش‌نویس/)).toBeInTheDocument();
   });
 
+  it('shows the partner terms from /content/partner-terms on /partner-terms (KAN-278, D-250)', async () => {
+    window.history.replaceState(null, '', '/partner-terms');
+    stop();
+    stop = initRouter();
+    state.content['partner-terms'] = {
+      title: 'قوانین همکاری رستوران‌ها',
+      body: '## روش ارسال\nمسئولیت رستوران است.',
+    };
+    render(<LegalPage />);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'قوانین همکاری رستوران‌ها' }),
+    ).toBeInTheDocument();
+    expect(state.gets).toContain('/content/{key}');
+  });
+
   it('shows the cookie policy from /content/cookies (KAN-183)', async () => {
     state.content.cookies = { title: 'سیاست کوکی', body: '## کوکی چیست؟\nفایل‌های کوچک' };
     render(<LegalPage kind="cookies" />);
