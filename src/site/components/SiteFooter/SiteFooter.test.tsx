@@ -67,6 +67,7 @@ describe('SiteFooter', () => {
         links: [
           ['قوانین و مقررات', '/terms'],
           ['حریم خصوصی', '/privacy'],
+          ['قوانین همکاری رستوران‌ها', '/partner-terms'],
           ['سیاست کوکی', '/cookies'],
         ],
       },

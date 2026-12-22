@@ -45,6 +45,7 @@ export const FOOTER_COLUMNS: { title: string; links: (FooterLink | FooterAction)
     links: [
       { label: 'قوانین و مقررات', to: 'terms' },
       { label: 'حریم خصوصی', to: 'privacy' },
+      { label: 'قوانین همکاری رستوران‌ها', to: 'partnerTerms' },
       { label: 'سیاست کوکی', to: 'cookies' },
       { label: 'تنظیمات کوکی', action: 'cookieSettings' },
     ],

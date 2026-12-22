@@ -43,6 +43,7 @@ const table: [RouteName, Record<string, string>, string][] = [
   ['about', {}, '/about'],
   ['terms', {}, '/terms'],
   ['privacy', {}, '/privacy'],
+  ['partnerTerms', {}, '/partner-terms'],
   ['cookies', {}, '/cookies'],
   ['social', {}, '/socials'],
   ['install', {}, '/install'],
