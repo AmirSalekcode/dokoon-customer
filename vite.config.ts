@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { brandHtml } from './scripts/brand/vite-brand-html';
+import { APP_NAME } from './src/brand/index';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
   version: string;
@@ -12,6 +14,7 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
+    brandHtml(),
     react(),
     VitePWA({
       registerType: 'prompt',
@@ -19,8 +22,8 @@ export default defineConfig({
       includeAssets: ['icons/*.png', 'icons/*.svg'],
       manifest: {
         id: '/',
-        name: 'دکون — سفارش غذا',
-        short_name: 'دکون',
+        name: `${APP_NAME.customer} — سفارش غذا`,
+        short_name: APP_NAME.customer,
         description: 'سفارش آنلاین غذا از رستوران‌های شهر شما',
         lang: 'fa',
         dir: 'rtl',

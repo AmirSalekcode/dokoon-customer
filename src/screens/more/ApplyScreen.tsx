@@ -10,6 +10,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { useNav } from '@/nav/nav';
 import type { ScreenProps } from '../registry';
 import s from './more.module.css';
+import { BRAND } from '@/brand';
 
 type Kind = 'restaurant' | 'courier';
 
@@ -24,7 +25,7 @@ interface Field {
 const FORMS: Record<Kind, { title: string; intro: string; fields: Field[] }> = {
   restaurant: {
     title: 'ثبت‌نام رستوران',
-    intro: 'رستوران یا کافه‌ی خود را به دکون اضافه کنید تا سفارش آنلاین بگیرید.',
+    intro: `رستوران یا کافه‌ی خود را به ${BRAND.name} اضافه کنید تا سفارش آنلاین بگیرید.`,
     fields: [
       { id: 'business', label: 'نام رستوران', to: 'extra.business' },
       { id: 'name', label: 'نام مالک', to: 'name' },
@@ -33,7 +34,7 @@ const FORMS: Record<Kind, { title: string; intro: string; fields: Field[] }> = {
   },
   courier: {
     title: 'همکاری با پیک',
-    intro: 'با وسیله‌ی نقلیه‌ی خود در ساعت‌های دلخواه سفارش‌های دکون را برسانید.',
+    intro: `با وسیله‌ی نقلیه‌ی خود در ساعت‌های دلخواه سفارش‌های ${BRAND.name} را برسانید.`,
     fields: [
       { id: 'name', label: 'نام و نام خانوادگی', to: 'name' },
       {

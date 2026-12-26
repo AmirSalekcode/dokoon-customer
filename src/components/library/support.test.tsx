@@ -7,6 +7,7 @@ import { TicketComposer } from './TicketComposer';
 import { TicketReasonPicker } from './TicketReasonPicker';
 import { TicketRow } from './TicketRow';
 import { TicketThread } from './TicketThread';
+import { BRAND } from '@/brand';
 
 const HOURS = {
   days: Array.from({ length: 7 }, (_, day) => ({ day, ranges: [{ from: '09:00', to: '23:00' }] })),
@@ -185,7 +186,7 @@ describe('<TicketRow /> and <TicketThread /> (XSS-safe text)', () => {
     expect(imgs[0]).toHaveAttribute('src', 'https://cdn.example/a.jpg');
     const items = screen.getByRole('list', { name: 'پیام‌ها' }).querySelectorAll(':scope > li');
     expect(items[0]).toHaveTextContent('شما');
-    expect(items[1]).toHaveTextContent('پشتیبانی دکون');
+    expect(items[1]).toHaveTextContent(`پشتیبانی ${BRAND.name}`);
   });
 });
 

@@ -12,6 +12,7 @@ import { unreadCount, useNotifs } from '../../state/notifs';
 import { useRestaurant } from '../../state/restaurant';
 import type { PanelScreenProps } from '../StackScreens';
 import s from './account.module.css';
+import { BRAND } from '@/brand';
 
 interface Row {
   title: string;
@@ -42,7 +43,7 @@ export const ACCOUNT_ROWS: Row[] = [
   },
   {
     title: 'اعلان‌ها',
-    sub: 'پیام‌های دکون برای رستوران',
+    sub: `پیام‌های ${BRAND.name} برای رستوران`,
     d: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
     to: 'notifs',
   },
@@ -54,7 +55,7 @@ export const ACCOUNT_ROWS: Row[] = [
   },
   {
     title: 'قوانین همکاری',
-    sub: 'قوانین همکاری رستوران‌ها با دکون',
+    sub: `قوانین همکاری رستوران‌ها با ${BRAND.name}`,
     d: 'M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 8h6M9 12h6M9 16h4',
     to: 'terms',
   },

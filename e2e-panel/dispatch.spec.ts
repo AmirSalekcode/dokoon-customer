@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openPanel, seedSession } from './helpers';
+import { BRAND } from '../src/brand/index';
 
 // KAN-279 (D-248, D-249): the restaurant side of «پیدا نشدن پیک»: rescue an own-courier order with a Dokoon
 // courier (the server's difference is shown, never computed) and the same-day «پیک خودم در دسترس نیست» switch.
@@ -28,29 +29,29 @@ test('(4) rescue: warning shows the server difference, then the order is a Dokoo
     .click();
   const d = detail(page);
   await expect(d.getByText('پیک رستوران', { exact: true })).toBeVisible();
-  await d.getByRole('button', { name: 'درخواست پیک دکون' }).click();
+  await d.getByRole('button', { name: `درخواست پیک ${BRAND.name}` }).click();
 
-  const dlg = page.getByRole('alertdialog', { name: 'پیک دکون درخواست شود؟' });
+  const dlg = page.getByRole('alertdialog', { name: `پیک ${BRAND.name} درخواست شود؟` });
   await expect(dlg).toContainText(
-    'مابه‌التفاوت هزینه‌ی پیک دکون (۱۵٬۰۰۰ تومان) از تسویه‌ی بعدی شما کم می‌شود',
+    `مابه‌التفاوت هزینه‌ی پیک ${BRAND.name} (۱۵٬۰۰۰ تومان) از تسویه‌ی بعدی شما کم می‌شود`,
   );
   // Cancelling sends nothing.
   await dlg.getByRole('button', { name: 'انصراف' }).click();
-  await expect(d.getByRole('button', { name: 'درخواست پیک دکون' })).toBeVisible();
+  await expect(d.getByRole('button', { name: `درخواست پیک ${BRAND.name}` })).toBeVisible();
 
-  await d.getByRole('button', { name: 'درخواست پیک دکون' }).click();
+  await d.getByRole('button', { name: `درخواست پیک ${BRAND.name}` }).click();
   await page
     .getByRole('alertdialog')
     .getByRole('button', { name: /می‌پذیرم/ })
     .click();
   await expect(
-    page.getByRole('status').filter({ hasText: 'پیک دکون برای این سفارش درخواست شد' }),
+    page.getByRole('status').filter({ hasText: `پیک ${BRAND.name} برای این سفارش درخواست شد` }),
   ).toBeVisible();
-  await expect(d.getByText('پیک دکون', { exact: true }).first()).toBeVisible();
+  await expect(d.getByText(`پیک ${BRAND.name}`, { exact: true }).first()).toBeVisible();
   await expect(d.getByText(/پیک شما در دسترس نبود/)).toBeVisible();
-  await expect(d.getByRole('button', { name: 'درخواست پیک دکون' })).toHaveCount(0);
+  await expect(d.getByRole('button', { name: `درخواست پیک ${BRAND.name}` })).toHaveCount(0);
   const fin = d.getByTestId('order-finance');
-  await expect(fin.getByText('مابه‌التفاوت پیک دکون')).toBeVisible();
+  await expect(fin.getByText(`مابه‌التفاوت پیک ${BRAND.name}`)).toBeVisible();
   await expect(fin.getByText('− ۱۵٬۰۰۰ تومان')).toBeVisible();
 });
 
@@ -85,7 +86,7 @@ test('(5) the same-day switch: asks first, shows until when, and a new order com
   await expect(sw).toHaveAttribute('aria-checked', 'false');
   await sw.click();
   const dlg = page.getByRole('alertdialog', { name: 'پیک شما امروز در دسترس نیست؟' });
-  await expect(dlg).toContainText('سفارش‌های جدید با پیک دکون ارسال می‌شوند');
+  await expect(dlg).toContainText(`سفارش‌های جدید با پیک ${BRAND.name} ارسال می‌شوند`);
   await dlg.getByRole('button', { name: 'بله، در دسترس نیست' }).click();
   await expect(sw).toHaveAttribute('aria-checked', 'true');
   await expect(sw).toContainText('تا ساعت');
@@ -99,7 +100,7 @@ test('(5) the same-day switch: asks first, shows until when, and a new order com
     ).__dkPanelMocks;
     m.stream.emit({ event: 'order.created', data: m.addOrder() });
   });
-  await expect(page.getByRole('alertdialog').getByText('پیک دکون', { exact: true })).toBeVisible();
+  await expect(page.getByRole('alertdialog').getByText(`پیک ${BRAND.name}`, { exact: true })).toBeVisible();
   await page.getByRole('alertdialog').getByRole('button', { name: 'قطع صدا' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'رد سفارش' }).click();
   await page.getByRole('radiogroup', { name: 'دلیل رد سفارش' }).getByRole('radio').first().click();

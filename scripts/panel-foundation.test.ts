@@ -23,7 +23,7 @@ describe('panel entry (panel.html)', () => {
 
   it('boots src/panel/main.tsx with its own title and icons', () => {
     expect(html()).toContain('src="/src/panel/main.tsx"');
-    expect(html()).toContain('<title>دکون رستوران</title>');
+    expect(html()).toContain('<title>%APP_NAME_RESTAURANT%</title>');
     for (const f of [
       'icon.svg',
       'icon-192.png',
@@ -36,7 +36,9 @@ describe('panel entry (panel.html)', () => {
 
   it('PWA and APK icons are the chef-hat artwork from scripts/restaurant-icon.mjs (D-146)', () => {
     // The Dokoon mark wearing a chef hat on the dark business tile: the restaurant owner's app.
-    expect(read('public-panel/icons/icon.svg')).toContain('id="chef-hat"');
+    // Unless the brand folder brings the designer's own restaurant icon.
+    if (!exists('brand/logo/restaurant-icon.svg'))
+      expect(read('public-panel/icons/icon.svg')).toContain('id="chef-hat"');
     expect(read('scripts/gen-icons.mjs')).toContain("from './restaurant-icon.mjs'");
     expect(read('scripts/gen-android-panel-icons.mjs')).toContain("from './restaurant-icon.mjs'");
   });
@@ -51,8 +53,8 @@ describe('vite.panel.config.ts', () => {
     expect(cfg()).toMatch(/input: .*panel\.html/);
   });
 
-  it('has a separate PWA manifest named «دکون رستوران»', () => {
-    expect(cfg()).toContain("name: 'دکون رستوران'");
+  it('has a separate PWA manifest named after the restaurant app', () => {
+    expect(cfg()).toContain('name: APP_NAME.restaurant');
     expect(cfg()).toContain("navigateFallback: '/panel.html'");
   });
 

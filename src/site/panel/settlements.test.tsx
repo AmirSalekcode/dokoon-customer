@@ -8,6 +8,7 @@ import { panelHandlers, resetPanelMockDb } from '@/panel/publicMock';
 import { resetSiteSession } from '../auth/session';
 import { initRouter, setAccessCheck } from '../router/router';
 import PanelPage from './PanelPage';
+import { BRAND } from '@/brand';
 
 // KAN-168 (S10.2): settlements on the site — list, detail, commission read-only, cash numbers from the server
 // (labelled «نمونه» in demo builds, D-157), masked Sheba.
@@ -75,8 +76,8 @@ describe('settlement detail', () => {
     open('/panel/settlements');
     await userEvent.setup().click(await screen.findByRole('button', { name: /هفته‌ی ۴ آبان/ }));
     expect(here()).toBe('/panel/settlements/s2');
-    const list = (await screen.findByText('طلب شما از دکون')).closest('dl')!;
-    expect(within(list).getByText('کمیسیون دکون (۱۲٪)')).toBeInTheDocument();
+    const list = (await screen.findByText(`طلب شما از ${BRAND.name}`)).closest('dl')!;
+    expect(within(list).getByText(`کمیسیون ${BRAND.name} (۱۲٪)`)).toBeInTheDocument();
     expect(within(list).getByText('فروش نقدی · نمونه')).toBeInTheDocument();
     expect(within(list).getByText(/IR/)).toHaveTextContent('****');
     expect(screen.queryByRole('textbox')).toBeNull();

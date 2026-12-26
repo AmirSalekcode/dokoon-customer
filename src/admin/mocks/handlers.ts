@@ -16,6 +16,7 @@ import { makeMarketingHandlers, resetMarketingMock } from './marketing';
 import { makeSupportHandlers, resetSupportMock } from './support';
 import { orderHandlers, ordersExport } from './orders';
 import { makePaymentHandlers, resetPaymentsMock } from './payments';
+import { BRAND } from '@/brand';
 
 /**
  * The admin mock API (mock builds and tests only, ROADMAP-ADMIN §2 «Demo data»). These handlers run in the
@@ -62,7 +63,7 @@ const ACTIONS: Record<string, string> = {
   ORDER_CANCELLED: 'لغو سفارش',
   ORDER_LIMITS_CHANGED: 'تغییر سقف گیرکردن سفارش',
   GENERAL_SETTINGS_CHANGED: 'ویرایش تنظیمات عمومی',
-  SETTLEMENT_SHEBA_CHANGED: 'تغییر شبای حساب تسویه‌ی دکون',
+  SETTLEMENT_SHEBA_CHANGED: `تغییر شبای حساب تسویه‌ی ${BRAND.name}`,
   ORDER_PAUSE_CHANGED: 'توقف/ادامه‌ی سفارش‌گیری شهر',
   ADMIN_CREATED: 'ساخت ادمین',
   ADMIN_STATUS_CHANGED: 'تغییر وضعیت ادمین',
@@ -1243,7 +1244,7 @@ export const adminHandlers = [
     const d = orderDetailFor(id);
     if (!d) return problem(404, 'NOT_FOUND', 'سفارش پیدا نشد.');
     if (d.deliveryProvider !== 'DOKOON')
-      return problem(400, 'NOT_DOKOON_ORDER', 'فقط سفارش پیک دکون پیک تعیین می‌شود.');
+      return problem(400, 'NOT_DOKOON_ORDER', `فقط سفارش پیک ${BRAND.name} پیک تعیین می‌شود.`);
     const { courierId } = (await request.json()) as { courierId: string };
     const c = courierFor(g.me, courierId);
     if (!c) return problem(400, 'VALIDATION', 'پیک انتخاب‌شده معتبر نیست.');

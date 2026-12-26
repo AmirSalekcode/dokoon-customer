@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useCourierNav } from '../nav/nav';
 import { openCourierLink, parseCourierLink } from './app';
@@ -14,13 +15,13 @@ describe('parseCourierLink', () => {
     expect(parseCourierLink('ir.dokoonapp.courier://orders')).toEqual({ screen: 'orders' });
     expect(parseCourierLink('ir.dokoonapp.courier://earn')).toEqual({ screen: 'earn' });
     expect(parseCourierLink('ir.dokoonapp.courier://hist')).toEqual({ screen: 'hist' });
-    expect(parseCourierLink('https://courier.dokoonapp.ir/docs')).toEqual({ screen: 'docs' });
+    expect(parseCourierLink(`https://courier.${BRAND.domain}/docs`)).toEqual({ screen: 'docs' });
   });
 
   it('ignores foreign apps and hosts, unsafe screens and extra parts', () => {
     for (const url of [
       'https://evil.example/orders',
-      'http://courier.dokoonapp.ir/orders',
+      `http://courier.${BRAND.domain}/orders`,
       'ir.dokoonapp.customer://orders',
       'ir.dokoonapp.restaurant://orders',
       'ir.dokoonapp.courier://login',

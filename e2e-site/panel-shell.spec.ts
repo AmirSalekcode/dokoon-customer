@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // KAN-159 (S8.1): the owner panel as a website — dark sticky header, full menu on every width.
 test.beforeEach(async ({ page }) => {
@@ -34,7 +35,7 @@ test('every menu item is visible without a hidden menu, and the header stays on 
     expect(box!.x + box!.width).toBeLessThanOrEqual(view.width);
   }
   await expect(
-    page.locator('[data-app="restaurant"] > header').getByRole('img', { name: 'دکون' }),
+    page.locator('[data-app="restaurant"] > header').getByRole('img', { name: BRAND.name }),
   ).toBeVisible();
   await expect(
     page.getByRole('navigation', { name: 'بخش‌های پنل' }).getByRole('link', { name: 'سفارش‌ها' }),

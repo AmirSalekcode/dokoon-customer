@@ -1,7 +1,8 @@
 import { ROUTES, type RouteName } from '../router/routes';
+import { BRAND } from '../../brand/index';
 
 /** The production origin (D-153); a build may set another with `VITE_SITE_ORIGIN` (KAN-243). */
-export const DEFAULT_ORIGIN = 'https://dokoonapp.ir';
+export const DEFAULT_ORIGIN = `https://${BRAND.domain}`;
 /** `VITE_SITE_ORIGIN` when it is a safe http(s) origin, else the production one; never a trailing slash. */
 export function readOrigin(raw: unknown): string {
   const text = String(raw ?? '').trim();
@@ -12,7 +13,6 @@ export function readOrigin(raw: unknown): string {
     return DEFAULT_ORIGIN;
   }
 }
-export const BRAND = 'دکون';
 const PANEL = 'پنل رستوران';
 
 /**
@@ -33,14 +33,17 @@ const panel = (title: string): PageMeta => ({ title: `${title} | ${PANEL}`, inde
 export const PAGE_META: Record<RouteName, PageMeta> = {
   home: page(
     'سفارش آنلاین غذا',
-    'سفارش آنلاین غذا از رستوران‌های شهر شما با دکون؛ زمان رسیدن را خود رستوران اعلام می‌کند.',
+    `سفارش آنلاین غذا از رستوران‌های شهر شما با ${BRAND.name}؛ زمان رسیدن را خود رستوران اعلام می‌کند.`,
   ),
-  restaurants: page('رستوران‌ها', 'فهرست رستوران‌های دکون با دسته‌بندی، مرتب‌سازی و رستوران‌های باز.'),
+  restaurants: page(
+    'رستوران‌ها',
+    `فهرست رستوران‌های ${BRAND.name} با دسته‌بندی، مرتب‌سازی و رستوران‌های باز.`,
+  ),
   search: hidden('جست‌وجو'),
-  restaurant: page('منوی رستوران', 'منو، قیمت‌ها و زمان رسیدن سفارش این رستوران در دکون.'),
-  restinfo: page('اطلاعات رستوران', 'نشانی، ساعت کاری و راه تماس با رستوران در دکون.'),
-  offers: page('تخفیف‌ها و پیشنهادها', 'تخفیف‌ها و پیشنهادهای امروز رستوران‌ها در دکون.'),
-  campaign: page('پیشنهاد ویژه', 'رستوران‌های این پیشنهاد ویژه‌ی دکون.'),
+  restaurant: page('منوی رستوران', `منو، قیمت‌ها و زمان رسیدن سفارش این رستوران در ${BRAND.name}.`),
+  restinfo: page('اطلاعات رستوران', `نشانی، ساعت کاری و راه تماس با رستوران در ${BRAND.name}.`),
+  offers: page('تخفیف‌ها و پیشنهادها', `تخفیف‌ها و پیشنهادهای امروز رستوران‌ها در ${BRAND.name}.`),
+  campaign: page('پیشنهاد ویژه', `رستوران‌های این پیشنهاد ویژه‌ی ${BRAND.name}.`),
   cart: hidden('سبد خرید'),
   checkout: hidden('تکمیل سفارش'),
   gateway: hidden('پرداخت'),
@@ -67,21 +70,21 @@ export const PAGE_META: Record<RouteName, PageMeta> = {
   setup: hidden('انتخاب نقش'),
   rolemis: hidden('نقش حساب'),
   noowner: hidden('رستورانی ثبت نشده'),
-  apply: page('همکاری با دکون', 'ثبت درخواست همکاری رستوران‌ها و پیک‌ها با دکون.'),
+  apply: page(`همکاری با ${BRAND.name}`, `ثبت درخواست همکاری رستوران‌ها و پیک‌ها با ${BRAND.name}.`),
   newticket: hidden('ثبت تیکت'),
   ticket: hidden('تیکت پشتیبانی'),
-  support: page('ارتباط با ما', 'راه‌های تماس با پشتیبانی دکون، پرسش‌های متداول و ارسال پیام.'),
-  about: page('درباره‌ی ما', 'دکون چیست و چطور غذای محله را تازه و گرم به دست شما می‌رساند.'),
-  terms: page('قوانین و مقررات', 'قوانین و مقررات استفاده از دکون.'),
+  support: page('ارتباط با ما', `راه‌های تماس با پشتیبانی ${BRAND.name}، پرسش‌های متداول و ارسال پیام.`),
+  about: page('درباره‌ی ما', `${BRAND.name} چیست و چطور غذای محله را تازه و گرم به دست شما می‌رساند.`),
+  terms: page('قوانین و مقررات', `قوانین و مقررات استفاده از ${BRAND.name}.`),
   partnerTerms: page(
     'قوانین همکاری رستوران‌ها',
-    'قوانین همکاری رستوران‌ها با دکون؛ روش ارسال، مابه‌التفاوت پیک و هزینه‌های لغو.',
+    `قوانین همکاری رستوران‌ها با ${BRAND.name}؛ روش ارسال، مابه‌التفاوت پیک و هزینه‌های لغو.`,
   ),
-  privacy: page('حریم خصوصی', 'سیاست حریم خصوصی دکون.'),
-  cookies: page('سیاست کوکی', 'کوکی‌های ضروری و تحلیلی سایت دکون و تغییر انتخاب شما.'),
-  social: page('شبکه‌های اجتماعی', 'دکون در شبکه‌های اجتماعی.'),
-  install: page('نصب اپ دکون', 'نصب اپ دکون روی اندروید و آیفون.'),
-  faq: page('پرسش‌های متداول', 'پاسخ پرسش‌های متداول درباره‌ی سفارش، پرداخت و ارسال در دکون.'),
+  privacy: page('حریم خصوصی', `سیاست حریم خصوصی ${BRAND.name}.`),
+  cookies: page('سیاست کوکی', `کوکی‌های ضروری و تحلیلی سایت ${BRAND.name} و تغییر انتخاب شما.`),
+  social: page('شبکه‌های اجتماعی', `${BRAND.name} در شبکه‌های اجتماعی.`),
+  install: page(`نصب اپ ${BRAND.name}`, `نصب اپ ${BRAND.name} روی اندروید و آیفون.`),
+  faq: page('پرسش‌های متداول', `پاسخ پرسش‌های متداول درباره‌ی سفارش، پرداخت و ارسال در ${BRAND.name}.`),
   panel: panel('سفارش‌ها'),
   panelShift: panel('شروع شیفت'),
   panelOrder: panel('جزئیات سفارش'),

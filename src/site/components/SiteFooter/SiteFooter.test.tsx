@@ -7,6 +7,7 @@ import type { SiteConfig } from '../../config/site';
 import { readSiteConfig } from '../../config/site';
 import { axeViolations } from '../../test/axe';
 import { SiteFooter } from './SiteFooter';
+import { BRAND } from '@/brand';
 
 // KAN-139 (S3.2) + KAN-182 (design parity, D-188): the design's columns, the seal, the bottom row and the
 // light/dark switch; no sample data in production.
@@ -45,7 +46,7 @@ describe('SiteFooter', () => {
     }));
     expect(columns).toEqual([
       {
-        title: 'دکون',
+        title: BRAND.name,
         links: [
           ['درباره‌ی ما', '/about'],
           ['ارتباط با ما', '/support'],
@@ -76,7 +77,9 @@ describe('SiteFooter', () => {
 
   it('writes the copyright year in the Persian calendar and the design tagline', () => {
     render(<SiteFooter config={empty} />);
-    expect(screen.getByText(/©/)).toHaveTextContent(/^© ۱۴[۰-۹]{2} دکون\. همه‌ی حقوق محفوظ است\.$/);
+    expect(screen.getByText(/©/)).toHaveTextContent(
+      new RegExp(String.raw`^© ۱۴[۰-۹]{2} ${BRAND.name}\. همه‌ی حقوق محفوظ است\.$`),
+    );
     expect(screen.getByText('ساخته‌شده برای شهرهای ما')).toBeInTheDocument();
   });
 
@@ -121,7 +124,7 @@ describe('SiteFooter', () => {
 
   it('draws the big logo as decoration only', () => {
     const { container } = render(<SiteFooter config={empty} />);
-    expect(screen.getAllByRole('img', { name: 'دکون' })).toHaveLength(1);
+    expect(screen.getAllByRole('img', { name: BRAND.name })).toHaveLength(1);
     expect(container.querySelector('svg[aria-hidden="true"] use')).toHaveAttribute('href', '#dk-logo');
   });
 

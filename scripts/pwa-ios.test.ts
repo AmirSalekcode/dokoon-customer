@@ -17,7 +17,7 @@ describe('iPhone PWA (index.html + manifest)', () => {
 
   it('has the Safari home-screen tags and a 180×180 apple-touch-icon', () => {
     expect(html()).toMatch(/name="apple-mobile-web-app-capable" content="yes"/);
-    expect(html()).toMatch(/name="apple-mobile-web-app-title" content="دکون"/);
+    expect(html()).toMatch(/name="apple-mobile-web-app-title" content="%BRAND_NAME%"/);
     expect(html()).toMatch(/rel="apple-touch-icon" href="\/icons\/apple-touch-icon\.png"/);
     const png = readFileSync(path.join(root, 'public/icons/apple-touch-icon.png'));
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([180, 180]);

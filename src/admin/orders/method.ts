@@ -1,5 +1,6 @@
 import { pathOf } from '../router/router';
 import type { components } from '../api/schema';
+import { BRAND } from '@/brand';
 
 type Order = Pick<components['schemas']['LiveOrder'], 'fulfillmentType' | 'deliveryProvider'>;
 
@@ -13,7 +14,7 @@ export function deliveryMethod(o: Order): DeliveryMethod {
 }
 
 export const METHOD_LABEL: Record<DeliveryMethod, string> = {
-  DOKOON: 'پیک دکون',
+  DOKOON: `پیک ${BRAND.name}`,
   RESTAURANT: 'پیک رستوران',
   PICKUP: 'حضوری',
 };

@@ -10,6 +10,7 @@ import { isValidPhone } from '@/lib/format';
 import { setBackInterceptor, useNav } from '@/nav/nav';
 import type { ScreenProps } from '../registry';
 import s from './auth.module.css';
+import { BRAND } from '@/brand';
 
 /** Phone entry (screen-specs §1 login). Login is reached from a guarded action (D-59), so it has back. */
 export function LoginScreen({ route }: ScreenProps) {
@@ -86,7 +87,7 @@ export function LoginScreen({ route }: ScreenProps) {
             type="button"
             role="checkbox"
             aria-checked={terms}
-            aria-label="پذیرش قوانین و مقررات دکون"
+            aria-label={`پذیرش قوانین و مقررات ${BRAND.name}`}
             className={[s.cb, terms && s.cbOn].filter(Boolean).join(' ')}
             onClick={() => setTerms((t) => !t)}
           >
@@ -101,7 +102,7 @@ export function LoginScreen({ route }: ScreenProps) {
             >
               قوانین و مقررات
             </button>{' '}
-            دکون را می‌پذیرم.
+            {BRAND.name} را می‌پذیرم.
           </span>
         </div>
         {serverError ? (

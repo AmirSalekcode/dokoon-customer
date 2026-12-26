@@ -17,6 +17,7 @@ import { useOrders } from '../../state/orders';
 import { useRestaurant } from '../../state/restaurant';
 import { signedIn, signedOut, testStream } from '../../test/session';
 import { docsOrder } from './InfoScreen';
+import { BRAND } from '@/brand';
 
 // KAN-70: restaurant info, Sheba change, notifications, help, support message, panel push.
 beforeEach(() => {
@@ -100,7 +101,9 @@ describe('restaurant info', () => {
     );
     const user = await openAccount();
     await open(user, /اطلاعات رستوران/);
-    expect(await screen.findByText(/دکون مدرک تازه‌ای لازم دارد: .*کارت بهداشت/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(new RegExp(`${BRAND.name} مدرک تازه‌ای لازم دارد: .*کارت بهداشت`)),
+    ).toBeInTheDocument();
     expect(
       docsOrder([
         { id: 'a', required: false },
@@ -181,7 +184,7 @@ describe('notifications', () => {
       }),
     );
     expect(await screen.findByRole('button', { name: /پاسخ پشتیبانی/ })).toBeInTheDocument();
-    expect(toastText()).toBe('پیام تازه از دکون: پاسخ پشتیبانی');
+    expect(toastText()).toBe(`پیام تازه از ${BRAND.name}: پاسخ پشتیبانی`);
   });
 });
 

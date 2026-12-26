@@ -12,6 +12,7 @@ import { useToast } from '@/ui/toast';
 import { NotificationsScreen } from './NotificationsScreen';
 import { PromosScreen } from './PromosScreen';
 import { SettingsScreen } from './SettingsScreen';
+import { BRAND } from '@/brand';
 
 const nav = () => useNav.getState();
 const top = () => nav().stack.at(-1)!;
@@ -157,7 +158,10 @@ describe('<SettingsScreen /> — spec §6 settings', () => {
     render(<SettingsScreen route={open('settings')} />);
     const promos = await screen.findByRole('switch', { name: /تخفیف‌ها و پیشنهادها/ });
     await waitFor(() => expect(promos).toHaveAttribute('aria-checked', 'true'));
-    expect(screen.getByRole('switch', { name: /اخبار دکون/ })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByRole('switch', { name: new RegExp(`اخبار ${BRAND.name}`) })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
     await userEvent.click(promos);
     expect(promos).toHaveAttribute('aria-checked', 'false');
     await waitFor(() =>

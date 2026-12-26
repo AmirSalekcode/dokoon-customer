@@ -16,6 +16,7 @@ import { signedIn } from '../test/session';
 import { settlementRows } from '../reports/present';
 import type { Settlement } from '../api/types';
 import { rescueWarning } from './rescue';
+import { BRAND } from '@/brand';
 
 // KAN-277 (D-249): «درخواست پیک دکون» on an own-courier order: quote → warning → explicit confirm → request.
 beforeEach(() => {
@@ -49,40 +50,42 @@ const toastText = () => useToast.getState().toasts[0]?.text;
 describe('request a Dokoon courier', () => {
   it('shows the button only on an own-courier order that the server allows it for', async () => {
     const d = await open('o8');
-    expect(within(d).getByRole('button', { name: 'درخواست پیک دکون' })).toBeInTheDocument();
+    expect(within(d).getByRole('button', { name: `درخواست پیک ${BRAND.name}` })).toBeInTheDocument();
   });
 
   it('has no button when the server does not allow it (Dokoon courier order)', async () => {
     const d = await open('o2');
-    expect(within(d).queryByRole('button', { name: 'درخواست پیک دکون' })).toBeNull();
+    expect(within(d).queryByRole('button', { name: `درخواست پیک ${BRAND.name}` })).toBeNull();
   });
 
   it('warns with the server difference, needs the explicit confirm, then shows the Dokoon courier', async () => {
     const user = userEvent.setup();
     const d = await open('o8');
-    await user.click(within(d).getByRole('button', { name: 'درخواست پیک دکون' }));
-    const dlg = await screen.findByRole('alertdialog', { name: 'پیک دکون درخواست شود؟' });
+    await user.click(within(d).getByRole('button', { name: `درخواست پیک ${BRAND.name}` }));
+    const dlg = await screen.findByRole('alertdialog', { name: `پیک ${BRAND.name} درخواست شود؟` });
     // fee 30 000 paid by the customer, mock Dokoon fee 45 000 → the server's difference is 15 000.
     expect(dlg).toHaveTextContent(
-      'مابه‌التفاوت هزینه‌ی پیک دکون (۱۵٬۰۰۰ تومان) از تسویه‌ی بعدی شما کم می‌شود',
+      `مابه‌التفاوت هزینه‌ی پیک ${BRAND.name} (۱۵٬۰۰۰ تومان) از تسویه‌ی بعدی شما کم می‌شود`,
     );
     expect(db.orders.find((o) => o.id === 'o8')?.deliveryProvider).toBe('RESTAURANT');
     await user.click(within(dlg).getByRole('button', { name: /می‌پذیرم/ }));
-    await waitFor(() => expect(toastText()).toBe('پیک دکون برای این سفارش درخواست شد'));
+    await waitFor(() => expect(toastText()).toBe(`پیک ${BRAND.name} برای این سفارش درخواست شد`));
     expect(db.orders.find((o) => o.id === 'o8')?.deliveryProvider).toBe('DOKOON');
-    expect(within(await screen.findByTestId('order-detail')).getByText('پیک دکون')).toBeInTheDocument();
+    expect(
+      within(await screen.findByTestId('order-detail')).getByText(`پیک ${BRAND.name}`),
+    ).toBeInTheDocument();
     expect(screen.getByText(/پیک شما در دسترس نبود/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'درخواست پیک دکون' })).toBeNull();
+    expect(screen.queryByRole('button', { name: `درخواست پیک ${BRAND.name}` })).toBeNull();
     // the finance block carries the COURIER_RESCUE_DIFF row with the server's label and amount
     const fin = screen.getByTestId('order-finance');
-    expect(within(fin).getByText('مابه‌التفاوت پیک دکون')).toBeInTheDocument();
+    expect(within(fin).getByText(`مابه‌التفاوت پیک ${BRAND.name}`)).toBeInTheDocument();
     expect(within(fin).getByText('− ۱۵٬۰۰۰ تومان')).toBeInTheDocument();
   });
 
   it('cancelling the warning sends nothing', async () => {
     const user = userEvent.setup();
     const d = await open('o8');
-    await user.click(within(d).getByRole('button', { name: 'درخواست پیک دکون' }));
+    await user.click(within(d).getByRole('button', { name: `درخواست پیک ${BRAND.name}` }));
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'انصراف' }));
     expect(db.orders.find((o) => o.id === 'o8')?.deliveryProvider).toBe('RESTAURANT');
   });
@@ -112,7 +115,7 @@ describe('request a Dokoon courier', () => {
       }),
     );
     const d = await open('o8');
-    await user.click(within(d).getByRole('button', { name: 'درخواست پیک دکون' }));
+    await user.click(within(d).getByRole('button', { name: `درخواست پیک ${BRAND.name}` }));
     const first = await screen.findByRole('alertdialog');
     expect(first).toHaveTextContent('۱۵٬۰۰۰ تومان');
     await user.click(within(first).getByRole('button', { name: /می‌پذیرم/ }));
@@ -136,7 +139,7 @@ describe('settlement', () => {
       adjustmentItems: [
         {
           kind: 'COURIER_RESCUE_DIFF',
-          label: 'مابه‌التفاوت پیک دکون',
+          label: `مابه‌التفاوت پیک ${BRAND.name}`,
           amount: -15000,
           at: '2026-12-22T10:00:00Z',
         },
@@ -145,7 +148,7 @@ describe('settlement', () => {
       ],
     } as unknown as Settlement;
     const rows = settlementRows(s);
-    expect(rows.find((r) => r.label === 'مابه‌التفاوت پیک دکون')?.value).toBe('− ۱۵٬۰۰۰ تومان');
+    expect(rows.find((r) => r.label === `مابه‌التفاوت پیک ${BRAND.name}`)?.value).toBe('− ۱۵٬۰۰۰ تومان');
     expect(rows.find((r) => r.label === 'هزینه‌ی لغو')?.value).toBe('− ۳٬۰۰۰ تومان');
     expect(rows.find((r) => r.label === 'اصلاح')).toBeUndefined();
   });

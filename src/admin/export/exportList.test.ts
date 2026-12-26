@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import { http, HttpResponse } from 'msw';
 import { installMockFetch } from '@/lib/mockFetch';
 import { pickCity } from '../auth/access';
@@ -83,7 +84,7 @@ describe('exportList', () => {
     ]);
     expect(save).toHaveBeenCalledTimes(1);
     const [blob, name] = save.mock.calls[0] as unknown as [Blob, string];
-    expect(name).toBe('dokoon-admin-customers-2026-12-18.xlsx');
+    expect(name).toBe(`${BRAND.slug}-admin-customers-2026-12-18.xlsx`);
     const text = new TextDecoder().decode(new Uint8Array(await blob.arrayBuffer()));
     expect(text).toContain('0912***4567');
     expect(text).not.toContain('09121234567');

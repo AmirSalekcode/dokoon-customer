@@ -26,6 +26,7 @@ import { CartReplaceDialog } from './CartReplaceDialog';
 import { FoodOverlay } from './FoodOverlay';
 import s from './RestaurantPage.module.css';
 import { activeCategory } from './scrollSpy';
+import { BRAND } from '@/brand';
 
 /** Match Persian text loosely: ignore ZWNJ/spaces and Arabic ي/ك variants. */
 const norm = (t: string) =>
@@ -37,7 +38,7 @@ const STICKY_LINE = 140;
 async function share(name: string) {
   const url = window.location.origin + window.location.pathname;
   try {
-    if (navigator.share) await navigator.share({ title: name, text: `${name} در دکون`, url });
+    if (navigator.share) await navigator.share({ title: name, text: `${name} در ${BRAND.name}`, url });
     else {
       await navigator.clipboard.writeText(url);
       toast('لینک رستوران کپی شد');

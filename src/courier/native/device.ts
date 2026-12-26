@@ -4,6 +4,7 @@ import type { GeoSource } from '../location/tracker';
 import { onCourierEvent } from '../realtime/live';
 import { setPermissionProvider, type PermissionProvider, type PermKind, type PermState } from '../permissions/provider';
 import { setGeoSource, useOnline } from '../state/online';
+import { BRAND } from '@/brand';
 
 /**
  * Courier Android app native features (KAN-104), through Dokoon's own plugin (`DokoonNative`):
@@ -31,7 +32,7 @@ export type CourierNative = Pick<
 >;
 
 export const SERVICE_TEXT = {
-  title: 'دکون پیک · در حال کار',
+  title: `${BRAND.name} پیک · در حال کار`,
   text: 'موقعیت شما فقط تا وقتی آنلاین هستید یا سفارش فعال دارید ارسال می‌شود.',
 } as const;
 export const OFFER_TITLE = 'پیشنهاد سفارش جدید';

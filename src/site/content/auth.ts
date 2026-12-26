@@ -1,6 +1,8 @@
+import { BRAND } from '@/brand';
+
 /** Copy of the sign-in brand panel (design v2, KAN-195). */
 export const authBrand = {
-  label: 'دکون',
+  label: BRAND.name,
   slogan: 'سفارش غذا از رستوران‌های شهر شما',
   perks: [
     { icon: 'bag', text: 'منوی کامل رستوران‌ها با قیمت روز' },

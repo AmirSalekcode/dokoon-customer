@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // KAN-55: the empty panel shell boots with the shared font, theme and RTL, as the restaurant app.
 // Without a session the panel opens at login (KAN-59).
@@ -14,7 +15,7 @@ test('boots Persian RTL with Yekan Bakh, marked as the restaurant app and never 
   await expect(html).toHaveAttribute('dir', 'rtl');
   await expect(html).toHaveAttribute('lang', 'fa');
   await expect(html).toHaveAttribute('data-app', 'restaurant');
-  await expect(page).toHaveTitle('دکون رستوران');
+  await expect(page).toHaveTitle(`${BRAND.name} رستوران`);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
 
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Yekan Bakh');
@@ -70,12 +71,12 @@ test('deep links serve the panel shell, not the customer app', async ({ page }) 
   await expect(page.locator('html')).toHaveAttribute('data-app', 'restaurant');
 });
 
-test('has its own web app manifest «دکون رستوران»', async ({ page, request }) => {
+test(`has its own web app manifest «${BRAND.name} رستوران»`, async ({ page, request }) => {
   await page.goto('/');
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
   expect(href).toBeTruthy();
   const manifest = await (await request.get(href!)).json();
-  expect(manifest.name).toBe('دکون رستوران');
+  expect(manifest.name).toBe(`${BRAND.name} رستوران`);
   expect(manifest.dir).toBe('rtl');
 });
 

@@ -1,4 +1,5 @@
 import type { ErrorKind } from '@/api/errors';
+import { BRAND } from '@/brand';
 
 export type ErrorAction = 'retry' | 'home' | 'login' | 'support' | 'orders' | 'reload' | 'update';
 
@@ -79,7 +80,7 @@ export const ERROR_CONTENT: Record<ErrorKind, ErrorContent> = {
   },
   maintenance: {
     code: '',
-    title: 'دکون در حال به‌روزرسانی است',
+    title: `${BRAND.name} در حال به‌روزرسانی است`,
     text: 'برای بهتر شدن سرویس، مدت کوتاهی در دسترس نیستیم. کمی بعد دوباره سر بزنید.',
     d: 'M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z',
     cta: 'تلاش دوباره',
@@ -87,8 +88,8 @@ export const ERROR_CONTENT: Record<ErrorKind, ErrorContent> = {
   },
   update: {
     code: '',
-    title: 'نسخه‌ی جدید دکون آماده است',
-    text: 'این نسخه دیگر پشتیبانی نمی‌شود. برای ادامه، دکون را به‌روز کنید.',
+    title: `نسخه‌ی جدید ${BRAND.name} آماده است`,
+    text: `این نسخه دیگر پشتیبانی نمی‌شود. برای ادامه، ${BRAND.name} را به‌روز کنید.`,
     d: 'M12 4v11M7 10l5 5 5-5M5 20h14',
     cta: 'به‌روزرسانی',
     act: 'update',

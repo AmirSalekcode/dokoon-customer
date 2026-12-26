@@ -16,6 +16,7 @@ import {
 } from '../../permissions/provider';
 import type { CourierScreenProps } from '../types';
 import s from './perm.module.css';
+import { BRAND } from '@/brand';
 
 /** Icons and texts from the prototype (`D.perms`). */
 const INFO: Record<PermKind, { title: string; bgTitle?: string; text: string; d: string; cta?: string }> = {
@@ -99,13 +100,13 @@ export function PermScreen({ route }: CourierScreenProps) {
         {ios ? (
           <p className={s.warn} role="note">
             در آیفون موقعیت فقط وقتی برنامه باز است ارسال می‌شود (موقعیت پس‌زمینه ندارد). برای کار روزانه اپ
-            اندروید دکون پیک پیشنهاد می‌شود.
+            اندروید {BRAND.name} پیک پیشنهاد می‌شود.
           </p>
         ) : null}
         {states?.notifications === 'unsupported' ? (
           <p className={s.warn} role="note">
             {ios
-              ? 'برای دریافت اعلان، دکون پیک را با «افزودن به صفحه‌ی اصلی» نصب کنید (iOS ۱۶٫۴ به بعد). تا آن موقع فقط وقتی برنامه باز است با صدا خبر می‌دهیم.'
+              ? `برای دریافت اعلان، ${BRAND.name} پیک را با «افزودن به صفحه‌ی اصلی» نصب کنید (iOS ۱۶٫۴ به بعد). تا آن موقع فقط وقتی برنامه باز است با صدا خبر می‌دهیم.`
               : 'این مرورگر اعلان ندارد؛ فقط وقتی برنامه باز است با صدا خبر می‌دهیم.'}
           </p>
         ) : null}

@@ -1,3 +1,4 @@
+import { BRAND } from '../src/brand/index';
 import { expect, test } from '@playwright/test';
 
 // KAN-215: the super admin opens «گزارش فعالیت», filters it and takes an Excel file (logged first).
@@ -13,6 +14,8 @@ test('activity log: filter by action and export to Excel', async ({ page }) => {
 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'خروجی اکسل' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^dokoon-admin-audit-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  expect((await download).suggestedFilename()).toMatch(
+    new RegExp(String.raw`^${BRAND.slug}-admin-audit-\d{4}-\d{2}-\d{2}\.xlsx$`),
+  );
   await expect(page.getByText('فایل اکسل آماده شد و در گزارش فعالیت ثبت شد.')).toBeVisible();
 });

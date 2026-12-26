@@ -4,6 +4,7 @@ import { useSiteSession } from '../../auth/session';
 import { initRouter, setAccessCheck, useRouter } from '../../router/router';
 import OrdersPage from './OrdersPage';
 import RateOrderPage from './RateOrderPage';
+import { BRAND } from '@/brand';
 
 // KAN-156 (S7.2): orders in two tabs (tab in the URL, pages by cursor) and a one-time order rating.
 const api = vi.hoisted(() => ({
@@ -83,7 +84,7 @@ describe('orders page', () => {
     };
     open('/orders');
     render(<OrdersPage />);
-    expect(await screen.findByText(/ارسال با پیک دکون · پرداخت نقدی/)).toBeTruthy();
+    expect(await screen.findByText(new RegExp(`ارسال با پیک ${BRAND.name} · پرداخت نقدی`))).toBeTruthy();
     expect(screen.getByText(/ارسال با پیک رستوران · پرداخت نقدی/)).toBeTruthy();
     expect(screen.getByText(/مراجعهٔ حضوری · پرداخت نقدی/)).toBeTruthy();
   });

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // KAN-271: the third delivery method end to end on the customer app. DOKOON (cash) and PICKUP (cash) are
 // walked in checkout.spec.ts; here the restaurant's OWN courier (burger) pays online through the gateway.
@@ -47,7 +48,7 @@ test('own courier: checkout names the courier, online payment, tracking shows on
     'true',
   );
   await expect(method.getByRole('radio', { name: /مراجعهٔ حضوری/ })).toBeVisible();
-  await expect(method.getByRole('radio', { name: /ارسال با پیک دکون/ })).toHaveCount(0);
+  await expect(method.getByRole('radio', { name: new RegExp(`ارسال با پیک ${BRAND.name}`) })).toHaveCount(0);
 
   await co.getByRole('button', { name: 'افزودن آدرس' }).click();
   const add = screen(page, 'addaddr');

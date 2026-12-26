@@ -11,6 +11,7 @@ import { courierHandlers } from './mocks/handlers';
 import { useCourierNav } from './nav/nav';
 import { registerOverlay } from './shell/overlays';
 import { signedInCourier } from './test/session';
+import { BRAND } from '@/brand';
 
 // KAN-89: courier shell — tabs (bar/rail), stack with exact back (Android/browser), one overlay at a time,
 // toasts, global offline page, theme switch.
@@ -47,7 +48,7 @@ describe('tabs', () => {
   it('starts on orders with the orange header and three tabs; the active one is the current page', () => {
     render(<CourierApp />);
     expect(screen.getByRole('banner')).toHaveTextContent('پیک');
-    expect(screen.getByRole('heading', { level: 1, name: 'دکون پیک' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: `${BRAND.name} پیک` })).toBeInTheDocument();
     const buttons = within(tabsNav()).getAllByRole('button');
     expect(buttons.map((b) => b.textContent)).toEqual(['سفارش‌ها', 'درآمد', 'حساب']);
     expect(tab('سفارش‌ها')).toHaveAttribute('aria-current', 'page');
@@ -60,7 +61,7 @@ describe('tabs', () => {
     expect(nav().stack.map((r) => r.screen)).toEqual(['earn']);
     expect(topScreen()).toHaveAttribute('data-screen', 'earn');
     expect(tab('درآمد')).toHaveAttribute('aria-current', 'page');
-    expect(screen.queryByRole('heading', { level: 1, name: 'دکون پیک' })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 1, name: `${BRAND.name} پیک` })).toBeNull();
     await userEvent.click(tab('حساب'));
     expect(screen.getByRole('heading', { name: 'حساب' })).toBeInTheDocument();
   });

@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -51,10 +52,10 @@ function open(url = '/panel/reports') {
 describe('file name', () => {
   it('is ASCII with the period and the Jalali date', () => {
     expect(reportFileName('week', new Date('2026-12-05T08:00:00Z'))).toBe(
-      'dokoon-report-week-1405-09-14.xlsx',
+      `${BRAND.slug}-report-week-1405-09-14.xlsx`,
     );
     expect(reportFileName('today', new Date('2026-03-20T22:00:00Z'))).toBe(
-      'dokoon-report-today-1405-01-01.xlsx',
+      `${BRAND.slug}-report-today-1405-01-01.xlsx`,
     );
   });
 
@@ -74,7 +75,9 @@ describe('export', () => {
     await user.selectOptions(period, 'week');
     await user.click(screen.getByRole('button', { name: 'دریافت اکسل گزارش' }));
     await waitFor(() => expect(saved).toHaveLength(1));
-    expect(saved[0].name).toMatch(/^dokoon-report-week-\d{4}-\d{2}-\d{2}\.xlsx$/);
+    expect(saved[0].name).toMatch(
+      new RegExp(String.raw`^${BRAND.slug}-report-week-\d{4}-\d{2}-\d{2}\.xlsx$`),
+    );
     const sheets = readXlsx(new Uint8Array(await saved[0].blob.arrayBuffer()));
     expect(sheets.map((s) => s.name)).toEqual(['خلاصه', 'تفکیک', 'پرفروش‌ها', 'سفارش‌ها']);
     const revenue = sheets[0].rows.find((r) => r[0].value === 'درآمد (تومان)')!;

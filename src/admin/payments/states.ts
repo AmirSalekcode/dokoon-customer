@@ -1,4 +1,5 @@
 import type { components } from '../api/schema';
+import { BRAND } from '@/brand';
 
 export type PaymentState = components['schemas']['PaymentState'];
 export type MismatchType = components['schemas']['PaymentMismatchType'];
@@ -73,7 +74,7 @@ export const MISMATCH_RULES: Record<MismatchType, { rule: string; next: string }
     next: 'بازپرداخت کامل به همان کارت، حداکثر ظرف ۲۴ ساعت.',
   },
   VERIFIED_WITHOUT_SETTLEMENT: {
-    rule: 'پرداخت تأیید شده و سفارش عادی است ولی پول هنوز به حساب دکون نرسیده.',
+    rule: `پرداخت تأیید شده و سفارش عادی است ولی پول هنوز به حساب ${BRAND.name} نرسیده.`,
     next: 'با درگاه پیگیری کنید؛ سهم رستوران بدون انتظار پرداخت می‌شود و مغایرت تا رسیدن پول باز می‌ماند.',
   },
   DUPLICATE: {

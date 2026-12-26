@@ -1,10 +1,11 @@
+import { BRAND } from '@/brand';
 import { App as CapApp } from '@capacitor/app';
 import { isNative } from '@/lib/platform';
 import { isCourierTab, useCourierNav, type CourierScreen, type CourierTab } from '../nav/nav';
 
 /** Deep-link scheme = the package id (strings.xml custom_url_scheme, AndroidManifest intent-filter). */
 export const COURIER_SCHEME = 'ir.dokoonapp.courier';
-export const COURIER_HOST = 'courier.dokoonapp.ir';
+export const COURIER_HOST = `courier.${BRAND.domain}`;
 
 /**
  * Screens a link may open (KAN-103): the three tabs and their read-only sub-pages. Never login,

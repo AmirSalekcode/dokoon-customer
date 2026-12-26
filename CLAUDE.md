@@ -28,6 +28,7 @@ One web app (React + TypeScript + Vite) that works as a **PWA** (iPhone users) a
 11. Every list/screen implements loading / empty / error / offline states; errors map to full-page ErrorPage kinds (offline, 401→login, 403, 404, 500, 503, 504).
 12. Accessibility: touch targets ≥48px, aria labels on icon buttons, `prefers-reduced-motion`, visible focus.
 13. Never claim a feature works unless you ran it (unit/e2e test or real browser). Report what is done and what remains. Before changing architecture or design-system decisions, warn the owner first.
+14. **Brand (name, domain, logos) lives only in `brand/`** (D-253). In code use `BRAND.name` / `APP_NAME` from `@/brand`, in HTML shells `%BRAND_NAME%`, and `<Logo>` or the `#dk-logo` / `#dk-mark` symbols; never write the name or draw the logo by hand (a test fails). After changing the folder run `npm run brand:apply`. Guide: `brand/README.md`.
 
 ## Workflow per screen
 Read its spec → reuse components → define data/states/actions → implement → test (RTL, dark, 390×844, offline/error) → update docs/changelog if behavior changed → report done/remaining.

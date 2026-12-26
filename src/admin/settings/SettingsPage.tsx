@@ -28,6 +28,7 @@ import {
   type LimitsForm,
 } from '../validation/settings';
 import { usePauses } from './pauseStore';
+import { BRAND } from '@/brand';
 
 type Limits = components['schemas']['OrderLimits'];
 type General = components['schemas']['GeneralSettings'];
@@ -188,7 +189,7 @@ export default function SettingsPage() {
         </Button>
       </Block>
 
-      <Block title="جست‌وجوی پیک دکون">
+      <Block title={`جست‌وجوی پیک ${BRAND.name}`}>
         <p className={s.sub}>
           پیشنهاد سفارش اول به پیک‌های نزدیک رستوران می‌رود؛ اگر کسی نپذیرفت شعاع بزرگ‌تر و بعد کل شهر. بعد از
           آخرین موج، کل شهر هر چند ثانیه دوباره پیشنهاد می‌گیرد. پایان آخرین موج همان «پیک پیدا نشد» است.
@@ -311,7 +312,7 @@ export default function SettingsPage() {
           hint="نسخه‌های پایین‌تر مجبور به به‌روزرسانی می‌شوند."
         />
         <TextField
-          label="به‌نام (حساب تسویه‌ی دکون)"
+          label={`به‌نام (حساب تسویه‌ی ${BRAND.name})`}
           value={gf.settlementHolder}
           onChange={(v) => g({ settlementHolder: v })}
           error={gErr.settlementHolder}
@@ -337,7 +338,7 @@ export default function SettingsPage() {
           value={gf.partnerTerms}
           onChange={(v) => g({ partnerTerms: v })}
           error={gErr.partnerTerms}
-          hint={`نسخه‌ی فعلی: ${general.partnerTermsVersion ?? '—'}. با هر تغییر متن، نسخه بالا می‌رود و رستوران‌ها پیش از ادامه‌ی کار دوباره می‌پذیرند. متن باید صریح بگوید: انتخاب و به‌روز نگه‌داشتن روش ارسال با رستوران است؛ مابه‌التفاوت پیک دکون و هزینه‌های لغو به تقصیر رستوران از تسویه کم می‌شود.`}
+          hint={`نسخه‌ی فعلی: ${general.partnerTermsVersion ?? '—'}. با هر تغییر متن، نسخه بالا می‌رود و رستوران‌ها پیش از ادامه‌ی کار دوباره می‌پذیرند. متن باید صریح بگوید: انتخاب و به‌روز نگه‌داشتن روش ارسال با رستوران است؛ مابه‌التفاوت پیک ${BRAND.name} و هزینه‌های لغو به تقصیر رستوران از تسویه کم می‌شود.`}
         />
         <TextField
           label="حریم خصوصی"

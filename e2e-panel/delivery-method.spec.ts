@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openPanel, seedSession } from './helpers';
+import { BRAND } from '../src/brand/index';
 
 // KAN-261: «روش ارسال» — own courier ↔ Dokoon courier with the «new orders only» confirmation,
 // limits from the server, and the prompt of a restaurant without a method (390 and 1024 wide).
@@ -33,7 +34,10 @@ async function saveConfirmed(page: Page, back = 'account') {
 test('Dokoon courier → own courier (fee + radius) → back to Dokoon courier', async ({ page }) => {
   await openDelivery(page);
   const v = visible(page);
-  await expect(v.getByRole('radio', { name: /پیک دکون/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(v.getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
   await expect(v.getByLabel('هزینه‌ی ارسال')).toHaveCount(0);
 
   await v.getByRole('radio', { name: /پیک رستوران/ }).click();
@@ -56,13 +60,13 @@ test('Dokoon courier → own courier (fee + radius) → back to Dokoon courier',
   await expect(visible(page).getByLabel('شعاع ارسال')).toHaveValue('۴');
 
   await visible(page)
-    .getByRole('radio', { name: /پیک دکون/ })
+    .getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) })
     .click();
   await saveConfirmed(page);
   await visible(page)
     .getByRole('button', { name: /تنظیمات تحویل و پرداخت/ })
     .click();
-  await expect(visible(page).getByRole('radio', { name: /پیک دکون/ })).toHaveAttribute(
+  await expect(visible(page).getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) })).toHaveAttribute(
     'aria-checked',
     'true',
   );
@@ -76,7 +80,7 @@ test('a restaurant without a method sees the prompt in orders and chooses one', 
   await prompt.getByRole('button', { name: 'انتخاب روش ارسال' }).click();
   await expect(visible(page)).toHaveAttribute('data-screen', 'delivery');
   await visible(page)
-    .getByRole('radio', { name: /پیک دکون/ })
+    .getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) })
     .click();
   await saveConfirmed(page, 'orders');
   await expect(visible(page).getByRole('status', { name: 'روش ارسال را انتخاب کنید' })).toHaveCount(0);
@@ -90,7 +94,7 @@ test.describe('tablet 1024', () => {
     await v.getByRole('radio', { name: /پیک رستوران/ }).click();
     // Side by side: different columns, overlapping rows (each card centres its content).
     const a = await v.getByRole('radio', { name: /پیک رستوران/ }).boundingBox();
-    const b = await v.getByRole('radio', { name: /پیک دکون/ }).boundingBox();
+    const b = await v.getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) }).boundingBox();
     expect(a && b && Math.abs(a.x - b.x) > a.width / 2 && a.y < b.y + b.height && b.y < a.y + a.height).toBe(
       true,
     );
@@ -109,7 +113,7 @@ test.describe('phone 390', () => {
     await openDelivery(page);
     const v = visible(page);
     const a = await v.getByRole('radio', { name: /پیک رستوران/ }).boundingBox();
-    const b = await v.getByRole('radio', { name: /پیک دکون/ }).boundingBox();
+    const b = await v.getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) }).boundingBox();
     expect(a && b && b.y > a.y + a.height - 1).toBe(true);
   });
 });

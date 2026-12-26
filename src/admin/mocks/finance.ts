@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { components } from '../api/schema';
+import { BRAND } from '@/brand';
 
 /**
  * Settlements mock (KAN-228, mock builds and tests only). Every number below is what the server would send; the
@@ -267,7 +268,7 @@ export function commissionExport(q: URLSearchParams) {
       ? 'حضوری'
       : r.deliveryProvider === 'RESTAURANT'
         ? 'پیک رستوران'
-        : 'پیک دکون';
+        : `پیک ${BRAND.name}`;
   return {
     title: 'گزارش کمیسیون',
     truncated: false,

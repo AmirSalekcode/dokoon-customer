@@ -1,4 +1,5 @@
 import type { Params, Query, RouteName } from '../router/routes';
+import { BRAND } from '@/brand';
 
 export interface FooterLink {
   label: string;
@@ -23,7 +24,7 @@ export const FOOTER_ABOUT = 'سفارش غذا از رستوران‌های شه
 /** The design's three columns (prototype-site/Site.dc.html, KAN-182). */
 export const FOOTER_COLUMNS: { title: string; links: (FooterLink | FooterAction)[] }[] = [
   {
-    title: 'دکون',
+    title: BRAND.name,
     links: [
       { label: 'درباره‌ی ما', to: 'about' },
       { label: 'ارتباط با ما', to: 'support' },

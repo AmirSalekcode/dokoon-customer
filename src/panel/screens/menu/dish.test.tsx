@@ -14,6 +14,7 @@ import { useOrders } from '../../state/orders';
 import { useRestaurant } from '../../state/restaurant';
 import { useSettings } from '../../state/settings';
 import { signedIn, signedOut } from '../../test/session';
+import { BRAND } from '@/brand';
 
 // KAN-67: dish editor (validation, save, delete, photo review) and option-group editor.
 beforeEach(() => {
@@ -118,8 +119,10 @@ describe('dish editor', () => {
     const f = new File([new Uint8Array(2000)], 'dish.jpg', { type: 'image/jpeg' });
     await user.upload(within(top()).getByTestId('dish-photo-file'), f);
     await waitFor(() => expect(db.foods.find((x) => x.id === 'm2')?.photo?.status).toBe('pending'));
-    expect(within(top()).getByRole('button', { name: /در انتظار تأیید دکون/ })).toBeInTheDocument();
-    expect(toastText()).toBe('عکس برای تأیید دکون فرستاده شد');
+    expect(
+      within(top()).getByRole('button', { name: new RegExp(`در انتظار تأیید ${BRAND.name}`) }),
+    ).toBeInTheDocument();
+    expect(toastText()).toBe(`عکس برای تأیید ${BRAND.name} فرستاده شد`);
   });
 
   // KAN-196: the chosen photo shows in its tile with the review status, not only a check mark.
@@ -134,7 +137,9 @@ describe('dish editor', () => {
     const user = await editDish('جوجه‌کباب با استخوان');
     const f = new File([new Uint8Array(2000)], 'dish.jpg', { type: 'image/jpeg' });
     await user.upload(within(top()).getByTestId('dish-photo-file'), f);
-    const tile = await within(top()).findByRole('button', { name: /در انتظار تأیید دکون/ });
+    const tile = await within(top()).findByRole('button', {
+      name: new RegExp(`در انتظار تأیید ${BRAND.name}`),
+    });
     await waitFor(() => expect(tile.querySelector('img')).toHaveAttribute('src', 'blob:dish'));
     expect(within(tile).getByText('در انتظار تأیید')).toBeInTheDocument();
   });

@@ -17,6 +17,7 @@ import { useRestaurant } from '../../state/restaurant';
 import { UploadError } from '../../upload/upload';
 import { DocsUploader } from '../reg/DocsUploader';
 import s from './account.module.css';
+import { BRAND } from '@/brand';
 
 type Docs = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; list: DocType[] };
 
@@ -140,8 +141,8 @@ export function InfoScreen() {
               <b dir="ltr">{toFaDigits(profile.shebaMasked ?? '')}</b>
               <small>
                 {profile.pendingShebaChange
-                  ? 'درخواست تغییر شبا ثبت شده و در حال بررسی دکون است؛ تا تأیید، تسویه به همین شبا واریز می‌شود.'
-                  : 'برای امنیت، شبا فقط پنهان نمایش داده می‌شود. تغییر آن کد تأیید پیامکی و بررسی تیم دکون لازم دارد.'}
+                  ? `درخواست تغییر شبا ثبت شده و در حال بررسی ${BRAND.name} است؛ تا تأیید، تسویه به همین شبا واریز می‌شود.`
+                  : `برای امنیت، شبا فقط پنهان نمایش داده می‌شود. تغییر آن کد تأیید پیامکی و بررسی تیم ${BRAND.name} لازم دارد.`}
               </small>
             </div>
             <Button
@@ -160,7 +161,7 @@ export function InfoScreen() {
           </h2>
           {missing.length ? (
             <p className={s.warn} role="status">
-              دکون مدرک تازه‌ای لازم دارد: {missing.map((d) => d.label).join('، ')}
+              {BRAND.name} مدرک تازه‌ای لازم دارد: {missing.map((d) => d.label).join('، ')}
             </p>
           ) : null}
           {docs.kind === 'loading' ? <LoadingState variant="list" rows={2} /> : null}

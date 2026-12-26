@@ -17,11 +17,12 @@ import { SiteConfirm } from '../../overlay/SiteConfirm';
 import { closeOverlay, openOverlay, replace, useRouter } from '../../router/router';
 import { overlayOf } from '../../router/routes';
 import s from './account.module.css';
+import { BRAND } from '@/brand';
 
 const NOTIFY: { key: keyof Settings; title: string; sub: string }[] = [
   { key: 'notifyOrders', title: 'وضعیت سفارش', sub: 'پذیرش، آماده‌سازی و تحویل سفارش' },
   { key: 'notifyPromos', title: 'تخفیف‌ها و پیشنهادها', sub: 'کدهای تخفیف و جشنواره‌ها' },
-  { key: 'notifyNews', title: 'اخبار دکون', sub: 'رستوران‌های جدید و تغییرات' },
+  { key: 'notifyNews', title: `اخبار ${BRAND.name}`, sub: 'رستوران‌های جدید و تغییرات' },
 ];
 
 function NotifyToggles({ initial }: { initial: Settings }) {

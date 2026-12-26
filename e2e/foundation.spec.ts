@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 const visible = (page: Page) => page.locator('main:not([hidden])');
 
@@ -161,23 +162,23 @@ test('server 503 (after retries) → e503 ErrorPage; retry goes back and reloads
 test('app config maintenance → maintenance page at startup; back cannot skip it', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('dk-mock-config', '{"maintenance":true}'));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'دکون در حال به‌روزرسانی است' })).toBeVisible({
+  await expect(page.getByRole('heading', { name: `${BRAND.name} در حال به‌روزرسانی است` })).toBeVisible({
     timeout: 10_000,
   });
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'دکون در حال به‌روزرسانی است' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `${BRAND.name} در حال به‌روزرسانی است` })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'نزدیک شما' })).toHaveCount(0);
 });
 
 test('app older than config minVersion → forced update page; back cannot skip it', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('dk-mock-config', '{"minVersion":"99.0.0"}'));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'نسخه‌ی جدید دکون آماده است' })).toBeVisible({
+  await expect(page.getByRole('heading', { name: `نسخه‌ی جدید ${BRAND.name} آماده است` })).toBeVisible({
     timeout: 10_000,
   });
   await expect(page.getByRole('button', { name: 'به‌روزرسانی' })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'نسخه‌ی جدید دکون آماده است' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `نسخه‌ی جدید ${BRAND.name} آماده است` })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'نزدیک شما' })).toHaveCount(0);
 });
 

@@ -26,6 +26,7 @@ import {
 import { PERIOD_LABEL, PERIODS, useReports, type Period } from '../../state/reports';
 import { DebtCard } from './DebtCard';
 import s from './reports.module.css';
+import { BRAND } from '@/brand';
 
 function PeriodReport({ period }: { period: Period }) {
   const load = useReports((st) => st.reports[period]);
@@ -71,7 +72,11 @@ function ExportAll({ list }: { list: Settlement[] }) {
     setBusy(true);
     try {
       const { settlementsXlsx } = await import('../../reports/export');
-      const how = await saveFile(settlementsXlsx(list), settlementsFileName(), 'تسویه‌حساب‌های دکون');
+      const how = await saveFile(
+        settlementsXlsx(list),
+        settlementsFileName(),
+        `تسویه‌حساب‌های ${BRAND.name}`,
+      );
       toast(SAVED_TEXT[how], 'info', PANEL_TOAST_MS);
     } catch {
       toast(XLSX_FAILED, 'error', PANEL_TOAST_MS);
@@ -142,8 +147,8 @@ function Settlements() {
         {list?.length ? <ExportAll list={list} /> : null}
       </div>
       <p className={s.note}>
-        هر هفته سهم رستوران (جمع سفارش‌ها منهای کمیسیون و هزینه‌ی پیک دکون) به شبا واریز می‌شود. اگر بدهی به
-        دکون دارید، از همین مبلغ کم می‌شود.
+        هر هفته سهم رستوران (جمع سفارش‌ها منهای کمیسیون و هزینه‌ی پیک {BRAND.name}) به شبا واریز می‌شود. اگر
+        بدهی به {BRAND.name} دارید، از همین مبلغ کم می‌شود.
       </p>
       {reportDisplay().sampleNumbers ? <p className={s.note}>{SAMPLE_NOTE}</p> : null}
       {body}

@@ -1,13 +1,16 @@
-/** Dokoon wordmark from the sprite; colors follow --logo1/--logo2 so it flips in dark theme. */
+import { BRAND } from '@/brand';
+import { LOGO_BOX } from '@/brand/logo.generated';
+
+/** Brand logo (brand/logo/logo.svg) from the sprite; colors follow --logo1/--logo2 so it flips in dark theme. */
 export function Logo({ className, height = 24 }: { className?: string; height?: number }) {
   return (
     <svg
       className={className}
-      viewBox="0 0 902.92 251.16"
+      viewBox={LOGO_BOX.viewBox}
       height={height}
-      width={(height * 902.92) / 251.16}
+      width={(height * LOGO_BOX.width) / LOGO_BOX.height}
       role="img"
-      aria-label="دکون"
+      aria-label={BRAND.name}
     >
       <use href="#dk-logo" />
     </svg>

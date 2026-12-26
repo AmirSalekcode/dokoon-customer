@@ -27,6 +27,7 @@ import {
   type FinanceSettings,
 } from '../validation/finance';
 import f from './finance.module.css';
+import { BRAND } from '@/brand';
 
 type Override = components['schemas']['FinanceOverrideRow'];
 type Report = components['schemas']['CommissionReport'];
@@ -58,7 +59,7 @@ function changesOf(a: FinanceSettings, b: FinanceSettings): RiskChange[] {
     ['سقف بدهی پیش‌فرض', cap(a.defaultDebtCap), cap(b.defaultDebtCap)],
     ['درصد هشدار سقف', pct(a.debtWarnPercent), pct(b.debtWarnPercent)],
     ['محدودیت پیک رستوران', own(a), own(b)],
-    ['هزینه‌ی پیک دکون', tiersText(a.courierFeeTiers), tiersText(b.courierFeeTiers)],
+    [`هزینه‌ی پیک ${BRAND.name}`, tiersText(a.courierFeeTiers), tiersText(b.courierFeeTiers)],
   ];
   return lines.filter(([, x, y]) => x !== y).map(([label, before, after]) => ({ label, before, after }));
 }
@@ -163,10 +164,10 @@ function GlobalSettings() {
           onChange={(v) => set({ ownMaxRadiusKm: v })}
         />
       </div>
-      <h3>هزینه‌ی ارسال پیک دکون</h3>
+      <h3>هزینه‌ی ارسال پیک {BRAND.name}</h3>
       <p className={f.note}>
-        پله‌های هزینه‌ی ارسال فقط برای سفارش‌های «پیک دکون» اعمال می‌شود؛ حضوری و پیک رستوران از آن‌ها استفاده
-        نمی‌کنند. پله‌ی آخر کیلومتر ندارد (بیشتر از پله‌ی قبل).
+        پله‌های هزینه‌ی ارسال فقط برای سفارش‌های «پیک {BRAND.name}» اعمال می‌شود؛ حضوری و پیک رستوران از آن‌ها
+        استفاده نمی‌کنند. پله‌ی آخر کیلومتر ندارد (بیشتر از پله‌ی قبل).
       </p>
       {form.tiers.map((t, i) => (
         <div key={i} className={f.tier}>
@@ -365,7 +366,7 @@ function CommissionReport() {
                 <th className={f.num}>سفارش</th>
                 <th className={f.num}>جمع کل</th>
                 <th className={f.num}>کمیسیون</th>
-                <th className={f.num}>هزینه‌ی پیک دکون</th>
+                <th className={f.num}>هزینه‌ی پیک {BRAND.name}</th>
                 <th className={f.num}>اصلاح بازگشت وجه</th>
               </tr>
             </thead>

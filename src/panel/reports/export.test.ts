@@ -9,6 +9,7 @@ import {
   settlementsTableRows,
   settlementXlsx,
 } from './export';
+import { BRAND } from '@/brand';
 
 const paid: Settlement = {
   id: 's-12',
@@ -39,12 +40,12 @@ describe('settlement statement (one settlement)', () => {
     expect(value('فروش آنلاین (تومان)')).toBe(12_400_000);
     expect(value('فروش نقدی (تومان)')).toBe(3_100_000);
     expect(value('جمع کل سفارش‌ها با ارسال (تومان)')).toBe(15_500_000);
-    expect(value('هزینه‌ی پیک دکون (تومان)')).toBe(500_000);
+    expect(value(`هزینه‌ی پیک ${BRAND.name} (تومان)`)).toBe(500_000);
     expect(value('نقدی که رستوران گرفته (تومان)')).toBe(3_100_000);
-    expect(value('درصد کمیسیون دکون')).toBe(12);
-    expect(value('کمیسیون دکون (تومان)')).toBe(1_860_000);
+    expect(value(`درصد کمیسیون ${BRAND.name}`)).toBe(12);
+    expect(value(`کمیسیون ${BRAND.name} (تومان)`)).toBe(1_860_000);
     expect(value('مبلغ قابل واریز (تومان)')).toBe(10_040_000);
-    expect(value('نوع خالص')).toBe('طلب شما از دکون');
+    expect(value('نوع خالص')).toBe(`طلب شما از ${BRAND.name}`);
     expect(value('شبای مقصد')).toBe('IR62 **** 4567');
     expect(value('تاریخ واریز (میلادی)')).toBe('2026-11-18');
     expect(String(value('تاریخ واریز'))).toMatch(/^۱۴۰۵\/۰۸\/۲۷$/);
@@ -117,8 +118,10 @@ describe('files', () => {
   });
 
   it('names are ASCII', () => {
-    expect(settlementFileName('s-12', 'pdf')).toBe('dokoon-settlement-s-12.pdf');
-    expect(settlementsFileName(new Date('2026-11-21T10:00:00Z'))).toBe('dokoon-settlements-2026-11-21.xlsx');
+    expect(settlementFileName('s-12', 'pdf')).toBe(`${BRAND.slug}-settlement-s-12.pdf`);
+    expect(settlementsFileName(new Date('2026-11-21T10:00:00Z'))).toBe(
+      `${BRAND.slug}-settlements-2026-11-21.xlsx`,
+    );
     expect(safeFileName('صورت حساب/1.xlsx')).toBe('-1.xlsx');
   });
 

@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { brandHtml } from './scripts/brand/vite-brand-html';
+import { APP_NAME, BRAND } from './src/brand/index';
 
 /**
  * Courier app (courier.dokoonapp.ir, D-124) — the third entry of this repo (decision D-125).
@@ -38,6 +40,7 @@ export default defineConfig({
   publicDir: 'public-courier',
   plugins: [
     courierShell(),
+    brandHtml(),
     react(),
     VitePWA({
       registerType: 'prompt',
@@ -45,9 +48,9 @@ export default defineConfig({
       includeAssets: ['icons/*.png', 'icons/*.svg'],
       manifest: {
         id: '/',
-        name: 'دکون پیک',
-        short_name: 'دکون پیک',
-        description: 'اپ پیک دکون: دریافت و تحویل سفارش',
+        name: APP_NAME.courier,
+        short_name: APP_NAME.courier,
+        description: `اپ پیک ${BRAND.name}: دریافت و تحویل سفارش`,
         lang: 'fa',
         dir: 'rtl',
         start_url: '/',

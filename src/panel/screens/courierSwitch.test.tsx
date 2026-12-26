@@ -11,6 +11,7 @@ import { useOrders } from '../state/orders';
 import { useRestaurant } from '../state/restaurant';
 import { useSettings } from '../state/settings';
 import { signedIn } from '../test/session';
+import { BRAND } from '@/brand';
 
 // KAN-276 (D-248): «پیک خودم امروز در دسترس نیست» switch + `fallbackToDokoon`.
 beforeEach(() => {
@@ -53,7 +54,7 @@ describe('header switch', () => {
     expect(await sw()).toHaveAttribute('aria-checked', 'false');
     await user.click(await sw());
     const dlg = screen.getByRole('alertdialog', { name: 'پیک شما امروز در دسترس نیست؟' });
-    expect(dlg).toHaveTextContent('با پیک دکون ارسال می‌شوند');
+    expect(dlg).toHaveTextContent(`با پیک ${BRAND.name} ارسال می‌شوند`);
     await user.click(within(dlg).getByRole('button', { name: 'بله، در دسترس نیست' }));
     await waitFor(() => expect(db.settings.ownCourierAvailableToday).toBe(false));
     await waitFor(() =>
@@ -112,7 +113,7 @@ describe('fallbackToDokoon setting', () => {
   it('shows only for the own courier and saves with the settings', async () => {
     own();
     const user = await openDelivery();
-    const row = screen.getByRole('switch', { name: 'جایگزینی با پیک دکون' });
+    const row = screen.getByRole('switch', { name: `جایگزینی با پیک ${BRAND.name}` });
     expect(row).toHaveAttribute('aria-checked', 'true');
     await user.click(row);
     await user.click(screen.getByRole('button', { name: 'ذخیره‌ی تنظیمات' }));
@@ -121,6 +122,6 @@ describe('fallbackToDokoon setting', () => {
 
   it('is absent for the Dokoon courier', async () => {
     await openDelivery();
-    expect(screen.queryByRole('switch', { name: 'جایگزینی با پیک دکون' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: `جایگزینی با پیک ${BRAND.name}` })).toBeNull();
   });
 });

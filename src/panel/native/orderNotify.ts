@@ -4,6 +4,7 @@ import { DokoonNative, type DokoonNativePlugin } from '@/lib/native';
 import { orderNo } from '../orders/present';
 import { onLiveEvent } from '../realtime/live';
 import type { RealtimeMessage } from '../realtime/events';
+import { BRAND } from '@/brand';
 
 /**
  * Local new-order notification (KAN-72, D-98): while the restaurant app is in the background and the live
@@ -12,7 +13,7 @@ import type { RealtimeMessage } from '../realtime/events';
  * answered / cancelled / expired, and all of them when the app comes back (the full-screen alert takes
  * over). Real push while the app is closed waits for D-50.
  */
-export const NOTIFY_TITLE = 'سفارش جدید در دکون';
+export const NOTIFY_TITLE = `سفارش جدید در ${BRAND.name}`;
 export const notifyBody = (no: string) => `سفارش ${no} منتظر پاسخ شماست؛ برای پذیرش یا رد بزنید.`;
 
 export interface NotifierDeps {

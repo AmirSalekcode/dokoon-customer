@@ -5,6 +5,7 @@ import { SITE_CONSENT_KEY, useConsent } from './consent/consent';
 import { SiteApp } from './SiteApp';
 import { goUrl, useRouter } from './router/router';
 import { resetSiteSession, useSiteSession } from './auth/session';
+import { BRAND } from '@/brand';
 
 // KAN-126: the empty public-site shell (pages arrive in later site epics).
 describe('SiteApp', () => {
@@ -68,10 +69,10 @@ describe('page meta', () => {
     useConsent.getState().choose('necessary');
     window.history.replaceState(null, '', '/about');
     render(<SiteApp />);
-    expect(document.title).toBe('درباره‌ی ما | دکون');
+    expect(document.title).toBe(`درباره‌ی ما | ${BRAND.name}`);
     expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
     act(() => goUrl('/cart'));
-    expect(document.title).toBe('سبد خرید | دکون');
+    expect(document.title).toBe(`سبد خرید | ${BRAND.name}`);
     expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   });
 });

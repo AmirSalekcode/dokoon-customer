@@ -22,6 +22,7 @@ import type { ScreenProps } from '../registry';
 import { toFaDigits } from '@/lib/format';
 import s from './account.module.css';
 import a from '../cart/addaddr.module.css';
+import { BRAND } from '@/brand';
 
 const KINDS: ErrorKind[] = [
   'offline',
@@ -41,7 +42,7 @@ const MAPS: { id: MapId; title: string }[] = [
 const NOTIFY: { key: keyof Settings; title: string; sub: string }[] = [
   { key: 'notifyOrders', title: 'وضعیت سفارش', sub: 'پذیرش، آماده‌سازی و تحویل سفارش' },
   { key: 'notifyPromos', title: 'تخفیف‌ها و پیشنهادها', sub: 'کدهای تخفیف و جشنواره‌ها' },
-  { key: 'notifyNews', title: 'اخبار دکون', sub: 'رستوران‌های جدید و تغییرات' },
+  { key: 'notifyNews', title: `اخبار ${BRAND.name}`, sub: 'رستوران‌های جدید و تغییرات' },
 ];
 
 /** Settings (screen-specs §6): theme, city, map service, notifications, cookies, delete account. */

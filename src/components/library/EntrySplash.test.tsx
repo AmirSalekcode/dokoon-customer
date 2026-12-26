@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EntrySplash, SPLASH_MS, type SplashMotion } from './EntrySplash';
+import { BRAND } from '@/brand';
 
 const reduce = (on: boolean) =>
   vi.stubGlobal(
@@ -16,7 +17,7 @@ const reduce = (on: boolean) =>
 const splash = (motion: SplashMotion = 'ride', accent?: string) => (
   <EntrySplash
     character={<svg data-testid="character" />}
-    name="دکون"
+    name={BRAND.name}
     accent={accent}
     tagline="یک خط کوتاه"
     motion={motion}
@@ -48,7 +49,7 @@ describe('<EntrySplash /> (entry animation of every app)', () => {
     reduce(false);
     const { container, rerender } = render(splash('ride', 'پیک'));
     expect(screen.getByTestId('character')).toBeInTheDocument();
-    expect(screen.getByTestId('entry-splash')).toHaveTextContent('دکون پیک.');
+    expect(screen.getByTestId('entry-splash')).toHaveTextContent(`${BRAND.name} پیک.`);
     expect(screen.getByTestId('entry-splash')).toHaveTextContent('یک خط کوتاه');
     expect(screen.getByTestId('entry-splash')).toHaveAttribute('data-motion', 'ride');
     expect(container.querySelector('[class*=lines]')).not.toBeNull();
@@ -60,7 +61,7 @@ describe('<EntrySplash /> (entry animation of every app)', () => {
   it('the short run (customer and restaurant apps) leaves after 1.6 s', () => {
     vi.useFakeTimers();
     reduce(false);
-    render(<EntrySplash character={<svg />} name="دکون" tagline="x" motion="hop" duration="short" />);
+    render(<EntrySplash character={<svg />} name={BRAND.name} tagline="x" motion="hop" duration="short" />);
     expect(screen.getByTestId('entry-splash')).toHaveAttribute('data-duration', 'short');
     act(() => vi.advanceTimersByTime(SPLASH_MS.short));
     expect(screen.queryByTestId('entry-splash')).not.toBeInTheDocument();

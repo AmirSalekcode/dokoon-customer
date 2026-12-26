@@ -17,6 +17,7 @@ import { CODE_STATUS, codeStatus, type CodeValues } from '../validation/discount
 import { DiscountCodeFormDialog } from './DiscountCodeFormDialog';
 import { jalaliDayText } from './dayText';
 import m from './marketing.module.css';
+import { BRAND } from '@/brand';
 
 type Code = components['schemas']['DiscountCode'];
 type Usage = components['schemas']['DiscountUsagePage'];
@@ -183,8 +184,8 @@ export default function DiscountCodesPage({ today: todayProp }: { today?: string
     <section className={s.page}>
       <div className={m.row}>
         <p className={s.sub}>
-          هر کد مشخص می‌کند تخفیف از حساب دکون است یا از سهم یک رستوران. کد دکون: رستوران سهم کامل را می‌گیرد.
-          کد رستوران: تخفیف از سهم همان رستوران کم می‌شود.
+          هر کد مشخص می‌کند تخفیف از حساب {BRAND.name} است یا از سهم یک رستوران. کد {BRAND.name}: رستوران سهم
+          کامل را می‌گیرد. کد رستوران: تخفیف از سهم همان رستوران کم می‌شود.
         </p>
         <Button onClick={() => void openForm()}>کد جدید</Button>
       </div>
@@ -239,7 +240,7 @@ export default function DiscountCodesPage({ today: todayProp }: { today?: string
                         </small>
                       ) : null}
                     </td>
-                    <td>{c.payer === 'DOKOON' ? 'دکون' : `رستوران: ${c.restaurant?.name ?? ''}`}</td>
+                    <td>{c.payer === 'DOKOON' ? BRAND.name : `رستوران: ${c.restaurant?.name ?? ''}`}</td>
                     <td>{valueText(c)}</td>
                     <td>
                       {c.cap ? formatMoney(c.cap) : 'بدون سقف'} ·{' '}

@@ -1,8 +1,10 @@
+import { fillBrand } from '../../../scripts/brand/vite-brand-html';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ROUTES, type RouteName } from '../router/routes';
 import { DEFAULT_ORIGIN, PAGE_META, readOrigin } from './pageMeta';
+import { BRAND } from '@/brand';
 
 // KAN-179 (S13.3): every page has a title; only public pages are indexed; robots.txt and sitemap.xml agree.
 const root = path.resolve(import.meta.dirname, '../../..');
@@ -39,10 +41,12 @@ describe('page meta', () => {
 
 describe('site.html share preview', () => {
   it('has OpenGraph tags in Persian on the site domain', () => {
-    const html = read('site.html');
-    expect(html).toContain('<meta property="og:site_name" content="دکون" />');
+    const html = fillBrand(read('site.html'));
+    expect(html).toContain(`<meta property="og:site_name" content="${BRAND.name}" />`);
     expect(html).toContain('<meta property="og:locale" content="fa_IR" />');
-    expect(html).toMatch(/<meta property="og:title" content="[^"]*دکون[^"]*" \/>/);
+    expect(html).toMatch(
+      new RegExp(String.raw`<meta property="og:title" content="[^"]*${BRAND.name}[^"]*" />`),
+    );
     expect(html).toMatch(/property="og:description"\s+content="[^"]+"/);
     expect(html).toContain(`<meta property="og:url" content="${DEFAULT_ORIGIN}/" />`);
   });

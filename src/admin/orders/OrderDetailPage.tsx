@@ -15,6 +15,7 @@ import { SETTLEMENT_TEXT, settlement, timelineRows, type OrderDetail } from './d
 import { deliveryMethod, METHOD_LABEL } from './method';
 import { ORDER_STATUS_LABEL } from './orderFilters';
 import s from './OrderDetailPage.module.css';
+import { BRAND } from '@/brand';
 
 const when = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
   timeZone: 'Asia/Tehran',
@@ -201,9 +202,9 @@ export default function OrderDetailPage() {
                 `کمیسیون (${toFaDigits(m.commissionRate)}٪ از کل سفارش با هزینه‌ی ارسال)`,
                 formatMoney(m.commission),
               ],
-              row('تخفیف دکون', m.dokoonDiscount),
+              row(`تخفیف ${BRAND.name}`, m.dokoonDiscount),
               row('مبلغ پرداختی مشتری', m.customerPays),
-              row('کارمزد پیک دکون', m.dokoonCourierFee),
+              row(`کارمزد پیک ${BRAND.name}`, m.dokoonCourierFee),
               row('سهم رستوران', m.restaurantShare),
               row('نقد در دست رستوران', m.cashHeldByRestaurant),
             ]}

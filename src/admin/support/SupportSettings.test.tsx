@@ -5,8 +5,9 @@ import { AdminApp } from '../AdminApp';
 import { useAdminSession } from '../auth/session';
 import { adminHandlers, DEMO_PASSWORD, mockAudit, resetAdminMock } from '../mocks/handlers';
 import { mockSupportSettings, supportMock } from '../mocks/support';
+import { BRAND } from '@/brand';
 
-const REASON = 'هماهنگی با تیم پشتیبانی دکون';
+const REASON = `هماهنگی با تیم پشتیبانی ${BRAND.name}`;
 
 describe('support settings (mock API)', () => {
   let uninstall: () => void;

@@ -1,4 +1,5 @@
 import type { CapacitorConfig } from '@capacitor/cli';
+import brand from './brand/brand.json';
 
 /**
  * Android shell (Bazaar / Myket / direct APK). iPhone uses the PWA in phase 1.
@@ -7,7 +8,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'ir.dokoonapp.customer',
-  appName: 'دکون',
+  appName: brand.name,
   webDir: 'dist',
   android: {
     // Payment gateways / deep links come later; keep mixed content off.

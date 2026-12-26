@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePanelNav } from '../nav/nav';
 import { useOrdersUi } from '../state/ordersUi';
@@ -33,7 +34,7 @@ describe('parsePanelLink', () => {
   it('reads the app scheme and the panel domain', () => {
     expect(parsePanelLink('ir.dokoonapp.restaurant://order/o-12')).toEqual({ screen: 'order', id: 'o-12' });
     expect(parsePanelLink('ir.dokoonapp.restaurant://orders')).toEqual({ screen: 'orders' });
-    expect(parsePanelLink('https://panel.dokoonapp.ir/notifs')).toEqual({ screen: 'notifs' });
+    expect(parsePanelLink(`https://panel.${BRAND.domain}/notifs`)).toEqual({ screen: 'notifs' });
   });
 
   it('reads the debt-payment return on «reports» (KAN-271) and ignores bad values', () => {
@@ -42,7 +43,7 @@ describe('parsePanelLink', () => {
         screen: 'reports',
         debtPay: r,
       });
-    expect(parsePanelLink('https://panel.dokoonapp.ir/reports?debtPay=ok')).toEqual({
+    expect(parsePanelLink(`https://panel.${BRAND.domain}/reports?debtPay=ok`)).toEqual({
       screen: 'reports',
       debtPay: 'ok',
     });

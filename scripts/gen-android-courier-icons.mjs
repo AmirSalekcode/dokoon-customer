@@ -5,14 +5,13 @@
 // Usage: node scripts/gen-android-courier-icons.mjs
 import { chromium } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
-import { COLORS, courierIconSvg } from './courier-icon.mjs';
-import { fileURLToPath } from 'node:url';
+import { courierIconSvg } from './courier-icon.mjs';
 import path from 'node:path';
+import { brand, root } from './brand/source.mjs';
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const res = path.join(root, 'android-courier/android/app/src/main/res');
 // Raster brand assets, not UI: the artwork and its literal colors live in scripts/courier-icon.mjs.
-const HD_TO = COLORS.hdTo;
+const HD_TO = brand.appIcon.courierBackground;
 const svg = courierIconSvg;
 
 const DENSITY = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };

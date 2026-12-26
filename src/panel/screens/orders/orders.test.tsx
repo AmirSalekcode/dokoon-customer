@@ -13,6 +13,7 @@ import { useOrders } from '../../state/orders';
 import { useOrdersUi } from '../../state/ordersUi';
 import { useRestaurant } from '../../state/restaurant';
 import { signedIn, signedOut, testStream } from '../../test/session';
+import { BRAND } from '@/brand';
 
 /** KAN-63 counts are the Dokoon-courier flow; the per-method orders have their own tests at the end. */
 const dokoonOnly = () => {
@@ -158,7 +159,7 @@ describe('orders list: delivery methods', () => {
     expect(within(tileOf('۱۲۵۱')).getByText('مراجعهٔ حضوری')).toBeInTheDocument();
     await user.click(tab(/^در حال آماده‌سازی/));
     expect(within(tileOf('۱۲۴۹')).getByText('پیک رستوران')).toBeInTheDocument();
-    expect(within(tileOf('۱۲۴۶')).getByText('پیک دکون')).toBeInTheDocument();
+    expect(within(tileOf('۱۲۴۶')).getByText(`پیک ${BRAND.name}`)).toBeInTheDocument();
   });
 
   it('card buttons per method: «ارسال شد» (own), «سفارش آماده است» (Dokoon), «آمادهٔ تحویل» (pickup)', async () => {

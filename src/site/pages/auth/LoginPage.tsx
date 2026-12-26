@@ -12,6 +12,7 @@ import { SiteLink } from '../../router/SiteLink';
 import { loginSchema } from '../../validation/login';
 import { AuthFrame } from './AuthFrame';
 import s from './auth.module.css';
+import { BRAND } from '@/brand';
 
 const COPY: Record<LoginRole, { tab: string; title: string; text: string }> = {
   customer: {
@@ -140,7 +141,7 @@ export default function LoginPage() {
             <input
               type="checkbox"
               checked={terms}
-              aria-label="پذیرش قوانین و مقررات دکون"
+              aria-label={`پذیرش قوانین و مقررات ${BRAND.name}`}
               onChange={(e) => useLoginFlow.setState({ terms: e.target.checked })}
             />
             <span aria-hidden="true">
@@ -152,7 +153,7 @@ export default function LoginPage() {
             <SiteLink to="terms" className={s.link}>
               قوانین و مقررات
             </SiteLink>{' '}
-            دکون را می‌پذیرم.
+            {BRAND.name} را می‌پذیرم.
           </p>
         </div>
         {failed ? (

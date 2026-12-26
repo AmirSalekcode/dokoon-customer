@@ -1,6 +1,7 @@
 import type { DeliveryProvider, FulfillmentType, OrderDraft, Quote } from '@/api/types';
 import type { CartLine, CartState } from '@/cart/cart';
 import { formatMoney, isValidPhone, normalizePhone } from '@/lib/format';
+import { BRAND } from '@/brand';
 
 /**
  * Pure checkout helpers shared by the customer app and the public site (no API client, no store), so both
@@ -92,7 +93,7 @@ export const deliveryTitle = (provider: DeliveryProvider | null | undefined) =>
   provider === 'RESTAURANT'
     ? 'ارسال با پیک رستوران'
     : provider === 'DOKOON'
-      ? 'ارسال با پیک دکون'
+      ? `ارسال با پیک ${BRAND.name}`
       : 'ارسال با پیک';
 
 export const fulfillmentTitle = (type: FulfillmentType, provider: DeliveryProvider | null | undefined) =>

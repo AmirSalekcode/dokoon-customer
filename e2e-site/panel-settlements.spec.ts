@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // KAN-168 (S10.2): settlements — list in view at its URL, detail page, read-only commission, sample cash label.
 test.beforeEach(async ({ page }) => {
@@ -27,7 +28,7 @@ test('the settlements URL shows the list; a settlement opens at its own URL and 
   await row.click();
   await expect(page).toHaveURL(/\/panel\/settlements\/s2$/);
   const detail = page.locator('[data-screen="settle"]:not([hidden])');
-  await expect(detail.getByText('کمیسیون دکون (۱۲٪)')).toBeVisible();
+  await expect(detail.getByText(`کمیسیون ${BRAND.name} (۱۲٪)`)).toBeVisible();
   await expect(detail.getByText('فروش نقدی · نمونه')).toBeVisible();
   await expect(detail.getByRole('textbox')).toHaveCount(0);
   await expect(detail.getByRole('spinbutton')).toHaveCount(0);

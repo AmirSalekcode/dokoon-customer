@@ -1,6 +1,7 @@
 import { normalizeDigits } from '../../lib/format';
 import { buildPath, ROUTES, type Params, type RouteName } from '../router/routes';
-import { BRAND, PAGE_META } from './pageMeta';
+import { BRAND } from '../../brand/index';
+import { PAGE_META } from './pageMeta';
 
 /**
  * The whole `<head>` of a site page (KAN-243): title, description, canonical, OpenGraph, Twitter card, robots
@@ -66,7 +67,7 @@ function crumbsOf(ref: RouteRef & { name: RouteName }, title: string): { name: s
   const chain: RouteName[] = [];
   for (let n: RouteName | null = ref.name; n; n = ROUTES[n].parent) chain.unshift(n);
   return chain.map((n) => ({
-    name: n === ref.name ? title : n === 'home' ? BRAND : PAGE_META[n].title,
+    name: n === ref.name ? title : n === 'home' ? BRAND.name : PAGE_META[n].title,
     path: buildPath(n, ref.params),
   }));
 }
@@ -86,14 +87,14 @@ const homeJsonLd = (origin: string): JsonLd[] => [
   {
     '@context': CONTEXT,
     '@type': 'Organization',
-    name: BRAND,
+    name: BRAND.name,
     url: origin + '/',
     logo: origin + '/icons/icon-512.png',
   },
   {
     '@context': CONTEXT,
     '@type': 'WebSite',
-    name: BRAND,
+    name: BRAND.name,
     url: origin + '/',
     inLanguage: 'fa-IR',
     potentialAction: {
@@ -113,7 +114,7 @@ export function buildHead(
 ): Head {
   const meta = ref.name ? PAGE_META[ref.name] : null;
   const name = page.title || meta?.title || 'صفحه پیدا نشد';
-  const title = `${name} | ${BRAND}`;
+  const title = `${name} | ${BRAND.name}`;
   const description = page.description || meta?.description || PAGE_META.home.description!;
   const canonical = canonicalOf(origin, ref);
   const indexed = !!meta?.index && !opts.noindexAll;
@@ -134,7 +135,7 @@ export function buildHead(
     robots,
     og: {
       'og:type': page.ogType ?? 'website',
-      'og:site_name': BRAND,
+      'og:site_name': BRAND.name,
       'og:locale': 'fa_IR',
       'og:title': title,
       'og:description': description,

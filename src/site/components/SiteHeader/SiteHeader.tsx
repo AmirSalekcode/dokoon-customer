@@ -18,6 +18,7 @@ import { SiteLink } from '../../router/SiteLink';
 import { CtaButton } from '../CtaButton/CtaButton';
 import { OfflineBanner } from '../OfflineBanner/OfflineBanner';
 import s from './SiteHeader.module.css';
+import { BRAND } from '@/brand';
 
 /** Design breakpoints (prototype-site/SiteHeader.dc.html): full nav from 1121px, search and city from 961px. */
 const NAV_QUERY = '(min-width: 1121px)';
@@ -326,7 +327,7 @@ export function SiteHeader() {
       <OfflineBanner />
       <div className={s.frame}>
         <div className={s.bar}>
-          <SiteLink to="home" className={s.brand} aria-label="دکون، صفحه‌ی اصلی">
+          <SiteLink to="home" className={s.brand} aria-label={`${BRAND.name}، صفحه‌ی اصلی`}>
             <Logo height={32} />
           </SiteLink>
           {roomy ? <CityPicker /> : null}

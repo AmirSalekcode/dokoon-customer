@@ -1,4 +1,5 @@
 import type { CapacitorConfig } from '@capacitor/cli';
+import brand from '../brand/brand.json';
 
 /**
  * Courier Android shell (KAN-103, D-125): its own Capacitor project next to the customer and restaurant ones.
@@ -8,7 +9,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'ir.dokoonapp.courier',
-  appName: 'دکون پیک',
+  appName: `${brand.name} ${brand.appSuffix.courier}`,
   webDir: '../dist-courier',
   android: {
     allowMixedContent: false,

@@ -1,5 +1,6 @@
 import type { components } from '../api/schema';
 import { deliveryMethod, type DeliveryMethod } from './method';
+import { BRAND } from '@/brand';
 
 export type OrderDetail = components['schemas']['OrderDetail'];
 export type OrderStep = components['schemas']['OrderStep'];
@@ -26,7 +27,7 @@ export function stepLabel(step: OrderStep, method: DeliveryMethod): string {
       return method === 'PICKUP'
         ? 'آماده‌ی تحویل به مشتری'
         : method === 'DOKOON'
-          ? 'آماده، منتظر پیک دکون'
+          ? `آماده، منتظر پیک ${BRAND.name}`
           : 'آماده‌ی ارسال با پیک رستوران';
     case 'ON_WAY':
       return 'در مسیر';
@@ -73,8 +74,8 @@ export function settlement(m: Pick<Money, 'restaurantDue'>): Settlement {
 }
 
 export const SETTLEMENT_TEXT = {
-  due: 'دکون به رستوران بدهکار است',
-  owed: 'رستوران به دکون بدهکار است',
+  due: `${BRAND.name} به رستوران بدهکار است`,
+  owed: `رستوران به ${BRAND.name} بدهکار است`,
   even: 'تسویه‌ای باقی نیست',
 } as const;
 

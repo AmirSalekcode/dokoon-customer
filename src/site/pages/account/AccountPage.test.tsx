@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useSiteSession } from '../../auth/session';
 import { initRouter, setAccessCheck, useRouter } from '../../router/router';
 import AccountPage from './AccountPage';
+import { BRAND } from '@/brand';
 
 // KAN-187 (audit §7 #1–4): the design's account hub — profile card, grouped menu with badges, version.
 let stop: () => void;
@@ -42,7 +43,7 @@ describe('AccountPage', () => {
       'کدهای تخفیف',
       'تنظیمات',
       'پشتیبانی و پرسش‌های متداول',
-      'امتیاز دادن به دکون',
+      `امتیاز دادن به ${BRAND.name}`,
     ])
       expect(screen.getByRole('button', { name: new RegExp(l) })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /درباره ما و قوانین/ }));

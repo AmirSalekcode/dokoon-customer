@@ -16,6 +16,7 @@ import { useToast } from '@/ui/toast';
 import { CancelOrderScreen } from './order/CancelOrderScreen';
 import { RateOrderScreen } from './order/RateOrderScreen';
 import { TrackScreen } from './order/TrackScreen';
+import { BRAND } from '@/brand';
 
 const stagesFor = (m: 'DOKOON' | 'RESTAURANT' | 'PICKUP', current: string) =>
   D.stagesFor(m, current as never, Date.now(), 60_000);
@@ -307,7 +308,9 @@ describe('<TrackScreen /> — delivery method (KAN-264, D-208)', () => {
       'تحویل شد',
     ]);
     expect(within(list).getAllByRole('listitem')[4]).toHaveAttribute('aria-current', 'step');
-    expect(screen.getByRole('region', { name: 'جزئیات سفارش' })).toHaveTextContent('ارسال با پیک دکون');
+    expect(screen.getByRole('region', { name: 'جزئیات سفارش' })).toHaveTextContent(
+      `ارسال با پیک ${BRAND.name}`,
+    );
     expect(screen.getByRole('link', { name: 'تماس با پیک: رضا محمدی' })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'تماس با رستوران' })).toBeInTheDocument();
   });

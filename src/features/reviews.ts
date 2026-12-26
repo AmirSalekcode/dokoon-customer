@@ -3,6 +3,7 @@ import { api } from '@/api/client';
 import type { Review, ReviewPage } from '@/api/types';
 import type { FoodReviewVM } from '@/components/library/FoodDetails';
 import { formatNumber, toFaDigits } from '@/lib/format';
+import { BRAND } from '@/brand';
 
 interface ReviewsState {
   summary: Omit<ReviewPage, 'items' | 'nextCursor'> | null;
@@ -60,7 +61,7 @@ export function useFoodReviews(foodId: string) {
 const dateFmt = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' });
 
 export function toReviewVM(r: Review): FoodReviewVM {
-  const name = r.userName || 'کاربر دکون';
+  const name = r.userName || `کاربر ${BRAND.name}`;
   return {
     id: r.id ?? '',
     initial: name.slice(0, 1),

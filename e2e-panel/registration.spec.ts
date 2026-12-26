@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // KAN-60: registration wizard — info + map pin, data-driven documents (real file chooser + upload),
 // Sheba checksum, submit → status page; and «needs more documents».
@@ -65,7 +66,7 @@ test('new restaurant: info → documents → Sheba → submitted → status page
   await expect(page.getByRole('list', { name: 'مراحل ثبت‌نام' })).toContainText('ارسال و تسویه');
   await expect(visible(page).getByRole('button', { name: 'ارسال برای بررسی' })).toBeDisabled();
   await visible(page)
-    .getByRole('radio', { name: /پیک دکون/ })
+    .getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) })
     .click();
   // KAN-278 (D-250): the partner terms must be accepted explicitly before sending.
   await expect(visible(page).getByRole('button', { name: 'ارسال برای بررسی' })).toBeDisabled();

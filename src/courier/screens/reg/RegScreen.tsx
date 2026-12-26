@@ -25,6 +25,7 @@ import { setCourierBackInterceptor } from '../../nav/nav';
 import type { CourierScreenProps } from '../types';
 import { DocsUploader } from './DocsUploader';
 import r from './reg.module.css';
+import { BRAND } from '@/brand';
 
 const STEPS = ['اطلاعات', 'مدارک', 'شبا', 'ثبت'];
 const CTA = ['ادامه', 'ادامه', 'ارسال برای بررسی', 'مشاهده‌ی وضعیت ثبت‌نام'];
@@ -248,7 +249,7 @@ export function RegScreen({ route }: CourierScreenProps) {
               />
             ) : null}
             <p className={r.muted}>
-              فهرست مدارک را دکون تعیین می‌کند. اگر بعداً مدرک تازه‌ای لازم شد، برای شما اعلان می‌آید و از
+              فهرست مدارک را {BRAND.name} تعیین می‌کند. اگر بعداً مدرک تازه‌ای لازم شد، برای شما اعلان می‌آید و از
               «مدارک من» بارگذاری می‌کنید.
             </p>
           </>

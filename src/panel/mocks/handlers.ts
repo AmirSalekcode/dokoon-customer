@@ -22,6 +22,7 @@ import {
   transition,
   type Transition,
 } from './db';
+import { BRAND } from '@/brand';
 
 /** Tickets of this restaurant (D-212); one restaurant per mock session. */
 export const panelSupport = createSupportMock({
@@ -425,7 +426,7 @@ export const panelHandlers = [
         ...(order.finance.adjustments ?? []),
         {
           kind: 'COURIER_RESCUE_DIFF' as const,
-          label: 'مابه‌التفاوت پیک دکون',
+          label: `مابه‌التفاوت پیک ${BRAND.name}`,
           amount: -difference,
           payer: 'RESTAURANT' as const,
           at: new Date().toISOString(),

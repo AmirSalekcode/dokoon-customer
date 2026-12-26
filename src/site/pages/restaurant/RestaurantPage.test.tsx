@@ -5,6 +5,7 @@ import { ApiError } from '@/api/errors';
 import { useCart } from '@/cart/cart';
 import { initRouter, useRouter } from '../../router/router';
 import RestaurantPage from './RestaurantPage';
+import { BRAND } from '@/brand';
 
 // KAN-148 (S5.3): closed restaurant cannot be ordered from; unknown restaurant is a 404.
 const state = vi.hoisted(() => ({
@@ -60,7 +61,7 @@ afterEach(() => {
 
 describe('RestaurantPage delivery method (KAN-264)', () => {
   it.each([
-    ['DOKOON', 'ارسال با پیک دکون · هزینه‌ی ارسال ۱۵٬۰۰۰ تومان', 'مراجعهٔ حضوری ممکن است'],
+    ['DOKOON', `ارسال با پیک ${BRAND.name} · هزینه‌ی ارسال ۱۵٬۰۰۰ تومان`, 'مراجعهٔ حضوری ممکن است'],
     ['RESTAURANT', 'ارسال با پیک رستوران · هزینه‌ی ارسال ۱۵٬۰۰۰ تومان', 'مراجعهٔ حضوری ممکن است'],
     [null, 'ارسال با پیک ندارد', 'فقط مراجعهٔ حضوری'],
   ] as const)('provider %s shows the courier type, fee and pickup', async (provider, delivery, pickup) => {
@@ -79,7 +80,7 @@ describe('RestaurantPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'افزودن کوبیده به سبد' }));
     expect(useCart.getState().lines.map((l) => l.foodId)).toEqual(['f1']);
     // KAN-179: the tab and search results carry the restaurant's own name.
-    expect(document.title).toBe('کبابی نمونه | دکون');
+    expect(document.title).toBe(`کبابی نمونه | ${BRAND.name}`);
   });
 
   it('closed restaurant: says so and offers no add buttons', async () => {

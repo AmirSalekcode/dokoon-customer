@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import { buildXlsx, XLSX_MIME, type XlsxCell } from '@/lib/xlsx';
 import { normalizeDigits } from '@/lib/format';
 import { tehranIsoDay } from '@/lib/jalali';
@@ -77,6 +78,6 @@ export async function exportList(spec: ExportSpec, deps: ExportDeps = defaults):
     },
   ]);
   const blob = new Blob([bytes as BlobPart], { type: XLSX_MIME });
-  await deps.save(blob, `dokoon-admin-${spec.list}-${tehranIsoDay(deps.now())}.xlsx`);
+  await deps.save(blob, `${BRAND.slug}-admin-${spec.list}-${tehranIsoDay(deps.now())}.xlsx`);
   return data.rows.length;
 }

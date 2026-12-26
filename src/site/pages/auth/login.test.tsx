@@ -10,6 +10,7 @@ import { goUrl, initRouter, useRouter } from '../../router/router';
 import { axeViolations } from '../../test/axe';
 import LoginPage from './LoginPage';
 import OtpPage from './OtpPage';
+import { BRAND } from '@/brand';
 
 // KAN-143 (S4.1): phone + OTP on the site, against the mock cookie session.
 const here = () => window.location.pathname + window.location.search;
@@ -74,8 +75,8 @@ describe('login page', () => {
     );
     open();
     // KAN-189 (design): the logo above the role switch; KAN-195: one logo, inside the brand panel.
-    expect(screen.getAllByRole('img', { name: 'دکون' })).toHaveLength(1);
-    expect(screen.getByRole('complementary', { name: 'دکون' })).toHaveTextContent(
+    expect(screen.getAllByRole('img', { name: BRAND.name })).toHaveLength(1);
+    expect(screen.getByRole('complementary', { name: BRAND.name })).toHaveTextContent(
       'سفارش غذا از رستوران‌های شهر شما',
     );
     expect(sendButton()).toBeDisabled();

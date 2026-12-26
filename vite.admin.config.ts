@@ -2,6 +2,7 @@ import { defineConfig, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { brandHtml } from './scripts/brand/vite-brand-html';
 
 /**
  * Admin panel (admin.dokoon.ir, D-197, KAN-207) — the fifth web entry of this repo, built like the site.
@@ -33,7 +34,7 @@ function adminShell(): Plugin {
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   publicDir: 'public-admin',
-  plugins: [adminShell(), react()],
+  plugins: [adminShell(), brandHtml(), react()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

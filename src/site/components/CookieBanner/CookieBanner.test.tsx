@@ -6,10 +6,11 @@ import { SITE_CONSENT_KEY, useConsent } from '../../consent/consent';
 import { initRouter, openOverlay, useRouter } from '../../router/router';
 import { axeViolations } from '../../test/axe';
 import { CookieBanner, CookieSettings } from './CookieBanner';
+import { BRAND } from '@/brand';
 
 const props = {
   title: 'درباره‌ی کوکی‌ها',
-  text: 'دکون برای سبد خرید و ورود از کوکی‌های ضروری استفاده می‌کند.',
+  text: `${BRAND.name} برای سبد خرید و ورود از کوکی‌های ضروری استفاده می‌کند.`,
   more: { label: 'توضیح بیشتر', href: '/cookies' },
 };
 const banner = () => screen.queryByRole('dialog', { name: props.title });

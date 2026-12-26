@@ -21,6 +21,7 @@ import {
 } from '../../money/present';
 import { useCourierNav } from '../../nav/nav';
 import s from './earn.module.css';
+import { BRAND } from '@/brand';
 
 function PeriodView({ period }: { period: EarningsPeriod }) {
   const load = useEarnings((st) => st.byPeriod[period]);
@@ -76,7 +77,7 @@ export function EarnScreen() {
         />
         <ListRow
           title="تسویه‌حساب‌ها"
-          sub="واریزهای دکون به حساب شما"
+          sub={`واریزهای ${BRAND.name} به حساب شما`}
           d={D_WALLET}
           onTap={() => useCourierNav.getState().push('settle')}
         />

@@ -8,6 +8,7 @@ import { useCourierNav } from '../nav/nav';
 import type { DeliverResult } from '../api/types';
 import { useActiveOrder } from '../state/active';
 import { COURIER_TOAST_MS } from '../state/online';
+import { BRAND } from '@/brand';
 
 /**
  * Delivery-step actions (KAN-96/97, courier screen specs «سفارش (مراحل)»). Each is one request with an
@@ -25,7 +26,7 @@ export const ORDER_MSG = {
   issue: 'مشکل ثبت شد؛ پشتیبانی پیگیری می‌کند',
   unreachable: 'گزارش برای مدیر شهر ارسال شد؛ منتظر راهنمایی او بمانید',
   cashRequired: 'مبلغ دریافتی را وارد کنید',
-  mismatch: 'مبلغ دریافتی با مبلغ سفارش فرق دارد؛ مغایرت برای دکون گزارش شد',
+  mismatch: `مبلغ دریافتی با مبلغ سفارش فرق دارد؛ مغایرت برای ${BRAND.name} گزارش شد`,
 } as const;
 
 /** Reasons until the server offers a list (contract-notes 36). */

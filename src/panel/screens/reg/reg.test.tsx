@@ -10,6 +10,7 @@ import { usePanelNav } from '../../nav/nav';
 import { PanelShell } from '../../shell/PanelShell';
 import { useRestaurant } from '../../state/restaurant';
 import { signedIn } from '../../test/session';
+import { BRAND } from '@/brand';
 
 // KAN-60: 4-step registration wizard with data-driven documents, uploads and the Sheba checksum.
 const NEW_PHONE = '09130000000';
@@ -141,7 +142,7 @@ describe('step 3 + submit', () => {
     );
     const field = await toSheba();
     await userEvent.type(field, VALID_SHEBA.slice(2).toLowerCase()); // 24 digits only, no «IR»
-    await userEvent.click(within(top()).getByRole('radio', { name: /پیک دکون/ }));
+    await userEvent.click(within(top()).getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) }));
     await userEvent.click(within(top()).getByRole('switch', { name: /پرداخت در محل/ }));
     await userEvent.click(cta('ارسال برای بررسی'));
     expect(await within(top()).findByRole('heading', { name: 'درخواست شما ثبت شد' })).toBeInTheDocument();
@@ -172,7 +173,7 @@ describe('step 3 + submit', () => {
     );
     const field = await toSheba();
     await userEvent.type(field, VALID_SHEBA);
-    await userEvent.click(within(top()).getByRole('radio', { name: /پیک دکون/ }));
+    await userEvent.click(within(top()).getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) }));
     await userEvent.click(cta('ارسال برای بررسی'));
     expect(await within(top()).findByRole('alert')).toHaveTextContent('شبا به نام مدیر نیست');
     expect(within(top()).getByLabelText('شماره‌ی شبا (برای تسویه‌حساب)')).toBeInTheDocument();
@@ -203,9 +204,12 @@ describe('step 3: delivery method', () => {
       'aria-checked',
       'false',
     );
-    expect(within(top()).getByRole('radio', { name: /پیک دکون/ })).toHaveAttribute('aria-checked', 'false');
+    expect(within(top()).getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
     expect(cta('ارسال برای بررسی')).toBeDisabled();
-    await userEvent.click(within(top()).getByRole('radio', { name: /پیک دکون/ }));
+    await userEvent.click(within(top()).getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) }));
     expect(cta('ارسال برای بررسی')).toBeEnabled();
   });
 
@@ -218,7 +222,7 @@ describe('step 3: delivery method', () => {
       }),
     );
     await toStep3();
-    await userEvent.click(within(top()).getByRole('radio', { name: /پیک دکون/ }));
+    await userEvent.click(within(top()).getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) }));
     expect(cta('ارسال برای بررسی')).toBeEnabled();
     await userEvent.click(within(top()).getByRole('switch', { name: TERMS_SWITCH })); // untick
     expect(cta('ارسال برای بررسی')).toBeDisabled();
@@ -277,13 +281,16 @@ describe('step 3: delivery method', () => {
 
   it('back from step 3 and forward again keeps the chosen method', async () => {
     await toStep3();
-    await userEvent.click(within(top()).getByRole('radio', { name: /پیک دکون/ }));
+    await userEvent.click(within(top()).getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) }));
     act(() => {
       usePanelNav.getState().handleSystemBack();
     });
     await within(top()).findByRole('button', { name: /مجوز کسب، بارگذاری شد/ });
     await userEvent.click(cta('ادامه'));
-    expect(within(top()).getByRole('radio', { name: /پیک دکون/ })).toHaveAttribute('aria-checked', 'true');
+    expect(within(top()).getByRole('radio', { name: new RegExp(`پیک ${BRAND.name}`) })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
   });
 });
 

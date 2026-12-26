@@ -1,3 +1,4 @@
+import { BRAND } from '../src/brand/index';
 import { readFileSync } from 'node:fs';
 import { readXlsx } from '../src/test/xlsxRead';
 import { axe, expect, SHARED_LIMITS, sideScroll, test } from './lib/fixtures';
@@ -148,7 +149,9 @@ test('5 · panel: shift, accept a new order, make a dish unavailable, download t
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'دریافت اکسل گزارش' }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^dokoon-report-week-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  expect(file.suggestedFilename()).toMatch(
+    new RegExp(String.raw`^${BRAND.slug}-report-week-\d{4}-\d{2}-\d{2}\.xlsx$`),
+  );
   const sheets = readXlsx(new Uint8Array(readFileSync((await file.path())!)));
   expect(sheets.map((s) => s.name)).toEqual(['خلاصه', 'تفکیک', 'پرفروش‌ها', 'سفارش‌ها']);
   expect(await sideScroll(page)).toBeLessThanOrEqual(0);

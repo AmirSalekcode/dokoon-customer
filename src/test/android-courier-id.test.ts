@@ -1,3 +1,4 @@
+import { APP_NAME } from '@/brand';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -18,7 +19,7 @@ describe('courier Android package id', () => {
   it('android-courier/capacitor.config.ts: id, name and the panel bundle', () => {
     const c = read('android-courier/capacitor.config.ts');
     expect(c).toMatch(new RegExp(`appId: '${esc(ID)}'`));
-    expect(c).toContain("appName: 'دکون پیک'");
+    expect(c).toContain('appName: `${brand.name} ${brand.appSuffix.courier}`');
     expect(c).toContain("webDir: '../dist-courier'");
   });
 
@@ -36,7 +37,7 @@ describe('courier Android package id', () => {
 
   it('strings.xml: label, package name and deep-link scheme', () => {
     const s = read(`${APP}/src/main/res/values/strings.xml`);
-    expect(s).toContain('<string name="app_name">دکون پیک</string>');
+    expect(s).toContain(`<string name="app_name">${APP_NAME.courier}</string>`);
     expect(s).toContain(`<string name="package_name">${ID}</string>`);
     expect(s).toContain(`<string name="custom_url_scheme">${ID}</string>`);
     expect(read(`${APP}/src/main/AndroidManifest.xml`)).toContain(

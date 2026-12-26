@@ -2,6 +2,7 @@ import { AppErrorBoundary } from '@/errors/AppErrorBoundary';
 import { EntrySplash } from '@/components/library/EntrySplash';
 import { PanelShell } from './shell/PanelShell';
 import { ChefCharacter } from './shell/ChefCharacter';
+import { BRAND } from '@/brand';
 
 /**
  * Restaurant panel root: a render crash shows the 500 page, never a blank screen. The entry animation (D-148)
@@ -15,7 +16,7 @@ export function PanelApp() {
       </AppErrorBoundary>
       <EntrySplash
         character={<ChefCharacter />}
-        name="دکون"
+        name={BRAND.name}
         accent="رستوران"
         tagline="سفارش‌ها را بگیر، آماده کن، بفرست"
         motion="walk"

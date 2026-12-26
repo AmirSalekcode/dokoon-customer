@@ -1,5 +1,6 @@
 import { normalizeDigits } from '@/lib/format';
 import type { components } from '../api/schema';
+import { BRAND } from '@/brand';
 
 /**
  * Refund form (KAN-221, contract `RefundRequest`). There is deliberately NO card, account or Sheba field: a
@@ -12,10 +13,10 @@ export const REFUND_REASONS: readonly { value: RefundReason; label: string }[] =
   { value: 'missing_or_wrong', label: 'غذای کم یا اشتباه' },
   { value: 'quality', label: 'کیفیت غذا' },
   { value: 'late', label: 'تأخیر در تحویل' },
-  { value: 'courier_issue', label: 'مشکل پیک دکون' },
+  { value: 'courier_issue', label: `مشکل پیک ${BRAND.name}` },
   { value: 'other', label: 'سایر' },
 ];
-export const PAYER_LABEL: Record<RefundPayer, string> = { RESTAURANT: 'رستوران', DOKOON: 'دکون' };
+export const PAYER_LABEL: Record<RefundPayer, string> = { RESTAURANT: 'رستوران', DOKOON: BRAND.name };
 
 /** Preselected payer from the reason (contract text); the admin may change it. `other` has none. */
 export const DEFAULT_PAYER: Record<RefundReason, RefundPayer | ''> = {
@@ -49,7 +50,7 @@ export interface RefundValues {
 
 export const AMOUNT_MSG = (max: number) =>
   `مبلغ را به‌صورت عدد صحیح و بین ۱ تا ${max.toLocaleString('fa-IR')} تومان وارد کنید.`;
-export const PAYER_MSG = 'مشخص کنید هزینه‌ی بازپرداخت با رستوران است یا دکون.';
+export const PAYER_MSG = `مشخص کنید هزینه‌ی بازپرداخت با رستوران است یا ${BRAND.name}.`;
 export const REASON_CODE_MSG = 'دلیل بازپرداخت را انتخاب کنید.';
 export const PARTIAL_MSG = 'این درگاه بازپرداخت جزئی را پشتیبانی نمی‌کند؛ فقط بازپرداخت کامل ممکن است.';
 

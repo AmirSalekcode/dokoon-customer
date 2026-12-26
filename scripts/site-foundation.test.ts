@@ -26,9 +26,9 @@ describe('site entry (site.html)', () => {
     expect(read('vite.site.config.ts')).toContain('siteSeo()');
   });
 
-  it('boots src/site/main.tsx with its title and the customer brand icons (same «دکون» mark)', () => {
+  it('boots src/site/main.tsx with its title and the customer brand icons (same mark)', () => {
     expect(html()).toContain('src="/src/site/main.tsx"');
-    expect(html()).toContain('<title>دکون</title>');
+    expect(html()).toContain('<title>%BRAND_NAME%</title>');
     for (const f of [
       'icon.svg',
       'icon-192.png',
@@ -63,8 +63,8 @@ describe('vite.site.config.ts', () => {
     expect(cfg()).toMatch(/preview: \{ port: 4179/);
   });
 
-  it('has a separate PWA manifest named «دکون»', () => {
-    expect(cfg()).toContain("name: 'دکون'");
+  it('has a separate PWA manifest named after the brand', () => {
+    expect(cfg()).toContain('name: APP_NAME.site');
     expect(cfg()).toContain("navigateFallback: '/site.html'");
   });
 

@@ -2,6 +2,7 @@ import { buildXlsx, XLSX_MIME, type XlsxCell } from '@/lib/xlsx';
 import type { Settlement } from '../api/types';
 import { DUE_LABEL } from './finance';
 import { SETTLE_STATUS } from './present';
+import { BRAND } from '@/brand';
 
 /**
  * Settlement statements for the restaurant's accounting (KAN-75). Every number is copied from the server
@@ -34,9 +35,9 @@ export function settlementStatementRows(s: Settlement): XlsxCell[][] {
     ['فروش آنلاین (تومان)', num(s.onlineSales)],
     ['فروش نقدی (تومان)', num(s.cashSales)],
     ['جمع کل سفارش‌ها با ارسال (تومان)', num(s.grossTotal)],
-    ['درصد کمیسیون دکون', num(s.commissionPercent)],
-    ['کمیسیون دکون (تومان)', num(s.commissionAmount)],
-    ['هزینه‌ی پیک دکون (تومان)', num(s.dokoonCourierFees)],
+    [`درصد کمیسیون ${BRAND.name}`, num(s.commissionPercent)],
+    [`کمیسیون ${BRAND.name} (تومان)`, num(s.commissionAmount)],
+    [`هزینه‌ی پیک ${BRAND.name} (تومان)`, num(s.dokoonCourierFees)],
     ['نقدی که رستوران گرفته (تومان)', num(s.cashReceivedByRestaurant)],
     ['اصلاح بازگشت وجه (تومان)', num(s.adjustments)],
     ['بدهی دوره‌های قبل (تومان)', num(s.debtCarriedIn)],
@@ -60,7 +61,7 @@ export const SETTLEMENTS_HEADER = [
   'جمع کل با ارسال (تومان)',
   'درصد کمیسیون',
   'کمیسیون (تومان)',
-  'هزینه‌ی پیک دکون (تومان)',
+  `هزینه‌ی پیک ${BRAND.name} (تومان)`,
   'نقدی رستوران (تومان)',
   'اصلاح بازگشت وجه (تومان)',
   'بدهی دوره‌های قبل (تومان)',

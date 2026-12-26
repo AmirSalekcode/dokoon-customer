@@ -252,3 +252,16 @@ select {
 .dk-logo2 {
   stop-color: var(--logo2);
 }
+/* The same theme colours for logos drawn with solid fills or strokes instead of gradients. */
+.dk-logo1-fill {
+  fill: var(--logo1);
+}
+.dk-logo2-fill {
+  fill: var(--logo2);
+}
+.dk-logo1-stroke {
+  stroke: var(--logo1);
+}
+.dk-logo2-stroke {
+  stroke: var(--logo2);
+}

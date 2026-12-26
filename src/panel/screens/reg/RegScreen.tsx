@@ -39,6 +39,7 @@ import { useTerms } from '../../state/terms';
 import { DocsUploader } from './DocsUploader';
 import { fromPct, toPct, type LatLng, currentPosition } from './map';
 import r from './reg.module.css';
+import { BRAND } from '@/brand';
 
 const STEPS = ['اطلاعات', 'مدارک', 'ارسال و تسویه', 'بررسی'];
 const CTA = ['ادامه', 'ادامه', 'ارسال برای بررسی', 'مشاهده‌ی وضعیت ثبت‌نام'];
@@ -270,8 +271,8 @@ export function RegScreen({ route }: PanelScreenProps) {
               />
             ) : null}
             <p className={r.muted}>
-              فهرست مدارک را دکون تعیین می‌کند. اگر بعداً مدرک تازه‌ای لازم شد، اعلان می‌آید و از «اطلاعات
-              رستوران» بارگذاری می‌کنید.
+              فهرست مدارک را {BRAND.name} تعیین می‌کند. اگر بعداً مدرک تازه‌ای لازم شد، اعلان می‌آید و از
+              «اطلاعات رستوران» بارگذاری می‌کنید.
             </p>
           </>
         ) : null}
@@ -323,7 +324,7 @@ export function RegScreen({ route }: PanelScreenProps) {
           <EmptyState
             art="dk-all"
             title="درخواست شما ثبت شد"
-            text="تیم دکون مدارک را بررسی می‌کند و نتیجه را پیامک می‌کند. معمولاً کمتر از یک روز کاری طول می‌کشد."
+            text={`تیم ${BRAND.name} مدارک را بررسی می‌کند و نتیجه را پیامک می‌کند. معمولاً کمتر از یک روز کاری طول می‌کشد.`}
           />
         ) : null}
       </div>

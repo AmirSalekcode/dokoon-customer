@@ -16,6 +16,7 @@ import { useRestaurant } from '../state/restaurant';
 import { signedIn, signedOut } from '../test/session';
 import { PRINT_KEY, usePrint } from './print';
 import { resetRejectReasons } from './reasons';
+import { BRAND } from '@/brand';
 
 // KAN-65: order detail — steps new → prep → ready → way, +5 min, cancel, 409, masked customer, receipt.
 beforeEach(() => {
@@ -181,9 +182,9 @@ describe('delivery methods in the order detail', () => {
     act(() => usePanelNav.getState().push('order', { id: 'f7' }));
     const fin = await screen.findByTestId('order-finance');
     expect(within(fin).getByText('۵۵۰٬۰۰۰ تومان')).toBeInTheDocument();
-    expect(within(fin).getByText('کمیسیون دکون (۱۲٪)')).toBeInTheDocument();
+    expect(within(fin).getByText(`کمیسیون ${BRAND.name} (۱۲٪)`)).toBeInTheDocument();
     expect(within(fin).getByText('− ۶۶٬۰۰۰ تومان')).toBeInTheDocument();
-    expect(within(fin).getByText('بدهی شما به دکون').nextSibling).toHaveTextContent('۶۶٬۰۰۰ تومان');
+    expect(within(fin).getByText(`بدهی شما به ${BRAND.name}`).nextSibling).toHaveTextContent('۶۶٬۰۰۰ تومان');
   });
 
   it('own courier: label, full phone + call and address, «ارسال شد» → «تحویل داده شد», masked again after', async () => {
@@ -251,7 +252,7 @@ describe('delivery methods in the order detail', () => {
 
   it('Dokoon courier order: label, masked phone, no call link', async () => {
     const d = await open('o3');
-    expect(within(d).getByText('پیک دکون')).toBeInTheDocument();
+    expect(within(d).getByText(`پیک ${BRAND.name}`)).toBeInTheDocument();
     expect(phoneLink(d)).toBeNull();
     expect(within(d).getByText(/•••/)).toBeInTheDocument();
   });

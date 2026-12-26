@@ -9,6 +9,7 @@ import {
   summaryRows,
   toDraft,
 } from './checkoutModel';
+import { BRAND } from '@/brand';
 
 // KAN-263 (D-207, work order §1.4): pure helpers shared by the app and the site.
 const cart = {
@@ -38,7 +39,7 @@ const quote = (over: Partial<Quote> = {}): Quote => ({
 describe('delivery method helpers', () => {
   it('names the delivery card after the restaurant courier, from the server option', () => {
     expect(fulfillmentChoices(quote()).map((c) => [c.title, c.sub, c.available])).toEqual([
-      ['ارسال با پیک دکون', 'هزینه‌ی ارسال ۲۰٬۰۰۰ تومان', true],
+      [`ارسال با پیک ${BRAND.name}`, 'هزینه‌ی ارسال ۲۰٬۰۰۰ تومان', true],
       ['مراجعهٔ حضوری', 'تحویل از رستوران، بدون هزینه‌ی ارسال', true],
     ]);
     const own = quote();

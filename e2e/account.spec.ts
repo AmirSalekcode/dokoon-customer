@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 const screen = (page: Page, id: string) => page.locator(`main[data-screen="${id}"]:not([hidden])`);
 
@@ -57,7 +58,7 @@ test('settings: notification switch persists across visits', async ({ page }) =>
   await screen(page, 'account')
     .getByRole('button', { name: /^تنظیمات/ })
     .click();
-  const sw = screen(page, 'settings').getByRole('switch', { name: 'اخبار دکون' });
+  const sw = screen(page, 'settings').getByRole('switch', { name: `اخبار ${BRAND.name}` });
   await expect(sw).toHaveAttribute('aria-checked', 'false');
   await sw.click();
   await expect(sw).toHaveAttribute('aria-checked', 'true');
@@ -65,7 +66,7 @@ test('settings: notification switch persists across visits', async ({ page }) =>
   await screen(page, 'account')
     .getByRole('button', { name: /^تنظیمات/ })
     .click();
-  await expect(screen(page, 'settings').getByRole('switch', { name: 'اخبار دکون' })).toHaveAttribute(
+  await expect(screen(page, 'settings').getByRole('switch', { name: `اخبار ${BRAND.name}` })).toHaveAttribute(
     'aria-checked',
     'true',
   );
@@ -106,7 +107,7 @@ test('soon: coming-soon page from the dev preview; «بازگشت» returns to s
     .click();
   await screen(page, 'settings').getByRole('button', { name: 'soon', exact: true }).click();
   const soon = screen(page, 'soon');
-  await expect(soon.getByRole('heading', { name: 'به‌زودی در دکون' })).toBeVisible();
+  await expect(soon.getByRole('heading', { name: `به‌زودی در ${BRAND.name}` })).toBeVisible();
   await soon.getByRole('button', { name: 'بازگشت', exact: true }).last().click();
   await expect(screen(page, 'settings')).toBeVisible();
 });

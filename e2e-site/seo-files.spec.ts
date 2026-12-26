@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // KAN-241: robots.txt, the sitemaps, security.txt, favicons and the manifest are served by the build.
 const PRIVATE = [
@@ -83,7 +84,7 @@ test('security.txt, favicons and the manifest icons are served', async ({ reques
     lang: string;
     icons: { src: string; sizes: string }[];
   };
-  expect(manifest).toMatchObject({ name: 'دکون', lang: 'fa' });
+  expect(manifest).toMatchObject({ name: BRAND.name, lang: 'fa' });
   expect(manifest.icons.map((i) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']));
   for (const i of manifest.icons) expect((await request.get(`/${i.src}`)).status(), i.src).toBe(200);
 });
@@ -93,9 +94,11 @@ const HTML = { headers: { Accept: 'text/html' } };
 
 test('static public pages are prerendered with their own head', async ({ request }) => {
   const about = await (await request.get('/about', HTML)).text();
-  expect(about).toContain('<title>درباره‌ی ما | دکون</title>');
+  expect(about).toContain(`<title>درباره‌ی ما | ${BRAND.name}</title>`);
   expect(about).toMatch(/<link rel="canonical" href="https?:\/\/[^"]+\/about" \/>/);
-  expect(about).toMatch(/<meta property="og:title" content="درباره‌ی ما \| دکون" \/>/);
+  expect(about).toMatch(
+    new RegExp(String.raw`<meta property="og:title" content="درباره‌ی ما \| ${BRAND.name}" />`),
+  );
   expect(about).toContain('"@type":"BreadcrumbList"');
   const home = await (await request.get('/', HTML)).text();
   expect(home).toContain('"@type":"Organization"');
@@ -117,6 +120,6 @@ test('a dynamic page gets the generic shell, an unknown path a real 404', async 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const res = await page.goto('/no-such-page');
   expect(res?.status()).toBe(404);
-  await expect(page).toHaveTitle('صفحه پیدا نشد | دکون');
+  await expect(page).toHaveTitle(`صفحه پیدا نشد | ${BRAND.name}`);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
 });

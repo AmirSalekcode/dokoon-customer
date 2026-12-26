@@ -1,6 +1,7 @@
 import { ROUTES, type RouteName } from '../router/routes';
 import { buildHead, jsonForScript, type Head } from './head';
 import { sitemapPaths } from './pageMeta';
+import { BRAND } from '../../brand/index';
 
 /**
  * Build-time prerendering of the head (KAN-242). Crawlers that do not run JavaScript and link previews
@@ -50,7 +51,7 @@ export function fallbackShell(html: string, origin: string, noindex: boolean): s
   const home = buildHead({ name: 'home', params: {}, query: {} }, origin, {}, { noindexAll: noindex });
   return withHead(html, {
     ...home,
-    title: 'دکون',
+    title: BRAND.name,
     canonical: '',
     robots: noindex ? 'noindex, nofollow' : '',
     og: Object.fromEntries(Object.entries(home.og).filter(([k]) => k !== 'og:url')),

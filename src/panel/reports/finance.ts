@@ -1,5 +1,6 @@
 import { formatDecimal, formatMoney } from '@/lib/format';
 import type { DebtBalance, OrderFinance } from '../api/types';
+import { BRAND } from '@/brand';
 
 /*
  * Finance view mapping (KAN-266, D-209, D-210, D-219). Every amount is the server's; this file only
@@ -10,8 +11,8 @@ export type DueKind = 'due' | 'debt' | 'zero';
 
 export const dueKind = (n: number): DueKind => (n > 0 ? 'due' : n < 0 ? 'debt' : 'zero');
 export const DUE_LABEL: Record<DueKind, string> = {
-  due: 'طلب شما از دکون',
-  debt: 'بدهی شما به دکون',
+  due: `طلب شما از ${BRAND.name}`,
+  debt: `بدهی شما به ${BRAND.name}`,
   zero: 'تسویه‌شده',
 };
 
@@ -33,10 +34,10 @@ export function orderFinanceView(f: OrderFinance): FinanceView {
       { key: 'gross', label: 'جمع کل سفارش (با ارسال)', value: formatMoney(f.grossTotal) },
       {
         key: 'commission',
-        label: `کمیسیون دکون (${formatDecimal(f.commissionRate)}٪)`,
+        label: `کمیسیون ${BRAND.name} (${formatDecimal(f.commissionRate)}٪)`,
         value: minus(f.commission),
       },
-      { key: 'courier', label: 'هزینه‌ی پیک دکون', value: minus(f.dokoonCourierFee) },
+      { key: 'courier', label: `هزینه‌ی پیک ${BRAND.name}`, value: minus(f.dokoonCourierFee) },
       { key: 'cash', label: 'نقدی که رستوران گرفته', value: minus(f.cashReceivedByRestaurant) },
     ],
     adjustments: (f.adjustments ?? []).map((a) => ({ label: a.label, value: signedMoney(a.amount) })),
@@ -58,7 +59,7 @@ export function debtView(d: DebtBalance): DebtView {
   if (d.cashDisabled || d.level === 'capped')
     banner = {
       tone: 'capped',
-      text: 'بدهی شما به دکون به سقف مجاز رسیده است، برای همین پرداخت نقدی سفارش‌های تازه موقتاً بسته است. با پرداخت بدهی، نقدی دوباره باز می‌شود.',
+      text: `بدهی شما به ${BRAND.name} به سقف مجاز رسیده است، برای همین پرداخت نقدی سفارش‌های تازه موقتاً بسته است. با پرداخت بدهی، نقدی دوباره باز می‌شود.`,
     };
   else if (d.level === 'warn')
     banner = {

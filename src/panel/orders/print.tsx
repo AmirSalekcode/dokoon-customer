@@ -6,6 +6,7 @@ import type { Order } from '../api/types';
 import { useRestaurant } from '../state/restaurant';
 import { methodLabel, orderNo, payText, statusLabel } from './present';
 import s from './print.module.css';
+import { BRAND } from '@/brand';
 
 /**
  * Receipt printing (D-97): the browser/system print dialog (`window.print`) with an 80 mm thermal style
@@ -98,7 +99,7 @@ export function Receipt({ order: o, paper, restaurant }: { order: Order; paper: 
           {o.areaText ? ` · ${o.areaText}` : ''}
         </p>
         {o.prepMinutes ? <p>زمان آماده‌سازی: {toFaDigits(o.prepMinutes)} دقیقه</p> : null}
-        <p>دکون</p>
+        <p>{BRAND.name}</p>
       </footer>
     </article>
   );

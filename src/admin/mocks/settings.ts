@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import type { components } from '../api/schema';
 import { MOCK_LIMITS } from './orders';
+import { BRAND } from '@/brand';
 
 /** Platform settings mock (KAN-237, mock builds and tests only). */
 type Me = components['schemas']['AdminMe'];
@@ -27,13 +28,13 @@ export interface SettingsDeps {
 
 const INITIAL_LIMITS = { ...MOCK_LIMITS };
 const seedGeneral = (): General => ({
-  brand: 'دکون',
+  brand: BRAND.name,
   minVersion: '1.0.0',
-  terms: 'قوانین و مقررات استفاده از دکون…',
-  privacy: 'سیاست حفظ حریم خصوصی دکون…',
+  terms: `قوانین و مقررات استفاده از ${BRAND.name}…`,
+  privacy: `سیاست حفظ حریم خصوصی ${BRAND.name}…`,
   partnerTerms: 'قوانین همکاری رستوران‌ها: انتخاب و به‌روز نگه‌داشتن روش ارسال مسئولیت رستوران است…',
   partnerTermsVersion: 'v1',
-  settlementHolder: 'شرکت دکون',
+  settlementHolder: `شرکت ${BRAND.name}`,
   settlementShebaMasked: 'IR76**********9887766',
 });
 /** Initial server values of D-245 / D-251 (admin settings, never client constants). */

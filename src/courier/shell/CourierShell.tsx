@@ -15,6 +15,7 @@ import { isCourierTab, useCourierNav, type CourierTab } from '../nav/nav';
 import { courierScreenFor, SHELL_SCREENS } from '../screens/registry';
 import { CourierOverlayHost } from './overlays';
 import s from './CourierShell.module.css';
+import { BRAND } from '@/brand';
 
 /** Tab icons from the prototype (App.dc.html `navD`). */
 const NAV: RNavItem<CourierTab>[] = [
@@ -112,7 +113,7 @@ export function CourierShell() {
         </div>
       ) : null}
       <div className={s.body}>
-        {onShell && top.screen === 'orders' ? <CHeader who={name ? greeting(name) : 'دکون پیک'} /> : null}
+        {onShell && top.screen === 'orders' ? <CHeader who={name ? greeting(name) : `${BRAND.name} پیک`} /> : null}
         <div className={s.stage}>
           <CourierScreenHost />
         </div>

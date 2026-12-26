@@ -10,6 +10,7 @@ import { showFullPageError } from '../../errors/fullPage';
 import { usePanelNav } from '../../nav/nav';
 import { AuthHero } from './AuthHero';
 import s from './auth.module.css';
+import { BRAND } from '@/brand';
 
 type Load =
   { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; status: RegistrationStatus; missing: DocType[] };
@@ -17,7 +18,7 @@ type Load =
 const COPY: Record<'pending' | 'needs_docs' | 'rejected', { title: string; text: string; art: string }> = {
   pending: {
     title: 'درخواست شما در حال بررسی است',
-    text: 'تیم دکون مدارک را بررسی می‌کند و نتیجه را پیامک می‌کند. معمولاً کمتر از یک روز کاری طول می‌کشد.',
+    text: `تیم ${BRAND.name} مدارک را بررسی می‌کند و نتیجه را پیامک می‌کند. معمولاً کمتر از یک روز کاری طول می‌کشد.`,
     art: 'dk-cafe',
   },
   needs_docs: {
@@ -119,7 +120,7 @@ export function RegStatusScreen() {
   const c = COPY[st] ?? COPY.pending;
   return (
     <div className={s.wrap}>
-      <AuthHero tag="وضعیت ثبت‌نام" art={c.art} text="رستوران شما هنوز در دکون فعال نشده است." />
+      <AuthHero tag="وضعیت ثبت‌نام" art={c.art} text={`رستوران شما هنوز در ${BRAND.name} فعال نشده است.`} />
       <div className={s.body}>
         <h2>{c.title}</h2>
         <p className={s.lede}>{c.text}</p>

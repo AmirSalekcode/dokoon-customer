@@ -20,6 +20,7 @@ import { usePanelNav } from '../../nav/nav';
 import { PANEL_TOAST_MS } from '../../shell/openSwitch';
 import { useRestaurant } from '../../state/restaurant';
 import s from './account.module.css';
+import { BRAND } from '@/brand';
 
 const NETWORK = 'ارتباط برقرار نشد؛ اتصال را بررسی کنید';
 
@@ -74,7 +75,7 @@ export function ShebaScreen() {
       }
       const p = useRestaurant.getState().profile;
       if (p) useRestaurant.setState({ profile: { ...p, pendingShebaChange: true } });
-      toast('درخواست تغییر شبا ثبت شد؛ بعد از بررسی دکون اعمال می‌شود', 'success', PANEL_TOAST_MS);
+      toast(`درخواست تغییر شبا ثبت شد؛ بعد از بررسی ${BRAND.name} اعمال می‌شود`, 'success', PANEL_TOAST_MS);
       nav().back();
     } catch (e) {
       if (!showFullPageError(e, () => void submit())) setError(NETWORK);
@@ -88,8 +89,8 @@ export function ShebaScreen() {
       <TopBar title="درخواست تغییر شبا" onBack={() => nav().back()} />
       <div className={s.body}>
         <p className={s.note}>
-          شبای تازه باید به نام مدیر یا رستوران باشد. بعد از تأیید تیم دکون، تسویه‌های بعدی به آن واریز
-          می‌شود.
+          شبای تازه باید به نام مدیر یا رستوران باشد. بعد از تأیید تیم {BRAND.name}، تسویه‌های بعدی به آن
+          واریز می‌شود.
         </p>
         {phase === 'form' ? (
           <>

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fallbackShell, fileOf, isSitePath, prerenderPages, routeRegexes, withHead } from './prerender';
 import { buildHead } from './head';
+import { BRAND } from '@/brand';
 
 // KAN-242: static public pages are served with their own head; unknown paths are real 404s.
 const root = path.resolve(import.meta.dirname, '../../..');
@@ -13,7 +14,7 @@ const count = (html: string, re: RegExp) => (html.match(re) ?? []).length;
 describe('prerender', () => {
   it('writes one copy of each head tag into the shell', () => {
     const html = withHead(shell, buildHead({ name: 'about', params: {}, query: {} }, ORIGIN));
-    expect(html).toContain('<title>درباره‌ی ما | دکون</title>');
+    expect(html).toContain(`<title>درباره‌ی ما | ${BRAND.name}</title>`);
     expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/about" />`);
     expect(html).toContain('<meta name="robots" content="index, follow" />');
     expect(html).toContain(`<meta property="og:url" content="${ORIGIN}/about" />`);
@@ -47,7 +48,7 @@ describe('prerender', () => {
     expect(html).not.toContain('rel="canonical"');
     expect(html).not.toContain('og:url');
     expect(html).not.toContain('name="robots"');
-    expect(html).toContain('<title>دکون</title>');
+    expect(html).toContain(`<title>${BRAND.name}</title>`);
     expect(html).toContain('og:image');
     expect(fallbackShell(shell, ORIGIN, true)).toContain(
       '<meta name="robots" content="noindex, nofollow" />',

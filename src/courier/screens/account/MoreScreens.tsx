@@ -16,6 +16,7 @@ import { syncCourierConsent, useCourierConsent } from '../../consent/consent';
 import { showFullPageError } from '../../errors/fullPage';
 import { useCourierNav } from '../../nav/nav';
 import s from './account.module.css';
+import { BRAND } from '@/brand';
 
 const back = () => useCourierNav.getState().back();
 
@@ -148,7 +149,7 @@ export function CookiesScreen() {
     <div className={s.page}>
       <TopBar title="کوکی‌ها و حریم خصوصی" onBack={back} />
       <p className={s.note}>
-        دکون فقط داده‌ای را نگه می‌دارد که برای کار برنامه لازم است. موارد اختیاری را می‌توانید خاموش کنید.
+        {BRAND.name} فقط داده‌ای را نگه می‌دارد که برای کار برنامه لازم است. موارد اختیاری را می‌توانید خاموش کنید.
       </p>
       <ToggleRow title="ضروری" sub="ورود به حساب، سفارش فعال و امنیت؛ خاموش نمی‌شود" on disabled />
       <ToggleRow

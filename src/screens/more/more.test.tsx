@@ -14,6 +14,7 @@ import { LegalScreen } from './LegalScreen';
 import { RateAppScreen } from './RateAppScreen';
 import { SocialScreen } from './SocialScreen';
 import { SoonScreen } from './SoonScreen';
+import { BRAND } from '@/brand';
 
 const nav = () => useNav.getState();
 const top = () => nav().stack.at(-1)!;
@@ -53,7 +54,7 @@ describe('<InviteScreen /> — spec §6 invite', () => {
     expect(screen.getByRole('button', { name: 'کپی شد' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'ارسال برای دوستان' }));
     expect(share).toHaveBeenCalledWith(
-      expect.objectContaining({ url: 'https://dokoonapp.ir/i/DOKOON-AMIR' }),
+      expect.objectContaining({ url: `https://${BRAND.domain}/i/DOKOON-AMIR` }),
     );
     Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
   });
@@ -209,7 +210,7 @@ describe('<SoonScreen /> — spec §6 soon', () => {
     nav().push('account');
     render(<SoonScreen route={open('soon', { title: 'کیف پول' })} />);
     expect(screen.getByRole('heading', { name: 'کیف پول' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'به‌زودی در دکون' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: `به‌زودی در ${BRAND.name}` })).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole('button', { name: 'بازگشت' }).at(-1)!);
     expect(top().screen).toBe('account');
   });

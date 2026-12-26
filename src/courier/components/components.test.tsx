@@ -19,6 +19,7 @@ import {
   StageBar,
   TripSummary,
 } from '.';
+import { BRAND } from '@/brand';
 
 // KAN-88: the 14 courier components (courier component library). Every text and number comes from props
 // (the screen formats Persian digits); roles and names are checked for screen readers.
@@ -39,7 +40,7 @@ describe('CHeader', () => {
     render(<CHeader who="سارا کاظمی" sub="شهرضا · موتورسیکلت" earn="۱۲۰٬۰۰۰ تومان" />);
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'سارا کاظمی' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /دکون/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: new RegExp(`${BRAND.name}`) })).toBeInTheDocument();
     expect(screen.getByText('پیک')).toBeInTheDocument();
     expect(screen.getByText('۱۲۰٬۰۰۰ تومان')).toBeInTheDocument();
   });
@@ -296,12 +297,12 @@ describe('EarnBalance', () => {
     const region = screen.getByRole('region', { name: 'مانده‌ی حساب' });
     expect(region).toHaveTextContent('۱٬۳۲۰٬۰۰۰ تومان');
     const terms = screen.getAllByRole('term').map((t) => t.textContent);
-    expect(terms).toEqual(['نقدی در دست شما', 'طلب از دکون']);
+    expect(terms).toEqual(['نقدی در دست شما', `طلب از ${BRAND.name}`]);
     expect(screen.getAllByRole('definition').map((d) => d.textContent)).toEqual(['۵۹۸٬۰۰۰ تومان', '۷۲۲٬۰۰۰ تومان']);
     expect(region).toHaveTextContent('اعداد نمونه است');
   });
 
-  it('hides «طلب از دکون» when it is not given', () => {
+  it(`hides «طلب از ${BRAND.name}» when it is not given`, () => {
     render(<EarnBalance balance="۱ تومان" cash="۲ تومان" note="نمونه" />);
     expect(screen.getAllByRole('term').map((t) => t.textContent)).toEqual(['نقدی در دست شما']);
   });

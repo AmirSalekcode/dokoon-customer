@@ -13,6 +13,7 @@ import { useOrders } from '../../state/orders';
 import { useRestaurant } from '../../state/restaurant';
 import { useSettings } from '../../state/settings';
 import { signedIn, signedOut } from '../../test/session';
+import { BRAND } from '@/brand';
 
 // KAN-69: account tab, weekly hours, delivery & payment settings.
 beforeEach(() => {
@@ -123,12 +124,12 @@ describe('delivery method', () => {
 
   it('two cards; Dokoon courier selected; fee and radius only for the own courier', async () => {
     const user = await openDelivery();
-    expect(card('پیک دکون')).toHaveAttribute('aria-checked', 'true');
+    expect(card(`پیک ${BRAND.name}`)).toHaveAttribute('aria-checked', 'true');
     expect(card('پیک رستوران')).toHaveAttribute('aria-checked', 'false');
-    expect(screen.getByText('پیک دکون سفارش را از رستوران تحویل می‌گیرد.')).toBeInTheDocument();
+    expect(screen.getByText(`پیک ${BRAND.name} سفارش را از رستوران تحویل می‌گیرد.`)).toBeInTheDocument();
     expect(screen.queryByLabelText('هزینه‌ی ارسال')).toBeNull();
     expect(screen.getByRole('switch', { name: 'پرداخت نقدی هنگام تحویل' })).toHaveAccessibleDescription(
-      /پیک دکون/,
+      new RegExp(`پیک ${BRAND.name}`),
     );
     await user.click(card('پیک رستوران'));
     expect(screen.getByLabelText('هزینه‌ی ارسال')).toBeInTheDocument();
@@ -184,7 +185,7 @@ describe('delivery method', () => {
     };
     const user = await openDelivery();
     expect(screen.getByLabelText('هزینه‌ی ارسال')).toHaveValue('۳۰۰۰۰');
-    await user.click(card('پیک دکون'));
+    await user.click(card(`پیک ${BRAND.name}`));
     await user.click(save());
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'ذخیره' }));
     await waitFor(() => expect(route().screen).toBe('account'));
@@ -239,8 +240,8 @@ describe('delivery method', () => {
     await screen.findByRole('radiogroup', { name: 'روش ارسال' });
     expect(screen.getAllByText(/روش ارسال را انتخاب کنید/).length).toBeGreaterThan(0);
     expect(card('پیک رستوران')).toHaveAttribute('aria-checked', 'false');
-    expect(card('پیک دکون')).toHaveAttribute('aria-checked', 'false');
-    await user.click(card('پیک دکون'));
+    expect(card(`پیک ${BRAND.name}`)).toHaveAttribute('aria-checked', 'false');
+    await user.click(card(`پیک ${BRAND.name}`));
     await user.click(save());
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'ذخیره' }));
     await waitFor(() => expect(db.settings.deliveryProvider).toBe('DOKOON'));

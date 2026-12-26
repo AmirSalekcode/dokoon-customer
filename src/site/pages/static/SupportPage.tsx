@@ -20,6 +20,7 @@ import { useSupportInfo } from '../../lib/publicData';
 import { safeUrl } from '../../lib/safeUrl';
 import { StaticPage } from './StaticPage';
 import s from './static.module.css';
+import { BRAND } from '@/brand';
 
 /** The contract leaves a contact untyped; this is the shape the apps use. */
 interface Contact {
@@ -153,7 +154,7 @@ export default function SupportPage() {
               {socials.length ? (
                 <>
                   <h2 className={s.heading}>شبکه‌های اجتماعی</h2>
-                  <p className={s.intro}>از اخبار، تخفیف‌ها و جشنواره‌های دکون باخبر شوید.</p>
+                  <p className={s.intro}>از اخبار، تخفیف‌ها و جشنواره‌های {BRAND.name} باخبر شوید.</p>
                   {socials.map((x) => (
                     <SocialLink
                       key={x.url}

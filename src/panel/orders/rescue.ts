@@ -8,12 +8,13 @@ import { askConfirm } from '../shell/confirm';
 import { useHistory } from '../state/history';
 import { isActive, useOrders } from '../state/orders';
 import { TOAST_MS } from './actions';
+import { BRAND } from '@/brand';
 
 /** D-249: the order's own courier is not available any more; a Dokoon courier takes it over. */
-export const RESCUE_LABEL = 'درخواست پیک دکون';
-export const RESCUE_DONE = 'پیک دکون برای این سفارش درخواست شد';
-export const RESCUE_NOTICE = 'پیک شما در دسترس نبود؛ این سفارش با پیک دکون ارسال می‌شود.';
-const RESCUE_FAILED = 'درخواست پیک دکون ثبت نشد؛ دوباره تلاش کنید';
+export const RESCUE_LABEL = `درخواست پیک ${BRAND.name}`;
+export const RESCUE_DONE = `پیک ${BRAND.name} برای این سفارش درخواست شد`;
+export const RESCUE_NOTICE = `پیک شما در دسترس نبود؛ این سفارش با پیک ${BRAND.name} ارسال می‌شود.`;
+const RESCUE_FAILED = `درخواست پیک ${BRAND.name} ثبت نشد؛ دوباره تلاش کنید`;
 
 /**
  * The warning (D-249) with the server's number. When the customer's delivery fee already covers the Dokoon
@@ -21,8 +22,8 @@ const RESCUE_FAILED = 'درخواست پیک دکون ثبت نشد؛ دوبار
  */
 export function rescueWarning(q: Pick<DokoonCourierQuote, 'difference'>): string {
   return q.difference > 0
-    ? `چون روش ارسال را به‌موقع تغییر نداده‌اید، مابه‌التفاوت هزینه‌ی پیک دکون (${formatMoney(q.difference)}) از تسویه‌ی بعدی شما کم می‌شود. مبلغ مشتری تغییری نمی‌کند و بعد از درخواست نمی‌توانید به پیک خودتان برگردید.`
-    : 'هزینه‌ی ارسالی که مشتری پرداخته برای پیک دکون کافی است و چیزی از شما کم نمی‌شود. مبلغ مشتری تغییری نمی‌کند و بعد از درخواست نمی‌توانید به پیک خودتان برگردید.';
+    ? `چون روش ارسال را به‌موقع تغییر نداده‌اید، مابه‌التفاوت هزینه‌ی پیک ${BRAND.name} (${formatMoney(q.difference)}) از تسویه‌ی بعدی شما کم می‌شود. مبلغ مشتری تغییری نمی‌کند و بعد از درخواست نمی‌توانید به پیک خودتان برگردید.`
+    : `هزینه‌ی ارسالی که مشتری پرداخته برای پیک ${BRAND.name} کافی است و چیزی از شما کم نمی‌شود. مبلغ مشتری تغییری نمی‌کند و بعد از درخواست نمی‌توانید به پیک خودتان برگردید.`;
 }
 
 function settle(o: Order) {
@@ -69,9 +70,9 @@ export async function requestDokoonCourier(id: string, api: PanelApi = panelApi(
   const q = quote;
   let expired = false;
   askConfirm({
-    title: 'پیک دکون درخواست شود؟',
+    title: `پیک ${BRAND.name} درخواست شود؟`,
     text: rescueWarning(q),
-    confirmLabel: 'می‌پذیرم، پیک دکون را بفرست',
+    confirmLabel: `می‌پذیرم، پیک ${BRAND.name} را بفرست`,
     tone: 'danger',
     onConfirm: async () => {
       try {

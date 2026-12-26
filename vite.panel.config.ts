@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { brandHtml } from './scripts/brand/vite-brand-html';
+import { APP_NAME, BRAND } from './src/brand/index';
 
 /**
  * Restaurant panel (panel.dokoonapp.ir) — the second entry of this repo (decision D-91).
@@ -38,6 +40,7 @@ export default defineConfig({
   publicDir: 'public-panel',
   plugins: [
     panelShell(),
+    brandHtml(),
     react(),
     VitePWA({
       registerType: 'prompt',
@@ -45,9 +48,9 @@ export default defineConfig({
       includeAssets: ['icons/*.png', 'icons/*.svg'],
       manifest: {
         id: '/',
-        name: 'دکون رستوران',
-        short_name: 'دکون رستوران',
-        description: 'پنل مدیریت سفارش‌های رستوران در دکون',
+        name: APP_NAME.restaurant,
+        short_name: APP_NAME.restaurant,
+        description: `پنل مدیریت سفارش‌های رستوران در ${BRAND.name}`,
         lang: 'fa',
         dir: 'rtl',
         start_url: '/',

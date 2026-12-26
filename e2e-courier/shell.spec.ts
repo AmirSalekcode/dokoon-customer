@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openCourier } from './helpers';
+import { BRAND } from '../src/brand/index';
 
 // KAN-85 (CP-01): the empty courier shell boots with the shared font, theme and RTL as the courier app.
 // Screens arrive from KAN-89 (shell) and KAN-90 (login: the header greets the signed-in courier).
@@ -15,7 +16,7 @@ test('boots Persian RTL with Yekan Bakh, marked as the courier app and never ind
   await expect(html).toHaveAttribute('dir', 'rtl');
   await expect(html).toHaveAttribute('lang', 'fa');
   await expect(html).toHaveAttribute('data-app', 'courier');
-  await expect(page).toHaveTitle('دکون پیک');
+  await expect(page).toHaveTitle(`${BRAND.name} پیک`);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
 
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Yekan Bakh');
@@ -85,12 +86,12 @@ test('deep links serve the courier shell, not another app', async ({ page }) => 
   await expect(page.locator('html')).toHaveAttribute('data-app', 'courier');
 });
 
-test('has its own web app manifest «دکون پیک»', async ({ page, request }) => {
+test(`has its own web app manifest «${BRAND.name} پیک»`, async ({ page, request }) => {
   await openCourier(page);
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
   expect(href).toBeTruthy();
   const manifest = await (await request.get(href!)).json();
-  expect(manifest.name).toBe('دکون پیک');
+  expect(manifest.name).toBe(`${BRAND.name} پیک`);
   expect(manifest.dir).toBe('rtl');
   expect(manifest.lang).toBe('fa');
 });

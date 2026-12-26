@@ -10,6 +10,7 @@ import { back, useRouter } from '../../router/router';
 import { validateApply, VEHICLES, type PartnerKind } from '../../validation/apply';
 import { StaticPage } from '../static/StaticPage';
 import s from './ApplyPage.module.css';
+import { BRAND } from '@/brand';
 
 interface Field {
   id: string;
@@ -22,7 +23,7 @@ interface Field {
 const FORMS: Record<PartnerKind, { title: string; intro: string; fields: Field[] }> = {
   restaurant: {
     title: 'ثبت‌نام رستوران',
-    intro: 'رستوران یا کافه‌ی خود را به دکون اضافه کنید تا سفارش آنلاین بگیرید.',
+    intro: `رستوران یا کافه‌ی خود را به ${BRAND.name} اضافه کنید تا سفارش آنلاین بگیرید.`,
     fields: [
       { id: 'business', label: 'نام رستوران', maxLength: 60, autoComplete: 'organization' },
       { id: 'name', label: 'نام مالک', maxLength: 60, autoComplete: 'name' },
@@ -31,7 +32,7 @@ const FORMS: Record<PartnerKind, { title: string; intro: string; fields: Field[]
   },
   courier: {
     title: 'همکاری با پیک',
-    intro: 'با وسیله‌ی نقلیه‌ی خود در ساعت‌های دلخواه سفارش‌های دکون را برسانید.',
+    intro: `با وسیله‌ی نقلیه‌ی خود در ساعت‌های دلخواه سفارش‌های ${BRAND.name} را برسانید.`,
     fields: [
       { id: 'name', label: 'نام و نام خانوادگی', maxLength: 60, autoComplete: 'name' },
       { id: 'vehicle', label: 'نوع وسیله‌ی نقلیه', options: VEHICLES },

@@ -3,6 +3,7 @@ import { FINANCE_EXAMPLES, orderFinance } from '@/sharedMocks/finance';
 import { toFaDigits } from '@/lib/format';
 import type { DebtBalance } from '../api/types';
 import { debtView, orderFinanceView } from './finance';
+import { BRAND } from '@/brand';
 
 // KAN-266: finance numbers are the server's; the view only formats them (D-209, D-210, D-219).
 const money = (n: number) => `${toFaDigits(n.toLocaleString('en-US').replace(/,/g, '٬'))} تومان`;
@@ -23,7 +24,7 @@ describe('order finance block', () => {
 
   it('a negative due is a debt to Dokoon', () => {
     const v = orderFinanceView(orderFinance('cash-restaurant-courier'));
-    expect(v.due).toMatchObject({ kind: 'debt', label: 'بدهی شما به دکون', value: '۶۶٬۰۰۰ تومان' });
+    expect(v.due).toMatchObject({ kind: 'debt', label: `بدهی شما به ${BRAND.name}`, value: '۶۶٬۰۰۰ تومان' });
   });
 
   it('shows the stored commission rate and refund adjustments as sent', () => {
@@ -39,7 +40,7 @@ describe('order finance block', () => {
       ],
     };
     const v = orderFinanceView(f);
-    expect(v.rows.find((x) => x.key === 'commission')!.label).toBe('کمیسیون دکون (۱۲٪)');
+    expect(v.rows.find((x) => x.key === 'commission')!.label).toBe(`کمیسیون ${BRAND.name} (۱۲٪)`);
     expect(v.adjustments).toEqual([{ label: 'اصلاح بازگشت وجه', value: '− ۱۲٬۰۰۰ تومان' }]);
   });
 });
