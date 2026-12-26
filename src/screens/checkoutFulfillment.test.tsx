@@ -11,6 +11,7 @@ import { server } from '@/mocks/node';
 import { useNav } from '@/nav/nav';
 import type { Route } from '@/nav/types';
 import { CheckoutScreen } from './CheckoutScreen';
+import { BRAND } from '@/brand';
 
 // KAN-263 (D-207, work order §1.4): the «روش تحویل» selector. Mock restaurants: naghsh = Dokoon courier
 // (fee 45,000, cash), burger = own courier within 3 km (free, no cash), cafe = no provider → pickup only.
@@ -68,7 +69,9 @@ describe('<CheckoutScreen /> — «روش تحویل» (KAN-263)', () => {
     await withAddress();
     render(<CheckoutScreen route={route} />);
     const group = await methodGroup();
-    const delivery = await within(group).findByRole('radio', { name: /ارسال با پیک دکون/ });
+    const delivery = await within(group).findByRole('radio', {
+      name: new RegExp(`ارسال با پیک ${BRAND.name}`),
+    });
     expect(delivery).toBeChecked();
     expect(within(group).getByRole('radio', { name: /مراجعهٔ حضوری/ })).not.toBeChecked();
     const addr = screen.getByRole('region', { name: 'آدرس تحویل' });
@@ -87,7 +90,7 @@ describe('<CheckoutScreen /> — «روش تحویل» (KAN-263)', () => {
   it('delivery row: address, delivery ETA, fee row and «پرداخت نقدی به پیک»', async () => {
     await withAddress();
     render(<CheckoutScreen route={route} />);
-    await within(await methodGroup()).findByRole('radio', { name: /ارسال با پیک دکون/ });
+    await within(await methodGroup()).findByRole('radio', { name: new RegExp(`ارسال با پیک ${BRAND.name}`) });
     expect(screen.getByRole('region', { name: 'آدرس تحویل' })).toHaveTextContent('خانه');
     await waitFor(() =>
       expect(screen.getByRole('region', { name: 'زمان تحویل' })).toHaveTextContent(
@@ -135,7 +138,9 @@ describe('<CheckoutScreen /> — «روش تحویل» (KAN-263)', () => {
     await waitFor(() => expect(sum()).toHaveTextContent('مبلغ قابل پرداخت۴۶۵٬۰۰۰ تومان'));
     await userEvent.click(within(group).getByRole('radio', { name: /مراجعهٔ حضوری/ }));
     await waitFor(() => expect(sum()).toHaveTextContent('مبلغ قابل پرداخت۴۲۰٬۰۰۰ تومان'));
-    await userEvent.click(within(group).getByRole('radio', { name: /ارسال با پیک دکون/ }));
+    await userEvent.click(
+      within(group).getByRole('radio', { name: new RegExp(`ارسال با پیک ${BRAND.name}`) }),
+    );
     await waitFor(() => expect(sum()).toHaveTextContent('مبلغ قابل پرداخت۴۶۵٬۰۰۰ تومان'));
     expect(screen.getByRole('region', { name: 'آدرس تحویل' })).toHaveTextContent('خانه');
     expect(useAddresses.getState().selectedId).toBe(selected);

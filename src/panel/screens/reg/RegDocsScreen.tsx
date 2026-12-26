@@ -11,6 +11,7 @@ import { UploadError } from '../../upload/upload';
 import type { PanelScreenProps } from '../StackScreens';
 import { DocsUploader } from './DocsUploader';
 import r from './reg.module.css';
+import { BRAND } from '@/brand';
 
 type Load = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; list: DocType[] };
 
@@ -64,7 +65,7 @@ export function RegDocsScreen({ route }: PanelScreenProps) {
     <div className={r.wrap}>
       <TopBar title="بارگذاری مدارک" onBack={() => usePanelNav.getState().back()} />
       <div className={r.body}>
-        <p className={r.note}>دکون برای تأیید رستوران، این مدارک را لازم دارد.</p>
+        <p className={r.note}>{BRAND.name} برای تأیید رستوران، این مدارک را لازم دارد.</p>
         {load.kind === 'loading' ? <LoadingState variant="list" rows={2} /> : null}
         {load.kind === 'error' ? (
           <ErrorState text="فهرست مدارک دریافت نشد." onRetry={() => setNonce((n) => n + 1)} />

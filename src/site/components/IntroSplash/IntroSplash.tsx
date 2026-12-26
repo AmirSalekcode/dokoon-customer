@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DokoonMascot } from '@/components/library/DokoonMascot';
 import { EntrySplash } from '@/components/library/EntrySplash';
+import { BRAND } from '@/brand';
 
 const KEY = 'dk-site-intro';
 
@@ -30,7 +31,7 @@ export function IntroSplash() {
   return (
     <EntrySplash
       character={<DokoonMascot />}
-      name="دکون"
+      name={BRAND.name}
       tagline="غذای محله‌ی شما، تازه و گرم"
       motion="hop"
       duration="short"

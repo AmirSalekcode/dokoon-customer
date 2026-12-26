@@ -17,6 +17,7 @@ import { scrollToInitialHash } from './router/section';
 import { RouterView } from './router/RouterView';
 import { usePageMeta } from './seo/usePageMeta';
 import { useSiteTheme } from './theme/useSiteTheme';
+import { BRAND } from '@/brand';
 
 /** A plain hash link would be read by the router as a history step, so focus is moved instead. */
 function skipToContent(e: MouseEvent) {
@@ -60,7 +61,7 @@ export function SiteApp({ extra }: { extra?: ReactNode }) {
       {panel ? null : (
         <CookieBanner
           title="درباره‌ی کوکی‌ها"
-          text="دکون برای کار کردن سبد خرید و ورود شما از کوکی‌های ضروری استفاده می‌کند. کوکی‌های تحلیلی فقط با اجازه‌ی شما فعال می‌شوند."
+          text={`${BRAND.name} برای کار کردن سبد خرید و ورود شما از کوکی‌های ضروری استفاده می‌کند. کوکی‌های تحلیلی فقط با اجازه‌ی شما فعال می‌شوند.`}
           more={{ label: 'توضیح بیشتر', href: '/cookies' }}
         />
       )}

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // D-148: the shared entry animation (white screen, the app's 3D-style character, ~1.6–2.2 s). Decorative only:
 // never blocks taps, gone in under 3 s, skipped under reduced motion.
@@ -10,7 +11,7 @@ test('entry animation: white screen with the character, then gone', async ({ pag
   await expect(splash).toHaveCSS('pointer-events', 'none');
   await expect(splash).toHaveAttribute('data-motion', 'hop');
   await expect(splash.locator('svg').first()).toBeVisible();
-  await expect(splash).toContainText('دکون');
+  await expect(splash).toContainText(BRAND.name);
   await expect(splash).toHaveCount(0, { timeout: 3000 });
 });
 

@@ -1,3 +1,4 @@
+import brand from '../brand/brand.json' with { type: 'json' };
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -6,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 /**
  * Customer Android app (the test APK): launcher icon and native launch screen are the Dokoon logo
  * (owner request 2026-11-28), not Capacitor's default blue "X". Rendered by
- * scripts/gen-android-customer-icons.mjs from assets/logo/Asset_13.svg — the same tile as the PWA icon.
+ * scripts/gen-android-customer-icons.mjs from brand/logo/app-icon.svg — the same tile as the PWA icon.
  */
 const root = path.resolve(__dirname, '..');
 const res = (f: string) => path.join(root, 'android/app/src/main/res', f);
@@ -34,7 +35,7 @@ const DENSITY: Record<string, number> = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 
 describe('customer Android app icon = Dokoon logo', () => {
   it('has a generator script that renders from the Dokoon logo', () => {
     const script = readFileSync(path.join(root, 'scripts/gen-android-customer-icons.mjs'), 'utf8');
-    expect(script).toContain('assets/logo/Asset_13.svg');
+    expect(script).toContain("readLogo('app-icon.svg'");
     expect(script).toContain("'android/app/src/main/res'");
   });
 
@@ -58,7 +59,9 @@ describe('customer Android app icon = Dokoon logo', () => {
     const xml = readFileSync(res('mipmap-anydpi-v26/ic_launcher.xml'), 'utf8');
     expect(xml).toContain('@color/ic_launcher_background');
     expect(xml).toContain('@mipmap/ic_launcher_foreground');
-    expect(readFileSync(res('values/ic_launcher_background.xml'), 'utf8')).toMatch(/#172B50/i);
+    expect(readFileSync(res('values/ic_launcher_background.xml'), 'utf8')).toContain(
+      brand.appIcon.background,
+    );
   });
 
   it('native launch screen: logo on the app background, light and dark (night) variants', () => {

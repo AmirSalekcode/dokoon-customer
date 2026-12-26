@@ -1,3 +1,4 @@
+import { BRAND } from '../src/brand/index';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { readXlsx } from '../src/test/xlsxRead';
@@ -20,7 +21,9 @@ test('the monthly report downloads as a valid workbook with numeric money cells'
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'دریافت اکسل گزارش' }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^dokoon-report-month-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  expect(file.suggestedFilename()).toMatch(
+    new RegExp(String.raw`^${BRAND.slug}-report-month-\d{4}-\d{2}-\d{2}\.xlsx$`),
+  );
 
   const sheets = readXlsx(new Uint8Array(readFileSync((await file.path())!)));
   expect(sheets.map((s) => s.name)).toEqual(['خلاصه', 'تفکیک', 'پرفروش‌ها', 'سفارش‌ها']);

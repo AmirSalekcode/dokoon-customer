@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // KAN-243: every page's head matches the page: title, description, canonical, robots, OpenGraph and JSON-LD.
-const ORIGIN = 'https://dokoonapp.ir';
+const ORIGIN = `https://${BRAND.domain}`;
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -30,7 +31,7 @@ const types = (ld: { '@type': string }[]) => ld.map((x) => x['@type']);
 
 test('home: brand title, indexed, Organization and WebSite search action', async ({ page }) => {
   await page.goto('/?utm_source=tg');
-  await expect(page).toHaveTitle('سفارش آنلاین غذا | دکون');
+  await expect(page).toHaveTitle(`سفارش آنلاین غذا | ${BRAND.name}`);
   const h = await head(page);
   expect(h).toMatchObject({
     robots: 'index, follow',
@@ -45,7 +46,7 @@ test('home: brand title, indexed, Organization and WebSite search action', async
 
 test('a restaurant names itself and carries Restaurant and breadcrumb data', async ({ page }) => {
   await page.goto('/r/naghsh');
-  await expect(page).toHaveTitle('کباب‌سرای نقش‌جهان | دکون');
+  await expect(page).toHaveTitle(`کباب‌سرای نقش‌جهان | ${BRAND.name}`);
   await expect.poll(async () => types((await head(page)).jsonLd)).toEqual(['BreadcrumbList', 'Restaurant']);
   const h = await head(page);
   expect(h.canonical).toBe(`${ORIGIN}/r/naghsh`);
@@ -67,7 +68,7 @@ test('a restaurant names itself and carries Restaurant and breadcrumb data', asy
 
 test('a food sheet names the food and its price; the canonical keeps only the food', async ({ page }) => {
   await page.goto('/r/naghsh?food=n1&fbclid=abc');
-  await expect(page).toHaveTitle('چلو کباب کوبیده از کباب‌سرای نقش‌جهان | دکون');
+  await expect(page).toHaveTitle(`چلو کباب کوبیده از کباب‌سرای نقش‌جهان | ${BRAND.name}`);
   const h = await head(page);
   expect(h.canonical).toBe(`${ORIGIN}/r/naghsh?food=n1`);
   expect(h.description).toContain('تومان');
@@ -82,7 +83,7 @@ test('a category of the list is its own page; a search in it is not indexed', as
   expect(h.description).toContain('ایرانی');
 
   await page.goto('/restaurants?q=کباب');
-  await expect(page).toHaveTitle('جست‌وجوی «کباب» | دکون');
+  await expect(page).toHaveTitle(`جست‌وجوی «کباب» | ${BRAND.name}`);
   h = await head(page);
   expect(h.robots).toBe('noindex, follow');
   expect(h.canonical).toBe(`${ORIGIN}/restaurants`);
@@ -149,5 +150,5 @@ test('private, transactional and unknown pages are not indexed and carry no stru
     expect(h.jsonLd, path).toEqual([]);
   }
   await page.goto('/no-such-page');
-  await expect(page).toHaveTitle('صفحه پیدا نشد | دکون');
+  await expect(page).toHaveTitle(`صفحه پیدا نشد | ${BRAND.name}`);
 });

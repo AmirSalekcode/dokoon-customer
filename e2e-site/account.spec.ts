@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // KAN-158 (S7.4): the customer's account on the site — profile, settings (no theme), favourites, invite.
 const axeSource = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
@@ -94,5 +95,5 @@ test('invite shows the code; rate-app page renders', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'ارسال دعوت' })).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await page.goto('/account/rate-app');
-  await expect(page.getByRole('heading', { name: 'امتیاز به اپ دکون' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `امتیاز به اپ ${BRAND.name}` })).toBeVisible();
 });

@@ -10,6 +10,7 @@ import { mmss, useCountdown } from '../auth/useCountdown';
 import { goUrl, safeAfter, useAdminRouter } from '../router/router';
 import { codeSchema, identifierSchema } from '../validation/auth';
 import s from './LoginPage.module.css';
+import { BRAND } from '@/brand';
 
 /** Three-step sign-in (D-195, prototype «ورود به پنل مدیریت»): identifier → password → SMS code. */
 type Step = 'id' | 'pw' | 'otp';
@@ -117,7 +118,7 @@ export default function LoginPage() {
         <div className={s.brandIn}>
           <Logo className={s.logo} height={56} />
           <span className={s.tag}>پنل مدیریت</span>
-          <p className={s.h1}>مدیریت دکون، امن و سریع</p>
+          <p className={s.h1}>مدیریت {BRAND.name}، امن و سریع</p>
           <p className={s.lead}>
             سفارش‌ها، پرداخت‌ها، رستوران‌ها و پیک‌های همه‌ی شهرها در یک‌جا. ورود با رمز عبور و کد پیامک. بدون
             برنامه‌ی احراز هویت.
@@ -153,7 +154,7 @@ export default function LoginPage() {
                 }}
                 ltr
                 autoComplete="username"
-                placeholder="۰۹۱۲۳۴۵۶۷۸۹ یا name@dokoon.app"
+                placeholder={`۰۹۱۲۳۴۵۶۷۸۹ یا name@${BRAND.domain}`}
                 autoFocus
               />
             ) : null}

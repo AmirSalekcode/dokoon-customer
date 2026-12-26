@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import { App as CapApp } from '@capacitor/app';
 import { isNative } from '@/lib/platform';
 import { usePanelSession } from '../api/session';
@@ -39,7 +40,7 @@ export function parsePanelLink(url: string): PanelLink | null {
   const scheme = u.protocol.replace(/:$/, '');
   let parts: string[];
   if (scheme === PANEL_SCHEME) parts = [u.hostname, ...u.pathname.split('/')];
-  else if (scheme === 'https' && u.hostname === 'panel.dokoonapp.ir') parts = u.pathname.split('/');
+  else if (scheme === 'https' && u.hostname === `panel.${BRAND.domain}`) parts = u.pathname.split('/');
   else return null;
   parts = parts.filter(Boolean).map((p) => decodeURIComponent(p));
   const [head, id] = parts;

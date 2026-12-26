@@ -14,6 +14,7 @@ import {
 import { debtView } from '../../reports/finance';
 import { useReports } from '../../state/reports';
 import s from './reports.module.css';
+import { BRAND } from '@/brand';
 
 const RETURN_TEXT: Record<DebtReturn, { tone: 'ok' | 'bad'; text: string }> = {
   ok: { tone: 'ok', text: 'پرداخت بدهی انجام شد. مانده‌ی بدهی به‌روز شد.' },
@@ -80,7 +81,7 @@ export function DebtCard() {
   return (
     <section className={s.section} aria-labelledby="rep-debt" data-testid="debt-card">
       <h2 id="rep-debt" className={s.sh}>
-        بدهی به دکون
+        بدهی به {BRAND.name}
       </h2>
       {v.banner ? (
         <p role="alert" className={v.banner.tone === 'capped' ? s.bannerCap : s.warn}>
@@ -111,8 +112,8 @@ export function DebtCard() {
           ) : null}
         </dl>
         <p className={s.note}>
-          نقدی که خودِ رستوران از مشتری می‌گیرد (پیک رستوران یا مراجعهٔ حضوری) سهم دکون را بدهکار می‌کند و در
-          تسویه‌ی بعدی کم می‌شود.
+          نقدی که خودِ رستوران از مشتری می‌گیرد (پیک رستوران یا مراجعهٔ حضوری) سهم {BRAND.name} را بدهکار می‌کند
+          و در تسویه‌ی بعدی کم می‌شود.
         </p>
         {v.offsets.length ? (
           <ul className={s.offsets} aria-label="کسر بدهی در تسویه‌های اخیر">

@@ -5,6 +5,7 @@ import { AdminApp } from '../AdminApp';
 import { useAdminSession } from '../auth/session';
 import { adminHandlers, mockAudit, resetAdminMock } from '../mocks/handlers';
 import { mockCodes, previewFor } from '../mocks/marketing';
+import { BRAND } from '@/brand';
 
 describe('discount codes (mock API)', () => {
   let uninstall: () => void;
@@ -28,7 +29,7 @@ describe('discount codes (mock API)', () => {
   it('lists payer, usage and a status from the server fields', async () => {
     const table = await open();
     await within(table).findByText('YALDA20');
-    expect(within(rowOf(table, 'YALDA20')).getByText('دکون')).toBeInTheDocument();
+    expect(within(rowOf(table, 'YALDA20')).getByText(BRAND.name)).toBeInTheDocument();
     expect(within(rowOf(table, 'YALDA20')).getByText('فعال', { selector: 'span' })).toBeInTheDocument();
     expect(within(rowOf(table, 'NAPEL15')).getByText(/رستوران: پیتزا ناپل/)).toBeInTheDocument();
     expect(within(rowOf(table, 'NAPEL15')).getByText('تمام‌شده')).toBeInTheDocument();

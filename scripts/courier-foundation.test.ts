@@ -23,7 +23,7 @@ describe('courier entry (courier.html)', () => {
 
   it('boots src/courier/main.tsx with its own title and icons', () => {
     expect(html()).toContain('src="/src/courier/main.tsx"');
-    expect(html()).toContain('<title>دکون پیک</title>');
+    expect(html()).toContain('<title>%APP_NAME_COURIER%</title>');
     for (const f of [
       'icon.svg',
       'icon-192.png',
@@ -46,8 +46,8 @@ describe('vite.courier.config.ts', () => {
     expect(cfg()).toMatch(/preview: \{ port: 4177/);
   });
 
-  it('has a separate PWA manifest named «دکون پیک»', () => {
-    expect(cfg()).toContain("name: 'دکون پیک'");
+  it('has a separate PWA manifest named after the courier app', () => {
+    expect(cfg()).toContain('name: APP_NAME.courier');
     expect(cfg()).toContain("navigateFallback: '/courier.html'");
   });
 

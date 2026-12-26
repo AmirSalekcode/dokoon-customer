@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { components } from '../api/schema';
+import { BRAND } from '@/brand';
 
 /**
  * Orders mock (KAN-217+, mock builds and tests only). Ages are minutes before "now" so a demo screen always
@@ -198,7 +199,7 @@ export function ordersExport(q: URLSearchParams) {
         ? 'حضوری'
         : o.deliveryProvider === 'RESTAURANT'
           ? 'پیک رستوران'
-          : 'پیک دکون',
+          : `پیک ${BRAND.name}`,
       o.total,
     ]),
   };

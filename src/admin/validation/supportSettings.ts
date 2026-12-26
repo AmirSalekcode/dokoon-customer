@@ -1,4 +1,5 @@
 import { normalizeDigits } from '@/lib/format';
+import { BRAND } from '@/brand';
 
 /**
  * Support settings form (KAN-244, D-220/D-221/D-222, contract `AdminSupportSettings`). Phone and hours may be
@@ -34,7 +35,7 @@ export const FAULTS: readonly Fault[] = ['NONE', 'RESTAURANT', 'DOKOON', 'CUSTOM
 export const FAULT_LABEL: Record<Fault, string> = {
   NONE: 'بدون تقصیر',
   RESTAURANT: 'تقصیر رستوران',
-  DOKOON: 'تقصیر دکون',
+  DOKOON: `تقصیر ${BRAND.name}`,
   CUSTOMER: 'تقصیر مشتری',
 };
 export interface SupportForm {

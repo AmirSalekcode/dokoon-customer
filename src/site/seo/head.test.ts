@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { applyHead, buildHead, faqJsonLd, restaurantJsonLd, toOpeningHours } from './head';
+import { BRAND } from '@/brand';
 
 // KAN-243: every page's head is built from its own data: title, description, canonical, OpenGraph, Twitter,
 // robots and JSON-LD.
@@ -15,7 +16,7 @@ const meta = (sel: string) => document.head.querySelector(sel)?.getAttribute('co
 describe('buildHead', () => {
   it('home: brand title, Organization and WebSite with a search action', () => {
     const h = buildHead({ name: 'home', params: {}, query: {} }, ORIGIN);
-    expect(h.title).toBe('سفارش آنلاین غذا | دکون');
+    expect(h.title).toBe(`سفارش آنلاین غذا | ${BRAND.name}`);
     expect(h.canonical).toBe(`${ORIGIN}/`);
     expect(h.robots).toBe('index, follow');
     const types = h.jsonLd.map((x) => x['@type']);
@@ -48,11 +49,11 @@ describe('buildHead', () => {
   it('OpenGraph and Twitter follow the page; images are absolute, with a default', () => {
     const h = buildHead({ name: 'about', params: {}, query: {} }, ORIGIN);
     expect(h.og).toMatchObject({
-      'og:title': 'درباره‌ی ما | دکون',
+      'og:title': `درباره‌ی ما | ${BRAND.name}`,
       'og:url': `${ORIGIN}/about`,
       'og:type': 'website',
       'og:locale': 'fa_IR',
-      'og:site_name': 'دکون',
+      'og:site_name': BRAND.name,
       'og:image': `${ORIGIN}/og-image.png`,
     });
     expect(h.og['og:description']).toBe(h.description);
@@ -107,7 +108,7 @@ describe('buildHead', () => {
       itemListElement: { position: number; name: string; item: string }[];
     };
     expect(crumbs.itemListElement).toEqual([
-      { '@type': 'ListItem', position: 1, name: 'دکون', item: `${ORIGIN}/` },
+      { '@type': 'ListItem', position: 1, name: BRAND.name, item: `${ORIGIN}/` },
       { '@type': 'ListItem', position: 2, name: 'رستوران‌ها', item: `${ORIGIN}/restaurants` },
       { '@type': 'ListItem', position: 3, name: 'کباب‌سرای نقش‌جهان', item: `${ORIGIN}/r/naghsh` },
     ]);
@@ -181,7 +182,7 @@ describe('applyHead', () => {
   it('writes one of each tag and replaces them on the next page', () => {
     applyHead(document, buildHead({ name: 'home', params: {}, query: {} }, ORIGIN));
     applyHead(document, buildHead({ name: 'about', params: {}, query: {} }, ORIGIN));
-    expect(document.title).toBe('درباره‌ی ما | دکون');
+    expect(document.title).toBe(`درباره‌ی ما | ${BRAND.name}`);
     expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
     expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute('href', `${ORIGIN}/about`);
     expect(document.head.querySelectorAll('meta[property="og:title"]')).toHaveLength(1);

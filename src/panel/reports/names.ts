@@ -1,7 +1,10 @@
+import { BRAND } from '@/brand';
+
 /** Statement file names (KAN-75), ASCII so share sheets and file managers keep them intact. */
-export const settlementFileName = (id: string, ext: 'pdf' | 'xlsx') => `dokoon-settlement-${id}.${ext}`;
+export const settlementFileName = (id: string, ext: 'pdf' | 'xlsx') =>
+  `${BRAND.slug}-settlement-${id}.${ext}`;
 export const settlementsFileName = (now = new Date()) =>
-  `dokoon-settlements-${now.toISOString().slice(0, 10)}.xlsx`;
+  `${BRAND.slug}-settlements-${now.toISOString().slice(0, 10)}.xlsx`;
 
 /** Toasts after a statement export: browser download vs Android share sheet. */
 export const SAVED_TEXT = {

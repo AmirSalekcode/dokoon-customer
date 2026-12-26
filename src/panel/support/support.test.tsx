@@ -12,6 +12,7 @@ import { useNotifs } from '../state/notifs';
 import { useOrders } from '../state/orders';
 import { useRestaurant } from '../state/restaurant';
 import { signedIn, signedOut, testStream } from '../test/session';
+import { BRAND } from '@/brand';
 
 // KAN-269 (D-212): restaurant support — reasons/FAQ/phones from data, order id attached, no-phone and
 // out-of-hours states, live `ticket.answered`, notification target. The old ticket form is gone.
@@ -73,7 +74,9 @@ describe('support home', () => {
     const user = await boot();
     await openHelp(user);
     const t = within(top());
-    expect(await t.findByRole('button', { name: 'کمیسیون دکون چطور حساب می‌شود؟' })).toBeInTheDocument();
+    expect(
+      await t.findByRole('button', { name: `کمیسیون ${BRAND.name} چطور حساب می‌شود؟` }),
+    ).toBeInTheDocument();
     expect(await t.findByText(/تیکت ۵۰۲۱|۵۰۲۱/)).toBeInTheDocument();
     expect(t.getByRole('link', { name: /تماس با پشتیبانی/ })).toHaveAttribute('href', 'tel:03153000000');
     expect(t.getByText('همه‌روزه')).toBeInTheDocument();

@@ -14,6 +14,7 @@ import type { ListQuery, ListQueryConfig } from '../table/listQuery';
 import { useListData, useListQuery } from '../table/useList';
 import { FinanceTabs } from './FinanceTabs';
 import f from './finance.module.css';
+import { BRAND } from '@/brand';
 
 type Row = components['schemas']['Settlement'];
 type Kind = Row['kind'];
@@ -84,7 +85,7 @@ const COLUMNS: Record<Kind, readonly Column<Row>[]> = {
     money('onlineSales', 'فروش آنلاین'),
     money('cashSales', 'فروش نقدی'),
     money('commission', 'کمیسیون'),
-    money('dokoonCourierFee', 'هزینه‌ی پیک دکون'),
+    money('dokoonCourierFee', `هزینه‌ی پیک ${BRAND.name}`),
     money('ownDiscount', 'تخفیف رستوران'),
     money('cashHeld', 'نقد نزد رستوران'),
     money('previousBalance', 'مانده‌ی قبلی'),
@@ -175,7 +176,7 @@ function Settlements({ kind }: { kind: Kind }) {
         همه‌ی مبلغ‌ها همان است که سرور حساب کرده؛ پنل چیزی جمع یا کم نمی‌کند.
         {restaurant
           ? ' کمیسیونِ سفارش نقدیِ نزد رستوران بدهی است و از تسویه‌ی بعد کسر می‌شود؛ رستوران بدهکار دکمه‌ی واریز ندارد.'
-          : ' فقط نقدِ سفارش‌های پیک دکون به حساب پیک می‌آید.'}
+          : ` فقط نقدِ سفارش‌های پیک ${BRAND.name} به حساب پیک می‌آید.`}
       </p>
       <DataTable
         label={restaurant ? 'تسویه‌ی رستوران‌ها' : 'تسویه‌ی پیک‌ها'}

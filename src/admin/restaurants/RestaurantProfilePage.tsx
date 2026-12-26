@@ -14,6 +14,7 @@ import { commissionSchema, deliveryFormSchema } from '../validation/restaurant';
 import { statusBadge } from './RestaurantsPage';
 import { SuspendDialog } from './SuspendDialog';
 import s from './restaurants.module.css';
+import { BRAND } from '@/brand';
 
 type Profile = components['schemas']['AdminRestaurantProfile'];
 type Delivery = components['schemas']['AdminRestaurantDelivery'];
@@ -28,7 +29,10 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
-const PROVIDER_LABEL: Record<Provider, string> = { RESTAURANT: 'پیک خود رستوران', DOKOON: 'پیک دکون' };
+const PROVIDER_LABEL: Record<Provider, string> = {
+  RESTAURANT: 'پیک خود رستوران',
+  DOKOON: `پیک ${BRAND.name}`,
+};
 const rate = (n: number) => `${toFaDigits(String(n))}٪`;
 const when = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
   timeZone: 'Asia/Tehran',
@@ -137,7 +141,7 @@ function DeliveryTab({ r, d, reload }: { r: Profile; d: Delivery; reload: () => 
           />
         </>
       ) : (
-        <p className={s.note}>پله‌های هزینه‌ی ارسال فقط برای «پیک دکون» اعمال می‌شود.</p>
+        <p className={s.note}>پله‌های هزینه‌ی ارسال فقط برای «پیک {BRAND.name}» اعمال می‌شود.</p>
       )}
       <div>
         <Button onClick={submit} disabled={current === provider && provider === 'DOKOON'}>

@@ -5,6 +5,7 @@ import { installMockFetch } from '@/lib/mockFetch';
 import { AdminApp } from '../AdminApp';
 import { useAdminSession } from '../auth/session';
 import { adminHandlers, resetAdminMock } from '../mocks/handlers';
+import { BRAND } from '@/brand';
 
 describe('all orders (mock API)', () => {
   let uninstall: () => void;
@@ -44,7 +45,7 @@ describe('all orders (mock API)', () => {
     const rows = within(table).getAllByRole('row');
     expect(rows.length).toBeGreaterThan(5);
     expect(within(table).getByRole('columnheader', { name: 'روش تحویل' })).toBeInTheDocument();
-    expect(within(rows[1]).getByText('پیک دکون')).toBeInTheDocument();
+    expect(within(rows[1]).getByText(`پیک ${BRAND.name}`)).toBeInTheDocument();
     expect(within(rows[3]).getByText('حضوری')).toBeInTheDocument();
     expect(table.textContent).toMatch(/\*\*\*/);
     expect(table.textContent).not.toMatch(/0913\d{7}/);

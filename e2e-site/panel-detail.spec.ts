@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // KAN-162 (S8.4): one order as a page (deep link), its status steps, and the receipt print (D-97).
 test.beforeEach(async ({ page }) => {
@@ -61,5 +62,5 @@ test('the receipt is the only thing the print preview shows', async ({ page }) =
   const receipt = page.getByTestId('receipt');
   await expect(receipt).toBeVisible();
   await expect(page.locator('#root')).toBeHidden();
-  await expect(receipt).toContainText('دکون');
+  await expect(receipt).toContainText(BRAND.name);
 });

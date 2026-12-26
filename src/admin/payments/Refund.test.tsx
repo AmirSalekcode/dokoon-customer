@@ -6,6 +6,7 @@ import { useAdminSession } from '../auth/session';
 import { adminHandlers, DEMO_PASSWORD, mockAudit, resetAdminMock } from '../mocks/handlers';
 import { mockPayments, refundMock } from '../mocks/payments';
 import { DEFAULT_PAYER, parseRefund, type RefundForm } from '../validation/refund';
+import { BRAND } from '@/brand';
 
 const REASON = 'مشتری سفارش را دریافت نکرد';
 const rules = { refundable: 550_000, canPartial: true, needsPayer: true };
@@ -97,7 +98,7 @@ describe('refund dialog (mock API)', () => {
     const { user, dlg } = await open('P-1042');
     await user.click(within(dlg).getByRole('button', { name: 'ادامه' }));
     expect(await within(dlg).findByText(/دلیل بازپرداخت را انتخاب کنید/)).toBeInTheDocument();
-    expect(within(dlg).getByText(/رستوران است یا دکون/)).toBeInTheDocument();
+    expect(within(dlg).getByText(new RegExp(`رستوران است یا ${BRAND.name}`))).toBeInTheDocument();
     expect(refundMock.calls).toBe(0);
   });
 

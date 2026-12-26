@@ -11,6 +11,7 @@ import { useNav } from '@/nav/nav';
 import { toast } from '@/ui/toast';
 import type { ScreenProps } from '../registry';
 import s from './more.module.css';
+import { BRAND } from '@/brand';
 
 const LABELS = ['خیلی بد', 'بد', 'معمولی', 'خوب', 'عالی'];
 
@@ -65,23 +66,23 @@ export function RateAppScreen({ route }: ScreenProps) {
 
   return (
     <div className={s.page}>
-      <TopBar title="امتیاز به دکون" onBack={() => back()} />
+      <TopBar title={`امتیاز به ${BRAND.name}`} onBack={() => back()} />
       {done ? (
         <div className={s.done}>
           <span className={s.ok}>
             <Icon name="check" size={36} />
           </span>
           <h2>ممنون از امتیاز شما</h2>
-          <p className={s.desc}>نظر شما به بهتر شدن دکون کمک می‌کند.</p>
+          <p className={s.desc}>نظر شما به بهتر شدن {BRAND.name} کمک می‌کند.</p>
           <Button size="lg" block onClick={() => back()}>
             بازگشت
           </Button>
         </div>
       ) : (
         <div className={s.body}>
-          <p className={s.desc}>از کار با دکون چقدر راضی بودید؟</p>
+          <p className={s.desc}>از کار با {BRAND.name} چقدر راضی بودید؟</p>
           <StarPicker
-            name="امتیاز به دکون"
+            name={`امتیاز به ${BRAND.name}`}
             label={stars ? LABELS[stars - 1] : ''}
             items={[1, 2, 3, 4, 5].map((n) => ({
               label: `${toFaDigits(n)} ستاره`,

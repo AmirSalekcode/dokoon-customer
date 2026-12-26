@@ -9,6 +9,7 @@ import { ContactLink } from './ContactLink/ContactLink';
 import { HeroOrderCard } from './HeroOrderCard/HeroOrderCard';
 import { PartnerCard } from './PartnerCard/PartnerCard';
 import { SocialLink } from './SocialLink/SocialLink';
+import { BRAND } from '@/brand';
 
 // KAN-132: data-driven cards; links only with safe addresses; no axe violations.
 describe('FaqItem (shared component, reused by the site)', () => {
@@ -135,7 +136,7 @@ describe('AppCard', () => {
     const { container } = render(
       <AppCard
         eyebrow="پیشنهاد"
-        title="اپ دکون"
+        title={`اپ ${BRAND.name}`}
         text="سریع‌تر سفارش بده."
         more={{ label: 'راهنمای نصب', href: '/#install' }}
       />,

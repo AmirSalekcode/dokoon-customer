@@ -11,6 +11,7 @@ import { useOrders } from '../../state/orders';
 import { useReports } from '../../state/reports';
 import { useRestaurant } from '../../state/restaurant';
 import { signedIn, signedOut } from '../../test/session';
+import { BRAND } from '@/brand';
 
 // KAN-68: reports tab (periods, stats, chart, best sellers, settlements) and settlement detail.
 beforeEach(() => {
@@ -82,17 +83,21 @@ describe('settlements', () => {
     await user.click(row);
     expect(route()).toMatchObject({ screen: 'settle', params: { id: 's2' } });
     await screen.findByRole('heading', { name: 'واریز شد' });
-    const list = screen.getByText('طلب شما از دکون').closest('dl')!;
-    expect(within(list).getByText('کمیسیون دکون (۱۲٪)')).toBeInTheDocument();
+    const list = screen.getByText(`طلب شما از ${BRAND.name}`).closest('dl')!;
+    expect(within(list).getByText(`کمیسیون ${BRAND.name} (۱۲٪)`)).toBeInTheDocument();
     expect(within(list).getByText('− ۴٬۲۱۲٬۰۰۰ تومان')).toBeInTheDocument();
     expect(within(list).getByText('جمع کل سفارش‌ها (با ارسال)').nextSibling).toHaveTextContent(
       '۳۵٬۱۰۰٬۰۰۰ تومان',
     );
-    expect(within(list).getByText('هزینه‌ی پیک دکون').nextSibling).toHaveTextContent('− ۲٬۶۰۰٬۰۰۰ تومان');
+    expect(within(list).getByText(`هزینه‌ی پیک ${BRAND.name}`).nextSibling).toHaveTextContent(
+      '− ۲٬۶۰۰٬۰۰۰ تومان',
+    );
     expect(within(list).getByText('نقدی که رستوران گرفته').nextSibling).toHaveTextContent(
       '− ۱٬۵۰۰٬۰۰۰ تومان',
     );
-    expect(within(list).getByText('طلب شما از دکون').nextSibling).toHaveTextContent('۲۶٬۷۸۸٬۰۰۰ تومان');
+    expect(within(list).getByText(`طلب شما از ${BRAND.name}`).nextSibling).toHaveTextContent(
+      '۲۶٬۷۸۸٬۰۰۰ تومان',
+    );
     await user.click(screen.getByRole('button', { name: 'بازگشت' }));
     expect(route().screen).toBe('reports');
   });

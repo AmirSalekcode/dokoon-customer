@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { newKey } from '@/api/idempotency';
 import type { NoCourierOption, Order, OrderDispatch } from '@/api/types';
 import { formatMoney } from '@/lib/format';
+import { BRAND } from '@/brand';
 
 /**
  * «پیکی پیدا نشد» (KAN-275, D-246, contract note 94). Shared by the customer app and the public site. Everything
@@ -22,8 +23,7 @@ export const SEARCHING_TEXT =
 export const COURIER_FOUND_TEXT = 'پیک پیدا شد؛ سفارش شما به‌زودی در راه است.';
 export const NO_COURIER_TITLE = 'پیکی پیدا نشد';
 export const NO_COURIER_SUB = 'هنوز هیچ پیکی سفارش شما را قبول نکرده است. خودتان تصمیم بگیرید:';
-export const NO_COURIER_SUB_FAULT =
-  'پیک رستوران برای این سفارش در دسترس نبود و پیک دکون هم هنوز پیدا نشده است. خودتان تصمیم بگیرید:';
+export const NO_COURIER_SUB_FAULT = `پیک رستوران برای این سفارش در دسترس نبود و پیک ${BRAND.name} هم هنوز پیدا نشده است. خودتان تصمیم بگیرید:`;
 
 export const isSearching = (o: Pick<Order, 'dispatch'>) => o.dispatch?.state === 'SEARCHING';
 

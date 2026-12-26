@@ -15,6 +15,7 @@ import {
   type RefundValues,
 } from '../validation/refund';
 import s from './payments.module.css';
+import { BRAND } from '@/brand';
 
 type Payment = components['schemas']['PaymentDetail'];
 
@@ -156,7 +157,7 @@ export function RefundFormDialog({
             </select>
           </label>
         ) : (
-          <p className={s.hint}>این پرداخت سفارشی ندارد؛ هزینه‌ی بازپرداخت با دکون است.</p>
+          <p className={s.hint}>این پرداخت سفارشی ندارد؛ هزینه‌ی بازپرداخت با {BRAND.name} است.</p>
         )}
         {errors.payer ? <p className={d.er}>{errors.payer}</p> : null}
         {errors.mode ? <p className={d.er}>{errors.mode}</p> : null}

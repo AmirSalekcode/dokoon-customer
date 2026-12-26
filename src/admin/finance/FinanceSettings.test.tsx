@@ -5,6 +5,7 @@ import { AdminApp } from '../AdminApp';
 import { useAdminSession } from '../auth/session';
 import { mockFinanceSettings, putFinanceHits, reportHits } from '../mocks/finance';
 import { adminHandlers, DEMO_PASSWORD, mockAudit, resetAdminMock } from '../mocks/handlers';
+import { BRAND } from '@/brand';
 
 const REASON = 'هماهنگی با قرارداد جدید';
 
@@ -38,7 +39,9 @@ describe('commission & fee settings (mock API)', () => {
     expect(screen.getByLabelText('پله‌ی ۱ · تا کیلومتر')).toHaveValue('2');
     expect(screen.getByLabelText('پله‌ی ۲ · هزینه')).toHaveValue('50000');
     expect(screen.getByText(/کل مبلغ سفارش \(با هزینه‌ی ارسال\)/)).toBeInTheDocument();
-    expect(screen.getByText(/فقط برای سفارش‌های «پیک دکون» اعمال می‌شود/)).toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(`فقط برای سفارش‌های «پیک ${BRAND.name}» اعمال می‌شود`)),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/از اقلام/)).toBeNull();
   });
 
@@ -94,7 +97,7 @@ describe('commission & fee settings (mock API)', () => {
   it('the commission report shows the server rows per delivery method and sends the date filter', async () => {
     await open();
     const table = await screen.findByRole('table', { name: 'گزارش کمیسیون' });
-    for (const label of ['پیک دکون', 'پیک رستوران', 'حضوری'])
+    for (const label of [`پیک ${BRAND.name}`, 'پیک رستوران', 'حضوری'])
       expect(within(table).getByText(label)).toBeInTheDocument();
     expect(within(table).getByText(/۷٬۹۲۰٬۰۰۰/)).toBeInTheDocument();
     expect(reportHits).toHaveLength(1);

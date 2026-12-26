@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openPanel, seedSession } from './helpers';
+import { BRAND } from '../src/brand/index';
 
 // KAN-70: support message, Sheba change request, notifications, restaurant info.
 test.beforeEach(async ({ page }) => {
@@ -32,7 +33,9 @@ test('open a ticket from help: reason from data, then the ticket thread', async 
   await visible(page)
     .getByRole('button', { name: /راهنما و پشتیبانی/ })
     .click();
-  await expect(visible(page).getByRole('button', { name: 'کمیسیون دکون چطور حساب می‌شود؟' })).toBeVisible();
+  await expect(
+    visible(page).getByRole('button', { name: `کمیسیون ${BRAND.name} چطور حساب می‌شود؟` }),
+  ).toBeVisible();
   await visible(page)
     .getByRole('button', { name: /ثبت تیکت جدید/ })
     .click();
@@ -79,7 +82,7 @@ test('request a Sheba change with a fresh SMS code', async ({ page }) => {
   await v.getByRole('button', { name: 'ثبت درخواست تغییر شبا' }).click();
   await expect(visible(page)).toHaveAttribute('data-screen', 'info');
   await expect(visible(page).getByRole('button', { name: 'تغییر شبا در حال بررسی است' })).toBeDisabled();
-  await expect(visible(page).getByText(/در حال بررسی دکون است/)).toBeVisible();
+  await expect(visible(page).getByText(new RegExp(`در حال بررسی ${BRAND.name} است`))).toBeVisible();
 });
 
 test('notifications: read all; Android back returns to the account', async ({ page }) => {
@@ -92,6 +95,6 @@ test('notifications: read all; Android back returns to the account', async ({ pa
   await page.goBack();
   await expect(visible(page)).toHaveAttribute('data-screen', 'account');
   await expect(visible(page).getByRole('button', { name: /اعلان‌ها/ })).toContainText(
-    'پیام‌های دکون برای رستوران',
+    `پیام‌های ${BRAND.name} برای رستوران`,
   );
 });

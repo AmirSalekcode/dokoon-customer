@@ -6,6 +6,7 @@ import { initRouter, setAccessCheck, useRouter } from '../../router/router';
 import CancelPage from './CancelPage';
 import ReportRedirect from '../support/ReportRedirect';
 import TrackPage from './TrackPage';
+import { BRAND } from '@/brand';
 
 // KAN-155 (S7.1): tracking follows the server without a reload; cancel and report only send to the server.
 const api = vi.hoisted(() => ({
@@ -188,7 +189,7 @@ describe('track page, delivery method (KAN-264)', () => {
     expect(labels()[3]).toContain('آمادهٔ تحویل به پیک');
     expect(await screen.findByRole('link', { name: /تماس با رستوران/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /تماس با پیک: رضا/ })).toBeTruthy();
-    expect(screen.getByText('ارسال با پیک دکون')).toBeTruthy();
+    expect(screen.getByText(`ارسال با پیک ${BRAND.name}`)).toBeTruthy();
   });
 
   it('own courier: no courier info even if it was sent, only the restaurant call', async () => {

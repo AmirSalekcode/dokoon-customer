@@ -3,14 +3,7 @@
 // so the three apps differ at a glance: customer navy, courier orange scooter, restaurant dark + chef hat.
 // Shared by scripts/gen-icons.mjs (PWA) and scripts/gen-android-panel-icons.mjs (APK).
 // Raster brand assets, not UI: literal colors mirror the tokens (--hd, restaurant logo colors, brand orange).
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
-
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const sprite = readFileSync(path.join(root, 'src/assets/art-sprite.svg'), 'utf8');
-const MARK = sprite.match(/<symbol id="dk-mark"[^>]*>([\s\S]*?)<\/symbol>/)[1];
-const ORANGE = sprite.match(/<linearGradient id="gO"[\s\S]*?<\/linearGradient>/)[0];
+import { brand, placeLogo, readLogo, suppliedIcon } from './brand/source.mjs';
 
 export const COLORS = {
   hd: '#1F1A17',
@@ -24,15 +17,19 @@ export const COLORS = {
 };
 const C = COLORS;
 
+/** The brand symbol in this icon's colours: light body (the panel header logo), its own accent. */
+const SYMBOL = readLogo('symbol.svg', {
+  prefix: 'sy-',
+  paint: (role) => ({ bottom: C.logo1, top: C.logo2 })[role],
+});
+/** The designer's own restaurant icon, when brand/logo/restaurant-icon.svg exists. */
+const SUPPLIED = suppliedIcon('restaurant-icon.svg', brand.appIcon.restaurantBackground);
+
 const DEFS =
   '<linearGradient id="riBg" x1="0.3" y1="0" x2="0.7" y2="1">' +
   `<stop offset="0" stop-color="${C.hdTop}"/><stop offset="1" stop-color="${C.hd}"/></linearGradient>` +
   '<linearGradient id="riHat" x1="0" y1="0" x2="0" y2="1">' +
-  `<stop offset="0" stop-color="${C.hat}"/><stop offset="1" stop-color="${C.hatShade}"/></linearGradient>` +
-  // The mark's own gradients: light body (the panel header logo) + the brand orange accent.
-  '<linearGradient id="gN" x1="126.54" y1="251.16" x2="126.54" y2="0" gradientUnits="userSpaceOnUse">' +
-  `<stop offset=".01" stop-color="${C.logo1}"/><stop offset="1" stop-color="${C.logo2}"/></linearGradient>` +
-  ORANGE;
+  `<stop offset="0" stop-color="${C.hat}"/><stop offset="1" stop-color="${C.hatShade}"/></linearGradient>`;
 
 /** Chef's hat (toque): three puffs, pleats, an orange-striped band; tilted, sitting on the mark. 200×200 grid. */
 const HAT =
@@ -51,7 +48,7 @@ const HAT =
 const ART =
   '<g transform="translate(0 6)">' +
   // The Dokoon mark, large, wearing the hat on its top.
-  `<svg x="40" y="66" width="120" height="119" viewBox="0 0 253.08 251.16">${MARK}</svg>` +
+  placeLogo(SYMBOL, 40, 66, 120, 119) +
   HAT +
   '</g>';
 
@@ -60,6 +57,7 @@ const ART =
  * `shape`: square | rounded | circle | none (transparent background, for the adaptive foreground).
  */
 export function restaurantIconSvg(w, h, scale, shape) {
+  if (SUPPLIED) return SUPPLIED(w, h, scale, shape);
   const m = Math.min(w, h) * scale;
   const bg =
     shape === 'none'

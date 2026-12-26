@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // KAN-126 (S0.2): the empty public-site shell boots Persian RTL with Yekan Bakh, light only.
 test('boots Persian RTL with Yekan Bakh, marked as the site', async ({ page }) => {
@@ -8,7 +9,7 @@ test('boots Persian RTL with Yekan Bakh, marked as the site', async ({ page }) =
   await expect(html).toHaveAttribute('dir', 'rtl');
   await expect(html).toHaveAttribute('lang', 'fa');
   await expect(html).toHaveAttribute('data-app', 'site');
-  await expect(page).toHaveTitle('سفارش آنلاین غذا | دکون'); // KAN-179: every page names itself
+  await expect(page).toHaveTitle(`سفارش آنلاین غذا | ${BRAND.name}`); // KAN-179: every page names itself
 
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Yekan Bakh');
   // Load faces explicitly: the browser fetches a weight only when text uses it.

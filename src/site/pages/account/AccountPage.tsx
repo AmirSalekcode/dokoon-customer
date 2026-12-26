@@ -6,6 +6,7 @@ import { useSiteSession } from '../../auth/session';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { go, openOverlay } from '../../router/router';
 import s from './account.module.css';
+import { BRAND } from '@/brand';
 
 /** The design's menu icons (prototype-site, account `MI`). */
 const MI = {
@@ -68,7 +69,7 @@ export default function AccountPage() {
       id: 'about',
       items: [
         item('about', 'درباره ما و قوانین', ICONS.info, () => go('about')),
-        item('rateapp', 'امتیاز دادن به دکون', MI.star, () => go('rateapp')),
+        item('rateapp', `امتیاز دادن به ${BRAND.name}`, MI.star, () => go('rateapp')),
       ],
     },
     {
@@ -76,7 +77,7 @@ export default function AccountPage() {
       items: [{ ...item('logout', 'خروج از حساب', MI.out, () => openOverlay('dlg', 'logout')), out: true }],
     },
   ];
-  const name = user?.name?.trim() || 'کاربر دکون';
+  const name = user?.name?.trim() || `کاربر ${BRAND.name}`;
   return (
     <PageContainer className={`${s.page} ${s.narrow}`}>
       <h1 className={s.title}>حساب کاربری</h1>

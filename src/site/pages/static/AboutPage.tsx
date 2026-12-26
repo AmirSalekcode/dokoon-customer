@@ -8,14 +8,15 @@ import { SiteLink } from '../../router/SiteLink';
 import { ContentBody } from './ContentBody';
 import { StaticPage } from './StaticPage';
 import s from './static.module.css';
+import { BRAND } from '@/brand';
 
-const EMPTY = { art: 'dk-cafe', title: 'به‌زودی', text: 'معرفی دکون به‌زودی منتشر می‌شود.' };
+const EMPTY = { art: 'dk-cafe', title: 'به‌زودی', text: `معرفی ${BRAND.name} به‌زودی منتشر می‌شود.` };
 
 /** The design's rows (prototype-site `aboutRows`), with its icons. */
 const ROWS: { title: string; sub: string; d: string; to: RouteName; query?: Record<string, string> }[] = [
   {
     title: 'قوانین و مقررات',
-    sub: 'شرایط استفاده از دکون',
+    sub: `شرایط استفاده از ${BRAND.name}`,
     d: 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',
     to: 'terms',
   },

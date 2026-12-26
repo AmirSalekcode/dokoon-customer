@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // KAN-153 (S6.3): cart → checkout → address → cash → the order's page; one order per double click.
 const axeSource = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
@@ -80,7 +81,7 @@ test('pickup: the restaurant address replaces the customer address and cash is p
 }) => {
   await readyCheckout(page);
   const method = page.getByRole('radiogroup', { name: 'روش تحویل' });
-  await expect(method.getByRole('radio', { name: /ارسال با پیک دکون/ })).toHaveAttribute(
+  await expect(method.getByRole('radio', { name: new RegExp(`ارسال با پیک ${BRAND.name}`) })).toHaveAttribute(
     'aria-checked',
     'true',
   );

@@ -11,6 +11,7 @@ import { useNav } from '@/nav/nav';
 import type { Route } from '@/nav/types';
 import { useToast } from '@/ui/toast';
 import { RestaurantScreen } from './RestaurantScreen';
+import { BRAND } from '@/brand';
 
 const route = (id: string): Route => ({ key: `r-${id}`, screen: 'restaurant', params: { restaurantId: id } });
 const top = () => useNav.getState().stack.at(-1)!;
@@ -33,7 +34,7 @@ describe('<RestaurantScreen /> — delivery method (KAN-264, D-207)', () => {
   it('Dokoon courier: courier type, fee and pickup availability', async () => {
     render(<RestaurantScreen route={route('naghsh')} />);
     const box = await delivery();
-    expect(box).toHaveTextContent('ارسال با پیک دکون');
+    expect(box).toHaveTextContent(`ارسال با پیک ${BRAND.name}`);
     expect(box).toHaveTextContent('هزینه‌ی ارسال ۴۵٬۰۰۰ تومان');
     expect(box).toHaveTextContent('مراجعهٔ حضوری ممکن است');
   });

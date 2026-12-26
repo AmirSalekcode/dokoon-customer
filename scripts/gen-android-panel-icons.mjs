@@ -4,14 +4,13 @@
 // Usage: node scripts/gen-android-panel-icons.mjs
 import { chromium } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
-import { COLORS, restaurantIconSvg } from './restaurant-icon.mjs';
-import { fileURLToPath } from 'node:url';
+import { restaurantIconSvg } from './restaurant-icon.mjs';
 import path from 'node:path';
+import { brand, root } from './brand/source.mjs';
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const res = path.join(root, 'android-panel/android/app/src/main/res');
 // Raster brand assets, not UI: the artwork and its literal colors live in scripts/restaurant-icon.mjs.
-const HD = COLORS.hd;
+const HD = brand.appIcon.restaurantBackground;
 const svg = restaurantIconSvg;
 
 const DENSITY = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };

@@ -7,6 +7,7 @@ import { resetSiteSession, useSiteSession } from '../../auth/session';
 import { usePendingPayment } from '../../checkout/pendingPayment';
 import { initRouter, setAccessCheck, useRouter } from '../../router/router';
 import CheckoutPage from './CheckoutPage';
+import { BRAND } from '@/brand';
 
 // KAN-153 (S6.3): checkout on the site — server quote only, cash only when the server allows it,
 // one order per click (Idempotency-Key), cash → the order's page, online → the gateway.
@@ -269,7 +270,9 @@ describe('CheckoutPage — «روش تحویل»', () => {
   it('the selector comes before the address with delivery preselected and the restaurant’s courier', async () => {
     render(<CheckoutPage />);
     const group = await methodGroup();
-    const delivery = await within(group).findByRole('radio', { name: /ارسال با پیک دکون/ });
+    const delivery = await within(group).findByRole('radio', {
+      name: new RegExp(`ارسال با پیک ${BRAND.name}`),
+    });
     expect(delivery.getAttribute('aria-checked')).toBe('true');
     const addr = screen.getByRole('region', { name: 'آدرس تحویل' });
     expect(group.compareDocumentPosition(addr) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -309,7 +312,7 @@ describe('CheckoutPage — «روش تحویل»', () => {
     const selected = useSiteAddresses.getState().selectedId;
     fireEvent.click(within(group).getByRole('radio', { name: /مراجعهٔ حضوری/ }));
     await waitFor(() => expect(side().textContent).toContain('مبلغ قابل پرداخت۱۰۰٬۰۰۰ تومان'));
-    fireEvent.click(within(group).getByRole('radio', { name: /ارسال با پیک دکون/ }));
+    fireEvent.click(within(group).getByRole('radio', { name: new RegExp(`ارسال با پیک ${BRAND.name}`) }));
     await waitFor(() => expect(submit().textContent).toContain('۱۱۵٬۰۰۰ تومان'));
     expect(api.quotes.map((q) => q.fulfillmentType)).toEqual(expect.arrayContaining(['DELIVERY', 'PICKUP']));
     expect(useSiteAddresses.getState().selectedId).toBe(selected);

@@ -1,6 +1,7 @@
 import { safeImageUrl } from '@/lib/support';
 import { toFaDigits } from '@/lib/format';
 import s from './Support.module.css';
+import { BRAND } from '@/brand';
 
 export interface TicketMessageView {
   id: string;
@@ -34,7 +35,7 @@ export function TicketThread({ messages }: { messages: TicketMessageView[] }) {
         return (
           <li key={m.id} className={[s.msg, m.author === 'me' ? s.me : s.them].join(' ')}>
             <span className={s.msgHead}>
-              <b>{m.author === 'me' ? 'شما' : 'پشتیبانی دکون'}</b>
+              <b>{m.author === 'me' ? 'شما' : `پشتیبانی ${BRAND.name}`}</b>
               <time dateTime={m.createdAt}>{when(m.createdAt)}</time>
             </span>
             <p className={s.text}>{m.text}</p>

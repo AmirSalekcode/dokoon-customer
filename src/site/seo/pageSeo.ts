@@ -1,6 +1,7 @@
 import { formatMoney, formatNumber } from '@/lib/format';
 import { buildPath } from '../router/routes';
 import { faqJsonLd, restaurantJsonLd, type PageSeo } from './head';
+import { BRAND } from '../../brand/index';
 
 /**
  * What each data page says about itself (KAN-243), from its own data only: names, prices, pictures and
@@ -55,7 +56,7 @@ export function restaurantSeo(
       description: join(
         food.desc,
         food.price ? `قیمت ${formatMoney(food.price)}` : undefined,
-        `سفارش آنلاین از ${name} در دکون`,
+        `سفارش آنلاین از ${name} در ${BRAND.name}`,
       ),
       image: food.imageUrl || r.coverUrl,
       ogType: 'product',
@@ -68,7 +69,7 @@ export function restaurantSeo(
       r.sub && `${name}: ${r.sub}`,
       r.address,
       eta(r),
-      'منو و قیمت‌ها و سفارش آنلاین در دکون',
+      `منو و قیمت‌ها و سفارش آنلاین در ${BRAND.name}`,
     ),
     image: r.coverUrl,
     ogType: 'restaurant.restaurant',
@@ -84,7 +85,7 @@ export function restaurantInfoSeo(r: Rest): PageSeo {
     description: join(`نشانی و ساعت کاری ${name}`, r.address, r.hours && `ساعت کاری ${r.hours}`),
     image: r.coverUrl,
     crumbs: [
-      { name: 'دکون', path: buildPath('home') },
+      { name: BRAND.name, path: buildPath('home') },
       { name: 'رستوران‌ها', path: buildPath('restaurants') },
       { name, path: buildPath('restaurant', { id: r.id ?? '' }) },
       { name: `اطلاعات ${name}`, path: buildPath('restinfo', { id: r.id ?? '' }) },
@@ -120,7 +121,7 @@ export function restaurantListSeo(opts: {
   return {
     title,
     description: opts.categoryTitle
-      ? `رستوران‌های ${opts.categoryTitle}${inCity} در دکون؛ منو، قیمت و سفارش آنلاین با زمان رسیدنی که خود رستوران اعلام می‌کند.`
+      ? `رستوران‌های ${opts.categoryTitle}${inCity} در ${BRAND.name}؛ منو، قیمت و سفارش آنلاین با زمان رسیدنی که خود رستوران اعلام می‌کند.`
       : undefined,
     noindex: !!opts.q || opts.filtered,
   };

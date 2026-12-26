@@ -15,6 +15,7 @@ import {
   tileView,
 } from './present';
 import { doneText } from './actions';
+import { BRAND } from '@/brand';
 
 const NOW = Date.parse('2026-11-20T12:00:00Z');
 const at = (minAgo: number) => new Date(NOW - minAgo * 60_000).toISOString();
@@ -103,11 +104,11 @@ describe('delivery method', () => {
 
   it('method label comes from the order snapshot', () => {
     expect(methodLabel(own({}))).toBe('پیک رستوران');
-    expect(methodLabel(dokoon({}))).toBe('پیک دکون');
+    expect(methodLabel(dokoon({}))).toBe(`پیک ${BRAND.name}`);
     expect(methodLabel(pickup({}))).toBe('مراجعهٔ حضوری');
     expect(tileView(own({}), NOW).methodLabel).toBe('پیک رستوران');
     // Legacy orders without a snapshot are Dokoon deliveries.
-    expect(methodLabel(order({}))).toBe('پیک دکون');
+    expect(methodLabel(order({}))).toBe(`پیک ${BRAND.name}`);
   });
 
   it('own courier: «ارسال شد» then «تحویل داده شد», never «آماده»', () => {

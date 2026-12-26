@@ -9,6 +9,7 @@ import InstallPage from './InstallPage';
 import LegalPage from './LegalPage';
 import SocialsPage from './SocialsPage';
 import SupportPage from './SupportPage';
+import { BRAND } from '@/brand';
 
 // KAN-141 (S3.4): public pages from the server; no made-up numbers, no HTML from the server.
 const state = vi.hoisted(() => ({
@@ -92,7 +93,9 @@ describe('support', () => {
     };
     render(<SupportPage />);
     expect(await screen.findByRole('heading', { name: 'شبکه‌های اجتماعی' })).toBeInTheDocument();
-    expect(screen.getByText('از اخبار، تخفیف‌ها و جشنواره‌های دکون باخبر شوید.')).toBeInTheDocument();
+    expect(
+      screen.getByText(`از اخبار، تخفیف‌ها و جشنواره‌های ${BRAND.name} باخبر شوید.`),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /اینستاگرام/ })).toHaveAttribute(
       'href',
       'https://instagram.com/dokoon',
@@ -225,11 +228,11 @@ describe('content pages', () => {
   });
 
   it('about (design «درباره ما و قوانین»): logo and version, text, and the rows to legal and cooperation pages', async () => {
-    state.content.about = { body: 'دکون…' };
+    state.content.about = { body: `${BRAND.name}…` };
     render(<AboutPage />);
-    expect(await screen.findByText('دکون…')).toBeInTheDocument();
+    expect(await screen.findByText(`${BRAND.name}…`)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'درباره ما و قوانین' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'دکون' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: BRAND.name })).toBeInTheDocument();
     expect(screen.getByText(/^نسخه /)).toBeInTheDocument();
     const rows: [RegExp, string][] = [
       [/قوانین و مقررات/, '/terms'],

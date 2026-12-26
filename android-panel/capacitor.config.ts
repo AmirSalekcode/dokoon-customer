@@ -1,4 +1,5 @@
 import type { CapacitorConfig } from '@capacitor/cli';
+import brand from '../brand/brand.json';
 
 /**
  * Restaurant panel Android shell (KAN-71, D-92): its own Capacitor project next to the customer one.
@@ -8,7 +9,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'ir.dokoonapp.restaurant',
-  appName: 'دکون رستوران',
+  appName: `${brand.name} ${brand.appSuffix.restaurant}`,
   webDir: '../dist-panel',
   android: {
     allowMixedContent: false,

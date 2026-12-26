@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // KAN-157 (S7.3): the user's promo codes and notifications; a notification opens only an allowed page.
 const axeSource = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
@@ -49,7 +50,7 @@ test('notifications: a known target opens its page, back returns', async ({ page
   expect(await noOverflow(page)).toBeLessThanOrEqual(0);
   expect(await axe(page)).toEqual([]);
   // «به دکون خوش آمدید» has no target: it is only marked read.
-  await list.getByText('به دکون خوش آمدید').click();
+  await list.getByText(`به ${BRAND.name} خوش آمدید`).click();
   await expect(page).toHaveURL(/\/notifications$/);
   await list.getByText(/تخفیف اولین سفارش از کباب‌سرای نقش‌جهان/).click();
   await expect(page).toHaveURL(/\/r\/naghsh$/);

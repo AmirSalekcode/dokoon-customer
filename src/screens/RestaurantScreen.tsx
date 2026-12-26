@@ -21,6 +21,7 @@ import { useNav } from '@/nav/nav';
 import { toast } from '@/ui/toast';
 import type { ScreenProps } from './registry';
 import s from './restaurant/restaurant.module.css';
+import { BRAND } from '@/brand';
 
 /** Match Persian text loosely: ignore ZWNJ/spaces and Arabic ي/ك variants. */
 const norm = (t: string) =>
@@ -30,7 +31,7 @@ async function share(name: string, id: string) {
   const url = restaurantLink(id);
   try {
     if (navigator.share) {
-      await navigator.share({ title: name, text: `${name} در دکون`, url });
+      await navigator.share({ title: name, text: `${name} در ${BRAND.name}`, url });
       return;
     }
     await navigator.clipboard.writeText(url);

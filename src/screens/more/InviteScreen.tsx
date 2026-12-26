@@ -13,6 +13,7 @@ import { useNav } from '@/nav/nav';
 import { toast } from '@/ui/toast';
 import type { ScreenProps } from '../registry';
 import s from './more.module.css';
+import { BRAND } from '@/brand';
 
 const STEPS = [
   { title: 'کد دعوت را بفرست', sub: 'کد خود را برای دوستانت بفرست' },
@@ -87,7 +88,7 @@ function InviteCode() {
   };
 
   const share = async () => {
-    const payload = { title: 'دکون', text: text ?? code, url: link ?? undefined };
+    const payload = { title: BRAND.name, text: text ?? code, url: link ?? undefined };
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share(payload);
@@ -103,7 +104,7 @@ function InviteCode() {
   return (
     <section className={s.card}>
       <Art src="dk-cake" className={s.cardArt} />
-      <h2>دوستانت را به دکون دعوت کن</h2>
+      <h2>دوستانت را به {BRAND.name} دعوت کن</h2>
       <p className={s.desc}>
         هر دوست که با کد تو ثبت‌نام کند و اولین سفارشش را بدهد، هر دوی شما کد تخفیف می‌گیرید.
       </p>

@@ -6,6 +6,7 @@ import { Marquee } from './Marquee/Marquee';
 import { SectionHead } from './SectionHead/SectionHead';
 import { StatsStrip } from './StatsStrip/StatsStrip';
 import { StepCard } from './StepCard/StepCard';
+import { BRAND } from '@/brand';
 
 // KAN-131: data-driven marketing components, Persian numerals, no axe violations.
 describe('SectionHead', () => {
@@ -48,14 +49,14 @@ describe('StatsStrip', () => {
   it('lists each figure with Persian numerals and its label', async () => {
     const { container } = render(
       <StatsStrip
-        label="دکون در یک نگاه"
+        label={`${BRAND.name} در یک نگاه`}
         stats={[
           { value: 1200, suffix: '+', label: 'سفارش' },
           { value: 35, label: 'رستوران' },
         ]}
       />,
     );
-    expect(screen.getByRole('list', { name: 'دکون در یک نگاه' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: `${BRAND.name} در یک نگاه` })).toBeInTheDocument();
     const items = screen.getAllByRole('listitem');
     expect(items[0]).toHaveTextContent('۱٬۲۰۰+');
     expect(items[0]).toHaveTextContent('سفارش');

@@ -1,5 +1,6 @@
 import { formatMoney, toFaDigits } from '@/lib/format';
 import type { Order, OrderStatus } from '../api/types';
+import { BRAND } from '@/brand';
 
 /**
  * Pure mapping of contract orders to what the order screens show (labels, tones, texts, the main action).
@@ -18,7 +19,7 @@ export interface PrimaryAction {
 export type Method = 'RESTAURANT' | 'DOKOON' | 'PICKUP';
 export const METHOD_LABEL: Record<Method, string> = {
   RESTAURANT: 'پیک رستوران',
-  DOKOON: 'پیک دکون',
+  DOKOON: `پیک ${BRAND.name}`,
   PICKUP: 'مراجعهٔ حضوری',
 };
 export const methodOf = (o: Order): Method =>

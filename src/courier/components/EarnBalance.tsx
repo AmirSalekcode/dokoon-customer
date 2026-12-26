@@ -1,4 +1,5 @@
 import s from './EarnBalance.module.css';
+import { BRAND } from '@/brand';
 
 export interface EarnBalanceProps {
   /** Payable at the next settlement, pre-formatted. */
@@ -29,7 +30,7 @@ export function EarnBalance({ balance, cash, dokoon, note }: EarnBalanceProps) {
         </div>
         {dokoon ? (
           <div>
-            <dt>طلب از دکون</dt>
+            <dt>طلب از {BRAND.name}</dt>
             <dd>{dokoon}</dd>
           </div>
         ) : null}

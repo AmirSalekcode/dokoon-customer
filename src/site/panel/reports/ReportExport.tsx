@@ -5,6 +5,7 @@ import { PERIODS, useReports, type Period } from '@/panel/public';
 import { toast } from '@/ui/toast';
 import { siteRestaurantApi } from '../../auth/session';
 import s from './ReportExport.module.css';
+import { BRAND } from '@/brand';
 
 /*
  * «خروجی اکسل» of the reports page (KAN-170, D-158): the owner picks a period, the server's report for it is
@@ -30,7 +31,7 @@ const jalaliDay = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {
 /** `dokoon-report-<period>-<Jalali yyyy-mm-dd>.xlsx`, ASCII digits (share sheets keep it intact). */
 export function reportFileName(period: Period, now = new Date()): string {
   const part = (t: string) => jalaliDay.formatToParts(now).find((p) => p.type === t)?.value ?? '';
-  return `dokoon-report-${period}-${part('year')}-${part('month')}-${part('day')}.xlsx`;
+  return `${BRAND.slug}-report-${period}-${part('year')}-${part('month')}-${part('day')}.xlsx`;
 }
 
 export function ReportExport() {
@@ -48,7 +49,7 @@ export function ReportExport() {
       const { data, error } = await siteRestaurantApi().GET('/r/reports', { params: { query: { period } } });
       if (error !== undefined || !data) throw error ?? new Error('empty report');
       const { reportXlsx } = await import('./reportXlsx');
-      await saveFile(reportXlsx(data, period), reportFileName(period), 'گزارش فروش دکون');
+      await saveFile(reportXlsx(data, period), reportFileName(period), `گزارش فروش ${BRAND.name}`);
       setFailed(false);
       toast(SAVED, 'info');
     } catch {

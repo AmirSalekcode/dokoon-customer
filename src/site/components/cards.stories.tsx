@@ -7,6 +7,7 @@ import { InstallGuide } from './InstallGuide/InstallGuide';
 import { installGuides } from './InstallGuide/installGuides';
 import { PartnerCard } from './PartnerCard/PartnerCard';
 import { SocialLink } from './SocialLink/SocialLink';
+import { BRAND } from '@/brand';
 
 // Story-only sample addresses; the site reads its links from the config.
 const meta = { title: 'Site/Cards', parameters: { app: 'site', frame: 'full' } } satisfies Meta;
@@ -49,7 +50,7 @@ export const App: S = {
   render: () => (
     <AppCard
       eyebrow="پیشنهاد برای سفارش‌های همیشگی"
-      title="اپ دکون را دانلود کن"
+      title={`اپ ${BRAND.name} را دانلود کن`}
       text="سفارش سریع‌تر و اعلان وضعیت سفارش."
       more={{ label: 'راهنمای نصب', href: '/#install' }}
     />
@@ -86,7 +87,7 @@ export const Cookie: S = {
   render: () => (
     <CookieBanner
       title="درباره‌ی کوکی‌ها"
-      text="دکون برای سبد خرید و ورود از کوکی‌های ضروری استفاده می‌کند. کوکی‌های تحلیلی فقط با اجازه‌ی شما فعال می‌شوند."
+      text={`${BRAND.name} برای سبد خرید و ورود از کوکی‌های ضروری استفاده می‌کند. کوکی‌های تحلیلی فقط با اجازه‌ی شما فعال می‌شوند.`}
       more={{ label: 'توضیح بیشتر', href: '/cookies' }}
     />
   ),

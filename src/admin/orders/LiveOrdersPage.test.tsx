@@ -9,6 +9,7 @@ import { useAdminSession } from '../auth/session';
 import { adminHandlers, resetAdminMock } from '../mocks/handlers';
 import { liveOrdersFor } from '../mocks/orders';
 import { POLL_MS, setLiveSocketFactory } from './liveFeed';
+import { BRAND } from '@/brand';
 
 class FakeSocket implements SocketLike {
   static all: FakeSocket[] = [];
@@ -76,7 +77,8 @@ describe('live orders page (mock API)', () => {
       ),
     ).toBeInTheDocument();
     expect(within(first).getByText('تعداد تلاش: ۱')).toBeInTheDocument();
-    for (const c of cards) expect(within(c).getByText(/^(پیک دکون|پیک رستوران|حضوری)$/)).toBeInTheDocument();
+    for (const c of cards)
+      expect(within(c).getByText(new RegExp(`^(پیک ${BRAND.name}|پیک رستوران|حضوری)$`))).toBeInTheDocument();
     expect(screen.getByText(/سقف زمان: پرداخت نامشخص ۵ دقیقه/)).toBeInTheDocument();
   });
 

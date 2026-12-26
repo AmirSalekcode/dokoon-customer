@@ -35,13 +35,14 @@ import { acceptAttr, PHOTO_RULE, prepareFile, uploadFile, UploadError } from '..
 import type { PanelScreenProps } from '../StackScreens';
 import { DiscountSection } from './DiscountSection';
 import s from './menu.module.css';
+import { BRAND } from '@/brand';
 
 const D_CAMERA = 'M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z';
 
 function photoSub(d: DishDraft): string {
   switch (d.photo?.status) {
     case 'pending':
-      return d.id ? 'در انتظار تأیید دکون' : 'بعد از ذخیره برای تأیید فرستاده می‌شود';
+      return d.id ? `در انتظار تأیید ${BRAND.name}` : 'بعد از ذخیره برای تأیید فرستاده می‌شود';
     case 'approved':
       return 'تأیید شد · تغییر عکس';
     case 'rejected':
@@ -153,7 +154,7 @@ export function DishScreen({ route }: PanelScreenProps) {
       if (draft.id) {
         if (await submitPhoto(draft.id, up.id)) {
           patch({ photo: { status: 'pending' } });
-          toast('عکس برای تأیید دکون فرستاده شد', 'info', PANEL_TOAST_MS);
+          toast(`عکس برای تأیید ${BRAND.name} فرستاده شد`, 'info', PANEL_TOAST_MS);
         }
       } else {
         patch({ pendingUploadId: up.id, photo: { status: 'pending' } });
@@ -341,7 +342,8 @@ export function DishScreen({ route }: PanelScreenProps) {
               {draft.photo?.status === 'rejected' && draft.photo.rejectReason
                 ? `دلیل رد: ${draft.photo.rejectReason}. `
                 : ''}
-              عکس در نور روز، بدون متن و لوگو. تا تأیید دکون، تصویر پیش‌فرض به مشتری نمایش داده می‌شود.
+              عکس در نور روز، بدون متن و لوگو. تا تأیید {BRAND.name}، تصویر پیش‌فرض به مشتری نمایش داده
+              می‌شود.
             </p>
           </div>
           <input

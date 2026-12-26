@@ -7,6 +7,8 @@ import { SiteLink } from '../../router/SiteLink';
 import { openCookieSettings } from '../CookieBanner/CookieBanner';
 import { useSiteTheme } from '../../theme/useSiteTheme';
 import s from './SiteFooter.module.css';
+import { BRAND } from '@/brand';
+import { LOGO_BOX } from '@/brand/logo.generated';
 
 const year = () => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric' }).format(new Date());
 /** Only the year: some engines append the era. */
@@ -91,12 +93,14 @@ export function SiteFooter({ config = siteConfig }: { config?: SiteConfig }) {
           ))}
         </div>
         <div className={s.bottom}>
-          <span>© {persianYear()} دکون. همه‌ی حقوق محفوظ است.</span>
+          <span>
+            © {persianYear()} {BRAND.name}. همه‌ی حقوق محفوظ است.
+          </span>
           <span>{FOOTER_TAGLINE}</span>
         </div>
       </div>
-      <svg className={s.big} viewBox="330 70 580 110" aria-hidden="true" focusable="false">
-        <use href="#dk-logo" width="902.92" height="251.16" />
+      <svg className={s.big} viewBox={LOGO_BOX.watermark} aria-hidden="true" focusable="false">
+        <use href="#dk-logo" width={LOGO_BOX.width} height={LOGO_BOX.height} />
       </svg>
     </footer>
   );

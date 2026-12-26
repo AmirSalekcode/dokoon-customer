@@ -34,6 +34,7 @@ import { courierSupportNav } from '../../support/nav';
 import { useActiveOrder, type TripDone, type TripInfo } from '../../state/active';
 import { COURIER_TOAST_MS, useOnline } from '../../state/online';
 import s from './order.module.css';
+import { BRAND } from '@/brand';
 
 const STEPS: { stage: OrderStage; label: string }[] = [
   { stage: 'toRest', label: 'رستوران' },
@@ -216,7 +217,7 @@ function Handover({ order, cash, setCash }: { order: ActiveOrder; cash: string; 
   const amount = parseToman(cash);
   const mismatch =
     amount !== undefined && amount !== due
-      ? `با مبلغ سفارش (${formatMoney(due)}) فرق دارد. تحویل ممکن است و مغایرت برای دکون گزارش می‌شود.`
+      ? `با مبلغ سفارش (${formatMoney(due)}) فرق دارد. تحویل ممکن است و مغایرت برای ${BRAND.name} گزارش می‌شود.`
       : undefined;
   return (
     <>

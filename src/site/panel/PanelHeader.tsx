@@ -5,6 +5,7 @@ import { SiteLink } from '../router/SiteLink';
 import { useSiteTheme } from '../theme/useSiteTheme';
 import { PANEL_MENU, type PanelSection } from './panelUrls';
 import s from './PanelHeader.module.css';
+import { BRAND } from '@/brand';
 
 export interface PanelHeaderProps {
   section: PanelSection;
@@ -45,7 +46,7 @@ export function PanelHeader({ section, name, open, busy, onToggle, live, onRetry
   return (
     <header className={s.header}>
       <div className={s.bar}>
-        <SiteLink to="panel" className={s.brand} aria-label="دکون، سفارش‌های رستوران">
+        <SiteLink to="panel" className={s.brand} aria-label={`${BRAND.name}، سفارش‌های رستوران`}>
           <Logo height={30} className={s.logo} />
         </SiteLink>
         <span className={s.tag}>رستوران</span>
@@ -88,7 +89,7 @@ export function PanelHeader({ section, name, open, busy, onToggle, live, onRetry
           <Icon name={dark ? 'sun' : 'moon'} size={20} />
         </button>
         <SiteLink to="home" className={s.site}>
-          سایت دکون
+          سایت {BRAND.name}
         </SiteLink>
       </div>
       <nav className={s.nav} aria-label="بخش‌های پنل">

@@ -9,6 +9,7 @@ import { socialIcon } from '@/lib/socialIcons';
 import { useNav } from '@/nav/nav';
 import type { ScreenProps } from '../registry';
 import s from './more.module.css';
+import { BRAND } from '@/brand';
 
 /** Social networks (screen-specs §6 social): SocialCard per channel from GET /support/info; opens outside the app. */
 export function SocialScreen(_: ScreenProps) {
@@ -24,7 +25,7 @@ export function SocialScreen(_: ScreenProps) {
         <EmptyState
           art="dk-mix"
           title="به‌زودی"
-          text="صفحه‌های دکون در شبکه‌های اجتماعی به‌زودی معرفی می‌شوند."
+          text={`صفحه‌های ${BRAND.name} در شبکه‌های اجتماعی به‌زودی معرفی می‌شوند.`}
         />
       );
     return socials.map((x) => (
@@ -42,7 +43,9 @@ export function SocialScreen(_: ScreenProps) {
     <div className={s.page}>
       <TopBar title="شبکه‌های اجتماعی" onBack={() => back()} />
       <div className={s.body}>
-        <p className={s.desc}>از اخبار، تخفیف‌ها و جشنواره‌های دکون در شبکه‌های اجتماعی ما باخبر شوید.</p>
+        <p className={s.desc}>
+          از اخبار، تخفیف‌ها و جشنواره‌های {BRAND.name} در شبکه‌های اجتماعی ما باخبر شوید.
+        </p>
         {body()}
       </div>
     </div>

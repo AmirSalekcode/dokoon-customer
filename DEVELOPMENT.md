@@ -22,7 +22,7 @@ React 19 + TypeScript + Vite 8, PWA (vite-plugin-pwa / Workbox) and Capacitor 8 
 Restaurant Android app (`android-panel/`, its own `capacitor.config.ts`, `webDir: ../dist-panel`): phones are
 locked to portrait and tablets rotate (MainActivity); the WebView plays sound without a tap, so the app skips the
 «شروع شیفت» screen (`src/panel/native/app.ts`); deep links `ir.dokoonapp.restaurant://order/<id>` (also
-`orders|menu|reports|account|notifs|sound|help`). Icons/splash: `node scripts/gen-android-panel-icons.mjs`.
+`orders|menu|reports|account|notifs|sound|help`). Icons/splash: `npm run brand:apply`.
 Never `npm install` inside `android-panel/` — its `package.json` only marks the Capacitor root.
 
 Courier Android app (`android-courier/`, its own `capacitor.config.ts`, `webDir: ../dist-courier`): phones are
@@ -30,7 +30,7 @@ locked to portrait and tablets rotate (MainActivity); the WebView plays sound wi
 the session token lives in the Keystore through the shared plugin (`src/courier/api/session.ts`); Android back
 follows the courier nav stack (`initSystemBack`). Deep links `ir.dokoonapp.courier://orders|earn|account` and
 `hist|settle|info|docs|support|cookies` (`src/courier/native/app.ts`; ignored before the tabs, during an open
-offer alert or an active delivery). Icons/splash: `node scripts/gen-android-courier-icons.mjs`. Never
+offer alert or an active delivery). Icons/splash: `npm run brand:apply`. Never
 `npm install` inside `android-courier/`.
 
 Courier native features (KAN-104, `src/courier/native/device.ts` + `DokoonNativePlugin`/`LocationService`):
@@ -168,7 +168,7 @@ built by `vite.panel.config.ts` into `dist-panel/` with its own PWA manifest («
 
 The courier app (`courier.dokoonapp.ir`, D-124) is the third entry: `courier.html` → `src/courier/main.tsx`, built
 by `vite.courier.config.ts` into `dist-courier/` with its own PWA manifest («دکون پیک»), icons and `robots.txt`
-from `public-courier/` (icons: `node scripts/gen-icons.mjs courier`). Plan and progress: `TASKS-COURIER.md`
+from `public-courier/` (icons: `npm run brand:apply`). Plan and progress: `TASKS-COURIER.md`
 (Epics KAN-76..84); specs in `courier/`, visual reference `prototype-courier/`.
 
 | Command | What it does |
@@ -277,3 +277,10 @@ backend or in CI secrets (`.env.example` lists them so the secret scanner knows 
   `src/styles/derived-tokens.css` (color-mix of existing tokens). ESLint flags hex colors in inline styles.
 - Persian digits via `src/lib/format.ts` (`Intl.NumberFormat('fa-IR')`); inputs are normalized to ASCII.
 - Dev-only: Settings → error page previews and mock failure injection (`localStorage dk-mock-status`).
+
+## Brand (name and logos, D-253)
+
+`brand/brand.json` and `brand/logo/*.svg` are the only source of the platform's name, domain and logos. Web text reads
+the JSON directly (`src/brand`); `npm run brand:apply` checks the folder and regenerates the logo sprite, all
+PWA/site/admin/Android icons and splashes, the Android app names and `og-image.png`. Commit its output. Guide:
+`brand/README.md`.

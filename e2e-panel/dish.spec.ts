@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openPanel, seedSession } from './helpers';
+import { BRAND } from '../src/brand/index';
 
 // KAN-67: dish editor — option group editing, photo upload to review, new dish, delete.
 test.beforeEach(async ({ page }) => {
@@ -53,8 +54,12 @@ test('photo upload goes to Dokoon review', async ({ page }) => {
   await visible(page)
     .getByTestId('dish-photo-file')
     .setInputFiles({ name: 'dish.png', mimeType: 'image/png', buffer: PNG_1PX });
-  await expect(visible(page).getByRole('button', { name: /در انتظار تأیید دکون/ })).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: 'عکس برای تأیید دکون فرستاده شد' })).toBeVisible();
+  await expect(
+    visible(page).getByRole('button', { name: new RegExp(`در انتظار تأیید ${BRAND.name}`) }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('status').filter({ hasText: `عکس برای تأیید ${BRAND.name} فرستاده شد` }),
+  ).toBeVisible();
 });
 
 test('new dish from a category, then delete it with confirmation', async ({ page }) => {

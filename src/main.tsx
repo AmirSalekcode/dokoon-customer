@@ -10,6 +10,7 @@ import { config } from './config/env';
 import { useNav } from './nav/nav';
 import { EntrySplash } from './components/library/EntrySplash';
 import { DokoonMascot } from './components/library/DokoonMascot';
+import { BRAND } from '@/brand';
 
 // Mock builds only (e2e/integrity.spec.ts opens every screen directly). Holds no data or secrets.
 if (config.useMocks) (window as unknown as { __dkNav?: typeof useNav }).__dkNav = useNav;
@@ -30,7 +31,7 @@ void boot({
         {/* Entry animation (D-148): plays over the launch screen, which keeps checking the session. */}
         <EntrySplash
           character={<DokoonMascot />}
-          name="دکون"
+          name={BRAND.name}
           tagline="غذای محبوبت، دم در خونه‌ات"
           motion="hop"
           duration="short"

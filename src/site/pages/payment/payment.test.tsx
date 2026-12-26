@@ -4,6 +4,7 @@ import { useCart } from '@/cart/cart';
 import { initRouter, setAccessCheck, useRouter } from '../../router/router';
 import PaidPage from './PaidPage';
 import PayReturnPage from './PayReturnPage';
+import { BRAND } from '@/brand';
 
 // KAN-154: /pay/return and /orders/:id/paid show only what the server says about the order.
 const api = vi.hoisted(() => ({ order: {} as Record<string, unknown> }));
@@ -77,7 +78,7 @@ describe('paid page', () => {
 
   // KAN-264: the result names the delivery method; a pickup order is paid at the restaurant.
   it.each([
-    ['DELIVERY', 'DOKOON', 'روش تحویل: ارسال با پیک دکون'],
+    ['DELIVERY', 'DOKOON', `روش تحویل: ارسال با پیک ${BRAND.name}`],
     ['DELIVERY', 'RESTAURANT', 'روش تحویل: ارسال با پیک رستوران'],
     ['PICKUP', null, 'روش تحویل: مراجعهٔ حضوری'],
   ])('shows the method %s / %s', async (fulfillmentType, deliveryProvider, text) => {

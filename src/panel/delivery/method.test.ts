@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cashSub, deliveryBody, deliveryFormErrors, kmDisplay, parseKm, PROVIDER_CARDS } from './method';
+import { BRAND } from '@/brand';
 
 // KAN-261: «روش ارسال» rules shared by the delivery settings and the registration step.
 const LIMITS = { maxFee: 100_000, maxRadiusKm: 10 };
@@ -64,8 +65,8 @@ describe('texts', () => {
       },
       {
         value: 'DOKOON',
-        title: 'پیک دکون',
-        sub: 'پیک دکون سفارش را از رستوران تحویل می‌گیرد.',
+        title: `پیک ${BRAND.name}`,
+        sub: `پیک ${BRAND.name} سفارش را از رستوران تحویل می‌گیرد.`,
         icon: expect.any(String),
       },
     ]);
@@ -73,7 +74,7 @@ describe('texts', () => {
 
   it('cash text depends on the method', () => {
     expect(cashSub('RESTAURANT')).toMatch(/پیک خودتان/);
-    expect(cashSub('DOKOON')).toMatch(/پیک دکون/);
+    expect(cashSub('DOKOON')).toMatch(new RegExp(`پیک ${BRAND.name}`));
     expect(cashSub(null)).toMatch(/مراجعهٔ حضوری/);
     expect(new Set([cashSub('RESTAURANT'), cashSub('DOKOON'), cashSub(null)]).size).toBe(3);
   });

@@ -8,6 +8,7 @@ import { rejectReasonSchema } from './request';
 import { parseDispatch, parseFaultPercent, parseGeneral, parseLimits } from './settings';
 import { riskConfirmSchema } from './risk';
 import { commissionSchema, deliveryFormSchema } from './restaurant';
+import { BRAND } from '@/brand';
 
 /**
  * KAN-208: every rule of the admin zod schemas (src/admin/validation) is also written in
@@ -160,7 +161,7 @@ describe('settings bodies (KAN-237)', () => {
   });
   it.each(['IR760170000000100099887766', 'IR12', 'ir760170000000100099887766'])('Sheba %s', (sheba) => {
     const z = parseGeneral({
-      brand: 'دکون',
+      brand: BRAND.name,
       minVersion: '1.0.0',
       terms: '',
       privacy: '',
@@ -169,7 +170,7 @@ describe('settings bodies (KAN-237)', () => {
       settlementSheba: sheba,
     });
     const body = {
-      brand: 'دکون',
+      brand: BRAND.name,
       minVersion: '1.0.0',
       terms: '',
       privacy: '',

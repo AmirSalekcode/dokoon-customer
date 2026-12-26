@@ -12,6 +12,7 @@ import { enablePanelPush, panelPushState, type PanelPushResult } from '../../pus
 import { PANEL_TOAST_MS } from '../../shell/openSwitch';
 import { unreadCount, useNotifs } from '../../state/notifs';
 import s from './account.module.css';
+import { BRAND } from '@/brand';
 
 const D_BELL = 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4';
 const dateFmt = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' });
@@ -22,7 +23,7 @@ const when = (iso?: string) => {
 
 const PUSH_TEXT: Record<PanelPushResult | 'off', string> = {
   on: 'اعلان روی این دستگاه فعال است.',
-  off: 'وقتی پنل بسته است هم پیام‌های دکون را دریافت کنید.',
+  off: `وقتی پنل بسته است هم پیام‌های ${BRAND.name} را دریافت کنید.`,
   denied: 'اجازه‌ی اعلان در تنظیمات مرورگر بسته است؛ از همان‌جا اجازه دهید.',
   unsupported: 'این مرورگر اعلان پس‌زمینه ندارد؛ پیام‌ها همین‌جا نمایش داده می‌شوند.',
   error: 'فعال‌سازی اعلان انجام نشد؛ دوباره تلاش کنید.',
@@ -86,7 +87,7 @@ export function NotifsScreen() {
           <EmptyState
             art="dk-all"
             title="اعلانی نیست"
-            text="پیام‌های دکون برای رستوران اینجا نمایش داده می‌شود."
+            text={`پیام‌های ${BRAND.name} برای رستوران اینجا نمایش داده می‌شود.`}
           />
         ) : null}
         {list?.length ? (

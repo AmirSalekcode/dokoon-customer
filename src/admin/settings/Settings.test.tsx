@@ -7,6 +7,7 @@ import { adminHandlers, DEMO_PASSWORD, mockAudit, resetAdminMock } from '../mock
 import { MOCK_LIMITS } from '../mocks/orders';
 import { mockDispatch, mockFaultCosts, mockGeneral, mockPauses, settingsMock } from '../mocks/settings';
 import { usePauses } from './pauseStore';
+import { BRAND } from '@/brand';
 
 const REASON = 'تنظیم تازه بعد از بررسی هفته‌ی گذشته';
 
@@ -74,10 +75,10 @@ describe('settings (mock API)', () => {
     await open();
     const brand = screen.getByLabelText('نام برند');
     await user.clear(brand);
-    await user.type(brand, 'دکون غذا');
+    await user.type(brand, `${BRAND.name} غذا`);
     await user.click(screen.getByRole('button', { name: 'ذخیره‌ی تنظیمات' }));
     await confirm(user, /تنظیمات عمومی/, 'ذخیره');
-    await waitFor(() => expect(mockGeneral().brand).toBe('دکون غذا'));
+    await waitFor(() => expect(mockGeneral().brand).toBe(`${BRAND.name} غذا`));
     expect(settingsMock.lastBody).not.toHaveProperty('settlementSheba');
     expect(mockGeneral().settlementShebaMasked).toMatch(/9887766$/);
   });

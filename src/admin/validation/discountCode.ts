@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand';
 import { normalizeDigits } from '@/lib/format';
 
 /** Discount-code form (KAN-233, contract `DiscountCodeInput`); the server validates again. */
@@ -15,7 +16,7 @@ export interface CodeForm {
 }
 export type CodeErrors = Partial<Record<keyof CodeForm, string>>;
 
-export const CODE_MSG = 'کد را با ۴ تا ۲۰ حرف انگلیسی یا عدد بنویسید (مثل DOKOON10).';
+export const CODE_MSG = `کد را با ۴ تا ۲۰ حرف انگلیسی یا عدد بنویسید (مثل ${BRAND.slug.toUpperCase()}10).`;
 export const RESTAURANT_MSG = 'رستورانی را که تخفیف از سهمش کم می‌شود انتخاب کنید.';
 export const PERCENT_MSG = 'درصد تخفیف را بین ۱ تا ۹۰ بنویسید.';
 export const AMOUNT_MSG = 'مبلغ تخفیف را به تومان و دست‌کم ۱٬۰۰۰ بنویسید.';

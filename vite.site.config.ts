@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
+import { brandHtml } from './scripts/brand/vite-brand-html';
+import { APP_NAME, BRAND } from './src/brand/index';
 import path from 'node:path';
 import { readOrigin } from './src/site/seo/pageMeta';
 import {
@@ -140,7 +142,7 @@ function siteSeo(): Plugin {
           this.warn(
             'SITE_SITEMAP_API_URL is not set: sitemap-restaurants.xml is empty (see contract note 61).',
           );
-        const contact = env.SITE_SECURITY_CONTACT?.trim() || 'mailto:security@dokoonapp.ir';
+        const contact = env.SITE_SECURITY_CONTACT?.trim() || `mailto:security@${BRAND.domain}`;
         const files: Record<string, string> = {
           'robots.txt': robotsTxt(origin(), noindex()),
           'sitemap.xml': sitemapIndex(origin()),
@@ -161,6 +163,7 @@ export default defineConfig({
   plugins: [
     siteShell(),
     siteSeo(),
+    brandHtml(),
     react(),
     VitePWA({
       registerType: 'prompt',
@@ -168,8 +171,8 @@ export default defineConfig({
       includeAssets: ['icons/*.png', 'icons/*.svg'],
       manifest: {
         id: '/',
-        name: 'دکون',
-        short_name: 'دکون',
+        name: APP_NAME.site,
+        short_name: APP_NAME.site,
         description: 'سفارش آنلاین غذا از رستوران‌های شهر شما',
         lang: 'fa',
         dir: 'rtl',

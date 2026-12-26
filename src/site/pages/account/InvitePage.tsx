@@ -9,6 +9,7 @@ import { copyText } from '../../lib/clipboard';
 import { safeUrl } from '../../lib/safeUrl';
 import { useSiteQuery } from '../../lib/useSiteQuery';
 import s from './account.module.css';
+import { BRAND } from '@/brand';
 
 const STEPS = [
   { title: 'کد دعوت را بفرست', sub: 'کد خود را برای دوستانت بفرست' },
@@ -21,7 +22,7 @@ async function invite(text: string, link: string | undefined) {
   const share = navigator.share as Navigator['share'] | undefined;
   if (share) {
     try {
-      await share.call(navigator, { title: 'دکون', text, ...(link ? { url: link } : {}) });
+      await share.call(navigator, { title: BRAND.name, text, ...(link ? { url: link } : {}) });
       return;
     } catch (e) {
       if ((e as { name?: string }).name === 'AbortError') return;
@@ -46,7 +47,7 @@ export default function InvitePage() {
               <p className={s.code} dir="ltr" translate="no" data-latin>
                 {code}
               </p>
-              <Button size="lg" block onClick={() => void invite(text || 'دکون', url)}>
+              <Button size="lg" block onClick={() => void invite(text || BRAND.name, url)}>
                 ارسال دعوت
               </Button>
             </div>

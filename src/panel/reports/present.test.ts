@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Report, Settlement } from '../api/types';
 import { setReportDisplay } from './display';
 import { chartBars, settlementRow, settlementRows, statCards, topFoodRows } from './present';
+import { BRAND } from '@/brand';
 
 // KAN-68: reports and settlements show the server's numbers only (D-94, D-95).
 const report: Report = {
@@ -51,14 +52,14 @@ describe('no local calculation', () => {
 
   it('settlement rows show the server amounts and the stored rate', () => {
     const rows = settlementRows(settlement);
-    expect(rows.find((r) => r.label === 'طلب شما از دکون')?.value).toBe('۴۲ تومان');
+    expect(rows.find((r) => r.label === `طلب شما از ${BRAND.name}`)?.value).toBe('۴۲ تومان');
     expect(rows.find((r) => r.label === 'جمع کل سفارش‌ها (با ارسال)')?.value).toBe('۲٬۰۰۰ تومان');
-    expect(rows.find((r) => r.label === 'هزینه‌ی پیک دکون')?.value).toBe('− ۳ تومان');
+    expect(rows.find((r) => r.label === `هزینه‌ی پیک ${BRAND.name}`)?.value).toBe('− ۳ تومان');
     expect(rows.find((r) => r.label === 'نقدی که رستوران گرفته')?.value).toBe('− ۴ تومان');
     expect(rows.find((r) => r.label === 'اصلاح بازگشت وجه')?.value).toBe('− ۵ تومان');
     expect(rows.find((r) => r.label.startsWith('بدهی دوره‌های قبل'))?.value).toBe('− ۶ تومان');
-    expect(rows.find((r) => r.label.startsWith('کمیسیون دکون'))).toEqual({
-      label: 'کمیسیون دکون (۱۲٫۵٪)',
+    expect(rows.find((r) => r.label.startsWith(`کمیسیون ${BRAND.name}`))).toEqual({
+      label: `کمیسیون ${BRAND.name} (۱۲٫۵٪)`,
       value: '− ۷ تومان',
     });
     expect(rows.find((r) => r.label === 'شبای مقصد')?.value).toBe('⁦IR۶۲ **** ۴۵۶۷⁩');
@@ -69,9 +70,9 @@ describe('no local calculation', () => {
   it('a negative net shows as debt, carried to the next period', () => {
     const debt = { ...settlement, net: -80, netKind: 'debt' as const, debtCarriedOut: 80, netPayable: 0 };
     const rows = settlementRows(debt);
-    expect(rows.find((r) => r.label === 'بدهی شما به دکون')?.value).toBe('۸۰ تومان');
+    expect(rows.find((r) => r.label === `بدهی شما به ${BRAND.name}`)?.value).toBe('۸۰ تومان');
     expect(rows.find((r) => r.label === 'بدهی منتقل‌شده به دوره‌ی بعد')?.value).toBe('۸۰ تومان');
-    expect(settlementRow(debt).sub).toMatch(/^بدهی به دکون · /);
+    expect(settlementRow(debt).sub).toMatch(new RegExp(`^بدهی به ${BRAND.name} · `));
     expect(settlementRow(debt).meta).toBe('۸۰ تومان');
   });
 

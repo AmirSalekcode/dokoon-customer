@@ -16,6 +16,7 @@ import type {
 } from '@/api/types';
 import * as D from './data';
 import { createSupportMock, supportSettings } from '@/sharedMocks/support';
+import { BRAND } from '@/brand';
 
 /** Matches any origin/base, e.g. http://localhost:5173/api/v1/home or https://api.dokoon.example/v1/home */
 const p = (path: string) => `*/v1${path}`;
@@ -424,7 +425,8 @@ export const handlers = [
     const input = (await request.json()) as AddressInput;
     if (!input.title || !input.fullText || !input.location || !input.recipientName || !input.recipientPhone)
       return err(400, 'VALIDATION', 'اطلاعات آدرس کامل نیست');
-    if (!inZone(input.location)) return err(422, 'OUT_OF_ZONE', 'این محل خارج از محدوده‌ی سرویس دکون است');
+    if (!inZone(input.location))
+      return err(422, 'OUT_OF_ZONE', `این محل خارج از محدوده‌ی سرویس ${BRAND.name} است`);
     const a: Address = { ...input, id: `a${++db.seq}`, inZone: true };
     db.addresses = [...db.addresses, a];
     saveDb();

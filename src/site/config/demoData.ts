@@ -1,3 +1,5 @@
+import { BRAND } from '@/brand';
+
 /**
  * DESIGN SAMPLE DATA ONLY (prototype-site/Site.dc.html, HomePage.dc.html, SiteFooter.dc.html).
  * Loaded through loadSiteDemo() (./demo.ts) in dev/mock builds only; never import this file directly.
@@ -30,7 +32,7 @@ export const siteDemo = {
   contacts: [
     { title: 'تماس تلفنی', sub: '۰۳۱-۰۰۰۰۰۰۰۰ · همه‌ی روزها ۹ صبح تا ۱۱ شب', href: 'tel:+983100000000' },
     { title: 'پشتیبانی در واتس‌اپ', sub: 'پاسخ در کمتر از ۳۰ دقیقه', href: 'https://wa.me/983100000000' },
-    { title: 'دفتر دکون', sub: 'شهرضا، خیابان امام (آدرس نمونه)', href: '#/about' },
+    { title: `دفتر ${BRAND.name}`, sub: 'شهرضا، خیابان امام (آدرس نمونه)', href: '#/about' },
   ] satisfies DemoContact[],
   /** Home-page stats strip: made-up numbers. */
   homeStats: [

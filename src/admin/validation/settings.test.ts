@@ -11,6 +11,7 @@ import {
   VERSION_MSG,
   type GeneralForm,
 } from './settings';
+import { BRAND } from '@/brand';
 
 const lim = (o: Partial<Record<string, string>> = {}) => ({
   paymentUnknownMin: '5',
@@ -31,12 +32,12 @@ describe('stuck limits (KAN-237)', () => {
 });
 
 const gen = (): GeneralForm => ({
-  brand: 'دکون',
+  brand: BRAND.name,
   minVersion: '۱٫۰٫۰',
   terms: 'قوانین',
   privacy: 'حریم',
   partnerTerms: 'قوانین همکاری',
-  settlementHolder: 'شرکت دکون',
+  settlementHolder: `شرکت ${BRAND.name}`,
   settlementSheba: '',
 });
 describe('general settings (KAN-237)', () => {

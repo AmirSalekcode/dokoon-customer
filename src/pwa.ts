@@ -1,6 +1,7 @@
 import { registerSW } from 'virtual:pwa-register';
 import { isNative } from './lib/platform';
 import { toast } from './ui/toast';
+import { BRAND } from '@/brand';
 
 /**
  * Registers the Workbox service worker (PWA only; not inside the Capacitor shell, which ships
@@ -14,7 +15,7 @@ export function registerPwa() {
       setTimeout(() => void update(true), 1500);
     },
     onOfflineReady() {
-      toast('دکون برای استفاده‌ی آفلاین آماده شد');
+      toast(`${BRAND.name} برای استفاده‌ی آفلاین آماده شد`);
     },
   });
 }

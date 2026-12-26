@@ -1,4 +1,5 @@
 import { buildPath } from '../router/routes';
+import { BRAND } from '@/brand';
 
 /** Texts of the landing page (prototype-site/HomePage.dc.html). No figures, prices or contacts here. */
 export const HOME = {
@@ -24,14 +25,14 @@ export const HOME = {
   },
   app: {
     eyebrow: 'پیشنهاد برای سفارش‌های همیشگی',
-    title: 'اپ دکون را نصب کن',
+    title: `اپ ${BRAND.name} را نصب کن`,
     text: 'سفارش سریع‌تر، پیگیری وضعیت سفارش و دسترسی از صفحه‌ی اصلی گوشی.',
     more: 'راهنمای نصب',
   },
-  statsLabel: 'دکون در یک نگاه',
+  statsLabel: `${BRAND.name} در یک نگاه`,
   features: {
-    eyebrow: 'چرا دکون',
-    title: 'چهار دلیل برای سفارش از دکون',
+    eyebrow: `چرا ${BRAND.name}`,
+    title: `چهار دلیل برای سفارش از ${BRAND.name}`,
     text: 'ساده، سریع و از رستوران‌های شهر خودتان',
     cards: [
       {
@@ -95,7 +96,7 @@ export const HOME = {
   install: { eyebrow: 'نصب اپ', title: 'راهنمای نصب اپ', text: 'هر گوشی روش خودش را دارد', tabs: 'روش نصب' },
   partners: {
     eyebrow: 'همکاری',
-    title: 'با دکون همکاری کنید',
+    title: `با ${BRAND.name} همکاری کنید`,
     text: 'درآمد بیشتر برای رستوران و پیک',
     cards: [
       {
@@ -104,7 +105,7 @@ export const HOME = {
         points: [
           'سفارش‌های بیشتر از شهر خودتان',
           'کمیسیون شفاف: درصدی از کل مبلغ سفارش، همراه هزینه‌ی ارسال',
-          'پیک خودتان یا پیک دکون، یا فقط مراجعهٔ حضوری',
+          `پیک خودتان یا پیک ${BRAND.name}، یا فقط مراجعهٔ حضوری`,
           'پنل ساده روی موبایل و کامپیوتر',
         ],
         cta: {

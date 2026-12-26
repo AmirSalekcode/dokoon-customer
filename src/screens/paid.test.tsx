@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { useNav } from '@/nav/nav';
 import type { Route } from '@/nav/types';
 import { PaidScreen } from './PaidScreen';
+import { BRAND } from '@/brand';
 
 const nav = () => useNav.getState();
 const top = () => nav().stack.at(-1)!;
@@ -36,7 +37,7 @@ describe('<PaidScreen /> — spec §3 paid', () => {
     const { rerender } = render(
       <PaidScreen route={route('online', { fulfillment: 'DELIVERY', provider: 'DOKOON' })} />,
     );
-    expect(screen.getByText('روش تحویل: ارسال با پیک دکون')).toBeInTheDocument();
+    expect(screen.getByText(`روش تحویل: ارسال با پیک ${BRAND.name}`)).toBeInTheDocument();
     rerender(<PaidScreen route={route('online', { fulfillment: 'DELIVERY', provider: 'RESTAURANT' })} />);
     expect(screen.getByText('روش تحویل: ارسال با پیک رستوران')).toBeInTheDocument();
     rerender(<PaidScreen route={route('online', { fulfillment: 'PICKUP', provider: '' })} />);

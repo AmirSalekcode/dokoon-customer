@@ -14,8 +14,9 @@ import { useNav } from '@/nav/nav';
 import { toast } from '@/ui/toast';
 import type { ScreenProps } from '../registry';
 import s from './auth.module.css';
+import { BRAND } from '@/brand';
 
-const OUT_OF_ZONE = 'دکون هنوز در موقعیت شما فعال نیست. شهر را از فهرست انتخاب کنید.';
+const OUT_OF_ZONE = `${BRAND.name} هنوز در موقعیت شما فعال نیست. شهر را از فهرست انتخاب کنید.`;
 
 function currentPosition(): Promise<{ lat: number; lng: number }> {
   return new Promise((resolve, reject) => {

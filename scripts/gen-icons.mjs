@@ -1,23 +1,24 @@
 // Renders PWA icons with headless Chromium (Playwright).
-//   public/icons        customer app: assets/logo/Asset_13.svg (navy tile)
+//   public/icons        customer app: brand/logo/app-icon.svg (also copied to site/admin)
 //   public-panel/icons  restaurant panel (D-146, replaces D-109): the light Dokoon mark wearing a white chef hat
 //                       on the dark business-header tile (--hd) — scripts/restaurant-icon.mjs, shared with the
 //                       Android launcher icons; clearly the restaurant owner's app next to customer and courier.
 //   public-courier/icons courier app (KAN-85): the same mark, white with a dark accent, on the orange
 //                       courier-header gradient (--hd-from → --hd-to) — a third, clearly different icon.
+// Normally run by `npm run brand:apply`, after a change in the brand folder.
 // Usage: node scripts/gen-icons.mjs [customer|panel|courier …]   (no argument = all apps)
 import { chromium } from '@playwright/test';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { courierIconSvg } from './courier-icon.mjs';
 import { restaurantIconSvg } from './restaurant-icon.mjs';
+import { brand, readLogo, root } from './brand/source.mjs';
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const customerSvg = await readFile(path.join(root, 'assets/logo/Asset_13.svg'), 'utf8');
+const APP_ICON = readLogo('app-icon.svg');
+const customerSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${APP_ICON.viewBox}">${APP_ICON.inner}</svg>\n`;
 // Icons are raster/brand assets, not UI: literal colors mirror the tokens
-// (--logo1 navy). Panel and courier colors live in scripts/restaurant-icon.mjs and scripts/courier-icon.mjs.
-const NAVY = '#172b50';
+// the brand's appIcon colours. Panel and courier colors live in scripts/restaurant-icon.mjs and scripts/courier-icon.mjs.
+const NAVY = brand.appIcon.background;
 
 /** Panel icon (D-146): the chef-hat artwork on the dark tile; `scale` = share of the tile the artwork fills. */
 function panelSvg({ scale, rounded }) {
@@ -42,6 +43,7 @@ function courierSvg({ scale, rounded }) {
 
 const customer = {
   out: 'public/icons',
+  svg: customerSvg,
   targets: [
     { file: 'icon-192.png', size: 192, pad: 0, bg: 'transparent' },
     { file: 'icon-512.png', size: 512, pad: 0, bg: 'transparent' },
@@ -103,6 +105,7 @@ async function renderTiles(app) {
 
 if (want('customer')) {
   await mkdir(path.join(root, customer.out), { recursive: true });
+  await writeFile(path.join(root, customer.out, 'icon.svg'), customer.svg);
   for (const t of customer.targets) {
     const inner = Math.round(t.size * (1 - t.pad * 2));
     await render(

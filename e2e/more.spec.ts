@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 const screen = (page: Page, id: string) => page.locator(`main[data-screen="${id}"]:not([hidden])`);
 
@@ -96,7 +97,7 @@ test('invite: code and actions for a logged-in user', async ({ page }) => {
 
 test('rateapp: stars required, thanks after sending, back returns home', async ({ page }) => {
   await openHome(page, { loggedIn: true });
-  const ra = await openFromMenu(page, 'امتیاز دادن به دکون', 'rateapp');
+  const ra = await openFromMenu(page, `امتیاز دادن به ${BRAND.name}`, 'rateapp');
   const send = ra.getByRole('button', { name: 'ثبت امتیاز' });
   await expect(send).toBeDisabled();
   await ra.getByRole('radio', { name: '۴ ستاره' }).click();
@@ -112,7 +113,7 @@ test('no horizontal scroll on the four screens at 390 wide', async ({ page }) =>
     ['پشتیبانی و پرسش‌های متداول', 'support'],
     ['دعوت از دوستان', 'invite'],
     ['شبکه‌های اجتماعی', 'social'],
-    ['امتیاز دادن به دکون', 'rateapp'],
+    [`امتیاز دادن به ${BRAND.name}`, 'rateapp'],
   ] as const) {
     await openFromMenu(page, label, id);
     await expect(screen(page, id).locator('h2').first()).toBeVisible();

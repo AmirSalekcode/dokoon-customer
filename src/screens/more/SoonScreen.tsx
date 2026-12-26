@@ -4,6 +4,7 @@ import { TopBar } from '@/components/library/TopBar';
 import { useNav } from '@/nav/nav';
 import type { ScreenProps } from '../registry';
 import s from './more.module.css';
+import { BRAND } from '@/brand';
 
 /**
  * «Coming soon» (screen-specs §6 soon) for features that are not active yet. Optional params:
@@ -16,7 +17,7 @@ export function SoonScreen({ route }: ScreenProps) {
       <TopBar title={route.params.title || 'به‌زودی'} onBack={() => back()} />
       <EmptyState
         art="dk-cafe"
-        title="به‌زودی در دکون"
+        title={`به‌زودی در ${BRAND.name}`}
         text={route.params.text || 'این قابلیت هنوز فعال نشده است و به‌زودی اضافه می‌شود.'}
         action={
           <Button size="lg" onClick={() => back()}>

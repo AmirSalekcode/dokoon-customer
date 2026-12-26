@@ -18,6 +18,7 @@ import { signedIn, signedOut, testStream } from '../test/session';
 import { ANSWERED_ELSEWHERE, useAlerts } from './alerts';
 import { AlertOverlay, prepPreview } from './OrderOverlays';
 import { resetRejectReasons } from './reasons';
+import { BRAND } from '@/brand';
 
 // KAN-64: new-order alert queue, sound, PrepSheet/ReasonSheet, answered elsewhere (D-96), 409, expiry.
 let engine: Record<'startAlert' | 'stopAlert' | 'mute', ReturnType<typeof vi.fn>>;
@@ -69,7 +70,7 @@ describe('new order alert', () => {
     const box = await screen.findByRole('alertdialog');
     expect(within(box).getByRole('heading', { name: 'سفارش جدید!' })).toBeInTheDocument();
     expect(within(box).getByText('#۱۲۴۹')).toBeInTheDocument();
-    expect(within(box).getByText('پیک دکون')).toBeInTheDocument();
+    expect(within(box).getByText(`پیک ${BRAND.name}`)).toBeInTheDocument();
     expect(within(box).getByText('بدون پیاز لطفاً')).toBeInTheDocument();
     expect(within(box).getByRole('timer')).toHaveAccessibleName(/[۰-۹]:[۰-۹]{2}/);
     expect(engine.startAlert).toHaveBeenCalledTimes(1);

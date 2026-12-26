@@ -15,6 +15,7 @@ import {
 } from '../validation/discountCode';
 import { DayField } from './DayField';
 import m from './marketing.module.css';
+import { BRAND } from '@/brand';
 
 type Preview = components['schemas']['DiscountPreview'];
 type Row = { id: string; name: string };
@@ -36,7 +37,7 @@ export function PreviewBox({ p }: { p: Preview }) {
         {row('مشتری می‌پردازد', formatMoney(p.customerPays))}
         {row(`کمیسیون (${toFaDigits(p.commissionRate)}٪)`, formatMoney(p.commission))}
         {row('سهم رستوران', formatMoney(p.restaurantShare))}
-        {row('هزینه‌ی دکون برای تخفیف', formatMoney(p.dokoonCost))}
+        {row(`هزینه‌ی ${BRAND.name} برای تخفیف`, formatMoney(p.dokoonCost))}
       </tbody>
     </table>
   );
@@ -119,7 +120,7 @@ export function DiscountCodeFormDialog({
         <label>
           تخفیف از حساب چه کسی کم شود؟
           <select value={f.payer} onChange={(e) => set('payer')(e.target.value as CodeForm['payer'])}>
-            <option value="DOKOON">دکون (رستوران سهم کامل را می‌گیرد)</option>
+            <option value="DOKOON">{BRAND.name} (رستوران سهم کامل را می‌گیرد)</option>
             <option value="RESTAURANT">یک رستوران مشخص (از سهم همان رستوران کم می‌شود)</option>
           </select>
         </label>

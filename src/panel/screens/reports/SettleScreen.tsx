@@ -18,6 +18,7 @@ import { PANEL_TOAST_MS } from '../../shell/openSwitch';
 import { useReports } from '../../state/reports';
 import type { PanelScreenProps } from '../StackScreens';
 import s from './reports.module.css';
+import { BRAND } from '@/brand';
 
 type Load = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; data: Settlement };
 
@@ -114,9 +115,9 @@ export function SettleScreen({ route }: PanelScreenProps) {
             </div>
             <InfoList rows={settlementRows(load.data)} />
             <p className={s.warn}>
-              درصد کمیسیون را دکون تعیین می‌کند و هر تغییر از قبل به شما اطلاع داده می‌شود؛ هر تسویه با درصد
-              همان دوره حساب شده است. کمیسیون از کل مبلغ سفارش، با هزینه‌ی ارسال، گرفته می‌شود. اگر خالص منفی
-              باشد، بدهی شما به تسویه‌ی بعدی منتقل می‌شود.
+              درصد کمیسیون را {BRAND.name} تعیین می‌کند و هر تغییر از قبل به شما اطلاع داده می‌شود؛ هر تسویه
+              با درصد همان دوره حساب شده است. کمیسیون از کل مبلغ سفارش، با هزینه‌ی ارسال، گرفته می‌شود. اگر
+              خالص منفی باشد، بدهی شما به تسویه‌ی بعدی منتقل می‌شود.
             </p>
             <section className={s.section} aria-labelledby="settle-dl">
               <h2 id="settle-dl" className={s.sh}>

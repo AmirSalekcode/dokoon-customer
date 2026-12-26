@@ -13,6 +13,7 @@ import { useEarnings } from '../../money/earnings';
 import { chartBars, statCards, thousands } from '../../money/present';
 import { useCourierNav } from '../../nav/nav';
 import { signedInCourier } from '../../test/session';
+import { BRAND } from '@/brand';
 
 // KAN-98 (CP-14): earnings tab — periods, balance (sample label), four stats, bar chart. Every number is
 // the server's: the tests feed deliberately inconsistent data and expect it shown verbatim (like D-120).
@@ -106,7 +107,7 @@ describe('earnings tab', () => {
     expect(within(top()).getByRole('tab', { name: 'این هفته' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('hides «طلب از دکون» when the server does not send it', async () => {
+  it(`hides «طلب از ${BRAND.name}» when the server does not send it`, async () => {
     const { dokoonOwes: _omit, ...rest } = ODD;
     server.use(http.get(url('/c/earnings'), () => HttpResponse.json(rest)));
     render(<CourierApp />);

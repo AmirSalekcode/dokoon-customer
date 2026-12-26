@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { useTheme } from '@/theme/theme';
 import { PanelHeader } from './PanelHeader';
+import { BRAND } from '@/brand';
 
 describe('PanelHeader (KAN-159)', () => {
   it('shows the logo with an alt name and the four menu items', () => {
@@ -14,7 +15,7 @@ describe('PanelHeader (KAN-159)', () => {
         <PanelHeader section="orders" />
       </>,
     );
-    expect(screen.getByRole('img', { name: 'دکون' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: BRAND.name })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'بخش‌های پنل' });
     const links = within(nav).getAllByRole('link');
     expect(links.map((a) => a.textContent)).toEqual(['سفارش‌ها', 'منو', 'گزارش‌ها', 'حساب و تنظیمات']);
@@ -77,7 +78,7 @@ describe('PanelHeader shift controls (KAN-160)', () => {
   it('links back to the customer site and switches the dark theme', async () => {
     useTheme.getState().setMode('light');
     render(<PanelHeader section="orders" />);
-    expect(screen.getByRole('link', { name: 'سایت دکون' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: `سایت ${BRAND.name}` })).toHaveAttribute('href', '/');
     const dark = screen.getByRole('switch', { name: 'حالت تیره' });
     expect(dark).toHaveAttribute('aria-checked', 'false');
     await userEvent.click(dark);

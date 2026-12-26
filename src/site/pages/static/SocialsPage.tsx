@@ -4,11 +4,12 @@ import { SocialLink } from '../../components/SocialLink/SocialLink';
 import { useSupportInfo } from '../../lib/publicData';
 import { safeUrl } from '../../lib/safeUrl';
 import { StaticPage } from './StaticPage';
+import { BRAND } from '@/brand';
 
 const EMPTY = {
   art: 'dk-mix',
   title: 'به‌زودی',
-  text: 'صفحه‌های دکون در شبکه‌های اجتماعی به‌زودی معرفی می‌شوند.',
+  text: `صفحه‌های ${BRAND.name} در شبکه‌های اجتماعی به‌زودی معرفی می‌شوند.`,
 };
 
 interface Social {

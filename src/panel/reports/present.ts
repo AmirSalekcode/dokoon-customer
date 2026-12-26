@@ -2,6 +2,7 @@ import { formatDecimal, formatMoney, formatNumber, toFaDigits } from '@/lib/form
 import type { Report, Settlement } from '../api/types';
 import { reportDisplay } from './display';
 import { DUE_LABEL, dueKind, minus, signedMoney } from './finance';
+import { BRAND } from '@/brand';
 
 /*
  * View mapping of reports and settlements. Pure formatting: amounts, counts, percentages and comparison
@@ -103,7 +104,7 @@ export function settlementRow(s: Settlement) {
   const status = paid && s.paidAt ? `واریز شد · ${dateText(s.paidAt)}` : SETTLE_STATUS[s.status ?? 'pending'];
   return {
     title: toFaDigits(s.title ?? ''),
-    sub: (s.netKind === 'debt' ? 'بدهی به دکون · ' : '') + status + rateText(s),
+    sub: (s.netKind === 'debt' ? `بدهی به ${BRAND.name} · ` : '') + status + rateText(s),
     meta: formatMoney(Math.abs(s.net ?? s.netPayable ?? 0)),
     dot: !paid,
   };
@@ -123,10 +124,10 @@ export function settlementRows(s: Settlement) {
     },
     { label: 'جمع کل سفارش‌ها (با ارسال)', value: formatMoney(s.grossTotal ?? 0) },
     {
-      label: `کمیسیون دکون (${formatDecimal(s.commissionPercent ?? 0)}٪)`,
+      label: `کمیسیون ${BRAND.name} (${formatDecimal(s.commissionPercent ?? 0)}٪)`,
       value: minus(s.commissionAmount ?? 0),
     },
-    { label: 'هزینه‌ی پیک دکون', value: minus(s.dokoonCourierFees ?? 0) },
+    { label: `هزینه‌ی پیک ${BRAND.name}`, value: minus(s.dokoonCourierFees ?? 0) },
     { label: 'نقدی که رستوران گرفته', value: minus(s.cashReceivedByRestaurant ?? 0) },
   ];
   if (s.adjustments) rows.push({ label: 'اصلاح بازگشت وجه', value: signedMoney(s.adjustments) });

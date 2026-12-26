@@ -223,7 +223,7 @@ describe('restaurant Android app', () => {
     expect(r).toContain('node scripts/panel-android-web.mjs');
     expect(r).toMatch(/assembleDebug/);
     expect(r).toContain("package: name='ir.dokoonapp.restaurant'");
-    expect(r).toContain("application-label:'دکون رستوران'");
+    expect(r).toContain("application-label:'$(node -p");
     expect(
       job.steps.some(
         (s) =>
@@ -285,7 +285,7 @@ describe('courier Android app', () => {
     expect(r).toContain('node scripts/courier-android-web.mjs');
     expect(r).toMatch(/assembleDebug/);
     expect(r).toContain("package: name='ir.dokoonapp.courier'");
-    expect(r).toContain("application-label:'دکون پیک'");
+    expect(r).toContain("application-label:'$(node -p");
     expect(
       job.steps.some(
         (s) =>

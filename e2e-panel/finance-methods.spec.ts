@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { openPanel, seedSession } from './helpers';
+import { BRAND } from '../src/brand/index';
 
 // KAN-271: the restaurant's finance block of an order of EACH delivery method × payment shows exactly the
 // server numbers of contract/finance-examples.json (no client math). Settled orders sit in the history.
@@ -46,11 +47,17 @@ rows.forEach((row, i) => {
     await expect(fin).toBeVisible();
     const line = (label: string | RegExp) => fin.locator('div', { hasText: label }).last();
     await expect(line('جمع کل سفارش (با ارسال)')).toContainText(money(row.grossTotal));
-    await expect(line(`کمیسیون دکون (${fa(row.commissionRate)}٪)`)).toContainText(minus(row.commission));
-    await expect(line('هزینه‌ی پیک دکون')).toContainText(minus(row.dokoonCourierFee));
+    await expect(line(`کمیسیون ${BRAND.name} (${fa(row.commissionRate)}٪)`)).toContainText(
+      minus(row.commission),
+    );
+    await expect(line(`هزینه‌ی پیک ${BRAND.name}`)).toContainText(minus(row.dokoonCourierFee));
     await expect(line('نقدی که رستوران گرفته')).toContainText(minus(row.cashReceivedByRestaurant));
     const due =
-      row.restaurantDue > 0 ? 'طلب شما از دکون' : row.restaurantDue < 0 ? 'بدهی شما به دکون' : 'تسویه‌شده';
+      row.restaurantDue > 0
+        ? `طلب شما از ${BRAND.name}`
+        : row.restaurantDue < 0
+          ? `بدهی شما به ${BRAND.name}`
+          : 'تسویه‌شده';
     await expect(fin.getByText(due, { exact: true })).toBeVisible();
     await expect(fin).toContainText(money(Math.abs(row.restaurantDue)));
   });

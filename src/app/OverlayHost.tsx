@@ -16,6 +16,7 @@ import { useNav } from '@/nav/nav';
 import { toast } from '@/ui/toast';
 import { FoodOverlay } from './FoodOverlay';
 import { FilterOverlay } from './FilterOverlay';
+import { BRAND } from '@/brand';
 
 const STAR_LABELS = ['خیلی بد', 'بد', 'معمولی', 'خوب', 'عالی'];
 
@@ -107,7 +108,7 @@ function MenuOverlay() {
             },
             { id: 'apply-c', label: 'همکاری با پیک', d: ICONS.bag, onPick: go('apply', { kind: 'courier' }) },
             { id: 'social', label: 'شبکه‌های اجتماعی', d: ICONS.share, onPick: go('social') },
-            { id: 'rate', label: 'امتیاز دادن به دکون', d: ICONS.heart, onPick: go('rateapp') },
+            { id: 'rate', label: `امتیاز دادن به ${BRAND.name}`, d: ICONS.heart, onPick: go('rateapp') },
           ],
         },
       ]}

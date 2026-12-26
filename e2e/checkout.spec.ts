@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 const visible = (page: Page) => page.locator('main:not([hidden])');
 const screen = (page: Page, id: string) => page.locator(`main[data-screen="${id}"]:not([hidden])`);
@@ -103,7 +104,7 @@ test('checkout: pickup hides the address, shows the restaurant and pays cash at 
     .click();
   const co = screen(page, 'checkout');
   const method = co.getByRole('radiogroup', { name: 'روش تحویل' });
-  await expect(method.getByRole('radio', { name: /ارسال با پیک دکون/ })).toHaveAttribute(
+  await expect(method.getByRole('radio', { name: new RegExp(`ارسال با پیک ${BRAND.name}`) })).toHaveAttribute(
     'aria-checked',
     'true',
   );

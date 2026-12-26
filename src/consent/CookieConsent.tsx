@@ -3,6 +3,7 @@ import { useNav } from '@/nav/nav';
 import { ToggleRow } from '@/components/library/ToggleRow';
 import { useConsent } from './consent';
 import s from './CookieConsent.module.css';
+import { BRAND } from '@/brand';
 
 /** Max wait for the web font before showing the popup anyway (slow or blocked font). */
 export const FONT_WAIT_MS = 3000;
@@ -58,8 +59,8 @@ export function CookieConsent() {
           کوکی‌ها و حریم خصوصی
         </h2>
         <p className={s.text}>
-          دکون برای کارکرد اپ (ورود، سبد خرید، تم) اطلاعات ضروری را روی دستگاه شما نگه می‌دارد. با اجازه‌ی شما
-          از آمار ناشناس هم برای بهتر کردن اپ استفاده می‌کنیم.{' '}
+          {BRAND.name} برای کارکرد اپ (ورود، سبد خرید، تم) اطلاعات ضروری را روی دستگاه شما نگه می‌دارد. با
+          اجازه‌ی شما از آمار ناشناس هم برای بهتر کردن اپ استفاده می‌کنیم.{' '}
           <button type="button" className={s.link} onClick={() => push('legal', { kind: 'privacy' })}>
             سیاست حریم خصوصی
           </button>

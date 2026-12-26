@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { BRAND } from '../src/brand/index';
 
 // KAN-150 (S5.5): offers and campaign pages.
 const axeSource = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
@@ -19,7 +20,7 @@ test('offers lists codes, discounted restaurants and campaigns; a campaign opens
   await expect(page.getByRole('heading', { name: 'رستوران‌های این کمپین' })).toBeVisible();
   // KAN-179: the tab carries the campaign's own title.
   const title = await page.getByRole('heading', { level: 1 }).innerText();
-  await expect(page).toHaveTitle(`${title} | دکون`);
+  await expect(page).toHaveTitle(`${title} | ${BRAND.name}`);
   await page.goBack();
   await expect(page).toHaveURL(/\/offers$/);
 });

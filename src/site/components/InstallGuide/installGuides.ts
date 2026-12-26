@@ -1,5 +1,6 @@
 import type { SiteConfig } from '@/site/config/site';
 import type { Guide } from './InstallGuide';
+import { BRAND } from '@/brand';
 
 /**
  * The site's install instructions. Android comes first (KAN-198) and lists every Android way: Bazaar,
@@ -35,7 +36,10 @@ export function installGuides(config: SiteConfig): Guide[] {
       steps: [
         { title: 'سایت را در Safari باز کنید', text: 'نصب روی آیفون فقط از Safari ممکن است.' },
         { title: 'دکمه‌ی اشتراک‌گذاری را بزنید', text: 'پایین صفحه، مربع با فلش رو به بالا.' },
-        { title: '«Add to Home Screen» را انتخاب کنید', text: 'آیکون دکون کنار برنامه‌هایتان می‌آید.' },
+        {
+          title: '«Add to Home Screen» را انتخاب کنید',
+          text: `آیکون ${BRAND.name} کنار برنامه‌هایتان می‌آید.`,
+        },
       ],
       note: 'اعلان‌ها روی آیفون از iOS ۱۶٫۴ و فقط پس از نصب کار می‌کنند.',
       links: config.pwaUrl ? [{ label: 'باز کردن نسخه‌ی وب', href: config.pwaUrl }] : [],

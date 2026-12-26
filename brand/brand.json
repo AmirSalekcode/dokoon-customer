@@ -1,0 +1,29 @@
+{
+  "name": "دکون",
+  "nameEn": "Dokoon",
+  "slug": "dokoon",
+  "domain": "dokoonapp.ir",
+  "appSuffix": {
+    "restaurant": "رستوران",
+    "courier": "پیک"
+  },
+  "logo": {
+    "themeColors": {
+      "bottom": ["#172b50"],
+      "top": ["#0f1b35"]
+    },
+    "accentColors": ["#f36b00", "#ff9d00"],
+    "watermarkViewBox": "330 70 580 110"
+  },
+  "appIcon": {
+    "background": "#172B50",
+    "backgroundDark": "#0F1B35",
+    "restaurantBackground": "#1F1A17",
+    "courierBackground": "#E4501E"
+  },
+  "shareImage": {
+    "title": "غذای محله‌ات،",
+    "highlight": "گرم و سریع",
+    "subtitle": "سفارش آنلاین غذا از رستوران‌های شهر خودتان"
+  }
+}

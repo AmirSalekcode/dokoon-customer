@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { openPanel, seedSession } from './helpers';
+import { BRAND } from '../src/brand/index';
 
 // KAN-68: reports tab and settlement detail (server numbers only), phone and tablet.
 test.beforeEach(async ({ page }) => {
@@ -29,19 +30,19 @@ test('periods switch the report; a settlement opens its detail and the statement
     .getByRole('button', { name: /هفته‌ی ۴ آبان/ })
     .click();
   await expect(visible(page)).toHaveAttribute('data-screen', 'settle');
-  await expect(visible(page).getByText('کمیسیون دکون (۱۲٪)')).toBeVisible();
+  await expect(visible(page).getByText(`کمیسیون ${BRAND.name} (۱۲٪)`)).toBeVisible();
   await expect(visible(page).getByText('۲۶٬۷۸۸٬۰۰۰ تومان')).toBeVisible();
   await expect(nav(page)).toHaveCount(0);
 
   const pdf = page.waitForEvent('download');
   await visible(page).getByRole('button', { name: 'دریافت صورت‌حساب PDF' }).click();
-  expect((await pdf).suggestedFilename()).toBe('dokoon-settlement-s2.pdf');
+  expect((await pdf).suggestedFilename()).toBe(`${BRAND.slug}-settlement-s2.pdf`);
 
   // KAN-75: Excel statement built from the server numbers — a real .xlsx (ZIP) file.
   const xlsx = page.waitForEvent('download');
   await visible(page).getByRole('button', { name: 'دریافت صورت‌حساب اکسل' }).click();
   const file = await xlsx;
-  expect(file.suggestedFilename()).toBe('dokoon-settlement-s2.xlsx');
+  expect(file.suggestedFilename()).toBe(`${BRAND.slug}-settlement-s2.xlsx`);
   const bytes = readFileSync((await file.path())!);
   expect([...bytes.subarray(0, 4)]).toEqual([0x50, 0x4b, 0x03, 0x04]);
   expect(bytes.toString('utf8')).toContain('26788000');
@@ -67,7 +68,9 @@ test('all settlements download as one Excel file (KAN-75)', async ({ page }) => 
   const xlsx = page.waitForEvent('download');
   await visible(page).getByRole('button', { name: 'دریافت اکسل همه‌ی تسویه‌ها' }).click();
   const file = await xlsx;
-  expect(file.suggestedFilename()).toMatch(/^dokoon-settlements-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  expect(file.suggestedFilename()).toMatch(
+    new RegExp(String.raw`^${BRAND.slug}-settlements-\d{4}-\d{2}-\d{2}\.xlsx$`),
+  );
   const text = readFileSync((await file.path())!).toString('utf8');
   expect(text).toContain('xl/worksheets/sheet1.xml');
   expect(text).toContain('rightToLeft="1"');

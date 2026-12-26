@@ -18,6 +18,7 @@ import { PAYER_LABEL, type RefundValues } from '../validation/refund';
 import { RefundFormDialog } from './RefundFormDialog';
 import s from './payments.module.css';
 import { MISMATCH_LABEL, MISMATCH_STATUS_LABEL, PAYMENT_STATES } from './states';
+import { BRAND } from '@/brand';
 
 type Detail = components['schemas']['PaymentDetail'];
 type RefundResult = components['schemas']['RefundResult'];
@@ -174,7 +175,7 @@ export default function PaymentDetailPage() {
             />
           )}
           <p className={s.hint}>
-            شماره‌ی کامل کارت را فقط درگاه نگه می‌دارد. کارت‌به‌کارت در دکون وجود ندارد.
+            شماره‌ی کامل کارت را فقط درگاه نگه می‌دارد. کارت‌به‌کارت در {BRAND.name} وجود ندارد.
           </p>
         </section>
         <section className={s.card} aria-labelledby="gw-h">

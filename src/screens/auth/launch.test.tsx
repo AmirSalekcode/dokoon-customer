@@ -11,6 +11,7 @@ import { useToast } from '@/ui/toast';
 import { CityScreen } from './CityScreen';
 import { OnboardScreen, ONBOARDING } from './OnboardScreen';
 import { SPLASH_MAX_MS, SPLASH_MIN_MS, SplashScreen } from './SplashScreen';
+import { BRAND } from '@/brand';
 
 const route = (screen: Route['screen'], params: Record<string, string> = {}): Route => ({
   key: 'k',
@@ -45,7 +46,7 @@ describe('<SplashScreen />', () => {
     vi.useFakeTimers();
     useNav.getState().resetTo('splash');
     render(<SplashScreen route={route('splash')} />);
-    expect(screen.getByRole('img', { name: 'دکون' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: BRAND.name })).toBeInTheDocument();
     expect(screen.getByText('غذای محبوبت، دم در خونه‌ات')).toBeInTheDocument();
     expect(screen.getByText(/^نسخه /)).toBeInTheDocument();
     expect(stack()).toEqual(['splash']);
@@ -224,7 +225,7 @@ describe('<CityScreen />', () => {
     await userEvent.click(screen.getByRole('button', { name: 'تشخیص خودکار با موقعیت من' }));
     await waitFor(() =>
       expect(useToast.getState().toasts[0]?.text).toBe(
-        'دکون هنوز در موقعیت شما فعال نیست. شهر را از فهرست انتخاب کنید.',
+        `${BRAND.name} هنوز در موقعیت شما فعال نیست. شهر را از فهرست انتخاب کنید.`,
       ),
     );
     restorePosition();

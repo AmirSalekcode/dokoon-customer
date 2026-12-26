@@ -11,6 +11,7 @@ import { useNav } from '@/nav/nav';
 import type { Route } from '@/nav/types';
 import { AccountScreen } from '../AccountScreen';
 import { OrdersScreen } from './OrdersScreen';
+import { BRAND } from '@/brand';
 
 const nav = () => useNav.getState();
 const top = () => nav().stack.at(-1)!;
@@ -97,7 +98,9 @@ describe('<OrdersScreen /> — spec §4 orders', () => {
 
   it('every card names its delivery method (KAN-264)', async () => {
     render(<OrdersScreen route={route()} />);
-    expect(await screen.findByRole('button', { name: /سفارش ۱۰۲۵۴/ })).toHaveTextContent('ارسال با پیک دکون');
+    expect(await screen.findByRole('button', { name: /سفارش ۱۰۲۵۴/ })).toHaveTextContent(
+      `ارسال با پیک ${BRAND.name}`,
+    );
     await userEvent.click(screen.getByRole('tab', { name: 'گذشته' }));
     expect(await screen.findByRole('button', { name: /سفارش ۱۰۱۹۸/ })).toHaveTextContent(
       'ارسال با پیک رستوران',

@@ -12,6 +12,7 @@ import { useCourierSession } from '../../api/session';
 import { signOutToLogin } from '../../auth/flow';
 import { useCourierNav } from '../../nav/nav';
 import s from './account.module.css';
+import { BRAND } from '@/brand';
 
 const push = (screen: Parameters<ReturnType<typeof useCourierNav.getState>['push']>[0]) =>
   useCourierNav.getState().push(screen);
@@ -63,7 +64,7 @@ export function AccountScreen() {
           <Art src="dk-fries" />
         </span>
         <div className={s.who}>
-          <h3>{name || 'پیک دکون'}</h3>
+          <h3>{name || `پیک ${BRAND.name}`}</h3>
           {me ? <p>{cardSub(me)}</p> : null}
         </div>
       </section>
@@ -84,7 +85,7 @@ export function AccountScreen() {
       <button type="button" className={s.signOut} onClick={askSignOut}>
         خروج از حساب
       </button>
-      <p className={s.version}>دکون پیک · نسخه‌ی {toFaDigits(__APP_VERSION__)}</p>
+      <p className={s.version}>{BRAND.name} پیک · نسخه‌ی {toFaDigits(__APP_VERSION__)}</p>
     </div>
   );
 }

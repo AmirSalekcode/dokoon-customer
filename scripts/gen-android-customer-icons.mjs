@@ -1,29 +1,22 @@
 // Customer Android app launcher icons + native launch screen (owner request 2026-11-28), rendered with headless
 // Chromium (Playwright). Same look as the customer PWA icon (scripts/gen-icons.mjs): the Dokoon tile from
-// assets/logo/Asset_13.svg — white «D» and orange mark on the navy tile. Replaces Capacitor's default icon.
+// brand/logo/app-icon.svg, and app-icon-symbol.svg (the same without its tile). Replaces Capacitor's default icon.
 // Writes into 'android/app/src/main/res'.
 // Usage: node scripts/gen-android-customer-icons.mjs
 import { chromium } from '@playwright/test';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { brand, placeLogo, readLogo, root } from './brand/source.mjs';
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const res = path.join(root, 'android/app/src/main/res');
-const tileSvg = await readFile(path.join(root, 'assets/logo/Asset_13.svg'), 'utf8');
-// The same logo without its navy tile: white «D» + orange mark only (adaptive foreground, round icon).
-const markSvg = tileSvg.replace(/<rect class="cls-3"[^>]*\/>/, '');
-if (markSvg === tileSvg) throw new Error('Asset_13.svg: tile <rect class="cls-3"> not found');
+const tile = readLogo('app-icon.svg', { prefix: 't-' });
+// The same logo without its tile (adaptive foreground, round icon).
+const mark = readLogo('app-icon-symbol.svg', { prefix: 'm-' });
 
-// Raster brand assets, not UI: literal colors mirror the logo (navy tile) and the --bg tokens (light / dark).
-const NAVY = '#172B50';
-const NAVY_DARK = '#0F1B35';
+// Raster brand assets, not UI: literal colors mirror the brand's appIcon colours and the --bg tokens (light / dark).
+const { background: NAVY, backgroundDark: NAVY_DARK } = brand.appIcon;
 const BG_LIGHT = '#FBF0E6';
 const BG_DARK = '#17120F';
-
-/** `svg` file sized to s×s, placed at (x, y). */
-const place = (svg, x, y, s) =>
-  svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${s}" height="${s}" `).replace(/<\?xml[^>]*\?>/, '');
 
 /**
  * w×h canvas. kind: 'tile' (logo tile fills `f` of the shorter side, on `bg` or transparent),
@@ -38,12 +31,13 @@ function canvas(w, h, kind, f, bg) {
     `<stop offset="0" stop-color="${NAVY}"/><stop offset="1" stop-color="${NAVY_DARK}"/></linearGradient></defs>`;
   let body = '';
   if (kind === 'tile')
-    body = (bg ? `<rect width="${w}" height="${h}" fill="${bg}"/>` : '') + place(tileSvg, x, y, s);
+    body = (bg ? `<rect width="${w}" height="${h}" fill="${bg}"/>` : '') + placeLogo(tile, x, y, s);
   if (kind === 'round') {
     const r = Math.min(w, h) / 2;
-    body = `${grad}<circle cx="${w / 2}" cy="${h / 2}" r="${r}" fill="url(#bgN)"/>` + place(markSvg, x, y, s);
+    body =
+      `${grad}<circle cx="${w / 2}" cy="${h / 2}" r="${r}" fill="url(#bgN)"/>` + placeLogo(mark, x, y, s);
   }
-  if (kind === 'mark') body = place(markSvg, x, y, s);
+  if (kind === 'mark') body = placeLogo(mark, x, y, s);
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ` +
     `style="display:block">${body}</svg>`

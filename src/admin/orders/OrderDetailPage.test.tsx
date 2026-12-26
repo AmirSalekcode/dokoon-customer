@@ -6,6 +6,7 @@ import { AdminApp } from '../AdminApp';
 import { useAdminSession } from '../auth/session';
 import { orderDetailFor } from '../mocks/orderDetail';
 import { DEMO_PASSWORD, adminHandlers, mockAudit, resetAdminMock } from '../mocks/handlers';
+import { BRAND } from '@/brand';
 
 describe('order detail (mock API)', () => {
   let uninstall: () => void;
@@ -50,11 +51,18 @@ describe('order detail (mock API)', () => {
 
   // The five rows of ROADMAP-ADMIN §6.B (thousand toman): customer pays / commission / restaurant share / net.
   const TABLE: [string, string, string, string, string, string][] = [
-    ['m1', '۵۵۰٬۰۰۰ تومان', '۶۶٬۰۰۰ تومان', '۴۳۴٬۰۰۰ تومان', 'دکون به رستوران بدهکار است', '۴۳۴٬۰۰۰'],
-    ['m2', '۵۵۰٬۰۰۰ تومان', '۶۶٬۰۰۰ تومان', '۴۸۴٬۰۰۰ تومان', 'رستوران به دکون بدهکار است', '۶۶٬۰۰۰'],
-    ['m3', '۵۰۰٬۰۰۰ تومان', '۶۰٬۰۰۰ تومان', '۴۴۰٬۰۰۰ تومان', 'رستوران به دکون بدهکار است', '۶۰٬۰۰۰'],
-    ['m4', '۵۰۰٬۰۰۰ تومان', '۶۶٬۰۰۰ تومان', '۴۸۴٬۰۰۰ تومان', 'رستوران به دکون بدهکار است', '۱۶٬۰۰۰'],
-    ['m5', '۵۰۰٬۰۰۰ تومان', '۶۰٬۰۰۰ تومان', '۴۴۰٬۰۰۰ تومان', 'رستوران به دکون بدهکار است', '۶۰٬۰۰۰'],
+    [
+      'm1',
+      '۵۵۰٬۰۰۰ تومان',
+      '۶۶٬۰۰۰ تومان',
+      '۴۳۴٬۰۰۰ تومان',
+      `${BRAND.name} به رستوران بدهکار است`,
+      '۴۳۴٬۰۰۰',
+    ],
+    ['m2', '۵۵۰٬۰۰۰ تومان', '۶۶٬۰۰۰ تومان', '۴۸۴٬۰۰۰ تومان', `رستوران به ${BRAND.name} بدهکار است`, '۶۶٬۰۰۰'],
+    ['m3', '۵۰۰٬۰۰۰ تومان', '۶۰٬۰۰۰ تومان', '۴۴۰٬۰۰۰ تومان', `رستوران به ${BRAND.name} بدهکار است`, '۶۰٬۰۰۰'],
+    ['m4', '۵۰۰٬۰۰۰ تومان', '۶۶٬۰۰۰ تومان', '۴۸۴٬۰۰۰ تومان', `رستوران به ${BRAND.name} بدهکار است`, '۱۶٬۰۰۰'],
+    ['m5', '۵۰۰٬۰۰۰ تومان', '۶۰٬۰۰۰ تومان', '۴۴۰٬۰۰۰ تومان', `رستوران به ${BRAND.name} بدهکار است`, '۶۰٬۰۰۰'],
   ];
   it.each(TABLE)(
     'money block of fixture %s shows the server values',

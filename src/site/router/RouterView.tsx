@@ -5,6 +5,7 @@ import { Skeleton, skeletonFor } from '../components/Skeleton/Skeleton';
 import { SiteErrorPage } from '../errors/SiteErrorPage';
 import { useRouter } from './router';
 import { ROUTES, type RouteName } from './routes';
+import { BRAND } from '@/brand';
 
 /** Screens, each in its own chunk (D-159); they lay out their own containers. */
 const PAGES: Partial<Record<RouteName, { Page: ComponentType }>> = {
@@ -113,7 +114,11 @@ export function RouterView() {
   const page = (
     <div data-route={match.name}>
       <Suspense fallback={<Skeleton variant={skeletonFor(match.name)} />}>
-        {screen ? <screen.Page key={match.name.startsWith('panel') ? 'panel' : match.name} /> : <h1>دکون</h1>}
+        {screen ? (
+          <screen.Page key={match.name.startsWith('panel') ? 'panel' : match.name} />
+        ) : (
+          <h1>{BRAND.name}</h1>
+        )}
       </Suspense>
     </div>
   );

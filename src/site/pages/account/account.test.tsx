@@ -9,6 +9,7 @@ import FavoritesPage from './FavoritesPage';
 import InvitePage from './InvitePage';
 import RateAppPage from './RateAppPage';
 import SettingsPage from './SettingsPage';
+import { BRAND } from '@/brand';
 
 // KAN-158 (S7.4): the customer's account pages on the site.
 const api = vi.hoisted(() => ({
@@ -32,7 +33,7 @@ vi.mock('../../auth/session', async (orig) => {
       };
     if (path === '/me/settings') return { data: method === 'PUT' ? init?.body : api.settings };
     if (path === '/me/invite')
-      return { data: { code: 'DOKOON-AMIR', link: 'https://dokoonapp.ir/i/AMIR', text: 'دکون' } };
+      return { data: { code: 'DOKOON-AMIR', link: 'https://dokoonapp.ir/i/AMIR', text: BRAND.name } };
     return {};
   };
   return {
@@ -163,14 +164,18 @@ describe('invite', () => {
     expect(await screen.findByText('DOKOON-AMIR')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'ارسال دعوت' }));
     await waitFor(() =>
-      expect(share).toHaveBeenCalledWith({ title: 'دکون', text: 'دکون', url: 'https://dokoonapp.ir/i/AMIR' }),
+      expect(share).toHaveBeenCalledWith({
+        title: BRAND.name,
+        text: BRAND.name,
+        url: 'https://dokoonapp.ir/i/AMIR',
+      }),
     );
 
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
     const writeText = vi.fn(async () => {});
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     fireEvent.click(screen.getByRole('button', { name: 'ارسال دعوت' }));
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith('دکون https://dokoonapp.ir/i/AMIR'));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${BRAND.name} https://dokoonapp.ir/i/AMIR`));
   });
 });
 

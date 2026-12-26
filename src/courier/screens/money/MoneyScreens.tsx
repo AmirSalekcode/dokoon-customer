@@ -13,6 +13,7 @@ import { D_WALLET } from '../../money/present';
 import { useCourierNav } from '../../nav/nav';
 import type { CourierScreenProps } from '../types';
 import s from './money.module.css';
+import { BRAND } from '@/brand';
 
 const back = () => useCourierNav.getState().back();
 
@@ -100,7 +101,7 @@ export function HistDetailScreen({ route }: CourierScreenProps) {
       {order ? (
         <>
           <InfoList rows={historyRows(order).slice(1)} />
-          <p className={s.note}>برای مشکل در همین سفارش با پشتیبانی دکون تماس بگیرید.</p>
+          <p className={s.note}>برای مشکل در همین سفارش با پشتیبانی {BRAND.name} تماس بگیرید.</p>
         </>
       ) : (
         <EmptyState level={2} art="dk-fries" title="این سفارش پیدا نشد" text="به تاریخچه برگردید و دوباره انتخاب کنید." />
@@ -150,7 +151,7 @@ export function SettleScreen() {
   return (
     <div className={s.page}>
       <TopBar title="تسویه‌حساب‌ها" onBack={back} />
-      <p className={s.note}>دکون هر هفته درآمد شما را به شبای ثبت‌شده واریز می‌کند. اعداد نمونه‌اند تا قانون تسویه‌ی نقدی قطعی شود.</p>
+      <p className={s.note}>{BRAND.name} هر هفته درآمد شما را به شبای ثبت‌شده واریز می‌کند. اعداد نمونه‌اند تا قانون تسویه‌ی نقدی قطعی شود.</p>
       {body}
     </div>
   );
