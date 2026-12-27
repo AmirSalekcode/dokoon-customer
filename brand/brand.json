@@ -1,7 +1,7 @@
 {
-  "name": "دکون",
-  "nameEn": "Dokoon",
-  "slug": "dokoon",
+  "name": "لقمه‌چی",
+  "nameEn": "Loghme Chi",
+  "slug": "loghmechi",
   "domain": "dokoonapp.ir",
   "appSuffix": {
     "restaurant": "رستوران",
@@ -9,17 +9,18 @@
   },
   "logo": {
     "themeColors": {
-      "bottom": ["#172b50"],
-      "top": ["#0f1b35"]
+      "bottom": ["#071f3d"],
+      "top": []
     },
-    "accentColors": ["#f36b00", "#ff9d00"],
-    "watermarkViewBox": "330 70 580 110"
+    "accentColors": ["#ff6800"],
+    "watermarkViewBox": ""
   },
   "appIcon": {
-    "background": "#172B50",
-    "backgroundDark": "#0F1B35",
-    "restaurantBackground": "#1F1A17",
-    "courierBackground": "#E4501E"
+    "background": "#FFFFFF",
+    "backgroundDark": "#FFFFFF",
+    "restaurantBackground": "#071F3D",
+    "courierBackground": "#FFFFFF",
+    "courierSplash": "#E4501E"
   },
   "shareImage": {
     "title": "غذای محله‌ات،",

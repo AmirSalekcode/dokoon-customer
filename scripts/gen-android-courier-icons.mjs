@@ -19,15 +19,10 @@ const jobs = [];
 for (const [d, k] of Object.entries(DENSITY)) {
   const launcher = Math.round(48 * k);
   jobs.push([`mipmap-${d}/ic_launcher.png`, launcher, launcher, svg(launcher, launcher, 0.92, 'rounded')]);
-  jobs.push([
-    `mipmap-${d}/ic_launcher_round.png`,
-    launcher,
-    launcher,
-    svg(launcher, launcher, 0.84, 'circle'),
-  ]);
-  // Adaptive foreground: 108dp canvas, keep the artwork inside the 66dp safe zone.
+  jobs.push([`mipmap-${d}/ic_launcher_round.png`, launcher, launcher, svg(launcher, launcher, 1, 'circle')]);
+  // Adaptive foreground: 108dp canvas; the tile fills the visible 72dp and its wave bleeds past it.
   const fg = Math.round(108 * k);
-  jobs.push([`mipmap-${d}/ic_launcher_foreground.png`, fg, fg, svg(fg, fg, 0.6, 'none')]);
+  jobs.push([`mipmap-${d}/ic_launcher_foreground.png`, fg, fg, svg(fg, fg, 0.667, 'none')]);
 }
 const SPLASH = {
   drawable: [480, 320],
@@ -43,7 +38,7 @@ const SPLASH = {
   'drawable-port-xxxhdpi': [1280, 1920],
 };
 for (const [d, [w, h]] of Object.entries(SPLASH))
-  jobs.push([`${d}/splash.png`, w, h, svg(w, h, 0.42, 'square')]);
+  jobs.push([`${d}/splash.png`, w, h, svg(w, h, 0.42, 'splash')]);
 
 const browser = await chromium.launch({ args: ['--disable-gpu'] });
 const page = await browser.newPage();
