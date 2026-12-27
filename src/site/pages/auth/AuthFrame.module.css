@@ -31,9 +31,10 @@
   color: var(--white);
   text-align: center;
 }
-/* The sprite's wordmark colours live in its gradients, so the logo is turned white with a filter. */
+/* The name is white on the dark hero in both themes; the logo keeps its own colours. */
 .logo {
-  filter: brightness(0) invert(1);
+  --logo1: var(--white);
+  --logo2: var(--white);
 }
 .slogan {
   margin: 0;

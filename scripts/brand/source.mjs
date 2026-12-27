@@ -16,7 +16,11 @@ export const appName = {
   courier: `${brand.name} ${brand.appSuffix.courier}`,
 };
 
-/** Required logo files; `restaurant-icon.svg` / `courier-icon.svg` may be added to replace the drawn icons. */
+/**
+ * Required logo files. Optional: `restaurant-icon.svg` / `courier-icon.svg` replace the drawn icons (with
+ * `…-icon-bleed.svg` for launchers that cut their own shape), `restaurant-logo.svg` / `courier-logo.svg` are
+ * those apps' own full logos.
+ */
 export const LOGO_FILES = ['logo.svg', 'symbol.svg', 'app-icon.svg', 'app-icon-symbol.svg'];
 const logoPath = (file) => path.join(dir, 'logo', file);
 export const hasLogo = (file) => existsSync(logoPath(file));
@@ -150,22 +154,35 @@ export const placeLogo = (logo, x, y, w, h = w) =>
  * Restaurant / courier icon supplied by the designer (`restaurant-icon.svg`, `courier-icon.svg`: the full square
  * tile). Same shapes as the drawn icons; returns null when the file is not there.
  */
-export function suppliedIcon(file, background) {
+export function suppliedIcon(file, background, splash = background) {
   if (!hasLogo(file)) return null;
-  const logo = readLogo(file, { prefix: 'si-' });
+  const tile = readLogo(file, { prefix: 'si-' });
+  const bleedFile = file.replace('.svg', '-bleed.svg');
+  const bleed = hasLogo(bleedFile) ? readLogo(bleedFile, { prefix: 'sb-' }) : null;
   return (w, h, scale, shape) => {
     const side = Math.min(w, h);
+    // A bleed drawing runs past its box; the splash shows the tile itself.
+    const logo = bleed && shape !== 'rounded' && shape !== 'splash' ? bleed : tile;
     // The rounded tile is the icon itself; elsewhere the tile sits on its own background colour.
     const m = shape === 'rounded' ? side : side * scale;
     const bg =
-      shape === 'square'
-        ? `<rect width="${w}" height="${h}" fill="${background}"/>`
+      shape === 'square' || shape === 'splash'
+        ? `<rect width="${w}" height="${h}" fill="${shape === 'splash' ? splash : background}"/>`
         : shape === 'circle'
           ? `<circle cx="${w / 2}" cy="${h / 2}" r="${side / 2}" fill="${background}"/>`
           : '';
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block">` +
-      `${bg}${placeLogo(logo, (w - m) / 2, (h - m) / 2, m)}</svg>`
+      // Round icons are cut to their circle, so a bleed drawing cannot leave it.
+      (shape === 'circle'
+        ? `<clipPath id="sc"><circle cx="${w / 2}" cy="${h / 2}" r="${side / 2}"/></clipPath>`
+        : '') +
+      `${bg}<g${shape === 'circle' ? ' clip-path="url(#sc)"' : ''}>` +
+      placeLogo(logo, (w - m) / 2, (h - m) / 2, m).replace(
+        '<svg ',
+        logo === bleed ? '<svg overflow="visible" ' : '<svg ',
+      ) +
+      '</g></svg>'
     );
   };
 }

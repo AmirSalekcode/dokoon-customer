@@ -27,10 +27,9 @@
   min-block-size: var(--touch);
   flex: none;
 }
-/* The sprite's wordmark colours cannot be overridden from here (its gradients live in the sprite), so the
-   logo is drawn white on the dark bar (design v2, KAN-196: it was navy on near-black). */
+/* The name is white on the dark bar in both themes (design v2, KAN-196). */
 .logo {
-  filter: brightness(0) invert(1);
+  --logo1: var(--white);
 }
 .tag {
   display: inline-flex;

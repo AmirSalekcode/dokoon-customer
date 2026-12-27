@@ -1,4 +1,4 @@
-import { Logo } from '@/components/primitives/Logo';
+import { CourierLogo } from '@/components/primitives/CourierLogo';
 import s from './CHeader.module.css';
 
 export interface CHeaderProps {
@@ -15,7 +15,7 @@ export function CHeader({ who, sub, earn }: CHeaderProps) {
   return (
     <header className={s.header}>
       <div className={s.top}>
-        <Logo height={26} />
+        <CourierLogo height={32} />
         <span className={s.tag}>پیک</span>
       </div>
       <div className={s.body}>

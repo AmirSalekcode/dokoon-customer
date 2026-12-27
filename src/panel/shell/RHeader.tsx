@@ -1,4 +1,4 @@
-import { Logo } from '@/components/primitives/Logo';
+import { RestaurantLogo } from '@/components/primitives/RestaurantLogo';
 import { CourierChip } from '../components/CourierSwitch';
 import s from './RHeader.module.css';
 
@@ -18,7 +18,7 @@ export function RHeader({ rest, sub, open, busy, onToggle }: RHeaderProps) {
   return (
     <header className={s.header}>
       <div className={s.top}>
-        <Logo className={s.logo} height={26} />
+        <RestaurantLogo className={s.logo} height={32} />
         <span className={s.tag}>رستوران</span>
       </div>
       <div className={s.bottom}>

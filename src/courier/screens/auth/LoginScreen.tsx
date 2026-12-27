@@ -3,7 +3,7 @@ import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
 import { TopBar } from '@/components/library/TopBar';
 import { Art } from '@/components/primitives/Art';
-import { Logo } from '@/components/primitives/Logo';
+import { CourierLogo } from '@/components/primitives/CourierLogo';
 import { config } from '@/config/env';
 import { formatMmss, formatPhone, toFaDigits } from '@/lib/format';
 import { isValidOtp, isValidPhone, normalizePhone, phoneError } from '@/lib/validation';
@@ -162,7 +162,7 @@ export function LoginScreen({ route }: CourierScreenProps) {
         <TopBar title="ثبت‌نام پیک" onBack={back} />
       ) : (
         <header className={s.hero}>
-          <Logo height={50} />
+          <CourierLogo height={64} />
           <span className={s.tag}>اپ پیک</span>
           <Art src="dk-fries" className={s.art} />
           <p>سفارش بگیر، تحویل بده، درآمدت را همان روز ببین.</p>

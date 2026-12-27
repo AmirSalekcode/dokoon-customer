@@ -59,8 +59,8 @@ const panel = {
     { file: 'icon-192.png', size: 192, svg: panelSvg({ scale: 0.92, rounded: true }) },
     { file: 'icon-512.png', size: 512, svg: panelSvg({ scale: 0.92, rounded: true }) },
     // Maskable: full-bleed square, artwork inside the 80% safe circle; iOS rounds the corners itself.
-    { file: 'icon-maskable-512.png', size: 512, svg: panelSvg({ scale: 0.72, rounded: false }) },
-    { file: 'apple-touch-icon.png', size: 180, svg: panelSvg({ scale: 0.9, rounded: false }) },
+    { file: 'icon-maskable-512.png', size: 512, svg: panelSvg({ scale: 0.69, rounded: false }) },
+    { file: 'apple-touch-icon.png', size: 180, svg: panelSvg({ scale: 1, rounded: false }) },
   ],
 };
 
@@ -71,8 +71,8 @@ const courier = {
     { file: 'icon-192.png', size: 192, svg: courierSvg({ scale: 0.92, rounded: true }) },
     { file: 'icon-512.png', size: 512, svg: courierSvg({ scale: 0.92, rounded: true }) },
     // Maskable: keep the artwork inside the 80% safe circle.
-    { file: 'icon-maskable-512.png', size: 512, svg: courierSvg({ scale: 0.72, rounded: false }) },
-    { file: 'apple-touch-icon.png', size: 180, svg: courierSvg({ scale: 0.9, rounded: false }) },
+    { file: 'icon-maskable-512.png', size: 512, svg: courierSvg({ scale: 0.8, rounded: false }) },
+    { file: 'apple-touch-icon.png', size: 180, svg: courierSvg({ scale: 1, rounded: false }) },
   ],
 };
 

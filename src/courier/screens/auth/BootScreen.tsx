@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Logo } from '@/components/primitives/Logo';
+import { CourierLogo } from '@/components/primitives/CourierLogo';
 import { bootCourier } from '../../auth/flow';
 import s from './auth.module.css';
 
@@ -10,7 +10,7 @@ export function BootScreen() {
   }, []);
   return (
     <div className={s.boot} role="status" aria-label="در حال بارگذاری">
-      <Logo height={50} />
+      <CourierLogo height={64} />
       <span className={s.spinner} aria-hidden="true" />
     </div>
   );

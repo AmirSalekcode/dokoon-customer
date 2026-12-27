@@ -1,6 +1,6 @@
 import type { LiveStatus } from '@/panel/public';
 import { Icon } from '@/components/primitives/Icon';
-import { Logo } from '@/components/primitives/Logo';
+import { RestaurantLogo } from '@/components/primitives/RestaurantLogo';
 import { SiteLink } from '../router/SiteLink';
 import { useSiteTheme } from '../theme/useSiteTheme';
 import { PANEL_MENU, type PanelSection } from './panelUrls';
@@ -47,7 +47,7 @@ export function PanelHeader({ section, name, open, busy, onToggle, live, onRetry
     <header className={s.header}>
       <div className={s.bar}>
         <SiteLink to="panel" className={s.brand} aria-label={`${BRAND.name}، سفارش‌های رستوران`}>
-          <Logo height={30} className={s.logo} />
+          <RestaurantLogo height={36} className={s.logo} />
         </SiteLink>
         <span className={s.tag}>رستوران</span>
         {name ? <span className={s.name}>{name}</span> : null}

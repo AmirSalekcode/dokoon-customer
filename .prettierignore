@@ -29,7 +29,7 @@ src/panel/api/schema.d.ts
 public-panel/mockServiceWorker.js
 src/courier/api/schema.d.ts
 src/admin/api/schema.d.ts
-src/brand/logo.generated.ts
+src/brand/logo*.generated.ts
 public-admin/mockServiceWorker.js
 public-courier/mockServiceWorker.js
 package-lock.json

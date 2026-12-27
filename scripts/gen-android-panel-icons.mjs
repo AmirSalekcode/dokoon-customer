@@ -26,7 +26,7 @@ for (const [d, k] of Object.entries(DENSITY)) {
   ]);
   // Adaptive foreground: 108dp canvas, keep the artwork inside the 66dp safe zone.
   const fg = Math.round(108 * k);
-  jobs.push([`mipmap-${d}/ic_launcher_foreground.png`, fg, fg, svg(fg, fg, 0.6, 'none')]);
+  jobs.push([`mipmap-${d}/ic_launcher_foreground.png`, fg, fg, svg(fg, fg, 0.56, 'none')]);
 }
 const SPLASH = {
   drawable: [480, 320],

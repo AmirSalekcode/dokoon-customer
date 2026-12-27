@@ -20,7 +20,11 @@ const SYMBOL = readLogo('symbol.svg', {
   paint: (role) => ({ bottom: C.white, top: '#FFF3EA', accent: C.ink })[role],
 });
 /** The designer's own courier icon, when brand/logo/courier-icon.svg exists. */
-const SUPPLIED = suppliedIcon('courier-icon.svg', brand.appIcon.courierBackground);
+const SUPPLIED = suppliedIcon(
+  'courier-icon.svg',
+  brand.appIcon.courierBackground,
+  brand.appIcon.courierSplash,
+);
 
 const DEFS =
   '<linearGradient id="ciBg" x1="0.33" y1="0" x2="0.67" y2="1">' +
