@@ -59,7 +59,7 @@ export async function advance(next: NextStage): Promise<boolean> {
       return true;
     }
     const code = businessError(error)?.code;
-    if (code === 'ITEMS_UNCHECKED') fail(ORDER_MSG.unchecked);
+    if (code === 'ITEMS_UNCHECKED' || code === 'CHECKLIST_INCOMPLETE') fail(ORDER_MSG.unchecked);
     else if (code === 'INVALID_STAGE') {
       toast(ORDER_MSG.stale, 'warn', COURIER_TOAST_MS);
       await useActiveOrder.getState().load();

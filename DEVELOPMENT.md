@@ -279,3 +279,13 @@ backend or in CI secrets (`.env.example` lists them so the secret scanner knows 
 the JSON directly (`src/brand`); `npm run brand:apply` checks the folder and regenerates the logo sprite, all
 PWA/site/admin/Android icons and splashes, the Android app names and `og-image.png`. Commit its output. Guide:
 `brand/README.md`.
+
+## Real backend
+
+Run the backend repository next to this one with Docker (its `.env` from `.env.example`), adding `-f <this repo>/scripts/backend/compose.local.yml`. The first admin needs a role: put `AdminPanel__Assignments__<admin id>__Role=super`, `__Name` and `__Email` in a git-ignored file and pass its path as `BACKEND_ADMIN_ENV`. Then start any app against it:
+
+```bash
+BACKEND_URL=http://127.0.0.1:8090 npm run dev:panel -- --host 127.0.0.1
+```
+
+Checks (local servers only): `node scripts/backend/compare.mjs` (contracts vs. the backend's OpenAPI), `flow.mjs` (whole orders and a fleet over the API), `ui-check.mjs`, `fleet-check.mjs` and `admin-check.mjs` (the apps in a browser).

@@ -65,6 +65,7 @@ export const NAV: readonly NavGroup[] = [
         also: ['request'],
       },
       { key: 'couriers', label: 'پیک‌ها', icon: 'cour', route: 'couriers', also: ['courier'] },
+      { key: 'fleets', label: 'ناوگان‌ها', icon: 'cour', route: 'fleets' },
       { key: 'creq', label: 'درخواست پیک‌ها', icon: 'cour', route: 'courierRequests' },
       { key: 'custs', label: 'مشتری‌ها', icon: 'cust', route: 'customers', also: ['customer'] },
       { key: 'shebaq', label: 'تغییر شماره‌ی شبا', icon: 'fin', superOnly: true, route: 'shebaRequests' },

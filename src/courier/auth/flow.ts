@@ -4,6 +4,7 @@ import { courierApi, signOut, type CourierApi } from '../api/client';
 import { isMarkedSignedOut, markSignedOut, useCourierSession } from '../api/session';
 import type { CourierStatus, Me } from '../api/types';
 import { showFullPageError } from '../errors/fullPage';
+import { isFleetDevice } from '../fleet/api';
 import { useCourierMe } from '../account/me';
 import { useEarnings } from '../money/earnings';
 import { useMoneyLists } from '../money/history';
@@ -66,6 +67,11 @@ export function toLogin() {
  * server error shows its full page above the boot screen; «تلاش دوباره» runs this again.
  */
 export async function bootCourier(api: CourierApi = courierApi()): Promise<void> {
+  // A fleet manager's device opens the drivers page (its own session, D-257).
+  if (isFleetDevice()) {
+    useCourierNav.getState().resetTo('fleet');
+    return;
+  }
   if (isMarkedSignedOut() || (isNative() && !useCourierSession.getState().accessToken)) {
     toLogin();
     return;

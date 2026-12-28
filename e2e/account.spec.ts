@@ -79,7 +79,7 @@ test('about → legal (terms/privacy): sections expand; system back returns step
     .click();
   const about = screen(page, 'about');
   await expect(about.getByText(/سفارش آنلاین غذا از رستوران‌ها/)).toBeVisible();
-  await expect(about.getByText('نسخه‌ی ۰٫۱٫۰')).toBeVisible();
+  await expect(about.getByText('نسخه‌ی ۱٫۰٫۰')).toBeVisible();
   await about.getByRole('button', { name: /^حریم خصوصی/ }).click();
   const legal = screen(page, 'legal');
   await expect(legal.getByRole('heading', { level: 1, name: 'حریم خصوصی' })).toBeVisible();

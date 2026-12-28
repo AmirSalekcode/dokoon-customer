@@ -8,10 +8,12 @@ import { createStackNav } from '@/nav/createStackNav';
  * `info`/`sheba` = «اطلاعات من» and the Sheba change request (KAN-100);
  * `docs`/`support`/`cookies` = my documents, support and cookie settings (KAN-101); `newticket` (params.orderId /
  * orderNumber) and `ticket` (params.ticketId) are the shared support pages (KAN-269).
+ * `fleet` = the fleet manager's drivers (D-257); `login` with mode=fleet leads there.
  */
 export const COURIER_SCREENS = [
   'boot',
   'login',
+  'fleet',
   'reg',
   'wait',
   'perm',

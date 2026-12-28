@@ -26,7 +26,8 @@ const codeOf = (error: unknown) => businessError(error)?.code;
 /** The offer is no longer available (taken by another courier or expired): close the alert, toast. */
 export const isOfferGone = (error: unknown) => {
   const c = codeOf(error);
-  return c === COURIER_ERROR.offerTaken || c === COURIER_ERROR.offerExpired;
+  // The real server has one code for both (D-256).
+  return c === COURIER_ERROR.offerTaken || c === COURIER_ERROR.offerExpired || c === 'OFFER_UNAVAILABLE';
 };
 
 /** Going offline was refused because an order is in progress (courier rule 3). */

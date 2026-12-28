@@ -130,7 +130,7 @@ describe('<AboutScreen /> + <LegalScreen /> — spec §6 about / legal', () => {
   it('about text, version, links to terms / privacy / social / rateapp', async () => {
     render(<AboutScreen route={open('about')} />);
     expect(await screen.findByText(/سفارش آنلاین غذا از رستوران‌ها/)).toBeInTheDocument();
-    expect(screen.getByText(/نسخه‌ی ۰٫۱٫۰/)).toBeInTheDocument();
+    expect(screen.getByText(/نسخه‌ی ۱٫۰٫۰/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /^قوانین و مقررات/ }));
     expect(top()).toMatchObject({ screen: 'legal', params: { kind: 'terms' } });
     nav().back();

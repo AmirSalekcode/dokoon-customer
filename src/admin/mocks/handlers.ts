@@ -10,6 +10,7 @@ import {
 } from './orderDetail';
 import { commissionExport, makeFinanceHandlers, resetFinanceMock, settlementsExport } from './finance';
 import { makeSettingsHandlers, resetSettingsMock } from './settings';
+import { makeFleetHandlers } from './fleets';
 import { makeAdminsHandlers, resetAdminsMock } from './admins';
 import { makeCityHandlers, resetCityMock } from './cities';
 import { makeMarketingHandlers, resetMarketingMock } from './marketing';
@@ -1272,5 +1273,6 @@ export const adminHandlers = [
   ...makeSupportHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makeCityHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makeSettingsHandlers({ signedIn, problem, checkConfirm, logAudit, cities: () => CITIES }),
+  ...makeFleetHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makeAdminsHandlers({ signedIn, problem, checkConfirm, logAudit, cities: () => CITIES }),
 ];

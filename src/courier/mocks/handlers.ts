@@ -2,6 +2,7 @@ import { delay, http, HttpResponse, type HttpResponseResolver } from 'msw';
 import type { ApiErrorBody, CourierStatus, EarningsPeriod, HistoryPage, VerifyResult } from '../api/types';
 import { createSupportMock, supportSettings } from '@/sharedMocks/support';
 import * as D from './data';
+import { fleetHandlers } from './fleet';
 import * as S from './db';
 
 /** Tickets of the signed-in courier (D-212): owner = the session's phone. */
@@ -336,6 +337,9 @@ export const courierHandlers = [
     p('/c/settlements'),
     authed(() => HttpResponse.json(db().settlements)),
   ),
+
+  // ---- fleet manager (D-257) ----
+  ...fleetHandlers,
 
   // ---- support (D-212): tickets + phone from admin settings ----
   http.get(

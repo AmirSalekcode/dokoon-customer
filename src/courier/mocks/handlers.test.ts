@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { server } from '@/mocks/node';
 import { validate } from '@/test/jsonSchema';
+import { MOCK_MANAGER_PHONE, resetFleetMock } from './fleet';
 import { courierHandlers, resetCourierMockDb, SESSION_COOKIE } from './handlers';
 import * as S from './db';
 
@@ -172,6 +173,15 @@ const OPS: Op[] = [
     body: { performance: true, analytics: false },
     status: 204,
   },
+  // Fleet manager (D-257).
+  { method: 'post', path: '/f/auth/otp/request', url: '/f/auth/otp/request', body: { phone: MOCK_MANAGER_PHONE }, status: 204 },
+  { method: 'post', path: '/f/auth/otp/verify', url: '/f/auth/otp/verify', body: { phone: MOCK_MANAGER_PHONE, code: '1234' }, status: 200 },
+  { method: 'post', path: '/f/auth/refresh', url: '/f/auth/refresh', body: {}, status: 204, setup: () => resetFleetMock(true) },
+  { method: 'post', path: '/f/auth/logout', url: '/f/auth/logout', status: 204 },
+  { method: 'get', path: '/f/me', url: '/f/me', status: 200, setup: () => resetFleetMock(true) },
+  { method: 'get', path: '/f/drivers', url: '/f/drivers', status: 200, setup: () => resetFleetMock(true) },
+  { method: 'post', path: '/f/drivers', url: '/f/drivers', body: { name: 'علی رضایی', phone: '09131112233', vehicleType: 'car' }, status: 201, setup: () => resetFleetMock(true) },
+  { method: 'patch', path: '/f/drivers/{id}', url: '/f/drivers/fd1', body: { active: false }, status: 200, setup: () => resetFleetMock(true) },
 ];
 
 /** `Me` fields proposed in contract-notes 35 (masked profile for «اطلاعات من»). */

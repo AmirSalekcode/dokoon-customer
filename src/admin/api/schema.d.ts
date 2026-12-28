@@ -2315,6 +2315,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/fleets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Courier fleets, newest first (D-257) */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminFleetPage"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        /** Create a fleet and its manager's account (risky, audited; the manager signs in with an SMS code) */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminFleetInput"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminFleet"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/fleets/{id}/suspension": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Suspend or restore a fleet (risky, audited) */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SuspensionInput"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/restaurants": {
         parameters: {
             query?: never;
@@ -4040,6 +4157,26 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdminFleet: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            type: "taxi" | "motor_team";
+            cityId: string;
+            managerId?: string;
+            active: boolean;
+        };
+        AdminFleetPage: {
+            items: components["schemas"]["AdminFleet"][];
+            nextCursor?: string | null;
+        };
+        AdminFleetInput: {
+            cityId: string;
+            name: string;
+            /** @enum {string} */
+            type: "taxi" | "motor_team";
+            managerPhone: string;
+        };
         Problem: {
             /** @description machine code e.g. VALIDATION, INVALID_CREDENTIALS, OTP_INVALID, LOCKED, RATE_LIMITED, SESSION_EXPIRED, CSRF_INVALID, FORBIDDEN_ROLE, FORBIDDEN_CITY, CONFLICT */
             code: string;
