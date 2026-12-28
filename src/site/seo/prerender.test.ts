@@ -8,7 +8,7 @@ import { BRAND } from '@/brand';
 // KAN-242: static public pages are served with their own head; unknown paths are real 404s.
 const root = path.resolve(import.meta.dirname, '../../..');
 const shell = readFileSync(path.join(root, 'site.html'), 'utf8');
-const ORIGIN = 'https://dokoonapp.ir';
+const ORIGIN = 'https://loghmechiapp.ir';
 const count = (html: string, re: RegExp) => (html.match(re) ?? []).length;
 
 describe('prerender', () => {

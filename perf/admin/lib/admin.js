@@ -19,7 +19,7 @@ export const BASE_URL = (__ENV.K6_ADMIN_BASE_URL || 'http://127.0.0.1:4020/v1').
 const HOST = BASE_URL.replace(/^https?:\/\//, '')
   .split('/')[0]
   .split(':')[0];
-if (!MOCK && /^(www\.)?(admin\.)?dokoonapp\.ir$/.test(HOST)) {
+if (!MOCK && /^(www\.)?(admin\.)?loghmechiapp\.ir$/.test(HOST)) {
   fail('refusing to load-test a production host; use staging');
 }
 

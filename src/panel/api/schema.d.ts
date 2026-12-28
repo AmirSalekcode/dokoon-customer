@@ -1810,7 +1810,7 @@ export interface paths {
         put?: never;
         /**
          * «پرداخت بدهی» — online payment of the debt through the same PaymentProvider gateway (D-219)
-         * @description Returns the gateway redirect. The gateway callback (server) verifies, then writes a DEBT_PAYMENT ledger entry (idempotent per gateway reference). When the balance falls below the cap, cash is enabled again for new orders. Return (KAN-271, D-226): the gateway callback redirects the browser to the panel with the query `?debtPay=ok|fail|cancel` — web/PWA: `https://panel.dokoonapp.ir/reports?debtPay=<result>`; Android app: the deep link `ir.dokoonapp.restaurant://reports?debtPay=<result>` (the app registers the scheme). The value is only a hint for the message; the panel always re-reads `GET /r/debt`.
+         * @description Returns the gateway redirect. The gateway callback (server) verifies, then writes a DEBT_PAYMENT ledger entry (idempotent per gateway reference). When the balance falls below the cap, cash is enabled again for new orders. Return (KAN-271, D-226): the gateway callback redirects the browser to the panel with the query `?debtPay=ok|fail|cancel` — web/PWA: `https://panel.loghmechiapp.ir/reports?debtPay=<result>`; Android app: the deep link `ir.loghmechiapp.restaurant://reports?debtPay=<result>` (the app registers the scheme). The value is only a hint for the message; the panel always re-reads `GET /r/debt`.
          */
         post: {
             parameters: {

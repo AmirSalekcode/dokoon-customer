@@ -17,11 +17,11 @@
 
 | کلاینت | دامنه / بسته | قرارداد | نشست |
 |---|---|---|---|
-| اپ مشتری (PWA + اندروید) | `dokoonapp.ir` | `contract/dokoon-openapi.yaml` | توکن (access + refresh) |
-| سایت مشتری (وب) | `dokoonapp.ir` | همان `contract/dokoon-openapi.yaml` | **کوکی** HttpOnly + CSRF |
-| پنل/اپ رستوران | `panel.dokoonapp.ir` · `ir.dokoonapp.restaurant` | `restaurant/dokoon-restaurant-openapi.yaml` | وب: کوکی · اندروید: توکن |
-| اپ پیک | `courier.dokoonapp.ir` | `courier/dokoon-courier-openapi.yaml` | وب: کوکی · اندروید: توکن |
-| پنل مدیریت (فقط وب) | `admin.dokoonapp.ir` (پیشنهادی) | `contract/dokoon-admin-openapi.yaml` | **فقط کوکی** `dk_admin_session` |
+| اپ مشتری (PWA + اندروید) | `loghmechiapp.ir` | `contract/dokoon-openapi.yaml` | توکن (access + refresh) |
+| سایت مشتری (وب) | `loghmechiapp.ir` | همان `contract/dokoon-openapi.yaml` | **کوکی** HttpOnly + CSRF |
+| پنل/اپ رستوران | `panel.loghmechiapp.ir` · `ir.loghmechiapp.restaurant` | `restaurant/dokoon-restaurant-openapi.yaml` | وب: کوکی · اندروید: توکن |
+| اپ پیک | `courier.loghmechiapp.ir` | `courier/dokoon-courier-openapi.yaml` | وب: کوکی · اندروید: توکن |
+| پنل مدیریت (فقط وب) | `admin.loghmechiapp.ir` (پیشنهادی) | `contract/dokoon-admin-openapi.yaml` | **فقط کوکی** `dk_admin_session` |
 
 اسناد کمکی:
 - `docs/contract-notes.md` — همه‌ی پیشنهادهای قرارداد با شماره؛ **این هفته شماره‌های ۶۲ تا ۹۷ اضافه شد**.
@@ -120,7 +120,7 @@ restaurantDue   = restaurantShare − cashReceivedByRestaurant
 - `Order.finance`: `itemsTotal, restaurantDiscount, dokoonDiscount, deliveryFee, grossTotal, customerPays, commissionRate, commission, dokoonCourierFee, restaurantShare, cashReceivedByRestaurant, restaurantDue, adjustments[]` (`REFUND_ADJUSTMENT`، `CANCEL_REVERSAL` با `payer`).
 - `Settlement` ← `grossTotal, dokoonCourierFees, cashReceivedByRestaurant, adjustments, debtCarriedIn, debtCarriedOut, net, netKind` (`note` منسوخ).
 - `GET /r/debt` (`outstanding, cap, warnAt, level, cashDisabled, cashDisabledReason, lastOffsets`)، `POST /r/debt/payment {amount}` ← redirect درگاه، رویداد زنده‌ی `debt.updated`.
-- **callback پرداخت بدهی (یادداشت ۷۶):** وب ← `https://panel.dokoonapp.ir/reports?debtPay=ok|fail|cancel` · اندروید ← `ir.dokoonapp.restaurant://reports?debtPay=ok|fail|cancel`. پنل این را فقط اشاره می‌داند و دوباره `GET /r/debt` را می‌خواند.
+- **callback پرداخت بدهی (یادداشت ۷۶):** وب ← `https://panel.loghmechiapp.ir/reports?debtPay=ok|fail|cancel` · اندروید ← `ir.loghmechiapp.restaurant://reports?debtPay=ok|fail|cancel`. پنل این را فقط اشاره می‌داند و دوباره `GET /r/debt` را می‌خواند.
 
 ### ۲-ج. پشتیبانی: تیکت + تماس برای سه نقش (D-212، D-220، D-222 · یادداشت ۶۶، ۷۳، ۷۴، ۷۶)
 
@@ -219,9 +219,9 @@ restaurantDue   = restaurantShare − cashReceivedByRestaurant
 
 | مورد | آدرس بازگشت |
 |---|---|
-| سفارش — سایت | `https://dokoonapp.ir/pay/return?order=<id>` (سایت فقط وضعیت سرور را باور می‌کند) |
+| سفارش — سایت | `https://loghmechiapp.ir/pay/return?order=<id>` (سایت فقط وضعیت سرور را باور می‌کند) |
 | سفارش — اپ اندروید | deep link اپ مشتری (طبق `docs/dokoon-backend-brief.md` بخش ۷) |
-| پرداخت بدهی رستوران | وب `https://panel.dokoonapp.ir/reports?debtPay=ok|fail|cancel` · اندروید `ir.dokoonapp.restaurant://reports?debtPay=ok|fail|cancel` |
+| پرداخت بدهی رستوران | وب `https://panel.loghmechiapp.ir/reports?debtPay=ok|fail|cancel` · اندروید `ir.loghmechiapp.restaurant://reports?debtPay=ok|fail|cancel` |
 
 - سرور حتماً verify کند، lock روی سفارش، تطبیق مبلغ، verify یک‌باره.
 - `redirectUrl` درگاه از سرور می‌آید و کلاینت فقط میزبان‌های لیست سفید (`VITE_PAYMENT_HOSTS` / `SITE_PAYMENT_HOSTS`) را باز می‌کند.

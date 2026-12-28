@@ -1,6 +1,6 @@
 # تسک‌بندی اپ پیک دکون
 
-> وضعیت: **تأییدشده توسط مالک (2026-11-21، D-126)** و ساخته‌شده در Jira (پروژه‌ی KAN). Epicها KAN-76..KAN-84، تسک‌ها CP-01..CP-22 = KAN-85..KAN-106، برچسب‌های `courier` و `CPxx`، وابستگی‌ها با لینک «Blocks». دامنه `courier.dokoonapp.ir` (D-124)، معماری D-125.
+> وضعیت: **تأییدشده توسط مالک (2026-11-21، D-126)** و ساخته‌شده در Jira (پروژه‌ی KAN). Epicها KAN-76..KAN-84، تسک‌ها CP-01..CP-22 = KAN-85..KAN-106، برچسب‌های `courier` و `CPxx`، وابستگی‌ها با لینک «Blocks». دامنه `courier.loghmechiapp.ir` (D-124)، معماری D-125.
 > مرجع: `courier/*.md`، `courier/dokoon-courier-openapi.yaml`، `prototype-courier/App.dc.html` و `AppTablet.dc.html`، `CLAUDE.md` بخش «Courier app (added)».
 > روش هر تسک: شاخه‌ی `feature/KAN-xxx-…`، TDD (قرمز ← سبز)، Conventional Commits، PR با لینک تسک و فهرست تست‌ها، CI سبز، بدون کامیت روی main.
 > معیار پذیرش مشترک همه‌ی تسک‌های UI: فقط توکن‌ها، **بدون سبز**، RTL و ارقام فارسی، Yekan Bakh، لمس اصلی ≥۵۶ و ثانویه ≥۴۸، حالت تیره، ۳۹۰×۸۴۴ و ≥۷۲۰، loading/empty/error/offline، back دقیق (اندروید هم)، `prefers-reduced-motion`.
@@ -132,9 +132,9 @@
 
 ## E7 (KAN-83) — اندروید (Capacitor)
 ### CP-19 (KAN-103): پروژه‌ی اندروید پیک
-- **توضیح:** `android-courier/`، بسته‌ی `ir.dokoonapp.courier` (D-52)، نشست در Keystore، back اندروید.
+- **توضیح:** `android-courier/`، بسته‌ی `ir.loghmechiapp.courier` (D-52)، نشست در Keystore، back اندروید.
 - **وابستگی:** CP-06
-- **وضعیت (2026-11-28):** مرج شد (PR #85). `android-courier/` (`ir.dokoonapp.courier`، «دکون پیک»، آیکون نارنجی)، `npm run android:courier:debug`، deep link در `src/courier/native/app.ts`، تست نگهبان `src/test/android-courier-id.test.ts`. نشست Keystore و back اندروید از قبل در لایه‌ی وب بود (KAN-86، KAN-89).
+- **وضعیت (2026-11-28):** مرج شد (PR #85). `android-courier/` (`ir.loghmechiapp.courier`، «دکون پیک»، آیکون نارنجی)، `npm run android:courier:debug`، deep link در `src/courier/native/app.ts`، تست نگهبان `src/test/android-courier-id.test.ts`. نشست Keystore و back اندروید از قبل در لایه‌ی وب بود (KAN-86، KAN-89).
 
 ### CP-20 (KAN-104): قابلیت‌های بومی
 - **توضیح:** سرویس موقعیت foreground (فقط آنلاین/سفارش فعال)، معافیت باتری، مجوز اعلان، اعلان پیشنهاد جدید، keep-awake، لرزش. Push واقعی منتظر تصمیم باز است.

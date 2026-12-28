@@ -33,10 +33,10 @@ describe('parseEnv (public, browser-safe config only)', () => {
 
   it('reads the optional app update link (forced-update page) and rejects a non-https one', () => {
     expect(parseEnv({}).updateUrl).toBeNull();
-    expect(parseEnv({ VITE_UPDATE_URL: 'https://dokoonapp.ir/app' }).updateUrl).toBe(
-      'https://dokoonapp.ir/app',
+    expect(parseEnv({ VITE_UPDATE_URL: 'https://loghmechiapp.ir/app' }).updateUrl).toBe(
+      'https://loghmechiapp.ir/app',
     );
-    expect(() => parseEnv({ VITE_UPDATE_URL: 'http://dokoonapp.ir/app' })).toThrow(EnvError);
+    expect(() => parseEnv({ VITE_UPDATE_URL: 'http://loghmechiapp.ir/app' })).toThrow(EnvError);
     expect(() => parseEnv({ VITE_UPDATE_URL: 'not a url' })).toThrow(EnvError);
   });
 

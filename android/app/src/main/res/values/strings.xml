@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">لقمه‌چی</string>
     <string name="title_activity_main">لقمه‌چی</string>
-    <string name="package_name">ir.dokoonapp.customer</string>
-    <string name="custom_url_scheme">ir.dokoonapp.customer</string>
+    <string name="package_name">ir.loghmechiapp.customer</string>
+    <string name="custom_url_scheme">ir.loghmechiapp.customer</string>
 </resources>

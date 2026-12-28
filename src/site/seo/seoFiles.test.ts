@@ -12,7 +12,7 @@ import {
 } from './seoFiles';
 
 // KAN-241: robots.txt, the sitemaps and security.txt are written at build time on the build's origin.
-const ORIGIN = 'https://staging.dokoonapp.ir';
+const ORIGIN = 'https://staging.loghmechiapp.ir';
 const names = Object.keys(ROUTES) as RouteName[];
 const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 

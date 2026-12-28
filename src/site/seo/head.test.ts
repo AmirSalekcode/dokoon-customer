@@ -4,7 +4,7 @@ import { BRAND } from '@/brand';
 
 // KAN-243: every page's head is built from its own data: title, description, canonical, OpenGraph, Twitter,
 // robots and JSON-LD.
-const ORIGIN = 'https://dokoonapp.ir';
+const ORIGIN = 'https://loghmechiapp.ir';
 
 afterEach(() => {
   document.head.replaceChildren();

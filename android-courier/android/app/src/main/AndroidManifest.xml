@@ -22,7 +22,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Deep links (KAN-103): ir.dokoonapp.courier://orders, …://earn, …://account, …://hist …
+            <!-- Deep links (KAN-103): ir.loghmechiapp.courier://orders, …://earn, …://account, …://hist …
                  (parsed by src/courier/native/app.ts). https App Links wait for the courier domain. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -35,7 +35,7 @@
 
         <!-- Foreground location service (KAN-104): only while online or with an active order. -->
         <service
-            android:name="ir.dokoonapp.plugins.LocationService"
+            android:name="ir.loghmechiapp.plugins.LocationService"
             android:exported="false"
             android:foregroundServiceType="location" />
 

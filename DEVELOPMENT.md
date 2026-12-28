@@ -16,19 +16,19 @@ React 19 + TypeScript + Vite 8, PWA (vite-plugin-pwa / Workbox) and Capacitor 8 
 | `npm run mock:prism` | Contract-only mock (Prism) on :4010, alternative to MSW |
 | `npm run lighthouse` | Lighthouse mobile on the URL entry points of a running `preview:perf` (budget: Performance & Accessibility ≥ 90); reports in `perf/results/` |
 | `npm run android:debug` | Mock build → `cap sync` → `android/app/build/outputs/apk/debug/app-debug.apk` |
-| `npm run android:panel:debug` | Restaurant app (KAN-71): panel mock build → `android-panel/` `cap sync` → `android-panel/android/app/build/outputs/apk/debug/app-debug.apk` (`ir.dokoonapp.restaurant`, «دکون رستوران») |
-| `npm run android:courier:debug` | Courier app (KAN-103): courier mock build → `android-courier/` `cap sync` → `android-courier/android/app/build/outputs/apk/debug/app-debug.apk` (`ir.dokoonapp.courier`, «دکون پیک») |
+| `npm run android:panel:debug` | Restaurant app (KAN-71): panel mock build → `android-panel/` `cap sync` → `android-panel/android/app/build/outputs/apk/debug/app-debug.apk` (`ir.loghmechiapp.restaurant`, «دکون رستوران») |
+| `npm run android:courier:debug` | Courier app (KAN-103): courier mock build → `android-courier/` `cap sync` → `android-courier/android/app/build/outputs/apk/debug/app-debug.apk` (`ir.loghmechiapp.courier`, «دکون پیک») |
 
 Restaurant Android app (`android-panel/`, its own `capacitor.config.ts`, `webDir: ../dist-panel`): phones are
 locked to portrait and tablets rotate (MainActivity); the WebView plays sound without a tap, so the app skips the
-«شروع شیفت» screen (`src/panel/native/app.ts`); deep links `ir.dokoonapp.restaurant://order/<id>` (also
+«شروع شیفت» screen (`src/panel/native/app.ts`); deep links `ir.loghmechiapp.restaurant://order/<id>` (also
 `orders|menu|reports|account|notifs|sound|help`). Icons/splash: `npm run brand:apply`.
 Never `npm install` inside `android-panel/` — its `package.json` only marks the Capacitor root.
 
 Courier Android app (`android-courier/`, its own `capacitor.config.ts`, `webDir: ../dist-courier`): phones are
 locked to portrait and tablets rotate (MainActivity); the WebView plays sound without a tap (new-offer alert);
 the session token lives in the Keystore through the shared plugin (`src/courier/api/session.ts`); Android back
-follows the courier nav stack (`initSystemBack`). Deep links `ir.dokoonapp.courier://orders|earn|account` and
+follows the courier nav stack (`initSystemBack`). Deep links `ir.loghmechiapp.courier://orders|earn|account` and
 `hist|settle|info|docs|support|cookies` (`src/courier/native/app.ts`; ignored before the tabs, during an open
 offer alert or an active delivery). Icons/splash: `npm run brand:apply`. Never
 `npm install` inside `android-courier/`.
@@ -91,7 +91,7 @@ src/
 
 ## Restaurant panel (second entry, D-91)
 
-The restaurant app/panel (`panel.dokoonapp.ir`) lives in the same repo: `panel.html` → `src/panel/main.tsx`,
+The restaurant app/panel (`panel.loghmechiapp.ir`) lives in the same repo: `panel.html` → `src/panel/main.tsx`,
 built by `vite.panel.config.ts` into `dist-panel/` with its own PWA manifest («دکون رستوران»), icons and
 `robots.txt` from `public-panel/`. It reuses the shared code (`src/components`, `src/lib`, `src/theme`,
 `src/errors`, `src/nav`, `src/ui`, `design-tokens/`, `assets/fonts`).
@@ -166,7 +166,7 @@ built by `vite.panel.config.ts` into `dist-panel/` with its own PWA manifest («
 
 ## Courier app (third entry, D-125)
 
-The courier app (`courier.dokoonapp.ir`, D-124) is the third entry: `courier.html` → `src/courier/main.tsx`, built
+The courier app (`courier.loghmechiapp.ir`, D-124) is the third entry: `courier.html` → `src/courier/main.tsx`, built
 by `vite.courier.config.ts` into `dist-courier/` with its own PWA manifest («دکون پیک»), icons and `robots.txt`
 from `public-courier/` (icons: `npm run brand:apply`). Plan and progress: `TASKS-COURIER.md`
 (Epics KAN-76..84); specs in `courier/`, visual reference `prototype-courier/`.

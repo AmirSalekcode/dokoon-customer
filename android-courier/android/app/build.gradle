@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "ir.dokoonapp.courier"
+    namespace = "ir.loghmechiapp.courier"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "ir.dokoonapp.courier"
+        applicationId "ir.loghmechiapp.courier"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Store builds get both from the git tag in cd.yml (courier-vX.Y.Z → X*10000+Y*100+Z, KAN-105);

@@ -15,7 +15,7 @@ import { useShift } from '../state/shift';
 export const canAutoStartShift = (): boolean => isNative();
 
 /** Deep-link scheme = the package id (strings.xml custom_url_scheme, AndroidManifest intent-filter). */
-export const PANEL_SCHEME = 'ir.dokoonapp.restaurant';
+export const PANEL_SCHEME = 'ir.loghmechiapp.restaurant';
 
 export type PanelLink =
   | { screen: 'orders' }
@@ -27,8 +27,8 @@ export type PanelLink =
 const LINKABLE: readonly PanelScreen[] = ['orders', 'menu', 'reports', 'account', 'notifs', 'sound', 'help'];
 
 /**
- * `ir.dokoonapp.restaurant://order/<id>` → that order; `…://orders|menu|reports|account|notifs|sound|help`.
- * Also accepts the same paths on https://panel.dokoonapp.ir. Anything else → null (ignored).
+ * `ir.loghmechiapp.restaurant://order/<id>` → that order; `…://orders|menu|reports|account|notifs|sound|help`.
+ * Also accepts the same paths on https://panel.loghmechiapp.ir. Anything else → null (ignored).
  */
 export function parsePanelLink(url: string): PanelLink | null {
   let u: URL;

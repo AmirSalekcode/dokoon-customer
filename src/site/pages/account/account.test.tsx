@@ -33,7 +33,7 @@ vi.mock('../../auth/session', async (orig) => {
       };
     if (path === '/me/settings') return { data: method === 'PUT' ? init?.body : api.settings };
     if (path === '/me/invite')
-      return { data: { code: 'DOKOON-AMIR', link: 'https://dokoonapp.ir/i/AMIR', text: BRAND.name } };
+      return { data: { code: 'DOKOON-AMIR', link: 'https://loghmechiapp.ir/i/AMIR', text: BRAND.name } };
     return {};
   };
   return {
@@ -42,7 +42,7 @@ vi.mock('../../auth/session', async (orig) => {
   };
 });
 vi.mock('../../config/site', () => ({
-  siteConfig: { bazaarUrl: 'https://cafebazaar.ir/app/ir.dokoonapp', myketUrl: undefined },
+  siteConfig: { bazaarUrl: 'https://cafebazaar.ir/app/ir.loghmechiapp', myketUrl: undefined },
 }));
 
 let stop: () => void;
@@ -167,7 +167,7 @@ describe('invite', () => {
       expect(share).toHaveBeenCalledWith({
         title: BRAND.name,
         text: BRAND.name,
-        url: 'https://dokoonapp.ir/i/AMIR',
+        url: 'https://loghmechiapp.ir/i/AMIR',
       }),
     );
 
@@ -175,7 +175,9 @@ describe('invite', () => {
     const writeText = vi.fn(async () => {});
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     fireEvent.click(screen.getByRole('button', { name: 'ارسال دعوت' }));
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${BRAND.name} https://dokoonapp.ir/i/AMIR`));
+    await waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith(`${BRAND.name} https://loghmechiapp.ir/i/AMIR`),
+    );
   });
 });
 
@@ -184,7 +186,7 @@ describe('rate app', () => {
     open('/account/rate-app');
     render(<RateAppPage />);
     expect(screen.getByRole('link', { name: /بازار/ }).getAttribute('href')).toBe(
-      'https://cafebazaar.ir/app/ir.dokoonapp',
+      'https://cafebazaar.ir/app/ir.loghmechiapp',
     );
     expect(screen.queryByRole('link', { name: /مایکت/ })).toBeNull();
   });

@@ -8,20 +8,24 @@ const read = (f: string) => readFileSync(path.join(root, f), 'utf8');
 const MODULE = 'native-android/dokoon-plugins';
 
 const apps = [
-  { dir: 'android', main: 'android/app/src/main/java/ir/dokoonapp/customer/MainActivity.java', rel: '../' },
+  {
+    dir: 'android',
+    main: 'android/app/src/main/java/ir/loghmechiapp/customer/MainActivity.java',
+    rel: '../',
+  },
   {
     dir: 'android-panel/android',
-    main: 'android-panel/android/app/src/main/java/ir/dokoonapp/restaurant/MainActivity.java',
+    main: 'android-panel/android/app/src/main/java/ir/loghmechiapp/restaurant/MainActivity.java',
     rel: '../../',
   },
 ];
 
 describe('shared native plugin', () => {
   it('exists with the Keystore store and the alert sound', () => {
-    expect(read(`${MODULE}/src/main/java/ir/dokoonapp/plugins/SecureStore.java`)).toContain(
+    expect(read(`${MODULE}/src/main/java/ir/loghmechiapp/plugins/SecureStore.java`)).toContain(
       '"AndroidKeyStore"',
     );
-    expect(read(`${MODULE}/src/main/java/ir/dokoonapp/plugins/DokoonNativePlugin.java`)).toContain(
+    expect(read(`${MODULE}/src/main/java/ir/loghmechiapp/plugins/DokoonNativePlugin.java`)).toContain(
       'name = "DokoonNative"',
     );
     expect(existsSync(path.join(root, `${MODULE}/src/main/res/raw/new_order.wav`))).toBe(true);

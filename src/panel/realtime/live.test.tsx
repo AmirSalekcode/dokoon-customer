@@ -96,7 +96,7 @@ describe('live connection', () => {
   });
 
   it('stream URL follows the API base (https → wss)', () => {
-    expect(streamUrl('https://api.dokoonapp.ir/v1')).toBe('wss://api.dokoonapp.ir/v1/r/stream');
+    expect(streamUrl('https://api.loghmechiapp.ir/v1')).toBe('wss://api.loghmechiapp.ir/v1/r/stream');
     expect(streamUrl('http://127.0.0.1:5176/api/v1')).toBe('ws://127.0.0.1:5176/api/v1/r/stream');
   });
 });

@@ -23,10 +23,10 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
    When a token is present the server may personalize (e.g. `isFavorite`).
 6. **Payment return**: `/payments/callback/{provider}` redirects to the app with `?orderId=&result=`.
    The Android deep-link scheme / PWA return URL must be agreed (current Android scheme placeholder:
-   `ir.dokoonapp.customer://`).
+   `ir.loghmechiapp.customer://`).
 7. **Shared restaurant links**: the app shares `https://<app-origin>/?restaurant=<id>` (ids must match
    `^[\w-]{1,64}$`). If the backend later serves link previews (Open Graph) or Android App Links for
-   `dokoonapp.ir`, it should use the same format.
+   `loghmechiapp.ir`, it should use the same format.
 8. **Order cancel / report lists.** `POST /orders/{id}/cancel` takes `reasonId` and `/report` takes
    `typeId`, but there is no endpoint listing them. The app uses fixed ids for now:
    cancel `mistake | too_slow | change | other`, report `missing | wrong | late | quality | other`.
@@ -69,8 +69,8 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
 ## Restaurant contract (`restaurant/dokoon-restaurant-openapi.yaml`)
 
 16. **Domains (D-90).** `servers` and the WebSocket URL still use `api.dokoon.example`; the approved
-    domain is `dokoonapp.ir` (D-52) → `https://api.dokoonapp.ir/v1` and `wss://api.dokoonapp.ir/v1/r/stream`.
-    CORS: `https://dokoonapp.ir`, `https://panel.dokoonapp.ir` (admin on `admin.dokoonapp.ir` separately).
+    domain is `loghmechiapp.ir` (D-52, D-255) → `https://api.loghmechiapp.ir/v1` and `wss://api.loghmechiapp.ir/v1/r/stream`.
+    CORS: `https://loghmechiapp.ir`, `https://panel.loghmechiapp.ir` (admin on `admin.loghmechiapp.ir` separately).
 17. **Courier call (D-100).** `Order.courier.canCall` exists but there is no way to get a number.
     Proposal: `POST /r/orders/{id}/courier-call` → `{ phone: string, expiresAt: date-time }` returning a
     short-lived Dokoon proxy number (never the courier's real number). Until it exists the panel hides
@@ -142,7 +142,7 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     `courier-android`, the body is `Me & {accessToken}` and the app keeps it in the Keystore. Declare the
     cookie as a second security scheme (`cookieAuth`) and the header as a parameter. CSRF: SameSite=Strict
     plus the required custom header (a cross-site write then always needs a CORS preflight); CORS for
-    `https://courier.dokoonapp.ir` with credentials. Offer and order actions (`/c/offers/{id}/accept|reject`,
+    `https://courier.loghmechiapp.ir` with credentials. Offer and order actions (`/c/offers/{id}/accept|reject`,
     `/c/orders/{id}/stage|withdraw|issue|unreachable|deliver`) send an `Idempotency-Key` (UUID v4, kept for
     a retry after a timeout/5xx, as in note 23); the server should return the first result for a repeated
     key — especially for `deliver`, so cash is never booked twice.
@@ -158,7 +158,7 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     cookie / revokes the token). The client does not call either until they are in the contract.
 33. **Live offers (WebSocket).** The screen-specs say «WS offers» but the contract has no `x-realtime`.
     Proposal (same frame as note 23, one JSON text frame per event `{"event", "data"}`):
-    `wss://api.dokoonapp.ir/v1/c/stream`, authenticated by the cookie on the web and by a one-time ticket
+    `wss://api.loghmechiapp.ir/v1/c/stream`, authenticated by the cookie on the web and by a one-time ticket
     in the app (`POST /c/stream/ticket` → `{ticket, expiresInSec}`, as `/r/stream/ticket`). Events:
     `offer.created` (`Offer`, only to online and free couriers near the restaurant), `offer.gone`
     (`{offerId, reason: taken | expired | cancelled}`, to every courier who saw it), `order.updated`
@@ -197,7 +197,7 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     (`ITEMS_UNCHECKED`, leaving pickup), missing cash amount (`CASH_REQUIRED`), bad cursor/period,
     `404` for an unknown offer/order/document type, `409 INVALID_STAGE` (skipping a stage) and
     `409 NOT_TRACKING` (location while offline with no active order, courier rule 3), `413` for a large
-    document. Also: `servers` is `/api`; the other contracts use `/v1` (`https://api.dokoonapp.ir/v1`),
+    document. Also: `servers` is `/api`; the other contracts use `/v1` (`https://api.loghmechiapp.ir/v1`),
     which the client uses too.
 
 38. **Document rules and registration resume.** Courier `DocType` is `{id, label, sub, required}` with no
@@ -545,7 +545,7 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     DELIVERY+DOKOON, RESTAURANT = DELIVERY+RESTAURANT, PICKUP = PICKUP), `restaurantId` and Tehran days `from`/`to`. Rows carry the masked phone
     only. Excel uses `GET /admin/exports/orders` with the same `q` and `filters[...]` names as the list.
 
-76. **Restaurant contract leftovers (KAN-271, D-229).** (a) `Order.urgentCallUntil` (`date-time | null`) is added to `restaurant/dokoon-restaurant-openapi.yaml`, same meaning as the customer and courier fields: open order = far future, after delivery or cancel = end + `activeOrderGraceMinutes`, `null` = hidden. (b) `POST /r/support/messages` is removed (tickets replace it). (c) `POST /r/debt/payment`: the gateway callback must redirect to `https://panel.dokoonapp.ir/reports?debtPay=ok|fail|cancel` (web) or, for the Android app, `ir.dokoonapp.restaurant://reports?debtPay=ok|fail|cancel`; the value is only a hint, the panel re-reads `GET /r/debt`. Backend: implement all three.
+76. **Restaurant contract leftovers (KAN-271, D-229).** (a) `Order.urgentCallUntil` (`date-time | null`) is added to `restaurant/dokoon-restaurant-openapi.yaml`, same meaning as the customer and courier fields: open order = far future, after delivery or cancel = end + `activeOrderGraceMinutes`, `null` = hidden. (b) `POST /r/support/messages` is removed (tickets replace it). (c) `POST /r/debt/payment`: the gateway callback must redirect to `https://panel.loghmechiapp.ir/reports?debtPay=ok|fail|cancel` (web) or, for the Android app, `ir.loghmechiapp.restaurant://reports?debtPay=ok|fail|cancel`; the value is only a hint, the panel re-reads `GET /r/debt`. Backend: implement all three.
 77. **Order detail (KAN-219).** `GET /admin/orders/{id}` returns the timeline (only steps the method has; PICKUP has no courier step and no
     ON_WAY), the payment (state + id), the courier (masked phone), the call log and `OrderMoney` — every number stored on the order at
     placement (`grossTotal`, the order's own `commissionRate` and `commission` = floor(12 % of the whole order incl. delivery fee),

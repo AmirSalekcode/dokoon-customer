@@ -4,7 +4,7 @@ import { isNative } from '@/lib/platform';
 import { isCourierTab, useCourierNav, type CourierScreen, type CourierTab } from '../nav/nav';
 
 /** Deep-link scheme = the package id (strings.xml custom_url_scheme, AndroidManifest intent-filter). */
-export const COURIER_SCHEME = 'ir.dokoonapp.courier';
+export const COURIER_SCHEME = 'ir.loghmechiapp.courier';
 export const COURIER_HOST = `courier.${BRAND.domain}`;
 
 /**
@@ -26,8 +26,8 @@ export interface CourierLink {
 }
 
 /**
- * `ir.dokoonapp.courier://orders|earn|account|hist|settle|info|docs|support|cookies`, also the same paths on
- * https://courier.dokoonapp.ir. Anything else → null (ignored).
+ * `ir.loghmechiapp.courier://orders|earn|account|hist|settle|info|docs|support|cookies`, also the same paths on
+ * https://courier.loghmechiapp.ir. Anything else → null (ignored).
  */
 export function parseCourierLink(url: string): CourierLink | null {
   let u: URL;

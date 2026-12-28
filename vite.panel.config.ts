@@ -7,7 +7,7 @@ import { brandHtml } from './scripts/brand/vite-brand-html';
 import { APP_NAME, BRAND } from './src/brand/index';
 
 /**
- * Restaurant panel (panel.dokoonapp.ir) — the second entry of this repo (decision D-91).
+ * Restaurant panel (panel.loghmechiapp.ir) — the second entry of this repo (decision D-91).
  * Shares src/components, src/lib, src/theme, src/errors, src/nav, design-tokens and assets/fonts with
  * the customer app; its own code lives in src/panel and builds to dist-panel/.
  * Unit tests run once for both apps from vite.config.ts.

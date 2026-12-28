@@ -3,11 +3,11 @@ import brand from './brand/brand.json';
 
 /**
  * Android shell (Bazaar / Myket / direct APK). iPhone uses the PWA in phase 1.
- * appId = reversed domain (dokoonapp.ir → ir.dokoonapp.customer), decision D-52.
- * It can never change after the first store upload. Future apps: ir.dokoonapp.restaurant / .courier.
+ * appId = reversed domain (loghmechiapp.ir → ir.loghmechiapp.customer), decision D-52, D-255.
+ * It can never change after the first store upload. Future apps: ir.loghmechiapp.restaurant / .courier.
  */
 const config: CapacitorConfig = {
-  appId: 'ir.dokoonapp.customer',
+  appId: 'ir.loghmechiapp.customer',
   appName: brand.name,
   webDir: 'dist',
   android: {

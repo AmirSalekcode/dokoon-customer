@@ -222,7 +222,7 @@ describe('restaurant Android app', () => {
     expect(job.needs).toBe('quality');
     expect(r).toContain('node scripts/panel-android-web.mjs');
     expect(r).toMatch(/assembleDebug/);
-    expect(r).toContain("package: name='ir.dokoonapp.restaurant'");
+    expect(r).toContain("package: name='ir.loghmechiapp.restaurant'");
     expect(r).toContain("application-label:'$(node -p");
     expect(
       job.steps.some(
@@ -259,7 +259,7 @@ describe('restaurant Android app', () => {
     expect(r).toContain(String.raw`^panel-v([0-9]+)\.([0-9]+)\.([0-9]+)$`);
     expect(r).toContain('ANDROID_VERSION_CODE=$(( BASH_REMATCH[1] * 10000');
     expect(r).toMatch(/apksigner"? verify/);
-    expect(r).toContain("package: name='ir.dokoonapp.restaurant' versionCode='$ANDROID_VERSION_CODE'");
+    expect(r).toContain("package: name='ir.loghmechiapp.restaurant' versionCode='$ANDROID_VERSION_CODE'");
     expect(r).not.toMatch(/build:panel:mock|build:mock/);
     expect(r).toContain('npm run build:panel');
     expect(r).toContain('npm run secrets:scan:dist-panel');
@@ -284,7 +284,7 @@ describe('courier Android app', () => {
     expect(r).toContain('npm run build:courier:mock');
     expect(r).toContain('node scripts/courier-android-web.mjs');
     expect(r).toMatch(/assembleDebug/);
-    expect(r).toContain("package: name='ir.dokoonapp.courier'");
+    expect(r).toContain("package: name='ir.loghmechiapp.courier'");
     expect(r).toContain("application-label:'$(node -p");
     expect(
       job.steps.some(
@@ -325,7 +325,7 @@ describe('courier Android app', () => {
     expect(r).toContain(String.raw`^courier-v([0-9]+)\.([0-9]+)\.([0-9]+)$`);
     expect(r).toContain('ANDROID_VERSION_CODE=$(( BASH_REMATCH[1] * 10000');
     expect(r).toMatch(/apksigner"? verify/);
-    expect(r).toContain("package: name='ir.dokoonapp.courier' versionCode='$ANDROID_VERSION_CODE'");
+    expect(r).toContain("package: name='ir.loghmechiapp.courier' versionCode='$ANDROID_VERSION_CODE'");
     expect(r).not.toMatch(/build:courier:mock|build:mock/);
     expect(r).toContain('npm run build:courier');
     expect(r).toContain('npm run secrets:scan:dist-courier');

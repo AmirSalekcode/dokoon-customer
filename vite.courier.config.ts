@@ -7,7 +7,7 @@ import { brandHtml } from './scripts/brand/vite-brand-html';
 import { APP_NAME, BRAND } from './src/brand/index';
 
 /**
- * Courier app (courier.dokoonapp.ir, D-124) — the third entry of this repo (decision D-125).
+ * Courier app (courier.loghmechiapp.ir, D-124) — the third entry of this repo (decision D-125).
  * Shares src/components, src/lib, src/theme, src/errors, src/nav, design-tokens and assets/fonts with
  * the customer app; its own code lives in src/courier and builds to dist-courier/.
  * Unit tests run once for both apps from vite.config.ts.
