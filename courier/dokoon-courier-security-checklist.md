@@ -16,7 +16,7 @@
 - [ ] ارسال موقعیت (۵۰ در ثانیه) و REST پیک p95 < ۳۰۰ms؛ پذیرش p95 < ۸۰۰ms؛ خطا < ۱٪.
 - [ ] پذیرش هم‌زمان یک سفارش توسط ۲۰ پیک: دقیقاً یک ۲۰۰، بقیه ۴۰۹ (قفل/تراکنش سمت سرور، نه در کلاینت).
 - [ ] تکرار درخواست با همان `Idempotency-Key` همان پاسخ اول را می‌دهد (به‌خصوص `deliver`، تا نقد دو بار ثبت نشود).
-- [ ] CORS و Origin WebSocket: `https://courier.dokoonapp.ir` و `https://localhost` (WebView اندروید)، با credentials فقط برای وب.
+- [ ] CORS و Origin WebSocket: `https://courier.loghmechiapp.ir` و `https://localhost` (WebView اندروید)، با credentials فقط برای وب.
 - اجرا: `perf/backend/courier.js` روی staging؛ نتیجه در `docs/release-checklist-courier.md` بخش ۵.
 
 ## وضعیت سمت فرانت (2026-11-28)

@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "ir.dokoonapp.restaurant"
+    namespace = "ir.loghmechiapp.restaurant"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "ir.dokoonapp.restaurant"
+        applicationId "ir.loghmechiapp.restaurant"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Store builds get both from the git tag in cd.yml (panel-vX.Y.Z → X*10000+Y*100+Z, KAN-73);

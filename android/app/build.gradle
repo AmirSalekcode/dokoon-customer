@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "ir.dokoonapp.customer"
+    namespace = "ir.loghmechiapp.customer"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "ir.dokoonapp.customer"
+        applicationId "ir.loghmechiapp.customer"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Store builds get both from the git tag in cd.yml (vX.Y.Z → X*10000+Y*100+Z); stores reject

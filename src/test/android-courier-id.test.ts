@@ -7,9 +7,9 @@ import { describe, expect, it } from 'vitest';
  * Courier Android app (KAN-103, D-125): its package id can never change after the first store upload,
  * so every place that declares it must agree — and the customer app must keep its own id.
  */
-const ID = 'ir.dokoonapp.courier';
-const RESTAURANT = 'ir.dokoonapp.restaurant';
-const CUSTOMER = 'ir.dokoonapp.customer';
+const ID = 'ir.loghmechiapp.courier';
+const RESTAURANT = 'ir.loghmechiapp.restaurant';
+const CUSTOMER = 'ir.loghmechiapp.customer';
 const root = path.resolve(__dirname, '../..');
 const read = (f: string) => readFileSync(path.join(root, f), 'utf8');
 const esc = (s: string) => s.replace(/\./g, '\\.');
@@ -93,7 +93,7 @@ describe('courier native features (KAN-104)', () => {
 
   it('declares the foreground location service and its permissions, never background location', () => {
     const m = manifest();
-    expect(m).toContain('android:name="ir.dokoonapp.plugins.LocationService"');
+    expect(m).toContain('android:name="ir.loghmechiapp.plugins.LocationService"');
     expect(m).toContain('android:foregroundServiceType="location"');
     for (const p of [
       'ACCESS_FINE_LOCATION',

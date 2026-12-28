@@ -233,7 +233,7 @@ jobs:
           test -f "$apk" || { echo "::error::signed app-release.apk not produced"; ls android-panel/android/app/build/outputs/apk/release; exit 1; }
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           "$tools/apksigner" verify --print-certs "$apk"
-          "$tools/aapt" dump badging "$apk" | grep -q "package: name='ir.dokoonapp.restaurant' versionCode='$ANDROID_VERSION_CODE'" \
+          "$tools/aapt" dump badging "$apk" | grep -q "package: name='ir.loghmechiapp.restaurant' versionCode='$ANDROID_VERSION_CODE'" \
             || { echo "::error::package id or versionCode mismatch"; exit 1; }
           mv "$apk" "dokoon-restaurant-$ANDROID_VERSION_NAME.apk"
       - uses: softprops/action-gh-release@v2
@@ -306,7 +306,7 @@ jobs:
           test -f "$apk" || { echo "::error::signed app-release.apk not produced"; ls android-courier/android/app/build/outputs/apk/release; exit 1; }
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           "$tools/apksigner" verify --print-certs "$apk"
-          "$tools/aapt" dump badging "$apk" | grep -q "package: name='ir.dokoonapp.courier' versionCode='$ANDROID_VERSION_CODE'" \
+          "$tools/aapt" dump badging "$apk" | grep -q "package: name='ir.loghmechiapp.courier' versionCode='$ANDROID_VERSION_CODE'" \
             || { echo "::error::package id or versionCode mismatch"; exit 1; }
           mv "$apk" "dokoon-courier-$ANDROID_VERSION_NAME.apk"
       - uses: softprops/action-gh-release@v2

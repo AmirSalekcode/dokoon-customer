@@ -1,8 +1,8 @@
-package ir.dokoonapp.customer;
+package ir.loghmechiapp.customer;
 
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
-import ir.dokoonapp.plugins.DokoonNativePlugin;
+import ir.loghmechiapp.plugins.DokoonNativePlugin;
 
 public class MainActivity extends BridgeActivity {
     @Override

@@ -23,7 +23,7 @@
 14. بازگشت وجه خودکار هنگام رد/لغو سفارش آنلاین؛ لاگ ممیزی (چه کسی، چه زمانی، IP).
 
 ## زیرساخت
-15. CORS فقط Originهای مجاز: `https://dokoonapp.ir`، `https://panel.dokoonapp.ir` و `https://localhost` (WebView هر دو اپ اندروید، Capacitor؛ KAN-74)؛ ادمین جدا `admin.dokoonapp.ir`؛ کوکی‌ها `HttpOnly; Secure; SameSite`.
+15. CORS فقط Originهای مجاز: `https://loghmechiapp.ir`، `https://panel.loghmechiapp.ir` و `https://localhost` (WebView هر دو اپ اندروید، Capacitor؛ KAN-74)؛ ادمین جدا `admin.loghmechiapp.ir`؛ کوکی‌ها `HttpOnly; Secure; SameSite`.
 16. HTTPS اجباری + HSTS؛ هدرهای امنیتی؛ rate-limit عمومی؛ لاگ بدون اطلاعات حساس.
 17. کلیدها فقط در متغیرهای محیطی/secret manager؛ هرگز در مخزن.
 18. پشتیبان‌گیری دوره‌ای و آزمون بازیابی؛ تست نفوذ پیش از انتشار.

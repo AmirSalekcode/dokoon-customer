@@ -20,7 +20,7 @@ export function parseDebtReturn(url: string): DebtReturn | null {
 }
 
 /**
- * Android app (KAN-271): the gateway may return through the deep link `ir.dokoonapp.restaurant://reports?debtPay=ok`
+ * Android app (KAN-271): the gateway may return through the deep link `ir.loghmechiapp.restaurant://reports?debtPay=ok`
  * (the browser hands over to the app). `native/app.ts` records the hint here; a mounted DebtCard listens, a
  * later one reads it once.
  */

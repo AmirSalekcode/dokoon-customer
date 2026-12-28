@@ -32,7 +32,7 @@ describe('page meta', () => {
   });
 
   it('the origin comes from the build, only when it is a plain http(s) origin', () => {
-    expect(readOrigin('https://staging.dokoonapp.ir/')).toBe('https://staging.dokoonapp.ir');
+    expect(readOrigin('https://staging.loghmechiapp.ir/')).toBe('https://staging.loghmechiapp.ir');
     expect(readOrigin(' http://127.0.0.1:5180/x ')).toBe('http://127.0.0.1:5180');
     for (const bad of ['', undefined, 'javascript:alert(1)', '//evil.test', '/path', 'ftp://x.test'])
       expect(readOrigin(bad)).toBe(DEFAULT_ORIGIN);

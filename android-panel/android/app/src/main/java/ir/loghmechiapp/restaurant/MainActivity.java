@@ -1,9 +1,9 @@
-package ir.dokoonapp.restaurant;
+package ir.loghmechiapp.restaurant;
 
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
-import ir.dokoonapp.plugins.DokoonNativePlugin;
+import ir.loghmechiapp.plugins.DokoonNativePlugin;
 
 /**
  * Restaurant panel shell (KAN-71).

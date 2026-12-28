@@ -1,4 +1,4 @@
-package ir.dokoonapp.plugins;
+package ir.loghmechiapp.plugins;
 
 import android.Manifest;
 import android.app.Notification;

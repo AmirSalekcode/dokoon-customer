@@ -5,7 +5,7 @@
 apply plugin: 'com.android.library'
 
 android {
-    namespace = "ir.dokoonapp.plugins"
+    namespace = "ir.loghmechiapp.plugins"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         minSdkVersion rootProject.ext.minSdkVersion

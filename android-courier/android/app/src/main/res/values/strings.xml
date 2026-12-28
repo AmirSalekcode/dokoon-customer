@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">لقمه‌چی پیک</string>
     <string name="title_activity_main">لقمه‌چی پیک</string>
-    <string name="package_name">ir.dokoonapp.courier</string>
-    <string name="custom_url_scheme">ir.dokoonapp.courier</string>
+    <string name="package_name">ir.loghmechiapp.courier</string>
+    <string name="custom_url_scheme">ir.loghmechiapp.courier</string>
 </resources>

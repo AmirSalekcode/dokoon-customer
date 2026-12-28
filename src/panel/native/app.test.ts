@@ -32,14 +32,17 @@ afterEach(() => {
 
 describe('parsePanelLink', () => {
   it('reads the app scheme and the panel domain', () => {
-    expect(parsePanelLink('ir.dokoonapp.restaurant://order/o-12')).toEqual({ screen: 'order', id: 'o-12' });
-    expect(parsePanelLink('ir.dokoonapp.restaurant://orders')).toEqual({ screen: 'orders' });
+    expect(parsePanelLink('ir.loghmechiapp.restaurant://order/o-12')).toEqual({
+      screen: 'order',
+      id: 'o-12',
+    });
+    expect(parsePanelLink('ir.loghmechiapp.restaurant://orders')).toEqual({ screen: 'orders' });
     expect(parsePanelLink(`https://panel.${BRAND.domain}/notifs`)).toEqual({ screen: 'notifs' });
   });
 
   it('reads the debt-payment return on «reports» (KAN-271) and ignores bad values', () => {
     for (const r of ['ok', 'fail', 'cancel'])
-      expect(parsePanelLink(`ir.dokoonapp.restaurant://reports?debtPay=${r}`)).toEqual({
+      expect(parsePanelLink(`ir.loghmechiapp.restaurant://reports?debtPay=${r}`)).toEqual({
         screen: 'reports',
         debtPay: r,
       });
@@ -47,18 +50,20 @@ describe('parsePanelLink', () => {
       screen: 'reports',
       debtPay: 'ok',
     });
-    expect(parsePanelLink('ir.dokoonapp.restaurant://reports?debtPay=hacked')).toEqual({ screen: 'reports' });
+    expect(parsePanelLink('ir.loghmechiapp.restaurant://reports?debtPay=hacked')).toEqual({
+      screen: 'reports',
+    });
   });
 
   it('ignores foreign hosts, unknown or unsafe screens and malformed ids', () => {
     for (const url of [
       'https://evil.example/order/1',
-      'ir.dokoonapp.customer://orders',
-      'ir.dokoonapp.restaurant://login',
-      'ir.dokoonapp.restaurant://error',
-      'ir.dokoonapp.restaurant://order/',
-      'ir.dokoonapp.restaurant://order/a%20b',
-      'ir.dokoonapp.restaurant://orders/extra',
+      'ir.loghmechiapp.customer://orders',
+      'ir.loghmechiapp.restaurant://login',
+      'ir.loghmechiapp.restaurant://error',
+      'ir.loghmechiapp.restaurant://order/',
+      'ir.loghmechiapp.restaurant://order/a%20b',
+      'ir.loghmechiapp.restaurant://orders/extra',
       'not a url',
     ])
       expect(parsePanelLink(url), url).toBeNull();

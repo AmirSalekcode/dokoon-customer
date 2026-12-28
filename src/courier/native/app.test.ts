@@ -12,9 +12,9 @@ beforeEach(() => {
 
 describe('parseCourierLink', () => {
   it('reads the app scheme and the courier domain', () => {
-    expect(parseCourierLink('ir.dokoonapp.courier://orders')).toEqual({ screen: 'orders' });
-    expect(parseCourierLink('ir.dokoonapp.courier://earn')).toEqual({ screen: 'earn' });
-    expect(parseCourierLink('ir.dokoonapp.courier://hist')).toEqual({ screen: 'hist' });
+    expect(parseCourierLink('ir.loghmechiapp.courier://orders')).toEqual({ screen: 'orders' });
+    expect(parseCourierLink('ir.loghmechiapp.courier://earn')).toEqual({ screen: 'earn' });
+    expect(parseCourierLink('ir.loghmechiapp.courier://hist')).toEqual({ screen: 'hist' });
     expect(parseCourierLink(`https://courier.${BRAND.domain}/docs`)).toEqual({ screen: 'docs' });
   });
 
@@ -22,16 +22,16 @@ describe('parseCourierLink', () => {
     for (const url of [
       'https://evil.example/orders',
       `http://courier.${BRAND.domain}/orders`,
-      'ir.dokoonapp.customer://orders',
-      'ir.dokoonapp.restaurant://orders',
-      'ir.dokoonapp.courier://login',
-      'ir.dokoonapp.courier://reg',
-      'ir.dokoonapp.courier://order',
-      'ir.dokoonapp.courier://sheba',
-      'ir.dokoonapp.courier://error',
-      'ir.dokoonapp.courier://constructor',
-      'ir.dokoonapp.courier://orders/extra',
-      'ir.dokoonapp.courier://',
+      'ir.loghmechiapp.customer://orders',
+      'ir.loghmechiapp.restaurant://orders',
+      'ir.loghmechiapp.courier://login',
+      'ir.loghmechiapp.courier://reg',
+      'ir.loghmechiapp.courier://order',
+      'ir.loghmechiapp.courier://sheba',
+      'ir.loghmechiapp.courier://error',
+      'ir.loghmechiapp.courier://constructor',
+      'ir.loghmechiapp.courier://orders/extra',
+      'ir.loghmechiapp.courier://',
       'not a url',
     ])
       expect(parseCourierLink(url), url).toBeNull();

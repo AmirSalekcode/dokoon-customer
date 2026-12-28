@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * The Android package id can never change after the first store upload, so every place
- * that declares it must agree. Domain dokoonapp.ir → ir.dokoonapp.customer (decision D-52).
+ * that declares it must agree. Domain loghmechiapp.ir → ir.loghmechiapp.customer (decision D-52).
  */
-const ID = 'ir.dokoonapp.customer';
+const ID = 'ir.loghmechiapp.customer';
 const root = path.resolve(__dirname, '../..');
 const read = (f: string) => readFileSync(path.join(root, f), 'utf8');
 
@@ -40,8 +40,8 @@ describe('Android package id', () => {
       'android/app/src/main/res/values/strings.xml',
       'docs/contract-notes.md',
     ]) {
-      expect(read(f), f).not.toMatch(/ir\.dokoon\.customer/);
+      expect(read(f), f).not.toMatch(/ir\.dokoon/);
     }
-    expect(existsSync(path.join(root, 'android/app/src/main/java/ir/dokoon'))).toBe(false);
+    expect(existsSync(path.join(root, 'android/app/src/main/java/ir/dokoonapp'))).toBe(false);
   });
 });

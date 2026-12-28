@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
-// KAN-85 (CP-01): the courier app is the third entry in this repo (D-125), served on courier.dokoonapp.ir (D-124).
+// KAN-85 (CP-01): the courier app is the third entry in this repo (D-125), served on courier.loghmechiapp.ir (D-124).
 const root = path.resolve(__dirname, '..');
 const read = (f: string) => readFileSync(path.join(root, f), 'utf8');
 const exists = (f: string) => existsSync(path.join(root, f));

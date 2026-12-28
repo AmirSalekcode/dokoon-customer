@@ -9,7 +9,7 @@ import {
 } from './pageSeo';
 
 // KAN-243: a data page describes itself from its own data.
-const ORIGIN = 'https://dokoonapp.ir';
+const ORIGIN = 'https://loghmechiapp.ir';
 const r = {
   id: 'naghsh',
   name: 'کباب‌سرای نقش‌جهان',

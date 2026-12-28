@@ -26,9 +26,9 @@
 - بیشتر از دو Epic هم‌زمان نه: همه روی فایل‌های مشترک (`package.json`، CI، ناوبری پنل، موک‌ها) کار می‌کنند و تعارض مرج زیاد می‌شود.
 
 ## تصمیم‌های پایه
-- **دامنه (D-90 ← D-52):** مشتری `dokoonapp.ir`، پنل `panel.dokoonapp.ir`، ادمین `admin.dokoonapp.ir`، API `api.dokoonapp.ir`.
+- **دامنه (D-90 ← D-52):** مشتری `loghmechiapp.ir`، پنل `panel.loghmechiapp.ir`، ادمین `admin.loghmechiapp.ir`، API `api.loghmechiapp.ir`.
 - **معماری (D-91، تأییدشده):** ورودی دوم در همین مخزن: `panel.html` + `src/panel/` + `vite.panel.config.ts` ← `dist-panel/`، manifest جدا (نام «دکون رستوران»، `noindex`). کدهای مشترک (`src/components`، `src/lib`، `src/theme`، `src/errors`، `src/nav`، `design-tokens/`، `assets/fonts`) جابه‌جا نمی‌شوند. ESLint (`no-restricted-imports`) جلوی import کد مخصوص مشتری در پنل را می‌گیرد و برعکس. توکن‌های delta رستوران زیر `[data-app="restaurant"]` هستند. design-lint برای `src/panel` قانون «سبز ممنوع» دارد.
-- **اندروید (D-92):** همان تصمیم‌های اپ مشتری؛ بسته‌ی `ir.dokoonapp.restaurant`.
+- **اندروید (D-92):** همان تصمیم‌های اپ مشتری؛ بسته‌ی `ir.loghmechiapp.restaurant`.
 - **موارد باز که حالا تصمیم دارند:**
   - ETA (D-93)
   - تسویه‌ی نقدی (D-94)
@@ -216,13 +216,13 @@
 
 ## R-17 (KAN-71): پروژه‌ی اندروید رستوران (Capacitor)
 - **توضیح:**
-  - `android-panel/` با `capacitor.config.ts` خودش: `appId: ir.dokoonapp.restaurant`، نام «دکون رستوران»، `webDir: ../dist-panel`.
+  - `android-panel/` با `capacitor.config.ts` خودش: `appId: ir.loghmechiapp.restaurant`، نام «دکون رستوران»، `webDir: ../dist-panel`.
   - آیکون/اسپلش، قفل عمودی گوشی و چرخش آزاد روی تبلت، back اندروید، deep-link scheme.
   - تست نگهبان شناسه‌ی بسته (مثل `src/test/android-id.test.ts`).
   - `npm run android:panel:debug`.
   - رد شدن خودکار «شروع شیفت» در اپ (پخش صدا بدون لمس در WebView).
 - **پذیرش:**
-  - APK debug ساخته می‌شود و `aapt` بسته‌ی `ir.dokoonapp.restaurant` و نام «دکون رستوران» را گزارش می‌کند.
+  - APK debug ساخته می‌شود و `aapt` بسته‌ی `ir.loghmechiapp.restaurant` و نام «دکون رستوران» را گزارش می‌کند.
   - اپ مشتری و بسته‌اش دست‌نخورده می‌مانند.
 - **وابستگی:** R-04، R-07. **ترتیب:** ۶
 
@@ -257,5 +257,5 @@
 - D-50: جایگزین FCM برای push اندروید (پنل بدون آن کامل کار می‌کند؛ D-98).
 - D-51: کلید و شرایط نشان و بلد.
 - D-54: حساب‌های فروشگاه.
-- خرید دامنه‌ی `dokoonapp.ir`.
+- خرید دامنه‌ی `loghmechiapp.ir`.
 - پیشنهادهای قرارداد ۱۶ تا ۲۱ در `docs/contract-notes.md` باید به بک‌اندچی داده شود.
