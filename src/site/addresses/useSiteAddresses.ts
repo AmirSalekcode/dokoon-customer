@@ -27,12 +27,13 @@ export const useSiteAddresses = create<State>((set, get) => ({
   selectedId: readJson<string | null>(KEY, null),
   load: async () => {
     try {
-      const { data } = await siteApi().GET('/addresses');
+      const { data } = await siteApi().GET('/addresses', { params: { query: { limit: 50 } } });
       if (!data) throw new Error('no data');
       const sel = get().selectedId;
-      const selectedId = data.some((a) => a.id === sel) ? sel : (data[0]?.id ?? null);
+      const list = data.items ?? [];
+      const selectedId = list.some((a) => a.id === sel) ? sel : (list[0]?.id ?? null);
       writeJson(KEY, selectedId);
-      set({ list: data, loaded: true, failed: false, selectedId });
+      set({ list, loaded: true, failed: false, selectedId });
     } catch {
       set({ loaded: true, failed: true });
     }

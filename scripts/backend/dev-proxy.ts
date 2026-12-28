@@ -26,7 +26,8 @@ export function backendProxy(
       target,
       changeOrigin: true,
       ws: true,
-      headers: { origin: `https://${SUBDOMAIN[app]}${BRAND.domain}` },
+      // The backend issues its Secure cookies only over HTTPS; production has a TLS proxy in front of it.
+      headers: { 'X-Forwarded-Proto': 'https', origin: `https://${SUBDOMAIN[app]}${BRAND.domain}` },
       rewrite: (path) => path.replace(/^\/api\/v1/, '/v1'),
     },
   };

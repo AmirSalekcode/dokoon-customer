@@ -420,7 +420,7 @@ export const handlers = [
     saveDb();
     return HttpResponse.json(db.me);
   }),
-  http.get(p('/addresses'), () => HttpResponse.json(db.addresses)),
+  http.get(p('/addresses'), () => HttpResponse.json({ items: db.addresses, nextCursor: null })),
   http.post(p('/addresses'), async ({ request }) => {
     const input = (await request.json()) as AddressInput;
     if (!input.title || !input.fullText || !input.location || !input.recipientName || !input.recipientPhone)
@@ -500,9 +500,12 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 });
   }),
   http.get(p('/favorites/restaurants'), () =>
-    HttpResponse.json(
-      D.restaurantCards.filter((r) => favIds().includes(r.id!)).map((r) => ({ ...r, isFavorite: true })),
-    ),
+    HttpResponse.json({
+      items: D.restaurantCards
+        .filter((r) => favIds().includes(r.id!))
+        .map((r) => ({ ...r, isFavorite: true })),
+      nextCursor: null,
+    }),
   ),
   http.get(p('/restaurants/:id'), ({ params }) => {
     const r = D.restaurants.find((x) => x.id === params.id);

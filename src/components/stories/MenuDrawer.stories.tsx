@@ -11,7 +11,7 @@ const meta = {
     user: { name: 'امیر', initial: 'ا', phone: '۰۹۱۳ ۱۲۳ ۴۵۶۷' },
     city: 'شهرضا',
     groups: menuGroups,
-    version: '۰٫۱٫۰',
+    version: '۱٫۰٫۰',
     onClose: fn(),
   },
   render: (a) => (

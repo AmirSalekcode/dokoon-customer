@@ -17,12 +17,15 @@ export function FavoritesScreen({ route }: ScreenProps) {
   const { back, push, resetTo } = useNav.getState();
   const overrides = useFavorites((st) => st.overrides);
   const onTop = useNav((n) => n.stack.at(-1)?.key === route.key);
-  const data = useApi(() => unwrap(api.GET('/favorites/restaurants')), [onTop]);
+  const data = useApi(
+    () => unwrap(api.GET('/favorites/restaurants', { params: { query: { limit: 50 } } })),
+    [onTop],
+  );
 
   const body = () => {
     if (data.status === 'loading') return <LoadingState variant="list" />;
     if (data.status === 'error') return <ErrorState onRetry={data.reload} />;
-    const items = data.data.filter((r) => isFavorite(overrides, r.id!, true));
+    const items = (data.data.items ?? []).filter((r) => isFavorite(overrides, r.id!, true));
     if (items.length === 0)
       return (
         <EmptyState

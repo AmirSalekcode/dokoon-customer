@@ -87,7 +87,7 @@ function MenuOverlay() {
         phone: user?.phone ? formatPhone(user.phone) : 'وارد نشده‌اید',
       }}
       city="شهرضا"
-      version={toFaDigits('0.1.0').replace(/\./g, '٫')}
+      version={toFaDigits(__APP_VERSION__).replace(/\./g, '٫')}
       onClose={closeOverlay}
       groups={[
         {

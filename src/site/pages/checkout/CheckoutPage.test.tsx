@@ -39,10 +39,13 @@ vi.mock('../../auth/session', async (orig) => {
     ...real,
     siteApi: () => ({
       GET: async () => ({
-        data: [
-          { id: 'a1', title: 'خانه', fullText: 'خیابان یک', location: { lat: 1, lng: 1 } },
-          { id: 'a2', title: 'محل کار', fullText: 'خیابان دو', location: { lat: 2, lng: 2 } },
-        ],
+        data: {
+          items: [
+            { id: 'a1', title: 'خانه', fullText: 'خیابان یک', location: { lat: 1, lng: 1 } },
+            { id: 'a2', title: 'محل کار', fullText: 'خیابان دو', location: { lat: 2, lng: 2 } },
+          ],
+          nextCursor: null,
+        },
       }),
       POST: async (path: string, init: { body: Body; params?: { header?: Record<string, string> } }) => {
         if (path === '/checkout/quote') {

@@ -7,7 +7,9 @@ import { parse } from 'yaml';
 
 const [source, ...flags] = process.argv.slice(2);
 const withFields = flags.includes('--fields');
-const back = JSON.parse(source.startsWith('http') ? await (await fetch(source)).text() : readFileSync(source, 'utf8'));
+const back = JSON.parse(
+  source.startsWith('http') ? await (await fetch(source)).text() : readFileSync(source, 'utf8'),
+);
 const CONTRACTS = {
   customer: 'contract/dokoon-openapi.yaml',
   restaurant: 'restaurant/dokoon-restaurant-openapi.yaml',
@@ -15,7 +17,11 @@ const CONTRACTS = {
   admin: 'contract/dokoon-admin-openapi.yaml',
 };
 const VERBS = ['get', 'post', 'put', 'patch', 'delete'];
-const norm = (p) => p.replace(/^\/v1(?=\/)/, '').replace(/\{[^}]+\}/g, '{}').replace(/\/$/, '');
+const norm = (p) =>
+  p
+    .replace(/^\/v1(?=\/)/, '')
+    .replace(/\{[^}]+\}/g, '{}')
+    .replace(/\/$/, '');
 const ops = (doc) =>
   new Map(
     Object.entries(doc.paths ?? {}).flatMap(([p, item]) =>
@@ -23,14 +29,19 @@ const ops = (doc) =>
     ),
   );
 const deref = (doc, s) => {
-  for (let i = 0; s?.$ref && i < 9; i++) s = s.$ref.slice(2).split('/').reduce((o, k) => o?.[k], doc);
+  for (let i = 0; s?.$ref && i < 9; i++)
+    s = s.$ref
+      .slice(2)
+      .split('/')
+      .reduce((o, k) => o?.[k], doc);
   return s;
 };
 /** Flat `a.b[].c` field names of a schema, three levels deep. */
 function fields(doc, schema, prefix = '', depth = 0, out = new Set()) {
   const s = deref(doc, schema);
   if (!s || depth > 3) return out;
-  for (const part of [...(s.allOf ?? []), ...(s.oneOf ?? []), ...(s.anyOf ?? [])]) fields(doc, part, prefix, depth, out);
+  for (const part of [...(s.allOf ?? []), ...(s.oneOf ?? []), ...(s.anyOf ?? [])])
+    fields(doc, part, prefix, depth, out);
   if (s.items) fields(doc, s.items, `${prefix}[]`, depth + 1, out);
   for (const [k, v] of Object.entries(s.properties ?? {})) {
     const name = prefix ? `${prefix}.${k}` : k;

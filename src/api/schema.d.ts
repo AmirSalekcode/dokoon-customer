@@ -471,20 +471,26 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description ok */
+                /** @description ok (paged, D-256) */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Address"][];
+                        "application/json": {
+                            items?: components["schemas"]["Address"][];
+                            nextCursor?: string | null;
+                        };
                     };
                 };
             };
@@ -993,20 +999,26 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description ok */
+                /** @description ok (paged, D-256) */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["RestaurantCard"][];
+                        "application/json": {
+                            items?: components["schemas"]["RestaurantCard"][];
+                            nextCursor?: string | null;
+                        };
                     };
                 };
             };

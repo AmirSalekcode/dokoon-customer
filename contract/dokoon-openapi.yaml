@@ -88,7 +88,7 @@ paths:
   /me/invite:
     get: {tags: [profile], responses: {'200': {description: ok, content: {application/json: {schema: {type: object, properties: {code: {type: string}, link: {type: string}, text: {type: string}}}}}}}}
   /addresses:
-    get: {tags: [profile], responses: {'200': {description: ok, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Address'}}}}}}}
+    get: {tags: [profile], parameters: [{name: cursor, in: query, schema: {type: string}}, {name: limit, in: query, schema: {type: integer}}], responses: {'200': {description: 'ok (paged, D-256)', content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/Address'}}, nextCursor: {type: string, nullable: true}}}}}}}}
     post:
       tags: [profile]
       requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/AddressInput'}}}}
@@ -153,7 +153,7 @@ paths:
   /search/suggestions:
     get: {tags: [discovery], summary: recent (per user) and popular queries, responses: {'200': {description: ok, content: {application/json: {schema: {type: object, properties: {recent: {type: array, items: {type: string}}, popular: {type: array, items: {type: string}}}}}}}}}
   /favorites/restaurants:
-    get: {tags: [profile], responses: {'200': {description: ok, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/RestaurantCard'}}}}}}}
+    get: {tags: [profile], parameters: [{name: cursor, in: query, schema: {type: string}}, {name: limit, in: query, schema: {type: integer}}], responses: {'200': {description: 'ok (paged, D-256)', content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/RestaurantCard'}}, nextCursor: {type: string, nullable: true}}}}}}}}
   /favorites/restaurants/{id}:
     parameters: [{name: id, in: path, required: true, schema: {type: string}}]
     put: {tags: [profile], responses: {'204': {description: done}}}

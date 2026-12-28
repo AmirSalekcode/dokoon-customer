@@ -9,7 +9,7 @@ const meta = {
     balance: '۱٬۳۲۰٬۰۰۰ تومان',
     cash: '۵۹۸٬۰۰۰ تومان',
     dokoon: '۷۲۲٬۰۰۰ تومان',
-    note: 'اعداد نمونه است؛ قانون تسویه‌ی نقد هنوز قطعی نشده.',
+    note: 'نقدی که از مشتری می‌گیرید از طلب شما کم می‌شود و هفتگی تسویه می‌شود.',
   },
 } satisfies Meta<typeof EarnBalance>;
 export default meta;

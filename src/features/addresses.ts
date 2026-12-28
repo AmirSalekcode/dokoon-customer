@@ -24,12 +24,13 @@ export const useAddresses = create<AddressesState>((set, get) => ({
   selectedId: readJson<string | null>(KEY, null),
   load: async () => {
     try {
-      const { data } = await api.GET('/addresses');
+      const { data } = await api.GET('/addresses', { params: { query: { limit: 50 } } });
       if (!data) return;
       const sel = get().selectedId;
-      const selectedId = data.some((a) => a.id === sel) ? sel : (data[0]?.id ?? null);
+      const list = data.items ?? [];
+      const selectedId = list.some((a) => a.id === sel) ? sel : (list[0]?.id ?? null);
       writeJson(KEY, selectedId);
-      set({ list: data, loaded: true, selectedId });
+      set({ list, loaded: true, selectedId });
     } catch {
       set({ loaded: true });
     }

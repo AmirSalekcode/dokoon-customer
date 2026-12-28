@@ -23,7 +23,7 @@ vi.mock('../../auth/session', async (orig) => {
   const log = (method: string) => async (path: string, init?: { body?: unknown }) => {
     api.calls.push({ method, path, body: init?.body });
     if (method === 'PATCH') return api.patch;
-    if (path === '/favorites/restaurants') return { data: api.favs };
+    if (path === '/favorites/restaurants') return { data: { items: api.favs, nextCursor: null } };
     if (path === '/cities')
       return {
         data: [

@@ -3,6 +3,14 @@
 services:
   api:
     image: dokoon-api:local
+    # AdminPanel__Assignments__<admin id>__Role=super and __Name: without a role the first admin cannot sign in.
+    env_file:
+      - path: ${BACKEND_ADMIN_ENV:-./admin.local.env}
+        required: false
+    environment:
+      # Sign-in is limited to a few tries a minute; the local checks sign in to several apps in a row.
+      RateLimiting__Budgets__Otp: 1000
+      RateLimiting__Budgets__Auth: 1000
   postgis:
     ports: ['127.0.0.1:55432:5432']
   storage:
