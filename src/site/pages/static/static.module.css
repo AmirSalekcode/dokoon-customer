@@ -21,14 +21,6 @@
 .text {
   margin: 0;
 }
-.draft {
-  margin: 0;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-  background: var(--soft);
-  color: var(--pr2);
-  font-size: var(--fs-14);
-}
 /* support message (KAN-177) */
 .form {
   display: flex;

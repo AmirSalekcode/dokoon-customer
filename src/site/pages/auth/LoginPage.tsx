@@ -5,7 +5,6 @@ import { Icon } from '@/components/primitives/Icon';
 import type { LoginRole } from '../../auth/afterLogin';
 import { useLoginFlow } from '../../auth/loginFlow';
 import { requestCode } from '../../auth/session';
-import { useSiteDemo } from '../../config/useSiteDemo';
 import { go, useRouter } from '../../router/router';
 import { matchUrl, safeAfter } from '../../router/routes';
 import { SiteLink } from '../../router/SiteLink';
@@ -47,28 +46,6 @@ function RoleSwitch({ role }: { role: LoginRole }) {
         </label>
       ))}
     </fieldset>
-  );
-}
-
-/** The design sample owner account: dev and mock builds only (the data is not in production). */
-function DemoOwner() {
-  const demo = useSiteDemo();
-  if (!demo) return null;
-  const { demoBox, ownerAccount } = demo;
-  return (
-    <aside className={s.demo} aria-label={demoBox.label}>
-      <b>{demoBox.title}</b>
-      <span>شماره: {demoBox.phone}</span>
-      <span>کد تأیید: {demoBox.otp}</span>
-      <button
-        type="button"
-        className={s.link}
-        onClick={() => useLoginFlow.setState({ phone: ownerAccount.phone })}
-      >
-        پر کردن شماره
-      </button>
-      <small>{demoBox.note}</small>
-    </aside>
   );
 }
 
@@ -119,7 +96,6 @@ export default function LoginPage() {
     <AuthFrame title={COPY[role].title}>
       <RoleSwitch role={role} />
       <p className={s.text}>{COPY[role].text}</p>
-      {role === 'owner' ? <DemoOwner /> : null}
       <form className={s.form} noValidate onSubmit={(e) => void send(e)}>
         <TextField
           label="شماره‌ی موبایل"

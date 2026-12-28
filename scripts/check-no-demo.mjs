@@ -1,23 +1,13 @@
-// KAN-128: design sample data (src/site/config/demoData.ts) must never reach the production site build.
+// KAN-128: the test accounts of the site's mock API (src/site/mocks) must never reach the production site build.
 //   node scripts/check-no-demo.mjs dist-site                 → exit 1 if any marker is found
 //   node scripts/check-no-demo.mjs dist-admin --set=admin   → the admin panel's demo accounts (KAN-238)
 //   node scripts/check-no-demo.mjs dist-site --expect-demo   → exit 1 if none is found (a mock build must have them)
-// Every marker must appear in demoData.ts (src/site/config/demo.test.ts), so the check can never go vacuous.
+// Every marker must appear in src/site/mocks (scripts/check-no-demo.test.ts), so the check can never go vacuous.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const DEMO_MARKERS = [
-  '09130000001',
-  '۰۹۱۳۰۰۰۰۰۰۱',
-  'ورود نمونه',
-  'حساب آزمایشی رستوران‌دار',
-  'فقط برای بررسی طراحی',
-  'آدرس نمونه',
-  '۰۳۱-۰۰۰۰۰۰۰۰',
-  '+983100000000',
-  'جای نماد',
-];
+export const DEMO_MARKERS = ['09130000001', 'dk_mock_sid', 'مالک نمونه'];
 
 /** Admin panel (KAN-238): the demo accounts and the mock-session cookie live only in src/admin/mocks. */
 export const ADMIN_DEMO_MARKERS = [

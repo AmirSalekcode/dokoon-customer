@@ -462,13 +462,12 @@ export function allowedActions(o: Order): OrderAction[] {
       a.push('accept', 'reject');
       break;
     case 'prep':
-      a.push(own ? 'ship' : 'ready', 'extend', 'reject');
+      a.push('ready', 'extend', 'reject');
       // Rescue with a Dokoon courier (D-249): own-courier delivery before «در مسیر».
       if (own) a.push('request_dokoon_courier');
       break;
     case 'ready':
-      if (dokoon) a.push('handover');
-      else if (o.fulfillmentType === 'PICKUP') a.push('deliver');
+      a.push('handover');
       break;
     case 'way':
       if (own) a.push('deliver');

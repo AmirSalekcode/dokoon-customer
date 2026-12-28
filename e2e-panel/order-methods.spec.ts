@@ -15,7 +15,7 @@ const tile = (page: Page, no: string) =>
   page.getByTestId('order-tile').filter({ has: page.getByText(no, { exact: true }) });
 const detail = (page: Page) => page.getByTestId('order-detail').locator('visible=true');
 
-test('own courier: «ارسال شد» → «تحویل داده شد», full phone only while active', async ({ page }) => {
+test('own courier: ready → handover → «تحویل داده شد», full phone only while active', async ({ page }) => {
   await openPanel(page);
   await tab(page, /^در حال آماده‌سازی/).click();
   const t = tile(page, '#۱۲۴۹');
@@ -25,12 +25,12 @@ test('own courier: «ارسال شد» → «تحویل داده شد», full ph
   const d = detail(page);
   await expect(d.getByText('۰۹۱۳۱۲۳۴۴۱۰')).toBeVisible();
   await expect(d.getByRole('link', { name: /تماس با مشتری/ })).toHaveAttribute('href', 'tel:09131234410');
-  await expect(d.getByRole('button', { name: 'سفارش آماده است' })).toHaveCount(0);
   // KAN-271: routing to the customer's address for the restaurant's own courier.
   await expect(d.getByRole('button', { name: 'مسیریابی با نشان' })).toBeVisible();
   await expect(d.getByRole('button', { name: 'مسیریابی با بلد' })).toBeVisible();
 
-  await d.getByRole('button', { name: 'ارسال شد' }).click();
+  await d.getByRole('button', { name: 'سفارش آماده است' }).click();
+  await d.getByRole('button', { name: 'تحویل به پیک شد' }).click();
   await expect(d.getByRole('button', { name: 'تحویل داده شد' })).toBeVisible();
   await d.getByRole('button', { name: 'تحویل داده شد' }).click();
   await expect(d.getByText('تحویل شد', { exact: true }).first()).toBeVisible();
@@ -54,7 +54,7 @@ test('pickup: accept → «آمادهٔ تحویل» → «تحویل مشتری
   await sheet.getByRole('button', { name: 'تأیید و پذیرش سفارش' }).click();
   await d.getByRole('button', { name: 'آمادهٔ تحویل' }).click();
   await expect(d.getByRole('button', { name: 'تحویل مشتری شد' })).toBeVisible();
-  await expect(d.getByRole('button', { name: /ارسال شد|تحویل به پیک/ })).toHaveCount(0);
+  await expect(d.getByRole('button', { name: /تحویل به پیک/ })).toHaveCount(0);
   await d.getByRole('button', { name: 'تحویل مشتری شد' }).click();
   await expect(d.getByText('تحویل مشتری شد', { exact: true }).first()).toBeVisible();
 });

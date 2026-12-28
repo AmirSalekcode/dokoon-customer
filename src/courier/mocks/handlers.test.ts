@@ -72,6 +72,8 @@ const OPS: Op[] = [
     body: { phone: '09131234567', code: '1234' },
     status: 200,
   },
+  { method: 'post', path: '/c/auth/refresh', url: '/c/auth/refresh', body: {}, status: 401 },
+  { method: 'post', path: '/c/auth/logout', url: '/c/auth/logout', status: 204 },
   { method: 'get', path: '/c/me', url: '/c/me', status: 200 },
   { method: 'get', path: '/c/doc-types', url: '/c/doc-types', status: 200 },
   {

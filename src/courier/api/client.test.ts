@@ -88,7 +88,9 @@ describe('web session: HttpOnly cookie, nothing in localStorage', () => {
     const sent: { method: string; csrf: string | null }[] = [];
     const fetchImpl: typeof fetch = (input, init) => {
       const request = new Request(input, init);
-      sent.push({ method: request.method, csrf: request.headers.get('X-CSRF-Token') });
+      // The refused read below also renews the session once; only the calls themselves are compared.
+      if (!request.url.endsWith('/c/auth/refresh'))
+        sent.push({ method: request.method, csrf: request.headers.get('X-CSRF-Token') });
       return globalThis.fetch(request);
     };
     asApp(false);

@@ -138,6 +138,17 @@ export const courierHandlers = [
       headers: { 'Set-Cookie': `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict` },
     });
   }),
+  http.post(p('/c/auth/refresh'), ({ cookies }) =>
+    cookies[SESSION_COOKIE] ? noContent() : err(401, 'UNAUTHORIZED', 'وارد شوید'),
+  ),
+  http.post(
+    p('/c/auth/logout'),
+    () =>
+      new HttpResponse(null, {
+        status: 204,
+        headers: { 'Set-Cookie': `${SESSION_COOKIE}=; Path=/; Max-Age=0` },
+      }),
+  ),
 
   // ---- profile & registration ----
   http.get(

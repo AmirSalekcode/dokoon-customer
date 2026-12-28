@@ -29,7 +29,6 @@ export const HOME = {
     text: 'سفارش سریع‌تر، پیگیری وضعیت سفارش و دسترسی از صفحه‌ی اصلی گوشی.',
     more: 'راهنمای نصب',
   },
-  statsLabel: `${BRAND.name} در یک نگاه`,
   features: {
     eyebrow: `چرا ${BRAND.name}`,
     title: `چهار دلیل برای سفارش از ${BRAND.name}`,

@@ -1,0 +1,9 @@
+# Local overrides for running the backend repository next to this one (docs: DEVELOPMENT.md, "Real backend").
+# Loopback only: the database port is for the migrations and storage serves the uploaded pictures.
+services:
+  api:
+    image: dokoon-api:local
+  postgis:
+    ports: ['127.0.0.1:55432:5432']
+  storage:
+    ports: ['127.0.0.1:8333:8333']

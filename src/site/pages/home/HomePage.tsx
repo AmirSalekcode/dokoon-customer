@@ -10,10 +10,8 @@ import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { PartnerCard } from '../../components/PartnerCard/PartnerCard';
 import { Section } from '../../components/Section/Section';
 import { SectionHead } from '../../components/SectionHead/SectionHead';
-import { StatsStrip } from '../../components/StatsStrip/StatsStrip';
 import { StepCard } from '../../components/StepCard/StepCard';
 import { siteConfig } from '../../config/site';
-import { useSiteDemo } from '../../config/useSiteDemo';
 import { HOME } from '../../content/home';
 import { useSiteCity } from '../../lib/city';
 import { useCities, useSupportInfo } from '../../lib/publicData';
@@ -130,17 +128,10 @@ function HomeFaq() {
 /** Landing page of the site (KAN-140). */
 export default function HomePage() {
   const { cityId, setCity } = useSiteCity();
-  // The server has no figures yet (contract note 44): demo builds show samples, production nothing.
-  const stats = useSiteDemo()?.homeStats ?? [];
 
   return (
     <>
       <Hero cityId={cityId} onCity={setCity} />
-      {stats.length ? (
-        <PageContainer className={s.stats}>
-          <StatsStrip stats={stats} label={HOME.statsLabel} />
-        </PageContainer>
-      ) : null}
 
       <Headed id="features" head={HOME.features}>
         <div className={s.bento}>

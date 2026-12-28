@@ -96,13 +96,6 @@
 .seal img {
   max-inline-size: 100%;
 }
-.placeholder {
-  border: 2px dashed var(--ln);
-  border-radius: var(--r-md);
-  font-size: var(--fs-12);
-  line-height: 1.5;
-  text-align: center;
-}
 .theme {
   display: inline-flex;
   align-items: center;

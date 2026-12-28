@@ -16,6 +16,5 @@ export { toggleOpen } from './shell/openSwitch';
 export { useShiftLive } from './shell/useShiftLive';
 export { useShift } from './state/shift';
 export { PERIODS, useReports, type Period } from './state/reports';
-export { setReportDisplay } from './reports/display';
 export { PrintHost, Receipt } from './orders/print';
 export type { Order, Report } from './api/types';

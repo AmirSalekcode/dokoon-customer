@@ -11,7 +11,7 @@ import PanelPage from './PanelPage';
 import { BRAND } from '@/brand';
 
 // KAN-168 (S10.2): settlements on the site — list, detail, commission read-only, cash numbers from the server
-// (labelled «نمونه» in demo builds, D-157), masked Sheba.
+// masked Sheba.
 const here = () => window.location.pathname + window.location.search;
 let stop: (() => void) | null = null;
 
@@ -44,7 +44,6 @@ describe('settlements list', () => {
     expect(row).toHaveTextContent('کمیسیون ۱۲٪');
     expect(row).toHaveTextContent('۲۶٬۷۸۸٬۰۰۰ تومان');
     expect(screen.getAllByRole('button', { name: /هفته/ }).length).toBeGreaterThanOrEqual(3);
-    expect(screen.getByText(/اعداد تسویه در این نسخه نمونه‌اند/)).toBeInTheDocument();
   });
 
   it('the settlements URL brings the settlements section into view', async () => {
@@ -72,13 +71,13 @@ describe('settlements list', () => {
 });
 
 describe('settlement detail', () => {
-  it('opens from the list at its own URL; commission is read-only and the cash row is a labelled sample', async () => {
+  it('opens from the list at its own URL; commission is read-only and the cash row comes from the server', async () => {
     open('/panel/settlements');
     await userEvent.setup().click(await screen.findByRole('button', { name: /هفته‌ی ۴ آبان/ }));
     expect(here()).toBe('/panel/settlements/s2');
     const list = (await screen.findByText(`طلب شما از ${BRAND.name}`)).closest('dl')!;
     expect(within(list).getByText(`کمیسیون ${BRAND.name} (۱۲٪)`)).toBeInTheDocument();
-    expect(within(list).getByText('فروش نقدی · نمونه')).toBeInTheDocument();
+    expect(within(list).getByText('فروش نقدی')).toBeInTheDocument();
     expect(within(list).getByText(/IR/)).toHaveTextContent('****');
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.queryByRole('spinbutton')).toBeNull();

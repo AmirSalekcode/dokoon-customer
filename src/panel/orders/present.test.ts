@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Order } from '../api/types';
 import {
+  actionsOf,
   agoText,
   canReject,
   clockText,
@@ -111,12 +112,16 @@ describe('delivery method', () => {
     expect(methodLabel(order({}))).toBe(`پیک ${BRAND.name}`);
   });
 
-  it('own courier: «ارسال شد» then «تحویل داده شد», never «آماده»', () => {
+  it('own courier: «سفارش آماده است», «تحویل به پیک شد», then «تحویل داده شد»', () => {
     expect(
-      primaryAction(own({ status: 'prep', allowedActions: ['ship', 'extend', 'reject'] })),
+      primaryAction(own({ status: 'prep', allowedActions: ['ready', 'extend', 'reject'] })),
     ).toMatchObject({
-      kind: 'ship',
-      label: 'ارسال شد',
+      kind: 'ready',
+      label: 'سفارش آماده است',
+    });
+    expect(primaryAction(own({ status: 'ready', allowedActions: ['handover'] }))).toMatchObject({
+      kind: 'handover',
+      label: 'تحویل به پیک شد',
     });
     expect(primaryAction(own({ status: 'way', allowedActions: ['deliver', 'call_customer'] }))).toMatchObject(
       {
@@ -133,8 +138,8 @@ describe('delivery method', () => {
       kind: 'ready',
       label: 'آمادهٔ تحویل',
     });
-    expect(primaryAction(pickup({ status: 'ready', allowedActions: ['deliver'] }))).toMatchObject({
-      kind: 'deliver',
+    expect(primaryAction(pickup({ status: 'ready', allowedActions: ['handover'] }))).toMatchObject({
+      kind: 'handover',
       label: 'تحویل مشتری شد',
     });
     expect(statusLabel(pickup({ status: 'ready' }))).toBe('آمادهٔ تحویل');
@@ -154,11 +159,26 @@ describe('delivery method', () => {
     expect(statusLabel(dokoon({ status: 'ready' }))).toBe('آماده تحویل به پیک');
   });
 
-  it('buttons come only from allowedActions (a status alone gives none)', () => {
+  it('allowedActions decide when the server sends them, whatever the status', () => {
     expect(primaryAction(dokoon({ status: 'prep', allowedActions: [] }))).toBeNull();
-    expect(primaryAction(order({ status: 'new' }))).toBeNull();
     expect(canReject(dokoon({ status: 'prep', allowedActions: ['ready'] }))).toBe(false);
     expect(canReject(dokoon({ status: 'new', allowedActions: ['accept', 'reject'] }))).toBe(true);
+  });
+
+  // D-256: the backend sends no allowedActions; its state machine is applied on the order's own fields.
+  it('without allowedActions the backend rules apply per method and status', () => {
+    const none = { allowedActions: undefined };
+    const courier = { name: 'حسین', statusText: 'toRest', canCall: true };
+    expect(actionsOf(dokoon({ ...none, status: 'new' }))).toEqual(['accept', 'reject']);
+    expect(actionsOf(own({ ...none, status: 'prep' }))).toEqual(['ready', 'extend', 'reject']);
+    expect(actionsOf(own({ ...none, status: 'ready' }))).toEqual(['handover']);
+    expect(actionsOf(own({ ...none, status: 'way' }))).toEqual(['deliver']);
+    expect(actionsOf(pickup({ ...none, status: 'ready' }))).toEqual(['handover']);
+    // A Dokoon delivery waits for its courier, and the courier delivers it.
+    expect(actionsOf(dokoon({ ...none, status: 'ready' }))).toEqual([]);
+    expect(actionsOf(dokoon({ ...none, status: 'ready', courier }))).toEqual(['handover']);
+    expect(actionsOf(dokoon({ ...none, status: 'way', courier }))).toEqual([]);
+    expect(actionsOf(own({ ...none, status: 'done' }))).toEqual([]);
   });
 
   it('payment text names who collects the cash', () => {
@@ -185,7 +205,9 @@ describe('delivery method', () => {
   it('done toasts follow the method', () => {
     expect(doneText('ready', pickup({}), {})).toBe('سفارش آماده شد؛ مشتری مطلع می‌شود');
     expect(doneText('ready', dokoon({}), {})).toBe('سفارش آماده شد؛ پیک مطلع می‌شود');
-    expect(doneText('ship', own({}), {})).toBe('ارسال سفارش ثبت شد');
+    expect(doneText('ready', own({}), {})).toBe('سفارش آماده شد');
+    expect(doneText('handover', own({}), {})).toBe('تحویل به پیک ثبت شد');
+    expect(doneText('handover', pickup({}), {})).toBe('تحویل سفارش ثبت شد');
     expect(doneText('deliver', own({}), {})).toBe('تحویل سفارش ثبت شد');
   });
 

@@ -46,24 +46,40 @@ export function cookieSession(opts: {
   baseUrl: string;
   /** e.g. `/auth/refresh`; the server reads the refresh cookie. */
   refreshPath: string;
+  /**
+   * e.g. `/auth/csrf`: a fresh CSRF token. The browser has one `dk_csrf` for every area and the server binds
+   * it to the last sign-in, so a write refused with 403 asks for its own token and is sent once more.
+   */
+  csrfPath?: string;
   /** The server no longer accepts the session. */
   onSignedOut?: () => void;
   fetchImpl?: typeof fetch;
-  /** Sent on every API request, the refresh included: `[X-Dokoon-Client, site-web]` (D-193). */
+  /** Sent on every API request, the refresh included: `[X-Dokoon-Client, customer-web]` (D-193, D-256). */
   client?: readonly [string, string];
 }): SessionAdapter {
   // Cookies and the CSRF value belong to the API only (KAN-174): any other origin gets neither.
   const here = typeof location === 'undefined' ? 'http://localhost/' : location.href;
   const apiOrigin = new URL(opts.baseUrl, here).origin;
-  const send: typeof fetch = (input, init) => {
-    const request = new Request(input, init);
-    const base = opts.fetchImpl ?? globalThis.fetch.bind(globalThis);
-    if (new URL(request.url, here).origin !== apiOrigin)
-      return base(new Request(request, { credentials: 'omit' }));
+  const base = () => opts.fetchImpl ?? globalThis.fetch.bind(globalThis);
+  const own = (request: Request) => {
     const headers = new Headers(request.headers);
     if (opts.client) headers.set(opts.client[0], opts.client[1]);
     addCsrf(headers, request.method);
-    return base(new Request(request, { headers, credentials: 'include' }));
+    return new Request(request, { headers, credentials: 'include' });
+  };
+  const send: typeof fetch = async (input, init) => {
+    const request = new Request(input, init);
+    if (new URL(request.url, here).origin !== apiOrigin)
+      return base()(new Request(request, { credentials: 'omit' }));
+    const canRetry = !!opts.csrfPath && !SAFE.includes(request.method.toUpperCase());
+    const spare = canRetry ? request.clone() : null;
+    const res = await base()(own(request));
+    if (!spare || res.status !== 403) return res;
+    // The server refuses such a write before running it, so sending it again is safe.
+    const token = await base()(own(new Request(new URL(`${opts.baseUrl}${opts.csrfPath}`, here)))).catch(
+      () => null,
+    );
+    return token?.ok ? base()(own(spare)) : res;
   };
 
   // One refresh at a time: parallel 401s wait for the same answer.
@@ -71,7 +87,12 @@ export function cookieSession(opts: {
   const refresh = () =>
     (refreshing ??= (async () => {
       try {
-        const res = await send(`${opts.baseUrl}${opts.refreshPath}`, { method: 'POST' });
+        const res = await send(`${opts.baseUrl}${opts.refreshPath}`, {
+          method: 'POST',
+          // The backend takes a cookie refresh only as JSON (it forces a CORS preflight).
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        });
         if (!res.ok) opts.onSignedOut?.();
         return res.ok;
       } catch {

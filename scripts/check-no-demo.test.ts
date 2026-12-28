@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -31,13 +31,15 @@ afterEach(() => {
 });
 
 describe('findDemoMarkers', () => {
-  it('covers the demo account, the demo box, fake contacts and the eNamad placeholder', () => {
-    for (const m of ['09130000001', '۰۹۱۳۰۰۰۰۰۰۱', 'ورود نمونه', 'آدرس نمونه', 'جای نماد'])
-      expect(DEMO_MARKERS).toContain(m);
+  it('every marker comes from the mock API, so the check is never vacuous', () => {
+    const src = ['account.ts', 'handlers.ts']
+      .map((f) => readFileSync(path.join(__dirname, '../src/site/mocks', f), 'utf8'))
+      .join('\n');
+    for (const m of DEMO_MARKERS) expect(src, m).toContain(m);
   });
 
   it('finds markers written raw or as \\u escapes (minifiers may escape non-ASCII)', () => {
-    const escaped = JSON.stringify('ورود نمونه').replace(
+    const escaped = JSON.stringify('مالک نمونه').replace(
       /[^\x20-\x7e]/g,
       (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
     );
@@ -48,14 +50,14 @@ describe('findDemoMarkers', () => {
     ]);
     expect(hits).toEqual([
       { file: 'a.js', marker: '09130000001' },
-      { file: 'b.js', marker: 'ورود نمونه' },
+      { file: 'b.js', marker: 'مالک نمونه' },
     ]);
   });
 });
 
 describe('check-no-demo CLI', () => {
   it('fails on a build folder that contains a marker', () => {
-    const r = run(fixture({ 'site.html': '<p>ok</p>', 'assets/x.js': 'x="۰۹۱۳۰۰۰۰۰۰۱"' }));
+    const r = run(fixture({ 'site.html': '<p>ok</p>', 'assets/x.js': 'x="09130000001"' }));
     expect(r.code).toBe(1);
     expect(r.out).toContain('assets');
   });

@@ -832,7 +832,58 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Reject (new) or cancel (preparing) with a reason; online payments are refunded automatically
+         * Reject a new order with a reason (new only; a preparing order is cancelled with /cancel); online payments are refunded automatically
+         * @description reasonId must apply to the order's fulfillmentType (reject-reasons appliesTo), else 422. A full cancel reverses commission/debt entries (D-210).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reasonId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Order"];
+                    };
+                };
+                409: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a preparing order with a reason (prep only); online payments are refunded automatically
          * @description reasonId must apply to the order's fulfillmentType (reject-reasons appliesTo), else 422. A full cancel reverses commission/debt entries (D-210).
          */
         post: {
@@ -1128,7 +1179,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** prep → ready. DOKOON: «آماده تحویل به پیک» (courier is notified). PICKUP: «آمادهٔ تحویل» (customer gets «سفارش شما آمادهٔ تحویل است»). Not allowed for RESTAURANT (409 INVALID_TRANSITION). */
+        /** prep → ready, all methods. DOKOON: «آماده تحویل به پیک» (courier is notified). PICKUP: «آمادهٔ تحویل» (customer gets «سفارش شما آمادهٔ تحویل است»). */
         post: {
             parameters: {
                 query?: never;
@@ -1170,7 +1221,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Handed to the Dokoon courier (DOKOON only: ready → way). Other methods: 409 INVALID_TRANSITION. */
+        /** Handed over. Delivery: ready → way (DOKOON only after a courier is assigned, else 409 COURIER_NOT_ASSIGNED; RESTAURANT: its own courier left). PICKUP: handed to the customer, ready → done. */
         post: {
             parameters: {
                 query?: never;
@@ -1203,49 +1254,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/r/orders/{id}/ship": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** «ارسال شد» — own courier left (RESTAURANT only: prep → way). Other methods: 409 INVALID_TRANSITION. */
-        post: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
-                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description ok */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Order"];
-                    };
-                };
-                409: components["responses"]["Error"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/r/orders/{id}/deliver": {
+    "/r/orders/{id}/delivered": {
         parameters: {
             query?: never;
             header?: never;
@@ -1255,8 +1264,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * «تحویل داده شد» (RESTAURANT: way → done) or «تحویل مشتری شد» (PICKUP: ready → done). DOKOON: 409 INVALID_TRANSITION (the courier delivers).
-         * @description For a cash order this records that the restaurant received the cash: the finance module writes the restaurant debt entry (idempotent per order, D-210). After done the customer phone is masked again (D-211).
+         * «تحویل داده شد» — the restaurant's own courier delivered (RESTAURANT only: way → done). DOKOON: the courier delivers; PICKUP: use handover. Otherwise 409 ORDER_STATE_CONFLICT.
+         * @description cashCollected (toman) closes a cash payment; ignored for an online one. After done the customer phone is masked again (D-211).
          */
         post: {
             parameters: {
@@ -1270,7 +1279,13 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        cashCollected?: number;
+                    };
+                };
+            };
             responses: {
                 /** @description ok */
                 200: {
@@ -2428,12 +2443,13 @@ export interface components {
         /**
          * @description Server-allowed actions for this order now (D-208). Per method:
          *       DOKOON: new→accept/reject, prep→ready/extend/reject, ready→handover; call_courier while a courier is assigned.
-         *       RESTAURANT: new→accept/reject, prep→ship/extend/reject, way→deliver; call_customer while phoneFull.
-         *       PICKUP: new→accept/reject, prep→ready/extend/reject, ready→deliver.
-         *       request_dokoon_courier (D-249): DELIVERY + RESTAURANT before ship, via the quote + confirm endpoints.
+         *       RESTAURANT: new→accept/reject, prep→ready/extend/reject, ready→handover, way→deliver; call_customer while phoneFull.
+         *       PICKUP: new→accept/reject, prep→ready/extend/reject, ready→handover.
+         *     A server that sends no allowedActions gets the same table applied by the panel (D-256).
+         *       request_dokoon_courier (D-249): DELIVERY + RESTAURANT before handover, via the quote + confirm endpoints.
          * @enum {string}
          */
-        OrderAction: "accept" | "reject" | "extend" | "ready" | "handover" | "ship" | "deliver" | "call_courier" | "call_customer" | "request_dokoon_courier";
+        OrderAction: "accept" | "reject" | "extend" | "ready" | "handover" | "deliver" | "call_courier" | "call_customer" | "request_dokoon_courier";
         Recipient: {
             name: string;
             /** @description masked (e.g. 0912***6789) unless phoneFull */

@@ -12,7 +12,6 @@ import { saveFile } from '@/lib/saveFile';
 import { toast } from '@/ui/toast';
 import type { Settlement } from '../../api/types';
 import { usePanelNav } from '../../nav/nav';
-import { reportDisplay, SAMPLE_NOTE } from '../../reports/display';
 import { SAVED_TEXT, settlementsFileName, XLSX_FAILED } from '../../reports/names';
 import { PANEL_TOAST_MS } from '../../shell/openSwitch';
 import {
@@ -150,7 +149,6 @@ function Settlements() {
         هر هفته سهم رستوران (جمع سفارش‌ها منهای کمیسیون و هزینه‌ی پیک {BRAND.name}) به شبا واریز می‌شود. اگر
         بدهی به {BRAND.name} دارید، از همین مبلغ کم می‌شود.
       </p>
-      {reportDisplay().sampleNumbers ? <p className={s.note}>{SAMPLE_NOTE}</p> : null}
       {body}
     </section>
   );

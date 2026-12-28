@@ -129,15 +129,6 @@ describe('login page', () => {
     expect(seen).toHaveBeenCalledOnce();
   });
 
-  it('shows the sample owner account in demo builds, only for the owner', async () => {
-    open();
-    expect(screen.queryByText('حساب آزمایشی رستوران‌دار')).toBeNull();
-    await userEvent.click(screen.getByRole('radio', { name: 'رستوران‌دار هستم' }));
-    expect(await screen.findByText('حساب آزمایشی رستوران‌دار')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'پر کردن شماره' }));
-    expect(phoneBox()).toHaveValue('۰۹۱۳۰۰۰۰۰۰۱');
-  });
-
   it('has no accessibility violations', async () => {
     const { container } = open();
     expect(await axeViolations(container)).toEqual([]);

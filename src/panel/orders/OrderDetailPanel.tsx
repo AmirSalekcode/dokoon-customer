@@ -29,6 +29,7 @@ import {
   statusLabel,
   statusTone,
   totalText,
+  actionsOf,
 } from './present';
 import { orderFinanceView } from '../reports/finance';
 import { printReceipt, usePrint } from './print';
@@ -98,9 +99,9 @@ export function detailView(o: Order, now: number): OrderDetailView {
     tone: statusTone(o),
     placed: agoText(o.placedAt, now),
     etaText,
-    canRescue: (o.allowedActions ?? []).includes('request_dokoon_courier'),
+    canRescue: actionsOf(o).includes('request_dokoon_courier'),
     notice: o.providerChange ? RESCUE_NOTICE : '',
-    canAddTime: o.status === 'prep' && (o.allowedActions ?? []).includes('extend'),
+    canAddTime: o.status === 'prep' && actionsOf(o).includes('extend'),
     items: (o.items ?? []).map((i) => ({
       q: toFaDigits(i.qty ?? 1),
       name: i.name ?? '',

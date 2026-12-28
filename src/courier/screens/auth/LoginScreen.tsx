@@ -4,7 +4,6 @@ import { TextField } from '@/components/base/TextField';
 import { TopBar } from '@/components/library/TopBar';
 import { Art } from '@/components/primitives/Art';
 import { CourierLogo } from '@/components/primitives/CourierLogo';
-import { config } from '@/config/env';
 import { formatMmss, formatPhone, toFaDigits } from '@/lib/format';
 import { isValidOtp, isValidPhone, normalizePhone, phoneError } from '@/lib/validation';
 import { toast } from '@/ui/toast';
@@ -266,12 +265,6 @@ export function LoginScreen({ route }: CourierScreenProps) {
             </button>
           </>
         )}
-        {config.useMocks ? (
-          <p className={s.demo}>
-            نسخه‌ی نمایشی: کد {toFaDigits('1234')} · ثبت‌نام تازه {toFaDigits('09120000001')} · در انتظار
-            تأیید {toFaDigits('09120000002')}
-          </p>
-        ) : null}
       </form>
       <CookieCard />
     </div>

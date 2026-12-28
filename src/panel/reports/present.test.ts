@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { Report, Settlement } from '../api/types';
-import { setReportDisplay } from './display';
 import { chartBars, settlementRow, settlementRows, statCards, topFoodRows } from './present';
 import { BRAND } from '@/brand';
 
@@ -90,17 +89,6 @@ describe('no local calculation', () => {
     expect(settlementRow({ ...settlement, status: 'pending', commissionPercent: undefined }).sub).toBe(
       'در انتظار واریز',
     );
-  });
-
-  it('the cash row is labelled «نمونه» only when the host shows sample numbers', () => {
-    const cash = () => settlementRows(settlement).find((r) => r.label.startsWith('فروش نقدی'))!.label;
-    expect(cash()).toBe('فروش نقدی');
-    setReportDisplay({ sampleNumbers: true });
-    try {
-      expect(cash()).toBe('فروش نقدی · نمونه');
-    } finally {
-      setReportDisplay({ sampleNumbers: false });
-    }
   });
 
   it('chart and best sellers are mapped, the last bar highlighted', () => {

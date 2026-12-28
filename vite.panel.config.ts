@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { brandHtml } from './scripts/brand/vite-brand-html';
+import { backendProxy } from './scripts/backend/dev-proxy';
 import { APP_NAME, BRAND } from './src/brand/index';
 
 /**
@@ -85,6 +86,6 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: { input: fileURLToPath(new URL('./panel.html', import.meta.url)) },
   },
-  server: { port: 5175, strictPort: true },
-  preview: { port: 4175, strictPort: true },
+  server: { port: 5175, strictPort: true, proxy: backendProxy('panel') },
+  preview: { port: 4175, strictPort: true, proxy: backendProxy('panel') },
 });

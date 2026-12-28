@@ -124,20 +124,6 @@
   font-weight: var(--fw-bold);
 }
 
-.demo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  padding: var(--sp-3) var(--sp-4);
-  border: 1.5px dashed var(--warning);
-  border-radius: var(--r-lg);
-  background: var(--soft);
-  font-size: var(--fs-14);
-}
-.demo small {
-  color: var(--mu);
-}
-
 .code {
   text-align: center !important;
   letter-spacing: var(--sp-3);

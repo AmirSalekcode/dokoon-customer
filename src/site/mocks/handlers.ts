@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { CSRF_COOKIE, CSRF_HEADER, readCookie } from '@/api/sessionAdapter';
 import { handlers as customerHandlers } from '@/mocks/handlers';
 import { panelHandlers, panelMockProfile } from '@/panel/publicMock';
-import { loadSiteDemo } from '../config/demo';
+import { MOCK_OWNER_PHONE } from './account';
 
 /**
  * The site's mock API (mock builds and tests only): the customer mock handlers behind a cookie session
@@ -42,8 +42,7 @@ export const siteMockHandlers = [
   // The sample owner's number also signs in as a customer: the server says it owns a restaurant (note 46).
   http.post(p('/auth/otp/verify'), async ({ request }) => {
     const { phone, code } = (await request.clone().json()) as { phone?: string; code?: string };
-    const demo = await loadSiteDemo();
-    if (code !== '1234' || !demo || phone !== demo.ownerAccount.phone) return undefined;
+    if (code !== '1234' || phone !== MOCK_OWNER_PHONE) return undefined;
     startSession('customer');
     return HttpResponse.json({
       isNewUser: false,
@@ -77,7 +76,7 @@ export const siteMockHandlers = [
     const { phone, code } = (await request.clone().json()) as { phone?: string; code?: string };
     if (code !== '1234')
       return HttpResponse.json({ code: 'OTP_INVALID', message: 'کد واردشده درست نیست' }, { status: 400 });
-    if (phone !== (await loadSiteDemo())?.ownerAccount.phone) return HttpResponse.json({ status: 'pending' });
+    if (phone !== MOCK_OWNER_PHONE) return HttpResponse.json({ status: 'pending' });
     startSession('owner');
     return HttpResponse.json({ status: 'active' });
   }),

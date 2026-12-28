@@ -58,7 +58,7 @@ export async function hydrateCourierSession(): Promise<void> {
 }
 
 /**
- * «خروج» on the web cannot remove the HttpOnly cookie (no logout endpoint yet, contract-notes 32), so the
+ * «خروج» asks the server to end the cookie session; in case that call fails, the
  * page remembers that the courier signed out and starts at login without asking `GET /c/me`. Holds no
  * token or personal data; a successful code verification clears it.
  */

@@ -186,7 +186,17 @@ paths:
   /r/orders/{id}/reject:
     post:
       tags: [orders]
-      summary: Reject (new) or cancel (preparing) with a reason; online payments are refunded automatically
+      summary: Reject a new order with a reason (new only; a preparing order is cancelled with /cancel); online payments are refunded automatically
+      description: 'reasonId must apply to the order''s fulfillmentType (reject-reasons appliesTo), else 422. A full cancel reverses commission/debt entries (D-210).'
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [reasonId], properties: {reasonId: {type: string}}}}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
+        '409': {$ref: '#/components/responses/Error'}
+  /r/orders/{id}/cancel:
+    post:
+      tags: [orders]
+      summary: Cancel a preparing order with a reason (prep only); online payments are refunded automatically
       description: 'reasonId must apply to the order''s fulfillmentType (reject-reasons appliesTo), else 422. A full cancel reverses commission/debt entries (D-210).'
       parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
       requestBody: {required: true, content: {application/json: {schema: {type: object, required: [reasonId], properties: {reasonId: {type: string}}}}}}
@@ -237,7 +247,7 @@ paths:
   /r/orders/{id}/ready:
     post:
       tags: [orders]
-      summary: 'prep → ready. DOKOON: «آماده تحویل به پیک» (courier is notified). PICKUP: «آمادهٔ تحویل» (customer gets «سفارش شما آمادهٔ تحویل است»). Not allowed for RESTAURANT (409 INVALID_TRANSITION).'
+      summary: 'prep → ready, all methods. DOKOON: «آماده تحویل به پیک» (courier is notified). PICKUP: «آمادهٔ تحویل» (customer gets «سفارش شما آمادهٔ تحویل است»).'
       parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
@@ -245,25 +255,18 @@ paths:
   /r/orders/{id}/handover:
     post:
       tags: [orders]
-      summary: 'Handed to the Dokoon courier (DOKOON only: ready → way). Other methods: 409 INVALID_TRANSITION.'
+      summary: 'Handed over. Delivery: ready → way (DOKOON only after a courier is assigned, else 409 COURIER_NOT_ASSIGNED; RESTAURANT: its own courier left). PICKUP: handed to the customer, ready → done.'
       parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
         '409': {$ref: '#/components/responses/Error'}
-  /r/orders/{id}/ship:
+  /r/orders/{id}/delivered:
     post:
       tags: [orders]
-      summary: '«ارسال شد» — own courier left (RESTAURANT only: prep → way). Other methods: 409 INVALID_TRANSITION.'
+      summary: '«تحویل داده شد» — the restaurant''s own courier delivered (RESTAURANT only: way → done). DOKOON: the courier delivers; PICKUP: use handover. Otherwise 409 ORDER_STATE_CONFLICT.'
+      description: 'cashCollected (toman) closes a cash payment; ignored for an online one. After done the customer phone is masked again (D-211).'
       parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
-      responses:
-        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
-        '409': {$ref: '#/components/responses/Error'}
-  /r/orders/{id}/deliver:
-    post:
-      tags: [orders]
-      summary: '«تحویل داده شد» (RESTAURANT: way → done) or «تحویل مشتری شد» (PICKUP: ready → done). DOKOON: 409 INVALID_TRANSITION (the courier delivers).'
-      description: 'For a cash order this records that the restaurant received the cash: the finance module writes the restaurant debt entry (idempotent per order, D-210). After done the customer phone is masked again (D-211).'
-      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {required: false, content: {application/json: {schema: {type: object, properties: {cashCollected: {type: integer, minimum: 0}}}}}}
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
         '409': {$ref: '#/components/responses/Error'}
@@ -578,13 +581,14 @@ components:
         price: {type: integer}
     OrderAction:
       type: string
-      enum: [accept, reject, extend, ready, handover, ship, deliver, call_courier, call_customer, request_dokoon_courier]
+      enum: [accept, reject, extend, ready, handover, deliver, call_courier, call_customer, request_dokoon_courier]
       description: |
         Server-allowed actions for this order now (D-208). Per method:
           DOKOON: new→accept/reject, prep→ready/extend/reject, ready→handover; call_courier while a courier is assigned.
-          RESTAURANT: new→accept/reject, prep→ship/extend/reject, way→deliver; call_customer while phoneFull.
-          PICKUP: new→accept/reject, prep→ready/extend/reject, ready→deliver.
-          request_dokoon_courier (D-249): DELIVERY + RESTAURANT before ship, via the quote + confirm endpoints.
+          RESTAURANT: new→accept/reject, prep→ready/extend/reject, ready→handover, way→deliver; call_customer while phoneFull.
+          PICKUP: new→accept/reject, prep→ready/extend/reject, ready→handover.
+        A server that sends no allowedActions gets the same table applied by the panel (D-256).
+          request_dokoon_courier (D-249): DELIVERY + RESTAURANT before handover, via the quote + confirm endpoints.
     Recipient:
       type: object
       required: [name, phone, phoneFull]

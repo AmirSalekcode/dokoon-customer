@@ -79,7 +79,7 @@ export function resetPanelMockDb() {
   endedAt.clear();
 }
 
-export type Transition = 'accept' | 'reject' | 'ready' | 'handover' | 'extend' | 'ship' | 'deliver';
+export type Transition = 'accept' | 'reject' | 'ready' | 'handover' | 'extend' | 'cancel' | 'delivered';
 
 /** Server-side order state machine (contract: invalid transition → 409). */
 export function transition(
@@ -89,10 +89,10 @@ export function transition(
 ): { ok: true } | { ok: false; code: 'ALREADY_ANSWERED' | 'INVALID_TRANSITION' } {
   const s = order.status;
   const answered = s !== 'new';
-  // Method rules (D-208): ready/handover/ship/deliver exist only for some methods.
+  // Method rules (D-208): delivered exists only for the restaurant's own courier.
   if (
-    (action === 'ready' || action === 'handover' || action === 'ship' || action === 'deliver') &&
-    !D.allowedActions(order).includes(action)
+    (action === 'ready' || action === 'handover' || action === 'delivered') &&
+    !D.allowedActions(order).includes(action === 'delivered' ? 'deliver' : action)
   )
     return { ok: false, code: 'INVALID_TRANSITION' };
   switch (action) {
@@ -103,17 +103,16 @@ export function transition(
       delete order.acceptDeadline;
       return { ok: true };
     case 'reject':
-      if (s === 'new') order.status = 'rejected';
-      else if (s === 'prep') {
-        order.status = 'cancelled';
-        endedAt.set(order.id!, Date.now());
-      } else
-        return {
-          ok: false,
-          code: s === 'rejected' || s === 'expired' ? 'ALREADY_ANSWERED' : 'INVALID_TRANSITION',
-        };
+      if (answered) return { ok: false, code: 'ALREADY_ANSWERED' };
+      order.status = 'rejected';
       order.rejectReason = arg.reason;
       delete order.acceptDeadline;
+      return { ok: true };
+    case 'cancel':
+      if (s !== 'prep') return { ok: false, code: 'INVALID_TRANSITION' };
+      order.status = 'cancelled';
+      endedAt.set(order.id!, Date.now());
+      order.rejectReason = arg.reason;
       return { ok: true };
     case 'extend':
       if (s !== 'prep') return { ok: false, code: 'INVALID_TRANSITION' };
@@ -124,17 +123,12 @@ export function transition(
       if (order.deliveryProvider === 'DOKOON')
         order.courier = { name: 'حسین جعفری', statusText: 'در راه رستوران', canCall: false };
       return { ok: true };
-    case 'ship':
-      order.status = 'way';
-      return { ok: true };
-    case 'deliver':
-      order.status = 'done';
-      endedAt.set(order.id!, Date.now());
-      // Cash the restaurant received becomes debt to Dokoon (finance module, idempotent per order, D-210).
-      if (order.payment === 'cash') addDebtOf(order);
-      return { ok: true };
+    case 'delivered':
+      return finish(order);
     case 'handover':
+      if (order.fulfillmentType === 'PICKUP') return finish(order);
       order.status = 'way';
+      if (order.deliveryProvider === 'RESTAURANT') return { ok: true };
       order.courier = {
         name: order.courier?.name ?? 'حسین جعفری',
         statusText: 'در مسیر مشتری',
@@ -142,6 +136,14 @@ export function transition(
       };
       return { ok: true };
   }
+}
+
+function finish(order: Order): { ok: true } {
+  order.status = 'done';
+  endedAt.set(order.id!, Date.now());
+  // Cash the restaurant received becomes debt to Dokoon (finance module, idempotent per order, D-210).
+  if (order.payment === 'cash') addDebtOf(order);
+  return { ok: true };
 }
 
 /**

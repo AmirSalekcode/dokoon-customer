@@ -138,6 +138,13 @@ const OPS: Op[] = [
     body: { reasonId: 'r1' },
     status: 200,
   },
+  {
+    method: 'post',
+    path: '/r/orders/{id}/cancel',
+    url: '/r/orders/o3/cancel',
+    body: { reasonId: 'r1' },
+    status: 200,
+  },
   { method: 'post', path: '/r/orders/{id}/ready', url: '/r/orders/o3/ready', status: 200 },
   {
     method: 'put',
@@ -173,11 +180,10 @@ const OPS: Op[] = [
     setup: withMethods,
   },
   { method: 'post', path: '/r/orders/{id}/handover', url: '/r/orders/o4/handover', status: 200 },
-  { method: 'post', path: '/r/orders/{id}/ship', url: '/r/orders/o8/ship', status: 200, setup: withMethods },
   {
     method: 'post',
-    path: '/r/orders/{id}/deliver',
-    url: '/r/orders/o11/deliver',
+    path: '/r/orders/{id}/delivered',
+    url: '/r/orders/o9/delivered',
     status: 200,
     setup: withMethods,
   },
@@ -368,7 +374,7 @@ describe('restaurant mock API — server behaviour the panel relies on', () => {
       status: 'rejected',
       rejectReason: 'مواد اولیه تمام شده',
     });
-    expect((await json(await call('POST', '/r/orders/o3/reject', { reasonId: 'r2' }))).status).toBe(
+    expect((await json(await call('POST', '/r/orders/o3/cancel', { reasonId: 'r2' }))).status).toBe(
       'cancelled',
     );
   });

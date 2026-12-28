@@ -131,7 +131,7 @@ const orderAction = (action: Transition) =>
         return err(400, 'EXTEND_INVALID', 'زمان اضافه نامعتبر است');
       arg.addMinutes = m;
     }
-    if (action === 'reject') {
+    if (action === 'reject' || action === 'cancel') {
       const reason = D.rejectReasons.find((r) => r.id === body.reasonId);
       if (!reason) return err(400, 'REASON_INVALID', 'دلیل را انتخاب کنید');
       // A reason must apply to the order's method (D-208): «آدرس خارج از محدوده» never for PICKUP.
@@ -354,8 +354,8 @@ export const panelHandlers = [
     return order ? HttpResponse.json(present(order)) : err(404, 'NOT_FOUND', 'سفارش پیدا نشد');
   }),
   orderAction('accept'),
-  orderAction('ship'),
-  orderAction('deliver'),
+  orderAction('cancel'),
+  orderAction('delivered'),
   orderAction('extend'),
   orderAction('reject'),
   orderAction('ready'),

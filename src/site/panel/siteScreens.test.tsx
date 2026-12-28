@@ -6,9 +6,8 @@ import { siteScreenFor } from './siteScreens';
 describe('siteScreenFor', () => {
   it('uses the site menu page and the shared screens for everything else', () => {
     expect(siteScreenFor('menu')).not.toBe(panelScreenFor('menu'));
-    expect(siteScreenFor('hours')).not.toBe(panelScreenFor('hours'));
     // KAN-190 (D-188): the account screen keeps its dark-mode switch on the site too.
-    for (const id of ['orders', 'dish', 'cats', 'delivery', 'info', 'account'] as const)
+    for (const id of ['orders', 'hours', 'dish', 'cats', 'delivery', 'info', 'account'] as const)
       expect(siteScreenFor(id)).toBe(panelScreenFor(id));
   });
 });

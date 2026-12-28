@@ -255,14 +255,9 @@ Visual reference `prototype-site/`. **Light only:** the site never loads the the
   modules it serves the same flows with (`src/api`, `src/cart`, `src/auth`) and only the panel's explicit public
   surface `src/panel/public(.ts|/)` (to be created by the site panel epics; panel internals stay private). It
   never imports `src/courier`, customer screens/app/mocks, and no other app or shared code imports `src/site`.
-- **Design sample data (KAN-128):** the prototype's demo restaurant-owner account (09130000001 / 1234), the
-  yellow «ورود نمونه» box, fake «ارتباط با ما» numbers/address, fake home stats and the eNamad placeholder live
-  only in `src/site/config/demoData.ts`. Screens get them through `loadSiteDemo()` (`src/site/config/demo.ts`):
-  the data in the dev server and `--mode mock` builds (`isDemo()`), `null` in production, where the chunk is not
-  emitted at all. Never import `demoData.ts` directly. CI runs `npm run check:no-demo:site` (fails if a marker
-  from `scripts/check-no-demo.mjs` is in `dist-site`) and `npm run check:demo:site-mock` (the mock build must
-  still carry them); a production `APP=site` Docker build runs the same check. There is no `VITE_*` switch for
-  it: the build mode decides, so an env value can never turn demo data on in production.
+- **No sample data (KAN-128, D-256):** screens never show made-up accounts, figures or contacts; everything comes
+  from the server. Test fixtures live only in `src/*/mocks` and load only in `--mode mock` builds (automated tests).
+  CI runs `npm run check:no-demo:site` / `check:no-demo:admin` on the production builds.
 
 ## Environment variables are public
 

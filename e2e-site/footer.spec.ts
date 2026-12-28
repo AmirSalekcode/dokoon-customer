@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// KAN-139 (S3.2) + KAN-182: footer links, the demo-only seal placeholder, the design layout and back-to-top.
+// KAN-139 (S3.2) + KAN-182: footer links, the design layout and back-to-top.
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
@@ -9,7 +9,6 @@ test('footer links navigate and back returns', async ({ page }) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
   await expect(footer.getByText('ساخته‌شده برای شهرهای ما')).toBeVisible();
-  await expect(footer.getByText('جای نماد')).toBeVisible();
   await footer.getByRole('link', { name: 'قوانین و مقررات' }).click();
   await expect(page).toHaveURL(/\/terms$/);
   await page.goBack();

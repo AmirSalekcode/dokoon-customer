@@ -1,7 +1,7 @@
 import createClient from 'openapi-fetch';
 import { createHttp, type HttpOptions } from '@/api/http';
 import { idempotencyMiddleware } from '@/api/idempotency';
-import { addCsrf } from '@/api/sessionAdapter';
+import { cookieSession } from '@/api/sessionAdapter';
 import { apiBaseUrl } from '@/lib/apiBase';
 import { isNative } from '@/lib/platform';
 import type { paths } from './schema';
@@ -27,36 +27,42 @@ const inlineStatus = (status: number, request: Request) =>
 
 /**
  * Typed courier client (courier contract) on the shared HTTP layer: timeout, GET retry, error kinds
- * (offline / 401 → login / 403 / 404 / 5xx pages). The contract has no refresh endpoint yet
- * (contract-notes 32), so a 401 ends the session and raises the e401 page.
+ * (offline / 401 → login / 403 / 404 / 5xx pages). On the web a 401 renews the cookie session once
+ * (`/c/auth/refresh`, D-256); the app's token cannot be renewed, so there it raises the e401 page.
  */
 export function createCourierApi(
   baseUrl = apiBaseUrl(),
   opts: Pick<HttpOptions, 'retries' | 'fetchImpl' | 'isOnline' | 'timeoutMs'> = {},
 ) {
+  const clear = () => useCourierSession.getState().clear();
+  // The web session is a cookie: writes echo the CSRF token (D-193). The app sends a bearer token instead.
+  const web = cookieSession({
+    baseUrl,
+    refreshPath: '/c/auth/refresh',
+    csrfPath: '/c/auth/csrf',
+    onSignedOut: clear,
+    fetchImpl: opts.fetchImpl,
+    client: [CLIENT_HEADER, 'courier-web'],
+  }).http;
+  const isWeb = () => clientKind() === 'courier-web';
   const client = createClient<paths>({
     baseUrl,
     credentials: 'include',
     headers: { [CLIENT_HEADER]: clientKind() },
     fetch: createHttp({
       ...opts,
+      fetchImpl: (input, init) =>
+        (isWeb() ? web.fetchImpl! : (opts.fetchImpl ?? globalThis.fetch.bind(globalThis)))(input, init),
       getAccessToken: () => useCourierSession.getState().accessToken,
       onUnauthorized: async () => {
-        useCourierSession.getState().clear();
+        if (isWeb()) return web.onUnauthorized!();
+        clear();
         return false;
       },
       inlineStatus,
     }),
   });
   client.use(idempotencyMiddleware(IDEMPOTENT));
-  // The web session is a cookie, so writes need the CSRF echo (D-193); the app sends a bearer token.
-  client.use({
-    onRequest: ({ request }) => {
-      if (clientKind() !== 'courier-web') return undefined;
-      addCsrf(request.headers, request.method);
-      return request;
-    },
-  });
   return client;
 }
 
@@ -85,13 +91,14 @@ export async function verifyOtp(api: CourierApi, phone: string, code: string) {
 }
 
 /**
- * Sign out on this device. There is no logout endpoint yet (contract-notes 32): the app forgets its token;
- * on the web the HttpOnly cookie can only be cleared by the server, so it lives until it expires — the
- * signed-out mark keeps the next start on the login page instead of silently reusing that cookie.
+ * Sign out: the app forgets its token; on the web only the server can remove the HttpOnly cookies, so it is
+ * told too. If it cannot be reached, the signed-out mark still keeps the next start on the login page.
  */
-export function signOut(): void {
+export async function signOut(api: CourierApi = courierApi()): Promise<void> {
+  const ended = clientKind() === 'courier-web' ? api.POST('/c/auth/logout').catch(() => undefined) : undefined;
   useCourierSession.getState().clear();
   markSignedOut(true);
+  await ended;
 }
 
 export type OfferAction = 'accept' | 'reject';

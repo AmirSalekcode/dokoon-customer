@@ -16,7 +16,7 @@ describe('site API client', () => {
   });
 
   // Backend review 2026-12-07: the server tells site requests apart by this header (D-193).
-  it('marks every request of both clients with X-Dokoon-Client: site-web', async () => {
+  it('names each client in X-Dokoon-Client the way the backend checks it', async () => {
     const seen: (string | null)[] = [];
     server.use(
       http.get('*/v1/restaurants', ({ request }) => {
@@ -30,11 +30,11 @@ describe('site API client', () => {
     );
     await createSiteApi().GET('/restaurants');
     await createSiteRestaurantApi().GET('/r/me');
-    expect(seen).toEqual(['site-web', 'site-web']);
+    expect(seen).toEqual(['customer-web', 'restaurant-web']);
   });
 
-  it('the session refresh after a 401 carries the header too', async () => {
-    let refresh: string | null = null;
+  it('the session refresh after a 401 carries the header and a JSON body', async () => {
+    let refresh: (string | null)[] = [];
     let first = true;
     server.use(
       http.get('*/v1/me', () => {
@@ -43,11 +43,28 @@ describe('site API client', () => {
         return HttpResponse.json({}, { status: 401 });
       }),
       http.post('*/v1/auth/refresh', ({ request }) => {
-        refresh = request.headers.get(CLIENT_HEADER);
+        refresh = [request.headers.get(CLIENT_HEADER), request.headers.get('Content-Type')];
         return new HttpResponse(null, { status: 204 });
       }),
     );
     await createSiteApi().GET('/me');
-    expect(refresh).toBe('site-web');
+    expect(refresh).toEqual(['customer-web', 'application/json']);
+  });
+
+  // One dk_csrf serves both roles: after the owner signs in, the customer's next write is refused once.
+  it('a write refused with 403 fetches its own CSRF token and is sent once more', async () => {
+    const sent: string[] = [];
+    server.use(
+      http.get('*/v1/auth/csrf', () => HttpResponse.json({ token: 't' })),
+      http.patch('*/v1/me', async ({ request }) => {
+        sent.push(await request.text());
+        return sent.length === 1
+          ? HttpResponse.json({}, { status: 403 })
+          : HttpResponse.json({ id: 'u1', phone: '09120000000' });
+      }),
+    );
+    const { data } = await createSiteApi().PATCH('/me', { body: { name: 'سارا' } });
+    expect(data?.id).toBe('u1');
+    expect(sent).toEqual([JSON.stringify({ name: 'سارا' }), JSON.stringify({ name: 'سارا' })]);
   });
 });

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { brandHtml } from './scripts/brand/vite-brand-html';
+import { backendProxy } from './scripts/backend/dev-proxy';
 
 /**
  * Admin panel (admin.dokoon.ir, D-197, KAN-207) — the fifth web entry of this repo, built like the site.
@@ -43,6 +44,6 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: { input: fileURLToPath(new URL('./admin.html', import.meta.url)) },
   },
-  server: { port: 5181, strictPort: true },
-  preview: { port: 4181, strictPort: true },
+  server: { port: 5181, strictPort: true, proxy: backendProxy('admin') },
+  preview: { port: 4181, strictPort: true, proxy: backendProxy('admin') },
 });
