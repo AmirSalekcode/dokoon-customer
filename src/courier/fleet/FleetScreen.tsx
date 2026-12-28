@@ -188,7 +188,7 @@ export function FleetScreen(_props: CourierScreenProps) {
                   <ToggleRow
                     key={d.id}
                     title={d.name}
-                    sub={`${toFaDigits(d.phoneMasked)} · ${VEHICLE[d.vehicleType]} · ${d.active ? 'فعال' : 'غیرفعال'}`}
+                    sub={`\u2066${toFaDigits(d.phoneMasked)}\u2069 · ${VEHICLE[d.vehicleType]} · ${d.active ? 'فعال' : 'غیرفعال'}`}
                     on={d.active}
                     disabled={busy === d.id || me.status === 'suspended'}
                     onFlip={() => void flip(d)}
