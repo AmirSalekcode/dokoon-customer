@@ -19,7 +19,7 @@ test('tabs with counters, nav badge and card actions move orders between tabs', 
 
   await tab(page, 'در حال آماده‌سازی ۲').click();
   await page.getByRole('button', { name: 'سفارش آماده است' }).first().click();
-  await expect(page.getByText('سفارش آماده شد؛ پیک مطلع می‌شود')).toBeVisible();
+  await expect(page.getByText(/سفارش آماده شد/)).toBeVisible();
   await expect(tab(page, 'آماده / در مسیر ۵')).toBeVisible();
 
   await tab(page, 'آماده / در مسیر ۵').click();

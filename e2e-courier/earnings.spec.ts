@@ -16,7 +16,9 @@ async function openEarnings(page: Page) {
   await expect(top(page).getByRole('region', { name: 'مانده‌ی حساب' })).toContainText('۱٬۳۲۰٬۰۰۰ تومان');
 }
 
-test('today first; the settlement rule is stated; week and month load their own numbers', async ({ page }) => {
+test('today first; the settlement rule is stated; week and month load their own numbers', async ({
+  page,
+}) => {
   await openEarnings(page);
   const balance = top(page).getByRole('region', { name: 'مانده‌ی حساب' });
   await expect(balance).toContainText('هفتگی تسویه می‌شود');
