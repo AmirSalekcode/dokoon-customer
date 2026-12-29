@@ -17,6 +17,7 @@ export function CourierApp() {
         accent="پیک"
         tagline="سفارش بگیر، برسان، درآمد ببین"
         motion="ride"
+        duration="short"
       />
     </>
   );

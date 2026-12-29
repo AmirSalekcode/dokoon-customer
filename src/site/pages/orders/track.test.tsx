@@ -125,6 +125,7 @@ describe('track page', () => {
     });
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('در حال آماده‌سازی'));
     expect(screen.queryByRole('button', { name: 'لغو سفارش' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'درخواست لغو از پشتیبانی' })).toBeTruthy();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(POLL_MS);

@@ -24,6 +24,19 @@ export interface AttachmentRulesLike {
   types: string[];
 }
 
+/**
+ * «درخواست لغو» of an accepted order (D-267) is a normal ticket: the server's own `cancel_request` reason when
+ * the admin has one, else «سایر». Empty = neither exists, so the customer picks a reason.
+ */
+export const CANCEL_TICKET = {
+  topic: 'cancel',
+  title: 'درخواست لغو سفارش',
+  text: 'درخواست لغو این سفارش را دارم.',
+  hint: 'پشتیبانی از رستوران می‌پرسد؛ فقط اگر آماده‌سازی غذا شروع نشده باشد، سفارش لغو می‌شود.',
+};
+export const cancelReason = (reasons: { code: string }[]): string =>
+  ['cancel_request', 'other'].find((c) => reasons.some((r) => r.code === c)) ?? '';
+
 /** Day 0 = Saturday (contract SupportHours). */
 const DAY_NAMES = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
 

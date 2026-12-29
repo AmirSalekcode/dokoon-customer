@@ -1,0 +1,20 @@
+.pin {
+  width: 40px;
+  height: 40px;
+  cursor: grab;
+}
+.pin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 6px var(--art-shadow));
+}
+.pin path {
+  fill: var(--primary);
+}
+.pin circle {
+  fill: var(--white);
+}
+.bad path {
+  fill: var(--danger);
+}

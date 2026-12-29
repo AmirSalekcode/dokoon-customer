@@ -1,3 +1,4 @@
+import { CANCEL_TICKET } from '@/lib/support';
 import { useState } from 'react';
 import { useCart } from '@/cart/cart';
 import { businessError } from '@/api/businessError';
@@ -13,12 +14,14 @@ import { StepBar } from '@/components/library/StepBar';
 import { summaryRows } from '@/features/checkoutModel';
 import {
   ACTIVE_STATUSES,
+  canAskSupportToCancel,
   isLastStage,
   orderContacts,
   orderMethodTitle,
   payText,
   stageSteps,
   statusText,
+  SUPPORT_CANCEL,
   type OrderLineVM,
 } from '@/features/orderStatus';
 import { Art } from '@/components/primitives/Art';
@@ -157,6 +160,19 @@ export default function TrackPage() {
                     <Button size="lg" block variant="danger" onClick={() => go('cancel', { id })}>
                       لغو سفارش
                     </Button>
+                  ) : null}
+                  {canAskSupportToCancel(o) ? (
+                    <>
+                      <p className={s.heroSub}>{SUPPORT_CANCEL.hint}</p>
+                      <Button
+                        size="lg"
+                        block
+                        variant="danger"
+                        onClick={() => go('newticket', {}, { order: id, topic: CANCEL_TICKET.topic })}
+                      >
+                        {SUPPORT_CANCEL.label}
+                      </Button>
+                    </>
                   ) : null}
                   <Button
                     size="lg"

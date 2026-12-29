@@ -7,22 +7,27 @@ export interface MapMountOptions {
   zoom: number;
   /** Fired when the user moves the map / pin. We store coordinates only, never provider ids. */
   onCenterChange?: (c: LatLng) => void;
-  dark?: boolean;
+  /** The user chose a point (tap, Enter or pin drag). */
+  onPick?: (p: LatLng) => void;
 }
 
 export interface MapHandle {
   setCenter(c: LatLng): void;
   getCenter(): LatLng;
+  /** Shows the chosen point (null hides it); `ok` false marks it as outside the delivery zone. */
+  setPin(p: LatLng | null, ok: boolean): void;
   destroy(): void;
 }
 
 /**
- * Map abstraction (CLAUDE.md rule 9). Real Neshan / Balad SDK adapters will implement this after
- * their terms + API keys are verified. The user picks a provider; if it fails we fall back.
+ * Map abstraction (CLAUDE.md rule 9); the Neshan and Balad adapters are in `live.ts` (D-263).
+ * The user picks a provider; if it fails we fall back.
  */
 export interface MapProvider {
   readonly id: MapProviderId;
   readonly title: string;
+  /** The illustrated map of mock builds and tests: MapPicker draws it, the provider shows nothing. */
+  readonly drawn?: boolean;
   /** Cheap check (script loads, key valid). Must not throw. */
   isAvailable(): Promise<boolean>;
   mount(el: HTMLElement, opts: MapMountOptions): Promise<MapHandle>;

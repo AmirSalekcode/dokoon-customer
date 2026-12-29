@@ -215,6 +215,20 @@ describe('<TrackScreen /> — spec §4 track', () => {
     expect(screen.queryByRole('link', { name: /تماس با پیک/ })).toBeNull();
   });
 
+  it('accepted: cancelling goes through support only, and never once the food is ready', async () => {
+    serveAt({ status: 'PREPARING', step: 2, canCancel: false });
+    const { unmount } = render(<TrackScreen route={trackRoute()} />);
+    const ask = await screen.findByRole('button', { name: 'درخواست لغو از پشتیبانی' });
+    expect(screen.queryByRole('button', { name: 'لغو سفارش' })).toBeNull();
+    await userEvent.click(ask);
+    expect(top()).toMatchObject({ screen: 'newticket', params: { orderId, topic: 'cancel' } });
+    unmount();
+    serveAt({ status: 'READY', step: 2, canCancel: false });
+    render(<TrackScreen route={trackRoute()} />);
+    await screen.findByRole('status');
+    expect(screen.queryByRole('button', { name: 'درخواست لغو از پشتیبانی' })).toBeNull();
+  });
+
   it('on the way: courier contact, no cancel', async () => {
     serveAt({
       status: 'ON_THE_WAY',
@@ -248,6 +262,13 @@ describe('<TrackScreen /> — spec §4 track', () => {
 
   it('canceled: «سفارش لغو شد», no steps', async () => {
     serveAt({ status: 'CANCELED_BY_CUSTOMER', canCancel: false });
+    render(<TrackScreen route={trackRoute()} />);
+    expect(await screen.findByText('سفارش لغو شد')).toHaveAttribute('role', 'status');
+    expect(screen.queryByRole('list', { name: 'مراحل سفارش' })).toBeNull();
+  });
+
+  it('no courier → the server answers CANCELLED: canceled, no steps', async () => {
+    serveAt({ status: 'CANCELLED' as never, step: 2, canCancel: false });
     render(<TrackScreen route={trackRoute()} />);
     expect(await screen.findByText('سفارش لغو شد')).toHaveAttribute('role', 'status');
     expect(screen.queryByRole('list', { name: 'مراحل سفارش' })).toBeNull();

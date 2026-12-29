@@ -32,6 +32,7 @@ export { InfoList } from './library/InfoList';
 export { ListRow } from './library/ListRow';
 export { LoadingState } from './library/LoadingState';
 export { MapPicker } from './library/MapPicker';
+export { LocationPicker, type LocationPickerProps } from './library/LocationPicker';
 export { MenuDrawer } from './library/MenuDrawer';
 export { MenuList } from './library/MenuList';
 export { OrderCard } from './library/OrderCard';

@@ -51,6 +51,23 @@ async function tabs(page, shot) {
     await shot(`tab-${i}`, name.trim());
   }
 }
+/** The address page: the real map opens, a tap picks the point (needs the web map keys in the environment). */
+async function addressMap(page, shot) {
+  await page.getByText('آدرس‌های من').last().click();
+  await page
+    .getByRole('button', { name: /افزودن آدرس|آدرس جدید/ })
+    .last()
+    .click();
+  const canvas = page.locator('canvas');
+  await canvas.waitFor({ timeout: 15000 });
+  await page.getByText('در حال بارگذاری نقشه…').waitFor({ state: 'hidden', timeout: 20000 });
+  await page.waitForTimeout(1500);
+  await shot('address-map');
+  const box = await canvas.boundingBox();
+  await page.mouse.click(box.x + 150, box.y + 180);
+  await page.waitForTimeout(1500);
+  await shot('address-picked');
+}
 const APPS = {
   customer: { port: 5173, phone: `0911000000${N}` },
   panel: { port: 5175, phone: `0912000000${N}` },
@@ -58,7 +75,10 @@ const APPS = {
   site: { port: 5179, phone: `0911000001${N}`, path: '/login?after=%2Forders' },
 };
 
-const browser = await chromium.launch();
+// The map needs WebGL, which headless Chromium has only through its software renderer.
+const browser = await chromium.launch({
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
 for (const [name, app] of Object.entries(APPS)) {
   if (which !== 'all' && which !== name) continue;
   console.log(`\n# ${name}`);
@@ -82,7 +102,8 @@ for (const [name, app] of Object.entries(APPS)) {
     console.log(`  [${label}] ${await text(page)}`);
   };
   try {
-    await page.goto(`http://127.0.0.1:${app.port}${app.path ?? '/'}`, { waitUntil: 'load' });
+    // localhost: the web map keys do not accept 127.0.0.1.
+    await page.goto(`http://localhost:${app.port}${app.path ?? '/'}`, { waitUntil: 'load' });
     await page.waitForTimeout(4000);
     const cookies = page.getByRole('button', { name: 'فقط ضروری' }).first();
     if (await cookies.isVisible().catch(() => false)) await cookies.click();
@@ -98,6 +119,7 @@ for (const [name, app] of Object.entries(APPS)) {
     await page.waitForTimeout(1500);
     await shot('signed-in');
     if (name !== 'site') await tabs(page, shot);
+    if (name === 'customer') await addressMap(page, shot);
   } catch (e) {
     console.log(`  STOPPED ${String(e.message).split('\n')[0]}`);
     await shot('stopped');

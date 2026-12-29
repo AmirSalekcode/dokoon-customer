@@ -18,6 +18,8 @@ export interface PublicConfig {
   apiBaseUrl: string | null;
   maps: { neshanKey: string | null; baladKey: string | null };
   defaultMap: MapId;
+  /** Mock builds and unit tests draw an illustrated map instead of opening Neshan or Balad. */
+  drawnMap: boolean;
   paymentProvider: PaymentProviderId;
   webPushPublicKey: string | null;
   /** Where the forced-update page sends Android users (store/download page). Null = reload only. */
@@ -67,8 +69,10 @@ function httpsUrl(name: string, v: unknown): string | null {
 /** Pure parser (unit-tested). Only whitelisted VITE_ keys are read. */
 export function parseEnv(raw: RawEnv): PublicConfig {
   const prod = raw.PROD === true;
+  const useMocks = raw.VITE_USE_MOCKS === '1' || raw.VITE_USE_MOCKS === 'true';
   return {
-    useMocks: raw.VITE_USE_MOCKS === '1' || raw.VITE_USE_MOCKS === 'true',
+    useMocks,
+    drawnMap: useMocks || raw.MODE === 'test',
     apiBaseUrl: apiUrl(raw.VITE_API_BASE_URL, prod),
     maps: { neshanKey: str(raw.VITE_NESHAN_MAP_KEY), baladKey: str(raw.VITE_BALAD_MAP_KEY) },
     defaultMap: oneOf('VITE_DEFAULT_MAP', raw.VITE_DEFAULT_MAP, ['neshan', 'balad'] as const, 'neshan'),

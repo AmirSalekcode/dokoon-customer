@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createFakeMapProvider } from '@/providers/map/fakeMap';
-import { openMap } from './siteMap';
+import { openMap } from './openMap';
 
 // KAN-152 / D-156: the user picks Neshan or Balad; if it fails the other one is used. Only coordinates kept.
 const center = { lat: 32, lng: 51.8 };

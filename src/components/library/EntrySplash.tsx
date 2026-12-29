@@ -12,8 +12,8 @@ import s from './EntrySplash.module.css';
 export const SPLASH_MS = { standard: 2200, short: 1600 } as const;
 
 /**
- * `short` (1.6 s) is for the customer and restaurant apps: their first page (home / login) keeps the
- * Lighthouse budget (≥ 90) only with the shorter run (D-148). Same timeline, scaled.
+ * `short` (1.6 s) is for the customer, restaurant and courier apps: their first page (home / login) keeps the
+ * Lighthouse budget (≥ 90) only with the shorter run (D-148, D-268). Same timeline, scaled.
  */
 export type SplashDuration = keyof typeof SPLASH_MS;
 
