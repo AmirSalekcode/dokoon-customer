@@ -4,7 +4,8 @@ import { ActionBar } from '@/components/library/ActionBar';
 import { EmptyState } from '@/components/library/EmptyState';
 import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
-import { MapPicker } from '@/components/library/MapPicker';
+import { LocationPicker } from '@/components/library/LocationPicker';
+import { currentPosition, FALLBACK_CENTER } from '@/providers/map/geo';
 import { ToggleRow } from '@/components/library/ToggleRow';
 import { TopBar } from '@/components/library/TopBar';
 import { WizardBar } from '@/components/library/WizardBar';
@@ -37,7 +38,7 @@ import {
 import { TermsAgree } from '../terms/TermsAgree';
 import { useTerms } from '../../state/terms';
 import { DocsUploader } from './DocsUploader';
-import { CENTER, cityCenter, fromPct, toPct, type LatLng, currentPosition } from './map';
+import { cityCenter, type LatLng } from './map';
 import r from './reg.module.css';
 import { BRAND } from '@/brand';
 
@@ -58,7 +59,7 @@ export function RegScreen({ route }: PanelScreenProps) {
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [loc, setLoc] = useState<LatLng | null>(null);
-  const [center, setCenter] = useState(CENTER);
+  const [center, setCenter] = useState(FALLBACK_CENTER);
   useEffect(() => {
     let alive = true;
     void cityCenter().then((c) => alive && c && setCenter(c));
@@ -205,8 +206,6 @@ export function RegScreen({ route }: PanelScreenProps) {
     }
   };
 
-  const pin = loc ? toPct(loc, center) : { x: -1, y: -1 };
-
   return (
     <div className={r.wrap}>
       <TopBar
@@ -246,14 +245,14 @@ export function RegScreen({ route }: PanelScreenProps) {
               }
             />
             <p className={r.label}>محل رستوران روی نقشه</p>
-            <MapPicker
-              pinX={pin.x}
-              pinY={pin.y}
+            <LocationPicker
+              value={loc}
+              center={center}
               locating={locating}
               label="نقشه برای انتخاب محل رستوران"
               emptyHint="روی نقشه بزنید تا محل رستوران مشخص شود"
               zoneLabel={null}
-              onPick={(x, y) => setLoc(fromPct(x, y, center))}
+              onChange={setLoc}
               onLocate={() => void locate()}
             />
             <p className={r.muted}>

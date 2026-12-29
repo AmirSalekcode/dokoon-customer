@@ -46,7 +46,8 @@ export default defineConfig({
         navigateFallback: '/index.html',
         // API is network-only: never serve stale prices/orders from cache.
         navigateFallbackDenylist: [/^\/api\//, /^\/mockServiceWorker\.js$/],
-        globIgnores: ['mockServiceWorker.js'],
+        // The map (over 1 MB) is downloaded only when it is opened.
+        globIgnores: ['assets/*maplibre*', 'mockServiceWorker.js'],
       },
       devOptions: { enabled: false },
     }),

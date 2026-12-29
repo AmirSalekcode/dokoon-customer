@@ -136,3 +136,49 @@
   text-align: center;
   pointer-events: none;
 }
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+/* The real map keeps its own logo and copyright visible at the bottom, so our controls sit at the top. */
+/* Sized with width/height: the map's own CSS makes its box position: relative. */
+.canvas {
+  width: 100%;
+  height: 100%;
+}
+.live {
+  aspect-ratio: 358 / 300;
+  cursor: auto;
+}
+.live .loc {
+  top: var(--sp-3);
+  bottom: auto;
+}
+.live .hint,
+.live .out {
+  top: calc(var(--sp-3) + var(--touch) + var(--sp-2));
+}
+.note,
+.failed {
+  margin: 0;
+  color: var(--mu);
+  font-size: var(--fs-13);
+}
+.note:empty {
+  display: none;
+}
+.failed {
+  color: var(--pr2);
+}
+.failed button {
+  min-height: var(--touch);
+  padding-inline: var(--sp-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -1,16 +1,16 @@
 import { useCities } from '../../lib/publicData';
 import { useSiteCity } from '../../lib/city';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { LatLng } from '@/api/types';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
 import { FilterChip } from '@/components/library/FilterChip';
-import { MapPicker } from '@/components/library/MapPicker';
+import { LocationPicker } from '@/components/library/LocationPicker';
 import { config } from '@/config/env';
 import { readJson, writeJson } from '@/lib/storage';
+import { mapProviders } from '@/providers/map';
+import { currentPosition, FALLBACK_CENTER } from '@/providers/map/geo';
 import type { MapProvider, MapProviderId } from '@/providers/map/MapProvider';
-import { siteMapProviders } from '../../addresses/mapProviders';
-import { openMap } from '../../addresses/siteMap';
 import { useSiteAddresses } from '../../addresses/useSiteAddresses';
 import { useSiteSession } from '../../auth/session';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
@@ -19,11 +19,6 @@ import { validateAddress } from '../../validation/address';
 import { siteApi } from '../../auth/session';
 import s from './addresses.module.css';
 
-/** City centre the map opens on (Shahreza, as in the app) until a city's own centre is known. */
-/** Only when the cities do not load; otherwise the map opens on the visitor's city. */
-const DEFAULT_CENTER: LatLng = { lat: 32.0089, lng: 51.8668 };
-/** The drawn map spans ±SPAN/2 degrees around the centre. */
-const SPAN = 0.08;
 const TITLES = ['خانه', 'محل کار', 'سایر'];
 const MAPS: { id: MapProviderId; title: string }[] = [
   { id: 'neshan', title: 'نشان' },
@@ -32,48 +27,23 @@ const MAPS: { id: MapProviderId; title: string }[] = [
 /** Same key as the app: the user's map choice. */
 const MAP_KEY = 'dk-map';
 
-const toPct = (p: LatLng, c: LatLng) => ({
-  x: Math.min(100, Math.max(0, 50 + ((p.lng - c.lng) / SPAN) * 100)),
-  y: Math.min(100, Math.max(0, 50 - ((p.lat - c.lat) / SPAN) * 100)),
-});
-const fromPct = (x: number, y: number, c: LatLng): LatLng => ({
-  lat: +(c.lat + ((50 - y) / 100) * SPAN).toFixed(6),
-  lng: +(c.lng + ((x - 50) / 100) * SPAN).toFixed(6),
-});
-
-function currentPosition(): Promise<LatLng> {
-  return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) return reject(new Error('no geolocation'));
-    navigator.geolocation.getCurrentPosition(
-      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      reject,
-      { timeout: 10000, maximumAge: 60000 },
-    );
-  });
-}
-
-type MapState =
-  { status: 'loading' } | { status: 'ready'; title: string; fellBack: string } | { status: 'failed' };
-
 /**
  * `/addresses/new` (KAN-152, screen-specs §3 addaddr): the user picks Neshan or Balad; if it does not load
  * the other one opens (D-156). Only coordinates are saved; no map, no point, no save. Zone check by the
  * server. Saving goes back to where the user came from (the list or checkout).
  */
-export default function AddAddressPage({ providers = siteMapProviders }: { providers?: MapProvider[] }) {
+export default function AddAddressPage({ providers = mapProviders }: { providers?: MapProvider[] }) {
   const user = useSiteSession((st) => st.user);
   const cities = useCities();
   const { cityId } = useSiteCity();
   const citiesLoading = cities.status === 'loading';
-  const center = (cities.data?.find((c) => c.id === cityId) ?? cities.data?.[0])?.center ?? DEFAULT_CENTER;
-  const { lat: cLat, lng: cLng } = center;
-  const host = useRef<HTMLDivElement>(null);
+  const center = (cities.data?.find((c) => c.id === cityId) ?? cities.data?.[0])?.center ?? FALLBACK_CENTER;
   const [mapId, setMapId] = useState<MapProviderId>(() =>
     readJson<MapProviderId>(MAP_KEY, config.defaultMap),
   );
-  const [map, setMap] = useState<MapState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
-  const [loc, setLoc] = useState<LatLng | null>(null);
+  const [picked, setLoc] = useState<LatLng | null>(null);
+  // On a real map the customer must choose the point: the city center is nobody's address.
+  const loc = picked ?? (config.drawnMap && !citiesLoading ? center : null);
   const [zone, setZone] = useState<{ at: string; inZone: boolean } | null>(null);
   const [locating, setLocating] = useState(false);
   const [title, setTitle] = useState(TITLES[0]);
@@ -86,46 +56,24 @@ export default function AddAddressPage({ providers = siteMapProviders }: { provi
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  const lat = loc?.lat;
+  const lng = loc?.lng;
+  const locKey = `${lat},${lng}`;
   useEffect(() => {
-    const el = host.current;
-    if (!el || citiesLoading) return;
-    let alive = true;
-    let destroy = () => {};
-    setMap({ status: 'loading' });
-    void openMap(providers, mapId, el, { center: { lat: cLat, lng: cLng }, zoom: 15 }).then((r) => {
-      if (!alive) return r.ok && r.handle.destroy();
-      if (!r.ok) return setMap({ status: 'failed' });
-      destroy = () => r.handle.destroy();
-      setMap({
-        status: 'ready',
-        title: r.title,
-        fellBack: r.fellBack ? (MAPS.find((m) => m.id === mapId)?.title ?? '') : '',
-      });
-      setLoc((cur) => cur ?? r.handle.getCenter());
-    });
-    return () => {
-      alive = false;
-      destroy();
-    };
-  }, [mapId, providers, attempt, citiesLoading, cLat, cLng]);
-
-  const locKey = loc ? `${loc.lat},${loc.lng}` : '';
-  useEffect(() => {
-    if (!loc) return;
+    if (lat === undefined || lng === undefined) return;
     let alive = true;
     siteApi()
-      .GET('/geo/zone-check', { params: { query: { lat: loc.lat, lng: loc.lng } } })
+      .GET('/geo/zone-check', { params: { query: { lat, lng } } })
       .then(({ data }) => alive && setZone({ at: locKey, inZone: !!data?.inZone }))
       .catch(() => alive && setZone({ at: locKey, inZone: false }));
     return () => {
       alive = false;
     };
-  }, [loc, locKey]);
+  }, [lat, lng, locKey]);
 
   const zoneKnown = !!loc && zone?.at === locKey;
   const inZone = zoneKnown ? zone.inZone : true;
   const canSave = zoneKnown && zone.inZone && !busy;
-  const pin = loc ? toPct(loc, center) : { x: -1, y: -1 };
 
   const pickMap = (id: MapProviderId) => {
     setMapId(id);
@@ -182,35 +130,23 @@ export default function AddAddressPage({ providers = siteMapProviders }: { provi
               </button>
             ))}
           </div>
-          <div ref={host} className={s.mapHost}>
-            {map.status === 'failed' ? (
-              <p className={s.alert} role="alert">
-                نقشه بارگذاری نشد. اتصال را بررسی کنید و دوباره تلاش کنید.
-                <button type="button" onClick={() => setAttempt((n) => n + 1)}>
-                  تلاش دوباره
-                </button>
-              </p>
-            ) : (
-              <MapPicker
-                pinX={pin.x}
-                pinY={pin.y}
-                inZone={inZone}
-                locating={locating}
-                providerTitle={map.status === 'ready' ? map.title : undefined}
-                onPick={loc || map.status === 'ready' ? (x, y) => setLoc(fromPct(x, y, center)) : undefined}
-                onLocate={() => void locate()}
-              />
-            )}
-          </div>
-          <p className={s.mapNote} role="status">
-            {map.status === 'ready'
-              ? map.fellBack
-                ? `نقشه‌ی ${map.fellBack} بارگذاری نشد؛ نقشه‌ی ${map.title} باز شد.`
-                : `نقشه‌ی ${map.title}`
-              : map.status === 'loading'
-                ? 'در حال بارگذاری نقشه…'
-                : ''}
-          </p>
+          {citiesLoading ? (
+            <p className={s.mapNote} role="status">
+              در حال بارگذاری نقشه…
+            </p>
+          ) : (
+            <LocationPicker
+              value={loc}
+              onChange={setLoc}
+              center={center}
+              preferred={mapId}
+              providers={providers}
+              showProvider
+              inZone={inZone}
+              locating={locating}
+              onLocate={() => void locate()}
+            />
+          )}
           {errors.location ? <p className={s.err}>{errors.location}</p> : null}
         </div>
         <div className={s.fields}>

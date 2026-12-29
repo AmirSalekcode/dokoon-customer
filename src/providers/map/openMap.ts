@@ -4,7 +4,7 @@ import {
   type MapMountOptions,
   type MapProvider,
   type MapProviderId,
-} from '@/providers/map/MapProvider';
+} from './MapProvider';
 
 export type OpenedMap =
   { ok: true; used: MapProviderId; title: string; fellBack: boolean; handle: MapHandle } | { ok: false };

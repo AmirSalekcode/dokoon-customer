@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import type { MouseEvent, RefObject } from 'react';
 import { Icon } from '../primitives/Icon';
 import s from './MapPicker.module.css';
 
@@ -18,11 +18,15 @@ export interface MapPickerProps {
   emptyHint?: string;
   /** Legend under the map; null hides it (restaurant registration has no delivery zone). */
   zoneLabel?: string | null;
+  /** Where LocationPicker mounts the map provider. */
+  host?: RefObject<HTMLDivElement | null>;
+  /** A real map is mounted in `host`: it shows its own pin and answers taps itself. */
+  live?: boolean;
 }
 
 /**
- * Pick a delivery point. This renders the prototype's illustrated placeholder map; the real
- * Neshan/Balad map mounts behind the same props via MapProvider once keys are approved.
+ * The frame of the location map: hints, «موقعیت فعلی من» and the out-of-zone notice around either the real
+ * map (`live`) or the prototype's drawn map (mock builds and tests). Screens use `LocationPicker`.
  */
 export function MapPicker({
   pinX,
@@ -35,6 +39,8 @@ export function MapPicker({
   label = 'نقشه برای انتخاب محل تحویل',
   emptyHint = 'روی نقشه ضربه بزنید تا محل تحویل را مشخص کنید',
   zoneLabel = 'محدوده‌ی ارسال',
+  host,
+  live,
 }: MapPickerProps) {
   const hasPin = pinX >= 0 && pinY >= 0;
   const click = (e: MouseEvent<HTMLDivElement>) => {
@@ -46,34 +52,44 @@ export function MapPicker({
     );
   };
   return (
-    <div className={s.mp} role="application" aria-label={label} onClick={click}>
+    <div
+      className={[s.mp, live && s.live].filter(Boolean).join(' ')}
+      role={live ? 'group' : 'application'}
+      aria-label={label}
+      onClick={click}
+    >
+      {host ? <div ref={host} className={s.canvas} hidden={!live} /> : null}
       {/* `app` re-scopes the light theme tokens (dokoon-tokens.css) so the map stays light in dark mode. */}
-      <svg
-        className={`app ${s.map}`}
-        viewBox="0 0 358 240"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        <rect width="358" height="240" className={s.ground} />
-        <g className={s.blocks}>
-          {[10, 76, 160].map((y, row) =>
-            [
-              [10, 72],
-              [104, 86],
-              [212, 70],
-              [304, 44],
-            ].map(([x, w]) => (
-              <rect key={`${row}-${x}`} x={x} y={y} width={w} height={[44, 62, 70][row]} rx="10" />
-            )),
-          )}
-        </g>
-        <g className={s.roads}>
-          <path d="M0 65H358M0 149H358M93 0V240M201 0V240M293 0V240" />
-          <path d="M0 230L120 100L260 0" strokeWidth="8" />
-        </g>
-        <circle cx="179" cy="120" r="82" className={s.zone} />
-      </svg>
-      {hasPin ? (
+      {live ? null : (
+        <svg
+          className={`app ${s.map}`}
+          viewBox="0 0 358 240"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <rect width="358" height="240" className={s.ground} />
+          <g className={s.blocks}>
+            {[10, 76, 160].map((y, row) =>
+              [
+                [10, 72],
+                [104, 86],
+                [212, 70],
+                [304, 44],
+              ].map(([x, w]) => (
+                <rect key={`${row}-${x}`} x={x} y={y} width={w} height={[44, 62, 70][row]} rx="10" />
+              )),
+            )}
+          </g>
+          <g className={s.roads}>
+            <path d="M0 65H358M0 149H358M93 0V240M201 0V240M293 0V240" />
+            <path d="M0 230L120 100L260 0" strokeWidth="8" />
+          </g>
+          <circle cx="179" cy="120" r="82" className={s.zone} />
+        </svg>
+      )}
+      {!hasPin ? (
+        <div className={s.hint}>{emptyHint}</div>
+      ) : live ? null : (
         <>
           <span className={s.ring} style={{ left: `${pinX}%`, top: `${pinY}%` }} />
           <span className={s.pin} style={{ left: `${pinX}%`, top: `${pinY}%` }}>
@@ -86,8 +102,6 @@ export function MapPicker({
             </svg>
           </span>
         </>
-      ) : (
-        <div className={s.hint}>{emptyHint}</div>
       )}
       <button
         type="button"
@@ -100,7 +114,7 @@ export function MapPicker({
         <Icon name="locate" size={20} />
         {locating ? 'در حال یافتن موقعیت…' : 'موقعیت فعلی من'}
       </button>
-      {zoneLabel !== null ? (
+      {zoneLabel !== null && !live ? (
         <div className={s.zn}>
           <i />
           {zoneLabel}

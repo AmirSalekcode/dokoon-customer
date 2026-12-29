@@ -197,7 +197,8 @@ export default defineConfig({
         // API and live socket are network-only: never serve stale prices or orders from cache.
         navigateFallbackDenylist: [/^\/api\//, /^\/mockServiceWorker\.js$/],
         // The share-preview image is for crawlers, not for offline use (KAN-243).
-        globIgnores: ['mockServiceWorker.js', 'og-image.png'],
+        // The map (over 1 MB) is downloaded only when it is opened.
+        globIgnores: ['assets/*maplibre*', 'mockServiceWorker.js', 'og-image.png'],
       },
       devOptions: { enabled: false },
     }),

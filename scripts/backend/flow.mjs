@@ -53,8 +53,16 @@ async function signIn(name, area, phone) {
   };
 }
 
-async function order(customer, restaurant, addressId, deliveryProvider, rescue = false) {
-  console.log(`\n# order, delivery by ${deliveryProvider}${rescue ? ', rescued by a platform courier' : ''}`);
+async function order(
+  customer,
+  restaurant,
+  addressId,
+  deliveryProvider,
+  { rescue = false, reject = false } = {},
+) {
+  console.log(
+    `\n# order, delivery by ${deliveryProvider}${rescue ? ', rescued by a platform courier' : ''}${reject ? ', rejected' : ''}`,
+  );
   const settings = (await call(restaurant, 'GET', '/r/settings')).data;
   await call(restaurant, 'PUT', '/r/settings', {
     allowCash: true,
@@ -87,6 +95,17 @@ async function order(customer, restaurant, addressId, deliveryProvider, rescue =
   if (!id) return;
   console.log('     totals', JSON.stringify(placed.data.order.totals));
   await call(restaurant, 'GET', `/r/orders/${id}`);
+  if (reject) {
+    const reasons = (await call(restaurant, 'GET', '/r/reject-reasons')).data;
+    const reason = reasons.find((r) => r.appliesTo.includes('DELIVERY'));
+    await call(restaurant, 'POST', `/r/orders/${id}/reject`, { reasonId: 'no-such-reason' }, [400, 422]);
+    await call(restaurant, 'POST', `/r/orders/${id}/reject`, { reasonId: reason?.id });
+    const { status } = (await call(customer, 'GET', `/orders/${id}`)).data;
+    if (status !== 'REJECTED') failed += 1;
+    return void console.log(
+      `     ${reasons.length} reasons, used «${reason?.label}», final status: ${status}`,
+    );
+  }
   await call(restaurant, 'POST', `/r/orders/${id}/accept`, { prepMinutes: 20 });
   if (rescue) {
     const path = `/r/orders/${id}/loghmechi-courier`;
@@ -177,7 +196,8 @@ const address =
 
 await order(customer, restaurant, address?.id, 'RESTAURANT');
 await order(customer, restaurant, address?.id, 'LOGHMECHI');
-await order(customer, restaurant, address?.id, 'RESTAURANT', true);
+await order(customer, restaurant, address?.id, 'RESTAURANT', { rescue: true });
+await order(customer, restaurant, address?.id, 'RESTAURANT', { reject: true });
 
 console.log('\n# money');
 console.log('     debt', JSON.stringify((await call(restaurant, 'GET', '/r/debt')).data));
