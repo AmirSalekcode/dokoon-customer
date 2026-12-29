@@ -14,14 +14,6 @@ body,
   height: 100%;
 }
 
-/* index.html before React starts: the entry animation's background with the logo in the middle. */
-.boot {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  background: var(--splash-bg);
-}
-
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
