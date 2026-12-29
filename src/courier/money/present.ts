@@ -20,8 +20,8 @@ const D_RECEIPT = 'M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z';
 export const D_CLOCK = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2';
 const D_BARS = 'M5 20V11M12 20V5M19 20v-7';
 
-/** The settlement rule, shown under the balance (owner decision 2026-12-28, D-256). */
-export const SETTLEMENT_NOTE = 'نقدی که از مشتری می‌گیرید از طلب شما کم می‌شود و هفتگی تسویه می‌شود.';
+/** The settlement rule, shown under the balance (D-265). */
+export const SETTLEMENT_NOTE = 'نقدی که از مشتری می‌گیرید از طلب شما کم می‌شود و روزهای ۱۰، ۲۰ و ۳۰ هر ماه تسویه می‌شود.';
 
 export interface StatView {
   key: string;

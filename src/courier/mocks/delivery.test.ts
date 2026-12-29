@@ -165,7 +165,7 @@ describe('KAN-265: urgent call window (D-222 grace) and admin FAQ', () => {
     expect(faq.length).toBeGreaterThan(2);
     expect(faq.every((f) => f.q && f.a)).toBe(true);
     const cash = faq.find((f) => f.q.includes('نقدی'))!;
-    expect(cash.a).toContain('هفتگی تسویه می‌شود');
+    expect(cash.a).toContain('روزهای ۱۰، ۲۰ و ۳۰ هر ماه تسویه می‌شود');
     expect((await fetch(`${BASE}/c/faq`)).status).toBe(401);
   });
 });

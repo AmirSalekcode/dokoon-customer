@@ -87,12 +87,12 @@ describe('content, reviews, refunds and statements (mock API)', () => {
     expect(await screen.findByText('بازپرداختی در این وضعیت نیست')).toBeInTheDocument();
   });
 
-  it('closes a finished week of a fleet once', async () => {
+  it('closes a finished period of a fleet once', async () => {
     const user = open('/fleets');
     const close = async () => {
       await user.click(await screen.findByRole('button', { name: 'بستن تسویه ناوگان مرکز' }));
       const dialog = await screen.findByRole('dialog');
-      expect(within(dialog).getByLabelText('هفته')).toHaveTextContent('تا');
+      expect(within(dialog).getByLabelText('دوره')).toHaveTextContent('تا');
       await user.click(within(dialog).getByRole('button', { name: 'ادامه' }));
       await confirm(user, 'بستن تسویه');
     };

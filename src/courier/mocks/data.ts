@@ -1,3 +1,4 @@
+import { closedPeriods } from '@/lib/settlementPeriods';
 import type {
   ActiveOrder,
   CourierDoc,
@@ -373,32 +374,30 @@ export const earnings: Record<EarningsPeriod, Earnings> = {
 
 export function seedSettlements(now = Date.now()): Settlement[] {
   const day = 86_400_000;
-  const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+  const [p3, p2, p1] = closedPeriods(new Date(now), 3).map((p) => ({ periodStart: p.from, periodEnd: p.to }));
+  const paid = (p: { periodEnd: string }) => new Date(Date.parse(p.periodEnd) + 2 * day).toISOString();
   return [
     {
       id: 's3',
-      periodStart: iso(now - 7 * day),
-      periodEnd: iso(now - day),
+      ...p3,
       amount: 1_320_000,
       status: 'pending',
       shebaMasked: '••••4210',
     },
     {
       id: 's2',
-      periodStart: iso(now - 14 * day),
-      periodEnd: iso(now - 8 * day),
+      ...p2,
       amount: 2_140_000,
       status: 'paid',
-      paidAt: new Date(now - 6 * day).toISOString(),
+      paidAt: paid(p2),
       shebaMasked: '••••4210',
     },
     {
       id: 's1',
-      periodStart: iso(now - 21 * day),
-      periodEnd: iso(now - 15 * day),
+      ...p1,
       amount: 1_890_000,
       status: 'paid',
-      paidAt: new Date(now - 13 * day).toISOString(),
+      paidAt: paid(p1),
       shebaMasked: '••••4210',
     },
   ];
@@ -422,7 +421,7 @@ export const courierFaq = [
   },
   {
     q: 'نقدی که از مشتری گرفتم چه می‌شود؟',
-    a: 'در سفارش نقدی پول را از مشتری می‌گیرید و هنگام تحویل مبلغ دریافتی را وارد می‌کنید. اگر با مبلغ سفارش فرق داشت، مغایرت گزارش می‌شود. نقدی که گرفته‌اید از طلب شما کم می‌شود و هفتگی تسویه می‌شود.',
+    a: 'در سفارش نقدی پول را از مشتری می‌گیرید و هنگام تحویل مبلغ دریافتی را وارد می‌کنید. اگر با مبلغ سفارش فرق داشت، مغایرت گزارش می‌شود. نقدی که گرفته‌اید از طلب شما کم می‌شود و روزهای ۱۰، ۲۰ و ۳۰ هر ماه تسویه می‌شود.',
   },
   {
     q: 'چرا موقعیتم ثبت می‌شود؟',
