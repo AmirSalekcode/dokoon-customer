@@ -94,7 +94,7 @@ export const PROBES: Record<RouteName, Probe> = {
 async function signInAs(context: BrowserContext, baseURL: string, who: Who) {
   if (who === 'guest') return;
   await context.addCookies([
-    { name: 'dk_csrf', value: 'e2e', url: baseURL },
+    { name: 'lc_csrf', value: 'e2e', url: baseURL },
     { name: 'dk_mock_sid', value: who, url: baseURL },
   ]);
 }

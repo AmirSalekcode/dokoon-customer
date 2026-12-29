@@ -1,15 +1,15 @@
 import { normalizeDigits } from './format';
 
-/** Referral codes follow the contract (`PATCH /me` referralCode): DOKOON- + letters/digits. */
-export const REFERRAL = /^DOKOON-[A-Z0-9]+$/;
-const PREFIX = 'DOKOON-';
+/** Invite codes as the backend issues and checks them (`PATCH /me` referralCode): 6–12 letters/digits (D-261). */
+export const REFERRAL = /^[A-Z0-9]{6,12}$/;
 
 /**
- * What the user typed → the code sent to the server: Latin digits, upper case, and the DOKOON- prefix
- * added when it was left out (owner decision 2026-12-07, D-193). Empty stays empty.
+ * What the user typed → the code sent to the server: Latin digits, upper case, and without an old
+ * «NAME-» prefix (codes used to be shared with one). Empty stays empty.
  */
 export function normalizeReferral(input: string): string {
-  const code = normalizeDigits(input).trim().toUpperCase();
-  if (!code) return '';
-  return code.startsWith(PREFIX) ? code : PREFIX + code;
+  return normalizeDigits(input)
+    .trim()
+    .toUpperCase()
+    .replace(/^[A-Z]+-/, '');
 }

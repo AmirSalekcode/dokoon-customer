@@ -22,7 +22,7 @@ import { BRAND } from '@/brand';
 beforeEach(() => {
   server.use(...panelHandlers);
   resetPanelMockDb();
-  dokoonOnly();
+  loghmechiOnly();
   resetRejectReasons();
   localStorage.clear();
   useToast.setState({ toasts: [] });
@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 /** The Dokoon-courier flow of KAN-65; the per-method orders have their own tests below. */
-const dokoonOnly = () => {
+const loghmechiOnly = () => {
   db.orders = db.orders.filter((o) => !['o8', 'o9', 'o10', 'o11'].includes(o.id!));
 };
 

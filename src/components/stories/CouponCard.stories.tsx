@@ -10,7 +10,7 @@ const meta = {
     badge: '۱۰٪',
     title: `۱۰٪ تخفیف ${BRAND.name}`,
     sub: 'تا ۵۰ هزار تومان',
-    code: 'DOKOON10',
+    code: 'LOGHME10',
     onUse: fn(),
   },
 } satisfies Meta<typeof CouponCard>;

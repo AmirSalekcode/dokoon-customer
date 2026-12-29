@@ -2,7 +2,7 @@ import { formatMoney } from '@/lib/format';
 import { toast } from '@/ui/toast';
 import { panelApi, type PanelApi } from '../api/client';
 import { businessError } from '../api/errors';
-import type { DokoonCourierQuote, Order } from '../api/types';
+import type { LoghmechiCourierQuote, Order } from '../api/types';
 import { showFullPageError } from '../errors/fullPage';
 import { askConfirm } from '../shell/confirm';
 import { useHistory } from '../state/history';
@@ -20,7 +20,7 @@ const RESCUE_FAILED = `درخواست پیک ${BRAND.name} ثبت نشد؛ دو�
  * The warning (D-249) with the server's number. When the customer's delivery fee already covers the Dokoon
  * courier (`difference` = 0) nothing is charged, and the text says so instead of showing «۰ تومان».
  */
-export function rescueWarning(q: Pick<DokoonCourierQuote, 'difference'>): string {
+export function rescueWarning(q: Pick<LoghmechiCourierQuote, 'difference'>): string {
   return q.difference > 0
     ? `چون روش ارسال را به‌موقع تغییر نداده‌اید، مابه‌التفاوت هزینه‌ی پیک ${BRAND.name} (${formatMoney(q.difference)}) از تسویه‌ی بعدی شما کم می‌شود. مبلغ مشتری تغییری نمی‌کند و بعد از درخواست نمی‌توانید به پیک خودتان برگردید.`
     : `هزینه‌ی ارسالی که مشتری پرداخته برای پیک ${BRAND.name} کافی است و چیزی از شما کم نمی‌شود. مبلغ مشتری تغییری نمی‌کند و بعد از درخواست نمی‌توانید به پیک خودتان برگردید.`;
@@ -44,13 +44,13 @@ async function reread(api: PanelApi, id: string) {
  * «درخواست پیک دکون»: quote → warning dialog with the server's difference → explicit confirm → request.
  * A quote that expired meanwhile (409 QUOTE_EXPIRED) is fetched again and the warning shown anew.
  */
-export async function requestDokoonCourier(id: string, api: PanelApi = panelApi()): Promise<void> {
+export async function requestLoghmechiCourier(id: string, api: PanelApi = panelApi()): Promise<void> {
   const store = useOrders.getState();
   if (store.busy[id]) return;
   store.setBusy(id, true);
-  let quote: DokoonCourierQuote | undefined;
+  let quote: LoghmechiCourierQuote | undefined;
   try {
-    const { data, error } = await api.POST('/r/orders/{id}/dokoon-courier/quote', {
+    const { data, error } = await api.POST('/r/orders/{id}/loghmechi-courier/quote', {
       params: { path: { id } },
     });
     if (error !== undefined || !data) {
@@ -60,7 +60,7 @@ export async function requestDokoonCourier(id: string, api: PanelApi = panelApi(
     }
     quote = data;
   } catch (e) {
-    if (!showFullPageError(e, () => void requestDokoonCourier(id, api)))
+    if (!showFullPageError(e, () => void requestLoghmechiCourier(id, api)))
       toast(RESCUE_FAILED, 'warn', TOAST_MS);
     return;
   } finally {
@@ -76,7 +76,7 @@ export async function requestDokoonCourier(id: string, api: PanelApi = panelApi(
     tone: 'danger',
     onConfirm: async () => {
       try {
-        const { data, error } = await api.POST('/r/orders/{id}/dokoon-courier', {
+        const { data, error } = await api.POST('/r/orders/{id}/loghmechi-courier', {
           params: { path: { id } },
           body: { quoteId: q.quoteId, acknowledged: true },
         });
@@ -102,7 +102,7 @@ export async function requestDokoonCourier(id: string, api: PanelApi = panelApi(
       // The price changed while the dialog was open: ask for a new one and show the warning again.
       if (expired) {
         toast('قیمت تغییر کرده است؛ مبلغ تازه را ببینید', 'info', TOAST_MS);
-        void requestDokoonCourier(id, api);
+        void requestLoghmechiCourier(id, api);
       }
     },
   });

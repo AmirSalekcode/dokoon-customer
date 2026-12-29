@@ -78,7 +78,7 @@ describe('paid page', () => {
 
   // KAN-264: the result names the delivery method; a pickup order is paid at the restaurant.
   it.each([
-    ['DELIVERY', 'DOKOON', `روش تحویل: ارسال با پیک ${BRAND.name}`],
+    ['DELIVERY', 'LOGHMECHI', `روش تحویل: ارسال با پیک ${BRAND.name}`],
     ['DELIVERY', 'RESTAURANT', 'روش تحویل: ارسال با پیک رستوران'],
     ['PICKUP', null, 'روش تحویل: مراجعهٔ حضوری'],
   ])('shows the method %s / %s', async (fulfillmentType, deliveryProvider, text) => {

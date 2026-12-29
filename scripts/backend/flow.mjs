@@ -42,7 +42,7 @@ async function signIn(name, area, phone) {
     throw new Error('Sign-in is rate limited (by design): wait two minutes and run again.');
   if (area !== '/c') return { name, headers: { Authorization: `Bearer ${data?.accessToken}` }, data };
   const cookies = res.headers.getSetCookie().map((c) => c.split(';')[0]);
-  const csrf = cookies.find((c) => c.startsWith('dk_csrf='))?.slice(8);
+  const csrf = cookies.find((c) => c.startsWith('lc_csrf='))?.slice(8);
   return {
     name,
     data,
@@ -51,8 +51,8 @@ async function signIn(name, area, phone) {
   };
 }
 
-async function order(customer, restaurant, addressId, deliveryProvider) {
-  console.log(`\n# order, delivery by ${deliveryProvider}`);
+async function order(customer, restaurant, addressId, deliveryProvider, rescue = false) {
+  console.log(`\n# order, delivery by ${deliveryProvider}${rescue ? ', rescued by a platform courier' : ''}`);
   const settings = (await call(restaurant, 'GET', '/r/settings')).data;
   await call(restaurant, 'PUT', '/r/settings', {
     allowCash: true,
@@ -60,7 +60,7 @@ async function order(customer, restaurant, addressId, deliveryProvider) {
     etaMin: 30,
     etaMax: 45,
     deliveryProvider,
-    fallbackToDokoon: false,
+    fallbackToLoghmechi: false,
     ownCourierFee: 20000,
     ownCourierRadiusKm: 5,
   });
@@ -86,7 +86,12 @@ async function order(customer, restaurant, addressId, deliveryProvider) {
   console.log('     totals', JSON.stringify(placed.data.order.totals));
   await call(restaurant, 'GET', `/r/orders/${id}`);
   await call(restaurant, 'POST', `/r/orders/${id}/accept`, { prepMinutes: 20 });
-  if (deliveryProvider === 'DOKOON') {
+  if (rescue) {
+    const path = `/r/orders/${id}/loghmechi-courier`;
+    const quoteId = (await call(restaurant, 'POST', `${path}/quote`)).data?.quoteId;
+    await call(restaurant, 'POST', path, { quoteId, acknowledged: true });
+  }
+  if (deliveryProvider === 'LOGHMECHI' || rescue) {
     await call(courier, 'PUT', '/c/status', { online: true });
     await call(courier, 'POST', '/c/location', { ...HERE, at: new Date().toISOString() });
     // The search starts shortly before the food is due, or at once when it is ready.
@@ -106,8 +111,7 @@ async function order(customer, restaurant, addressId, deliveryProvider) {
       cashCollected: placed.data.order.totals.total,
     });
   } else {
-    await call(restaurant, 'POST', `/r/orders/${id}/ready`);
-    await call(restaurant, 'POST', `/r/orders/${id}/handover`);
+    await call(restaurant, 'POST', `/r/orders/${id}/ship`);
     await call(restaurant, 'POST', `/r/orders/${id}/delivered`, {
       cashCollected: placed.data.order.totals.total,
     });
@@ -136,6 +140,12 @@ await call(
   '/r/hours',
   Array.from({ length: 7 }, (_, day) => ({ day, open: true, from: '00:00', to: '23:59' })),
 );
+// Orders left over from an earlier, interrupted run would reach the courier first.
+for (const o of (await call(restaurant, 'GET', '/r/orders?tab=doing')).data?.items ?? []) {
+  const reasonId = (await call(restaurant, 'GET', '/r/reject-reasons')).data?.[0]?.id;
+  if (o.status === 'new') await call(restaurant, 'POST', `/r/orders/${o.id}/reject`, { reasonId });
+  if (o.status === 'prep') await call(restaurant, 'POST', `/r/orders/${o.id}/cancel`, { reasonId });
+}
 const addresses = (await call(customer, 'GET', '/addresses')).data?.items ?? [];
 const detail = (
   await call(
@@ -160,7 +170,13 @@ const address =
   ).data;
 
 await order(customer, restaurant, address?.id, 'RESTAURANT');
-await order(customer, restaurant, address?.id, 'DOKOON');
+await order(customer, restaurant, address?.id, 'LOGHMECHI');
+await order(customer, restaurant, address?.id, 'RESTAURANT', true);
+
+console.log('\n# money');
+console.log('     debt', JSON.stringify((await call(restaurant, 'GET', '/r/debt')).data));
+await call(restaurant, 'GET', '/r/faq');
+await call(courier, 'GET', '/c/faq');
 
 console.log('\n# fleet');
 console.log('    ', JSON.stringify((await call(fleet, 'GET', '/f/me')).data));

@@ -11,10 +11,10 @@ function recorder() {
 
 describe('admin API client (cookie session, CSRF, Idempotency-Key)', () => {
   beforeEach(() => {
-    document.cookie = 'dk_csrf=csrf-1; Path=/';
+    document.cookie = 'lc_csrf=csrf-1; Path=/';
   });
   afterEach(() => {
-    document.cookie = 'dk_csrf=; Max-Age=0; Path=/';
+    document.cookie = 'lc_csrf=; Max-Age=0; Path=/';
   });
 
   it('sends the CSRF token, a new Idempotency-Key and the client header on a write', async () => {
@@ -25,7 +25,7 @@ describe('admin API client (cookie session, CSRF, Idempotency-Key)', () => {
     const [a, b] = seen;
     expect(a.url).toBe('http://localhost/api/v1/admin/auth/logout');
     expect(a.headers.get('X-CSRF-Token')).toBe('csrf-1');
-    expect(a.headers.get('X-Dokoon-Client')).toBe('admin-web');
+    expect(a.headers.get('X-Loghmechi-Client')).toBe('admin-web');
     expect(a.credentials).toBe('include');
     expect(a.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/);
     expect(b.headers.get('Idempotency-Key')).not.toBe(a.headers.get('Idempotency-Key'));
@@ -44,6 +44,6 @@ describe('admin API client (cookie session, CSRF, Idempotency-Key)', () => {
     await api.GET('/admin/me');
     expect(seen[0].headers.get('X-CSRF-Token')).toBeNull();
     expect(seen[0].headers.get('Idempotency-Key')).toBeNull();
-    expect(seen[0].headers.get('X-Dokoon-Client')).toBe('admin-web');
+    expect(seen[0].headers.get('X-Loghmechi-Client')).toBe('admin-web');
   });
 });

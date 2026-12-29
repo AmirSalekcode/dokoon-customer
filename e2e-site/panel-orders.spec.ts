@@ -80,7 +80,7 @@ test('answered on another device: the alert closes by itself (D-96)', async ({ p
   // The other device accepts on the server, then the stream tells this one.
   await page.evaluate(async () => {
     const w = window as unknown as { __dkSiteMocks: Mocks; __dkOrder: { id: string } };
-    const csrf = /(?:^|; )dk_csrf=([^;]*)/.exec(document.cookie)?.[1] ?? '';
+    const csrf = /(?:^|; )lc_csrf=([^;]*)/.exec(document.cookie)?.[1] ?? '';
     const res = await fetch(`/v1/r/orders/${w.__dkOrder.id}/accept`, {
       method: 'POST',
       credentials: 'include',

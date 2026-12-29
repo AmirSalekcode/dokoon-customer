@@ -78,7 +78,7 @@ function seedCodes(): Code[] {
       id: 'c1',
       code: 'YALDA20',
       kind: 'CAMPAIGN',
-      payer: 'DOKOON',
+      payer: 'LOGHMECHI',
       type: 'PERCENT',
       value: 20,
       cap: 60_000,
@@ -107,7 +107,7 @@ function seedCodes(): Code[] {
       id: 'c3',
       code: 'AZAR10',
       kind: 'CAMPAIGN',
-      payer: 'DOKOON',
+      payer: 'LOGHMECHI',
       type: 'PERCENT',
       value: 10,
       usageLimit: 100,
@@ -120,7 +120,7 @@ function seedCodes(): Code[] {
       id: 'c4',
       code: 'REF8K2QX',
       kind: 'PERSONAL_REFUND',
-      payer: 'DOKOON',
+      payer: 'LOGHMECHI',
       type: 'AMOUNT',
       value: 185_000,
       usageLimit: 1,
@@ -149,7 +149,7 @@ export function resetMarketingMock() {
 
 /** The server's split of a sample order (food 500 000 + delivery 50 000). The rate is floored (D-209). */
 export function previewFor(b: {
-  payer: 'DOKOON' | 'RESTAURANT';
+  payer: 'LOGHMECHI' | 'RESTAURANT';
   type: 'PERCENT' | 'AMOUNT';
   value: number;
   cap?: number | null;
@@ -159,7 +159,7 @@ export function previewFor(b: {
   let discount = b.type === 'PERCENT' ? Math.floor((itemsTotal * b.value) / 100) : b.value;
   if (b.cap) discount = Math.min(discount, b.cap);
   discount = Math.min(discount, itemsTotal);
-  const dokoon = b.payer === 'DOKOON';
+  const dokoon = b.payer === 'LOGHMECHI';
   const gross = itemsTotal + deliveryFee - (dokoon ? 0 : discount);
   const commission = Math.floor((gross * COMMISSION_RATE) / 100);
   return {
@@ -170,7 +170,7 @@ export function previewFor(b: {
     commissionRate: COMMISSION_RATE,
     commission,
     restaurantShare: gross - commission,
-    dokoonCost: dokoon ? discount : 0,
+    loghmechiCost: dokoon ? discount : 0,
   };
 }
 

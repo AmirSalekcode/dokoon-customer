@@ -91,7 +91,7 @@ describe('restaurant forms (KAN-223)', () => {
   const delivery = bodyValidator('/admin/restaurants/{id}/delivery', 'put');
   const confirm = { reason: 'تغییر به درخواست رستوران', password: 'x' };
   it.each([
-    [{ deliveryProvider: 'DOKOON' }],
+    [{ deliveryProvider: 'LOGHMECHI' }],
     [{ deliveryProvider: 'RESTAURANT' }],
     [{ deliveryProvider: 'RESTAURANT', ownCourierFee: 15000, ownCourierRadiusKm: 2.5 }],
     [{ deliveryProvider: 'RESTAURANT', ownCourierFee: 15000, ownCourierRadiusKm: 0 }],
@@ -133,7 +133,12 @@ describe('registration decision (KAN-225)', () => {
 
 describe('POST /admin/payments/{id}/refunds (KAN-221)', () => {
   const refund = bodyValidator('/admin/payments/{id}/refunds');
-  const ok = { payer: 'DOKOON', reasonCode: 'other', reason: 'برگشت پرداخت تکراری', password: 'secret123' };
+  const ok = {
+    payer: 'LOGHMECHI',
+    reasonCode: 'other',
+    reason: 'برگشت پرداخت تکراری',
+    password: 'secret123',
+  };
   it.each([0, 1, 285000])('amount %s', (amount) => {
     expect(refund({ ...ok, amount })).toBe(amount >= 1);
   });

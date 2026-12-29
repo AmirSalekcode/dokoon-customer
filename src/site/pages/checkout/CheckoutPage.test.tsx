@@ -22,7 +22,7 @@ type Body = {
 const api = vi.hoisted(() => ({
   quotes: [] as { addressId?: string; promoCode?: string; fulfillmentType?: string }[],
   // KAN-263: the restaurant's courier, out of range, and what POST /orders answers.
-  provider: 'DOKOON' as 'DOKOON' | 'RESTAURANT' | null,
+  provider: 'LOGHMECHI' as 'LOGHMECHI' | 'RESTAURANT' | null,
   fee: 15000,
   outOfRange: false,
   orderError: null as null | { status: number; code: string; message: string },
@@ -145,7 +145,7 @@ beforeEach(() => {
     payMethods: ['online', 'cash'],
     promoErr: false,
     release: null,
-    provider: 'DOKOON',
+    provider: 'LOGHMECHI',
     fee: 15000,
     outOfRange: false,
     orderError: null,
@@ -339,7 +339,7 @@ describe('CheckoutPage — «روش تحویل»', () => {
     const body = api.orders[0].body as Body;
     expect(body).toMatchObject({
       fulfillmentType: 'PICKUP',
-      quoteId: 'q-PICKUP-DOKOON-15000',
+      quoteId: 'q-PICKUP-LOGHMECHI-15000',
       recipient: { mode: 'self', name: 'سارا', phone: '09121234567' },
     });
     expect(body).not.toHaveProperty('addressId');
@@ -431,7 +431,7 @@ describe('CheckoutPage — «روش تحویل»', () => {
     await waitFor(() => expect((confirm as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(confirm);
     await waitFor(() => expect(api.orders).toHaveLength(2));
-    expect((api.orders[0].body as Body).quoteId).toBe('q-DELIVERY-DOKOON-15000');
+    expect((api.orders[0].body as Body).quoteId).toBe('q-DELIVERY-LOGHMECHI-15000');
     expect((api.orders[1].body as Body).quoteId).toBe('q-DELIVERY-RESTAURANT-30000');
     await waitFor(() => expect(useRouter.getState().match?.name).toBe('gateway'));
   });

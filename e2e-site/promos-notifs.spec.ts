@@ -37,8 +37,8 @@ test('promo codes: «استفاده» copies the code', async ({ page, context }
   await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => undefined);
   await signIn(page, '/promos');
   await expect(page.getByRole('heading', { name: 'کدهای تخفیف' })).toBeVisible();
-  await page.getByRole('button', { name: 'استفاده کد DOKOON10' }).click();
-  await expect(page.getByText('کد DOKOON10 کپی شد')).toBeVisible();
+  await page.getByRole('button', { name: 'استفاده کد LOGHME10' }).click();
+  await expect(page.getByText('کد LOGHME10 کپی شد')).toBeVisible();
   expect(await noOverflow(page)).toBeLessThanOrEqual(0);
   expect(await axe(page)).toEqual([]);
 });

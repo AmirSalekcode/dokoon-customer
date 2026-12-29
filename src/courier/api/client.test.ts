@@ -82,9 +82,9 @@ describe('web session: HttpOnly cookie, nothing in localStorage', () => {
     expect(useCourierSession.getState().status).toBeNull();
   });
 
-  // Backend review 2026-12-07: courier web got 403 on every write (D-193: one CSRF scheme, dk_csrf).
-  it('echoes the dk_csrf cookie as X-CSRF-Token on writes; reads and the app send none', async () => {
-    document.cookie = 'dk_csrf=t%3D1';
+  // Backend review 2026-12-07: courier web got 403 on every write (D-193: one CSRF scheme, lc_csrf).
+  it('echoes the lc_csrf cookie as X-CSRF-Token on writes; reads and the app send none', async () => {
+    document.cookie = 'lc_csrf=t%3D1';
     const sent: { method: string; csrf: string | null }[] = [];
     const fetchImpl: typeof fetch = (input, init) => {
       const request = new Request(input, init);
@@ -100,7 +100,7 @@ describe('web session: HttpOnly cookie, nothing in localStorage', () => {
       .catch(() => undefined);
     asApp(true);
     await createCourierApi(BASE, { fetchImpl }).POST('/c/auth/otp', { body: { phone: '09131234567' } });
-    document.cookie = 'dk_csrf=; Max-Age=0; Path=/';
+    document.cookie = 'lc_csrf=; Max-Age=0; Path=/';
     expect(sent).toEqual([
       { method: 'POST', csrf: 't=1' },
       { method: 'GET', csrf: null },
@@ -115,7 +115,10 @@ describe('app session: Keystore token', () => {
     await verifyOtp(api(), '09131234567', '1234');
     const token = useCourierSession.getState().accessToken;
     expect(token).toMatch(/^c-\d+-09131234567$/);
-    expect(JSON.parse(ks.store.get(COURIER_SESSION_KEY)!)).toEqual({ accessToken: token });
+    expect(JSON.parse(ks.store.get(COURIER_SESSION_KEY)!)).toEqual({
+      accessToken: token,
+      refreshToken: `r-${token}`,
+    });
     expect(localStorage.length).toBe(0);
 
     let auth: string | null = null;
@@ -137,7 +140,36 @@ describe('app session: Keystore token', () => {
 
     signOut();
     expect(useCourierSession.getState().accessToken).toBeNull();
-    expect(JSON.parse(ks.store.get(COURIER_SESSION_KEY)!)).toEqual({ accessToken: null });
+    expect(JSON.parse(ks.store.get(COURIER_SESSION_KEY)!)).toEqual({ accessToken: null, refreshToken: null });
+  });
+
+  it('an expired token is renewed once for all waiting requests, with the new pair kept (D-261)', async () => {
+    const ks = asApp(true);
+    useCourierSession
+      .getState()
+      .setSession({ accessToken: 'old', refreshToken: 'r1', status: 'approved' });
+    let renewals = 0;
+    server.use(
+      http.post(url('/c/auth/refresh'), async ({ request }) => {
+        renewals += 1;
+        expect(await request.json()).toEqual({ refreshToken: 'r1' });
+        expect(request.headers.get(CLIENT_HEADER)).toBe('courier-android');
+        return HttpResponse.json({ accessToken: 'new', refreshToken: 'r2', expiresInSec: 900 });
+      }),
+      http.get(url('/c/me'), ({ request }) =>
+        request.headers.get('Authorization') === 'Bearer new'
+          ? HttpResponse.json({ name: 'مهدی', status: 'approved' })
+          : HttpResponse.json({ code: 'UNAUTHORIZED', message: 'x' }, { status: 401 }),
+      ),
+    );
+    const client = api();
+    const all = await Promise.all([client.GET('/c/me'), client.GET('/c/me'), client.GET('/c/me')]);
+    expect(all.every((r) => r.response.ok)).toBe(true);
+    expect(renewals).toBe(1);
+    expect(JSON.parse(ks.store.get(COURIER_SESSION_KEY)!)).toEqual({
+      accessToken: 'new',
+      refreshToken: 'r2',
+    });
   });
 
   it('a phone without an account comes back as status new (→ registration)', async () => {
@@ -148,9 +180,11 @@ describe('app session: Keystore token', () => {
 });
 
 describe('full-page error kinds', () => {
-  it('401 on a signed-in call ends the session and raises the e401 page (→ login), no refresh', async () => {
+  it('401 on a session that cannot be renewed ends it and raises the e401 page (→ login)', async () => {
     asApp(true);
-    useCourierSession.getState().setSession({ accessToken: 'revoked', status: 'approved' });
+    useCourierSession
+      .getState()
+      .setSession({ accessToken: 'revoked', refreshToken: 'used', status: 'approved' });
     const calls: string[] = [];
     server.use(
       http.all(url('/c/*'), ({ request }) => {
@@ -163,7 +197,7 @@ describe('full-page error kinds', () => {
       .catch((x: unknown) => x);
     expect(e).toBeInstanceOf(ApiError);
     expect((e as ApiError).kind).toBe('e401');
-    expect(calls).toEqual(['/v1/c/me']); // no invented refresh endpoint
+    expect(calls).toEqual(['/v1/c/me', '/v1/c/auth/refresh']);
     expect(useCourierSession.getState()).toMatchObject({ accessToken: null, status: null });
   });
 

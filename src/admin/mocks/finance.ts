@@ -36,7 +36,7 @@ function seedSettlements(): Settlement[] {
       onlineSales: 0,
       cashSales: 0,
       commission: 0,
-      dokoonCourierFee: 0,
+      loghmechiCourierFee: 0,
       ownDiscount: 0,
       cashHeld: 0,
       previousBalance: 0,
@@ -72,7 +72,7 @@ function seedSettlements(): Settlement[] {
       restaurantId: 'r1',
       bankCopyBlockedReason: null,
       commission: 684_000,
-      dokoonCourierFee: 150_000,
+      loghmechiCourierFee: 150_000,
       ownDiscount: 100_000,
       cashHeld: 300_000,
       previousBalance: 0,
@@ -205,11 +205,11 @@ const overrides = seedOverrides();
 const reportRows: Report['rows'] = [
   {
     fulfillmentType: 'DELIVERY',
-    deliveryProvider: 'DOKOON',
+    deliveryProvider: 'LOGHMECHI',
     orders: 120,
     grossTotal: 66_000_000,
     commission: 7_920_000,
-    dokoonCourierFees: 6_000_000,
+    loghmechiCourierFees: 6_000_000,
     refundAdjustments: -120_000,
   },
   {
@@ -218,7 +218,7 @@ const reportRows: Report['rows'] = [
     orders: 40,
     grossTotal: 22_000_000,
     commission: 2_640_000,
-    dokoonCourierFees: 0,
+    loghmechiCourierFees: 0,
     refundAdjustments: 0,
   },
   {
@@ -227,7 +227,7 @@ const reportRows: Report['rows'] = [
     orders: 25,
     grossTotal: 12_500_000,
     commission: 1_500_000,
-    dokoonCourierFees: 0,
+    loghmechiCourierFees: 0,
     refundAdjustments: 0,
   },
 ];

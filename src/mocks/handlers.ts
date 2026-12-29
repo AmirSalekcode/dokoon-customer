@@ -165,8 +165,8 @@ const SEARCH_FEE_REFUND = (o: Order) => o.totals?.fee ?? 0;
 const COURIER = { name: 'رضا محمدی', phone: '09130000000' };
 
 /**
- * Live status: one stage of the order's method every step (D-208). DOKOON has six stages, RESTAURANT and
- * PICKUP five; the courier is shown only for DOKOON once on the way. `step` (deprecated) still follows.
+ * Live status: one stage of the order's method every step (D-208). LOGHMECHI has six stages, RESTAURANT and
+ * PICKUP five; the courier is shown only for LOGHMECHI once on the way. `step` (deprecated) still follows.
  */
 function liveOrder(m: MockOrder): Order {
   const o = m.order;
@@ -174,7 +174,7 @@ function liveOrder(m: MockOrder): Order {
     return { ...o, canCancel: false, canRate: false, urgentCallUntil: null };
   const method = D.methodOf(o);
   const mode = dispatchMode();
-  const search = method === 'DOKOON' && mode !== 'off';
+  const search = method === 'LOGHMECHI' && mode !== 'off';
   const keys = D.stageKeys(method, search);
   const ms = stepMs();
   const searchAt = keys.indexOf('FINDING_COURIER');
@@ -206,7 +206,7 @@ function liveOrder(m: MockOrder): Order {
     status: key === 'FINDING_COURIER' ? 'PREPARING' : key,
     stages: D.stagesFor(method, key, m.placedMs, ms, search),
     dispatch,
-    courier: method === 'DOKOON' && (key === 'ON_THE_WAY' || delivered) ? COURIER : null,
+    courier: method === 'LOGHMECHI' && (key === 'ON_THE_WAY' || delivered) ? COURIER : null,
     paymentStatus: o.payMethod === 'cash' ? (delivered ? 'cash_collected' : 'cash_due') : o.paymentStatus,
     urgentCallUntil: new Date(end + graceMs).toISOString(),
     canCancel: i === 0,
@@ -280,7 +280,7 @@ function quote(draft: OrderDraft): Quote {
   });
   const itemsTotal = lines.reduce((s, l) => s + l.total, 0);
   const refund = refundUsable(draft.promoCode);
-  const promoOk = draft.promoCode === 'DOKOON10' || draft.promoCode === 'FIRST20' || refund;
+  const promoOk = draft.promoCode === 'LOGHME10' || draft.promoCode === 'FIRST20' || refund;
   const discount = refund
     ? Math.min(D.refundPromo.amount ?? 0, itemsTotal)
     : promoOk
@@ -409,7 +409,7 @@ export const handlers = [
   ),
   http.patch(p('/me'), async ({ request }) => {
     const patch = (await request.json()) as { name?: string; referralCode?: string; cityId?: string };
-    if (patch.referralCode && !/^DOKOON-[A-Z0-9]+$/.test(patch.referralCode))
+    if (patch.referralCode && !/^[A-Za-z0-9]{6,12}$/.test(patch.referralCode))
       return err(400, 'REF_INVALID', 'کد معرف معتبر نیست.');
     const me = db.me ?? { ...D.user };
     db.me = {
@@ -730,7 +730,7 @@ export const handlers = [
       return err(409, 'INVALID_TRANSITION', 'این گزینه دیگر ممکن نیست');
     if (choice === 'WAIT') {
       m.waitedAtMs = Date.now();
-      m.placedMs = Date.now() - D.stageKeys('DOKOON', true).indexOf('FINDING_COURIER') * stepMs();
+      m.placedMs = Date.now() - D.stageKeys('LOGHMECHI', true).indexOf('FINDING_COURIER') * stepMs();
     } else if (choice === 'PICKUP') {
       const r = D.restaurants.find((x) => x.id === m.order.restaurant?.id);
       const fee = m.order.totals?.fee ?? 0;

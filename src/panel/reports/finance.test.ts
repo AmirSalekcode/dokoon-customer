@@ -14,7 +14,7 @@ describe('order finance block', () => {
     const get = (key: string) => v.rows.find((x) => x.key === key)!.value;
     expect(get('gross')).toBe(money(r.grossTotal));
     expect(get('commission')).toBe(`− ${money(r.commission)}`);
-    expect(get('courier')).toBe(r.dokoonCourierFee ? `− ${money(r.dokoonCourierFee)}` : money(0));
+    expect(get('courier')).toBe(r.loghmechiCourierFee ? `− ${money(r.loghmechiCourierFee)}` : money(0));
     expect(get('cash')).toBe(
       r.cashReceivedByRestaurant ? `− ${money(r.cashReceivedByRestaurant)}` : money(0),
     );

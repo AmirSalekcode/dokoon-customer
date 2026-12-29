@@ -13,7 +13,7 @@ import { useSettings } from '../state/settings';
 import { signedIn } from '../test/session';
 import { BRAND } from '@/brand';
 
-// KAN-276 (D-248): «پیک خودم امروز در دسترس نیست» switch + `fallbackToDokoon`.
+// KAN-276 (D-248): «پیک خودم امروز در دسترس نیست» switch + `fallbackToLoghmechi`.
 beforeEach(() => {
   server.use(...panelHandlers);
   resetPanelMockDb();
@@ -93,14 +93,14 @@ describe('header switch', () => {
 
   it('pickup-only wording when the fallback is off', async () => {
     own();
-    db.settings = { ...db.settings, fallbackToDokoon: false };
+    db.settings = { ...db.settings, fallbackToLoghmechi: false };
     await boot();
     await userEvent.setup().click(await sw());
     expect(screen.getByRole('alertdialog')).toHaveTextContent('فقط گزینه‌ی تحویل حضوری');
   });
 });
 
-describe('fallbackToDokoon setting', () => {
+describe('fallbackToLoghmechi setting', () => {
   async function openDelivery() {
     await boot();
     const user = userEvent.setup();
@@ -117,7 +117,7 @@ describe('fallbackToDokoon setting', () => {
     expect(row).toHaveAttribute('aria-checked', 'true');
     await user.click(row);
     await user.click(screen.getByRole('button', { name: 'ذخیره‌ی تنظیمات' }));
-    await waitFor(() => expect(db.settings.fallbackToDokoon).toBe(false));
+    await waitFor(() => expect(db.settings.fallbackToLoghmechi).toBe(false));
   });
 
   it('is absent for the Dokoon courier', async () => {

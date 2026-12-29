@@ -79,7 +79,8 @@ export function resetPanelMockDb() {
   endedAt.clear();
 }
 
-export type Transition = 'accept' | 'reject' | 'ready' | 'handover' | 'extend' | 'cancel' | 'delivered';
+export type Transition =
+  'accept' | 'reject' | 'ready' | 'ship' | 'handover' | 'extend' | 'cancel' | 'delivered';
 
 /** Server-side order state machine (contract: invalid transition → 409). */
 export function transition(
@@ -120,11 +121,16 @@ export function transition(
       return { ok: true };
     case 'ready':
       order.status = 'ready';
-      if (order.deliveryProvider === 'DOKOON')
+      if (order.deliveryProvider === 'LOGHMECHI')
         order.courier = { name: 'حسین جعفری', statusText: 'در راه رستوران', canCall: false };
       return { ok: true };
     case 'delivered':
       return finish(order);
+    case 'ship':
+      if (order.deliveryProvider !== 'RESTAURANT' || (s !== 'prep' && s !== 'ready'))
+        return { ok: false, code: 'INVALID_TRANSITION' };
+      order.status = 'way';
+      return { ok: true };
     case 'handover':
       if (order.fulfillmentType === 'PICKUP') return finish(order);
       order.status = 'way';
@@ -218,7 +224,7 @@ export function expireDue(now = Date.now()): Order[] {
 
 /**
  * A new order is placed with the restaurant's method of the moment (D-207, D-248): own courier while it is
- * available; while «پیک خودم امروز در دسترس نیست» is on, a Dokoon courier (`fallbackToDokoon`, default) or
+ * available; while «پیک خودم امروز در دسترس نیست» is on, a Dokoon courier (`fallbackToLoghmechi`, default) or
  * pickup only. A restaurant that never chose a method keeps the Dokoon-courier demo order.
  */
 function forCurrentMethod(base: Order): Order {
@@ -226,7 +232,7 @@ function forCurrentMethod(base: Order): Order {
   if (s.deliveryProvider !== 'RESTAURANT') return base;
   if (s.ownCourierAvailableToday !== false)
     return { ...base, deliveryProvider: 'RESTAURANT', deliveryFee: s.ownCourierFee ?? 0 };
-  if (s.fallbackToDokoon !== false) return base;
+  if (s.fallbackToLoghmechi !== false) return base;
   return {
     ...base,
     fulfillmentType: 'PICKUP',

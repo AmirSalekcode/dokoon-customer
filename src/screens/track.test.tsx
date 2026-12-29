@@ -18,7 +18,7 @@ import { RateOrderScreen } from './order/RateOrderScreen';
 import { TrackScreen } from './order/TrackScreen';
 import { BRAND } from '@/brand';
 
-const stagesFor = (m: 'DOKOON' | 'RESTAURANT' | 'PICKUP', current: string) =>
+const stagesFor = (m: 'LOGHMECHI' | 'RESTAURANT' | 'PICKUP', current: string) =>
   D.stagesFor(m, current as never, Date.now(), 60_000);
 const nav = () => useNav.getState();
 const top = () => nav().stack.at(-1)!;
@@ -72,7 +72,8 @@ beforeEach(async () => {
 afterEach(() => vi.useRealTimers());
 
 describe('<TrackScreen /> — «پیکی پیدا نشد» (KAN-275, D-246)', () => {
-  const searchStages = (current: string) => D.stagesFor('DOKOON', current as never, Date.now(), 60_000, true);
+  const searchStages = (current: string) =>
+    D.stagesFor('LOGHMECHI', current as never, Date.now(), 60_000, true);
   const notFound: OrderDispatch = {
     state: 'NOT_FOUND',
     startedAt: new Date().toISOString(),
@@ -218,7 +219,7 @@ describe('<TrackScreen /> — spec §4 track', () => {
     serveAt({
       status: 'ON_THE_WAY',
       step: 3,
-      stages: stagesFor('DOKOON', 'ON_THE_WAY'),
+      stages: stagesFor('LOGHMECHI', 'ON_THE_WAY'),
       courier: { name: 'رضا محمدی', phone: '09130000000' },
       canCancel: false,
     });
@@ -235,7 +236,7 @@ describe('<TrackScreen /> — spec §4 track', () => {
     serveAt({
       status: 'DELIVERED',
       step: 4,
-      stages: stagesFor('DOKOON', 'DELIVERED'),
+      stages: stagesFor('LOGHMECHI', 'DELIVERED'),
       canCancel: false,
       canRate: true,
     });
@@ -256,7 +257,7 @@ describe('<TrackScreen /> — spec §4 track', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     render(<TrackScreen route={trackRoute()} />);
     await screen.findByRole('list', { name: 'مراحل سفارش' });
-    serveAt({ status: 'PREPARING', step: 2, stages: stagesFor('DOKOON', 'PREPARING'), canCancel: false });
+    serveAt({ status: 'PREPARING', step: 2, stages: stagesFor('LOGHMECHI', 'PREPARING'), canCancel: false });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(15_000);
     });
@@ -293,8 +294,8 @@ describe('<TrackScreen /> — delivery method (KAN-264, D-208)', () => {
       status: 'ON_THE_WAY',
       step: 3,
       fulfillmentType: 'DELIVERY',
-      deliveryProvider: 'DOKOON',
-      stages: stagesFor('DOKOON', 'ON_THE_WAY'),
+      deliveryProvider: 'LOGHMECHI',
+      stages: stagesFor('LOGHMECHI', 'ON_THE_WAY'),
       courier: { name: 'رضا محمدی', phone: '09130000000' },
     });
     render(<TrackScreen route={trackRoute()} />);

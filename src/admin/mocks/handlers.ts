@@ -340,7 +340,7 @@ function seedRestaurants(): MockRest[] {
     faultCancels30d: orders30d > 100 ? 2 : 0,
     finance: { commissionRate, debtCap: null },
     defaultCommissionRate: DEFAULT_COMMISSION,
-    delivery: { deliveryProvider: 'DOKOON', ownCourierFee: null, ownCourierRadiusKm: null, history: [] },
+    delivery: { deliveryProvider: 'LOGHMECHI', ownCourierFee: null, ownCourierRadiusKm: null, history: [] },
   });
   return [
     mk('r1', 'رستوران سنتی شهرضا', 'حسین کریمی', 'shahreza', 4.7, 412, 'ACTIVE', true),
@@ -1261,8 +1261,8 @@ export const adminHandlers = [
     const id = String(params.id);
     const d = orderDetailFor(id);
     if (!d) return problem(404, 'NOT_FOUND', 'سفارش پیدا نشد.');
-    if (d.deliveryProvider !== 'DOKOON')
-      return problem(400, 'NOT_DOKOON_ORDER', `فقط سفارش پیک ${BRAND.name} پیک تعیین می‌شود.`);
+    if (d.deliveryProvider !== 'LOGHMECHI')
+      return problem(400, 'NOT_LOGHMECHI_ORDER', `فقط سفارش پیک ${BRAND.name} پیک تعیین می‌شود.`);
     const { courierId } = (await request.json()) as { courierId: string };
     const c = courierFor(g.me, courierId);
     if (!c) return problem(400, 'VALIDATION', 'پیک انتخاب‌شده معتبر نیست.');

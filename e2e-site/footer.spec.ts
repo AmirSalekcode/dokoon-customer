@@ -58,7 +58,7 @@ test('the back-to-top button appears after scrolling and returns to the top', as
   await expect(top).toHaveCount(0);
 });
 
-// KAN-194: the owner saw only the top of the giant DOKOON; every letter must be inside the footer.
+// KAN-194: the owner saw only the top of the giant LOGHMECHI; every letter must be inside the footer.
 for (const width of [390, 1440]) {
   test(`the footer wordmark shows whole at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });

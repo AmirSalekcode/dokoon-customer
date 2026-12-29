@@ -35,7 +35,7 @@ export function flipCourier() {
   else
     askConfirm({
       title: 'پیک شما امروز در دسترس نیست؟',
-      text: offConsequence(st.fallbackToDokoon !== false),
+      text: offConsequence(st.fallbackToLoghmechi !== false),
       confirmLabel: 'بله، در دسترس نیست',
       tone: 'ok',
       onConfirm: () => setTo(false),

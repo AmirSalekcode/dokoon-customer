@@ -40,10 +40,10 @@ describe('own courier unavailable today (D-248)', () => {
       deliveryProvider: 'RESTAURANT',
       ownCourierFee: 30000,
       ownCourierRadiusKm: 5,
-      fallbackToDokoon: true,
+      fallbackToLoghmechi: true,
     });
     const off = await json(await call('PUT', '/r/courier-availability', { available: false }));
-    expect(off).toMatchObject({ ownCourierAvailableToday: false, fallbackToDokoon: true });
+    expect(off).toMatchObject({ ownCourierAvailableToday: false, fallbackToLoghmechi: true });
     expect(new Date(off.ownCourierUnavailableUntil).getTime()).toBeGreaterThan(Date.now());
     expect(matches('RestaurantSettings', off)).toEqual([]);
     const on = await json(await call('PUT', '/r/courier-availability', { available: true }));
@@ -52,25 +52,29 @@ describe('own courier unavailable today (D-248)', () => {
 });
 
 describe('rescue with a Dokoon courier (D-249)', () => {
-  it('offers request_dokoon_courier on a prep own-courier order, quotes, then moves it to DOKOON', async () => {
+  it('offers request_loghmechi_courier on a prep own-courier order, quotes, then moves it to LOGHMECHI', async () => {
     const before = await json(await call('GET', '/r/orders/o8'));
-    expect(before.allowedActions).toContain('request_dokoon_courier');
-    const q = await json(await call('POST', '/r/orders/o8/dokoon-courier/quote'));
-    expect(matches('DokoonCourierQuote', q)).toEqual([]);
-    expect(q.difference).toBe(Math.max(0, q.dokoonFee - q.customerPaidFee));
+    expect(before.allowedActions).toContain('request_loghmechi_courier');
+    const q = await json(await call('POST', '/r/orders/o8/loghmechi-courier/quote'));
+    expect(matches('LoghmechiCourierQuote', q)).toEqual([]);
+    expect(q.difference).toBe(Math.max(0, q.loghmechiFee - q.customerPaidFee));
     expect(
-      (await call('POST', '/r/orders/o8/dokoon-courier', { quoteId: q.quoteId, acknowledged: false })).status,
+      (await call('POST', '/r/orders/o8/loghmechi-courier', { quoteId: q.quoteId, acknowledged: false }))
+        .status,
     ).toBe(400);
     expect(
-      (await call('POST', '/r/orders/o8/dokoon-courier', { quoteId: 'stale', acknowledged: true })).status,
+      (await call('POST', '/r/orders/o8/loghmechi-courier', { quoteId: 'stale', acknowledged: true })).status,
     ).toBe(409);
-    const res = await call('POST', '/r/orders/o8/dokoon-courier', { quoteId: q.quoteId, acknowledged: true });
+    const res = await call('POST', '/r/orders/o8/loghmechi-courier', {
+      quoteId: q.quoteId,
+      acknowledged: true,
+    });
     const after = await json(res);
     expect(after).toMatchObject({
-      deliveryProvider: 'DOKOON',
-      providerChange: { from: 'RESTAURANT', to: 'DOKOON', reason: 'RESTAURANT_COURIER_UNAVAILABLE' },
+      deliveryProvider: 'LOGHMECHI',
+      providerChange: { from: 'RESTAURANT', to: 'LOGHMECHI', reason: 'RESTAURANT_COURIER_UNAVAILABLE' },
     });
-    expect(after.allowedActions).not.toContain('request_dokoon_courier');
+    expect(after.allowedActions).not.toContain('request_loghmechi_courier');
     expect(after.recipient.phoneFull).toBe(false);
     expect(matches('Order', after)).toEqual([]);
     if (q.difference > 0)
@@ -80,14 +84,14 @@ describe('rescue with a Dokoon courier (D-249)', () => {
         payer: 'RESTAURANT',
       });
     // Second request: the action is gone.
-    expect((await call('POST', '/r/orders/o8/dokoon-courier/quote')).status).toBe(409);
+    expect((await call('POST', '/r/orders/o8/loghmechi-courier/quote')).status).toBe(409);
   });
 
   it('reject reasons carry a fault', async () => {
     const reasons = await json(await call('GET', '/r/reject-reasons'));
-    expect(reasons.every((r: Json) => ['RESTAURANT', 'DOKOON', 'CUSTOMER', 'NONE'].includes(r.fault))).toBe(
-      true,
-    );
+    expect(
+      reasons.every((r: Json) => ['RESTAURANT', 'LOGHMECHI', 'CUSTOMER', 'NONE'].includes(r.fault)),
+    ).toBe(true);
   });
 });
 
@@ -110,7 +114,7 @@ describe('new orders follow the courier switch (KAN-279)', () => {
       deliveryProvider: 'RESTAURANT',
       ownCourierFee: 30000,
       ownCourierRadiusKm: 5,
-      fallbackToDokoon: fallback,
+      fallbackToLoghmechi: fallback,
     });
 
   it('own courier while available; Dokoon courier while off with the fallback; pickup only without it', async () => {
@@ -118,7 +122,7 @@ describe('new orders follow the courier switch (KAN-279)', () => {
     await own(true);
     expect(addIncomingOrder()).toMatchObject({ deliveryProvider: 'RESTAURANT', deliveryFee: 30000 });
     await call('PUT', '/r/courier-availability', { available: false });
-    expect(addIncomingOrder()).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' });
+    expect(addIncomingOrder()).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'LOGHMECHI' });
     await own(false);
     expect(addIncomingOrder()).toMatchObject({ fulfillmentType: 'PICKUP', deliveryFee: 0 });
     await call('PUT', '/r/courier-availability', { available: true });

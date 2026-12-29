@@ -10,7 +10,7 @@ import { isActive, useOrders } from '../state/orders';
 /** Restaurant toasts stay 2.6 s (component library). */
 export const TOAST_MS = 2600;
 
-export type OrderActionKind = 'accept' | 'reject' | 'extend' | 'ready' | 'handover' | 'deliver';
+export type OrderActionKind = 'accept' | 'reject' | 'extend' | 'ready' | 'ship' | 'handover' | 'deliver';
 export interface OrderActionArgs {
   prepMinutes?: number;
   reasonId?: string;
@@ -39,10 +39,15 @@ function post(
       return api.POST('/r/orders/{id}/extend', { params, body: { addMinutes: a.addMinutes ?? 5 } });
     case 'ready':
       return api.POST('/r/orders/{id}/ready', { params });
+    case 'ship':
+      return api.POST('/r/orders/{id}/ship', { params });
     case 'handover':
       return api.POST('/r/orders/{id}/handover', { params });
     case 'deliver':
-      return api.POST('/r/orders/{id}/delivered', { params });
+      // Handing a ready pickup order to the customer is the server's «handover» step.
+      return before?.status === 'ready'
+        ? api.POST('/r/orders/{id}/handover', { params })
+        : api.POST('/r/orders/{id}/delivered', { params });
   }
 }
 
@@ -60,6 +65,7 @@ export function doneText(kind: OrderActionKind, before: Order | undefined, a: Or
         : before && methodOf(before) === 'RESTAURANT'
           ? 'سفارش آماده شد'
           : 'سفارش آماده شد؛ پیک مطلع می‌شود';
+    case 'ship':
     case 'handover':
       return before && methodOf(before) === 'PICKUP' ? 'تحویل سفارش ثبت شد' : 'تحویل به پیک ثبت شد';
     case 'deliver':

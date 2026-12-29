@@ -29,7 +29,7 @@ const settlement: Settlement = {
   commissionPercent: 12.5,
   commissionAmount: 7,
   grossTotal: 2000,
-  dokoonCourierFees: 3,
+  loghmechiCourierFees: 3,
   cashReceivedByRestaurant: 4,
   adjustments: -5,
   debtCarriedIn: 6,

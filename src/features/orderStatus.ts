@@ -25,10 +25,10 @@ export const ACTIVE_STATUSES = new Set([
 ]);
 
 /** Which of the three delivery methods the order was placed with (snapshot on the order, D-207/D-208). */
-export type OrderMethod = 'DOKOON' | 'RESTAURANT' | 'PICKUP';
+export type OrderMethod = 'LOGHMECHI' | 'RESTAURANT' | 'PICKUP';
 export function orderMethod(o: Pick<Order, 'fulfillmentType' | 'deliveryProvider'>): OrderMethod {
   if (o.fulfillmentType === 'PICKUP') return 'PICKUP';
-  return o.deliveryProvider === 'RESTAURANT' ? 'RESTAURANT' : 'DOKOON';
+  return o.deliveryProvider === 'RESTAURANT' ? 'RESTAURANT' : 'LOGHMECHI';
 }
 
 /** «ارسال با پیک دکون» / «ارسال با پیک رستوران» / «مراجعهٔ حضوری» for an order (older orders count as delivery). */
@@ -109,7 +109,7 @@ export function orderContacts(
   const phone = (method === 'PICKUP' ? o.pickup?.restaurantPhone : null) || restaurantPhone || null;
   const onTheWay = (o.step ?? 0) >= 3 || o.status === 'ON_THE_WAY' || o.status === 'DELIVERED';
   const courier =
-    method === 'DOKOON' && o.courier?.phone && onTheWay
+    method === 'LOGHMECHI' && o.courier?.phone && onTheWay
       ? { name: o.courier.name ?? '', phone: o.courier.phone }
       : null;
   return { restaurantPhone: phone, courier };

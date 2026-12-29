@@ -57,9 +57,9 @@ describe('site k6 scenarios (perf/site)', () => {
     expect(lib).toContain("http_req_failed: ['rate<0.01']");
   });
 
-  it('uses the web cookie session: X-CSRF-Token from dk_csrf on writes (D-150)', () => {
+  it('uses the web cookie session: X-CSRF-Token from lc_csrf on writes (D-150)', () => {
     const lib = read('perf/site/lib/site.js');
-    expect(lib).toContain('dk_csrf');
+    expect(lib).toContain('lc_csrf');
     expect(lib).toContain('X-CSRF-Token');
     expect(lib).not.toMatch(/Authorization/);
   });
@@ -89,7 +89,7 @@ describe('site k6 scenarios (perf/site)', () => {
     const mock = read('perf/backend/mock-server.mjs');
     for (const p of ['/auth/otp/verify', '/r/auth/otp/verify', '/search', '/restaurants', '/checkout/quote'])
       expect(mock, p).toContain(p.replace(/\//g, '\\/'));
-    expect(mock).toContain('dk_csrf');
+    expect(mock).toContain('lc_csrf');
     expect(mock).toContain('CSRF_FAILED');
   });
 });

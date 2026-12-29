@@ -10,17 +10,17 @@ export interface FinanceExample {
   section: string;
   label: string;
   fulfillmentType: 'DELIVERY' | 'PICKUP';
-  deliveryProvider: 'DOKOON' | 'RESTAURANT' | null;
+  deliveryProvider: 'LOGHMECHI' | 'RESTAURANT' | null;
   payMethod: 'online' | 'cash';
   itemsTotal: number;
   restaurantDiscount: number;
-  dokoonDiscount: number;
+  loghmechiDiscount: number;
   deliveryFee: number;
   commissionRate: number;
   grossTotal: number;
   customerPays: number;
   commission: number;
-  dokoonCourierFee: number;
+  loghmechiCourierFee: number;
   restaurantShare: number;
   cashReceivedByRestaurant: number;
   restaurantDue: number;
@@ -41,13 +41,13 @@ export function orderFinance(id: string) {
   return {
     itemsTotal: r.itemsTotal,
     restaurantDiscount: r.restaurantDiscount,
-    dokoonDiscount: r.dokoonDiscount,
+    loghmechiDiscount: r.loghmechiDiscount,
     deliveryFee: r.deliveryFee,
     grossTotal: r.grossTotal,
     customerPays: r.customerPays,
     commissionRate: r.commissionRate,
     commission: r.commission,
-    dokoonCourierFee: r.dokoonCourierFee,
+    loghmechiCourierFee: r.loghmechiCourierFee,
     restaurantShare: r.restaurantShare,
     cashReceivedByRestaurant: r.cashReceivedByRestaurant,
     restaurantDue: r.restaurantDue,

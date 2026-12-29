@@ -99,7 +99,7 @@ describe('delivery method', () => {
   const own = (p: Partial<Order>) =>
     order({ fulfillmentType: 'DELIVERY', deliveryProvider: 'RESTAURANT', allowedActions: [], ...p });
   const dokoon = (p: Partial<Order>) =>
-    order({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON', allowedActions: [], ...p });
+    order({ fulfillmentType: 'DELIVERY', deliveryProvider: 'LOGHMECHI', allowedActions: [], ...p });
   const pickup = (p: Partial<Order>) =>
     order({ fulfillmentType: 'PICKUP', deliveryProvider: null, allowedActions: [], ...p });
 
@@ -119,6 +119,12 @@ describe('delivery method', () => {
       kind: 'ready',
       label: 'سفارش آماده است',
     });
+    // The newer server sends the own courier off with one step, from «prep» or «ready» (D-261).
+    for (const status of ['prep', 'ready'] as const)
+      expect(primaryAction(own({ status, allowedActions: ['extend', 'reject', 'ship'] }))).toMatchObject({
+        kind: 'ship',
+        label: 'تحویل به پیک شد',
+      });
     expect(primaryAction(own({ status: 'ready', allowedActions: ['handover'] }))).toMatchObject({
       kind: 'handover',
       label: 'تحویل به پیک شد',

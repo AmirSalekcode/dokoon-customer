@@ -54,6 +54,8 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  // Own cache: several apps can run side by side without spoiling each other's prepared packages.
+  cacheDir: 'node_modules/.vite-customer',
   server: { port: 5173, strictPort: true, proxy: backendProxy('customer') },
   preview: { port: 4173, strictPort: true, proxy: backendProxy('customer') },
   test: {

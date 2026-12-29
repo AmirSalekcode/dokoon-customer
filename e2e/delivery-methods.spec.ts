@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { BRAND } from '../src/brand/index';
 
-// KAN-271: the third delivery method end to end on the customer app. DOKOON (cash) and PICKUP (cash) are
+// KAN-271: the third delivery method end to end on the customer app. LOGHMECHI (cash) and PICKUP (cash) are
 // walked in checkout.spec.ts; here the restaurant's OWN courier (burger) pays online through the gateway.
 // Together with the panel/courier specs this covers every method; no commission or phone is shown to the customer.
 const visible = (page: Page) => page.locator('main:not([hidden])');

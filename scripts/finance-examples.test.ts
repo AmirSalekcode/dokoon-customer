@@ -18,17 +18,17 @@ type Row = {
   section: '2.3' | '2.4';
   label: string;
   fulfillmentType: 'DELIVERY' | 'PICKUP';
-  deliveryProvider: 'RESTAURANT' | 'DOKOON' | null;
+  deliveryProvider: 'RESTAURANT' | 'LOGHMECHI' | null;
   payMethod: 'online' | 'cash';
   itemsTotal: number;
   restaurantDiscount: number;
-  dokoonDiscount: number;
+  loghmechiDiscount: number;
   deliveryFee: number;
   commissionRate: number;
   grossTotal: number;
   customerPays: number;
   commission: number;
-  dokoonCourierFee: number;
+  loghmechiCourierFee: number;
   restaurantShare: number;
   cashReceivedByRestaurant: number;
   restaurantDue: number;
@@ -40,12 +40,12 @@ const rows = file.examples;
 const MONEY = [
   'itemsTotal',
   'restaurantDiscount',
-  'dokoonDiscount',
+  'loghmechiDiscount',
   'deliveryFee',
   'grossTotal',
   'customerPays',
   'commission',
-  'dokoonCourierFee',
+  'loghmechiCourierFee',
   'restaurantShare',
   'cashReceivedByRestaurant',
   'restaurantDue',
@@ -69,7 +69,7 @@ const rowSchema = {
     section: { enum: ['2.3', '2.4'] },
     label: { type: 'string', minLength: 1 },
     fulfillmentType: { enum: ['DELIVERY', 'PICKUP'] },
-    deliveryProvider: { enum: ['RESTAURANT', 'DOKOON', null] },
+    deliveryProvider: { enum: ['RESTAURANT', 'LOGHMECHI', null] },
     payMethod: { enum: ['online', 'cash'] },
     commissionRate: { type: 'number', exclusiveMinimum: 0, maximum: 100 },
     ...Object.fromEntries(MONEY.map((k) => [k, { type: 'integer' }])),
@@ -80,18 +80,18 @@ const rowSchema = {
 function expected(r: Row) {
   const grossTotal = r.itemsTotal - r.restaurantDiscount + r.deliveryFee;
   const commission = Math.floor((grossTotal * r.commissionRate) / 100);
-  const dokoonCourierFee =
-    r.fulfillmentType === 'DELIVERY' && r.deliveryProvider === 'DOKOON' ? r.deliveryFee : 0;
-  const restaurantShare = grossTotal - commission - dokoonCourierFee;
+  const loghmechiCourierFee =
+    r.fulfillmentType === 'DELIVERY' && r.deliveryProvider === 'LOGHMECHI' ? r.deliveryFee : 0;
+  const restaurantShare = grossTotal - commission - loghmechiCourierFee;
   const cashAtRestaurant =
-    r.payMethod === 'cash' && !(r.fulfillmentType === 'DELIVERY' && r.deliveryProvider === 'DOKOON')
-      ? grossTotal - r.dokoonDiscount // the cash the customer handed over
+    r.payMethod === 'cash' && !(r.fulfillmentType === 'DELIVERY' && r.deliveryProvider === 'LOGHMECHI')
+      ? grossTotal - r.loghmechiDiscount // the cash the customer handed over
       : 0;
   return {
     grossTotal,
     commission,
-    customerPays: grossTotal - r.dokoonDiscount,
-    dokoonCourierFee,
+    customerPays: grossTotal - r.loghmechiDiscount,
+    loghmechiCourierFee,
     restaurantShare,
     cashReceivedByRestaurant: cashAtRestaurant,
     restaurantDue: restaurantShare - cashAtRestaurant,
@@ -119,7 +119,7 @@ describe('contract/finance-examples.json', () => {
       grossTotal: r.grossTotal,
       commission: r.commission,
       customerPays: r.customerPays,
-      dokoonCourierFee: r.dokoonCourierFee,
+      loghmechiCourierFee: r.loghmechiCourierFee,
       restaurantShare: r.restaurantShare,
       cashReceivedByRestaurant: r.cashReceivedByRestaurant,
       restaurantDue: r.restaurantDue,
@@ -131,12 +131,12 @@ describe('contract/finance-examples.json', () => {
       const r = rows.find((x) => x.id === id)!;
       return [r.customerPays, r.commission, r.restaurantShare, r.restaurantDue].map((n) => n / 1000);
     };
-    expect(k('dokoon-courier')).toEqual([550, 66, 434, 434]);
+    expect(k('loghmechi-courier')).toEqual([550, 66, 434, 434]);
     expect(k('restaurant-courier')).toEqual([550, 66, 484, 484]);
     expect(k('pickup')).toEqual([500, 60, 440, 440]);
-    expect(k('restaurant-courier-dokoon-discount')).toEqual([500, 66, 484, 484]);
+    expect(k('restaurant-courier-loghmechi-discount')).toEqual([500, 66, 484, 484]);
     expect(k('restaurant-courier-restaurant-discount')).toEqual([500, 60, 440, 440]);
-    expect(k('cash-dokoon-courier')[3]).toBe(434);
+    expect(k('cash-loghmechi-courier')[3]).toBe(434);
     expect(k('cash-restaurant-courier')[3]).toBe(-66);
     expect(k('cash-pickup')[3]).toBe(-60);
   });

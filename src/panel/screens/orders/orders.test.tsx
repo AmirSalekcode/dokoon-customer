@@ -16,7 +16,7 @@ import { signedIn, signedOut, testStream } from '../../test/session';
 import { BRAND } from '@/brand';
 
 /** KAN-63 counts are the Dokoon-courier flow; the per-method orders have their own tests at the end. */
-const dokoonOnly = () => {
+const loghmechiOnly = () => {
   db.orders = db.orders.filter((o) => !['o8', 'o9', 'o10', 'o11'].includes(o.id!));
 };
 
@@ -24,7 +24,7 @@ const dokoonOnly = () => {
 beforeEach(() => {
   server.use(...panelHandlers);
   resetPanelMockDb();
-  dokoonOnly();
+  loghmechiOnly();
   localStorage.clear();
   useToast.setState({ toasts: [] });
   useRestaurant.setState({ profile: null, status: 'idle', switching: false });

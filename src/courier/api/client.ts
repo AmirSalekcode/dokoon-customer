@@ -13,7 +13,7 @@ import type { CourierStatus, VerifyResult } from './types';
  * `courier-web` and returns the token in the verify body only for `courier-android`. A custom header
  * also makes every cross-site write need a CORS preflight (CSRF guard next to SameSite).
  */
-export const CLIENT_HEADER = 'X-Dokoon-Client';
+export const CLIENT_HEADER = 'X-Loghmechi-Client';
 export const clientKind = (): 'courier-android' | 'courier-web' =>
   isNative() ? 'courier-android' : 'courier-web';
 
@@ -28,7 +28,7 @@ const inlineStatus = (status: number, request: Request) =>
 /**
  * Typed courier client (courier contract) on the shared HTTP layer: timeout, GET retry, error kinds
  * (offline / 401 → login / 403 / 404 / 5xx pages). On the web a 401 renews the cookie session once
- * (`/c/auth/refresh`, D-256); the app's token cannot be renewed, so there it raises the e401 page.
+ * (`/c/auth/refresh`, D-256); the app does the same with its one-time refresh token (D-261).
  */
 export function createCourierApi(
   baseUrl = apiBaseUrl(),
@@ -45,6 +45,27 @@ export function createCourierApi(
     client: [CLIENT_HEADER, 'courier-web'],
   }).http;
   const isWeb = () => clientKind() === 'courier-web';
+  // Requests that fail together share one renewal: using a refresh token twice ends the whole session.
+  let renewing: Promise<boolean> | null = null;
+  const renew = async () => {
+    const { refreshToken, setSession } = useCourierSession.getState();
+    if (refreshToken) {
+      const res = await (opts.fetchImpl ?? globalThis.fetch)(`${baseUrl}/c/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', [CLIENT_HEADER]: 'courier-android' },
+        body: JSON.stringify({ refreshToken }),
+      });
+      // A server error is not a sign-out: keep the tokens and let the request fail this time.
+      if (res.status >= 500) return false;
+      const t = (res.ok ? await res.json() : {}) as Partial<VerifyResult>;
+      if (t.accessToken && t.refreshToken) {
+        setSession({ accessToken: t.accessToken, refreshToken: t.refreshToken });
+        return true;
+      }
+    }
+    clear();
+    return false;
+  };
   const client = createClient<paths>({
     baseUrl,
     credentials: 'include',
@@ -54,11 +75,8 @@ export function createCourierApi(
       fetchImpl: (input, init) =>
         (isWeb() ? web.fetchImpl! : (opts.fetchImpl ?? globalThis.fetch.bind(globalThis)))(input, init),
       getAccessToken: () => useCourierSession.getState().accessToken,
-      onUnauthorized: async () => {
-        if (isWeb()) return web.onUnauthorized!();
-        clear();
-        return false;
-      },
+      onUnauthorized: () =>
+        isWeb() ? web.onUnauthorized!() : (renewing ??= renew().finally(() => (renewing = null))),
       inlineStatus,
     }),
   });
@@ -82,6 +100,7 @@ export async function verifyOtp(api: CourierApi, phone: string, code: string) {
     const data = res.data as VerifyResult;
     useCourierSession.getState().setSession({
       accessToken: data.accessToken ?? null,
+      refreshToken: data.refreshToken ?? null,
       status: (data.status ?? 'new') as CourierStatus,
       name: data.name ?? '',
     });

@@ -41,7 +41,7 @@ export function orderFinanceView(f: OrderFinance): FinanceView {
         label: `کمیسیون ${BRAND.name} (${formatDecimal(f.commissionRate)}٪)`,
         value: minus(f.commission),
       },
-      { key: 'courier', label: `هزینه‌ی پیک ${BRAND.name}`, value: minus(f.dokoonCourierFee) },
+      { key: 'courier', label: `هزینه‌ی پیک ${BRAND.name}`, value: minus(f.loghmechiCourierFee) },
       // Only orders sent by the restaurant's own courier carry it (D-258).
       ...(f.courierCommission
         ? [{ key: 'courierCommission' as const, label: 'کمیسیون پیک شما', value: minus(f.courierCommission) }]

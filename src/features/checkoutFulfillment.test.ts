@@ -26,7 +26,7 @@ const quote = (over: Partial<Quote> = {}): Quote => ({
   fulfillmentOptions: [
     {
       fulfillmentType: 'DELIVERY',
-      deliveryProvider: 'DOKOON',
+      deliveryProvider: 'LOGHMECHI',
       available: true,
       deliveryFee: 20000,
       total: 120000,

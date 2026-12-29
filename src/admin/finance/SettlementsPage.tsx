@@ -101,7 +101,7 @@ const COLUMNS: Record<Kind, readonly Column<Row>[]> = {
     money('cashSales', 'فروش نقدی'),
     money('commission', 'کمیسیون غذا'),
     money('courierCommission', 'کمیسیون پیک رستوران'),
-    money('dokoonCourierFee', `هزینه‌ی پیک ${BRAND.name}`),
+    money('loghmechiCourierFee', `هزینه‌ی پیک ${BRAND.name}`),
     money('ownDiscount', 'تخفیف رستوران'),
     money('cashHeld', 'نقد نزد رستوران'),
     money('previousBalance', 'مانده‌ی قبلی'),

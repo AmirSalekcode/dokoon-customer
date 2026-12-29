@@ -44,6 +44,8 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: { input: fileURLToPath(new URL('./admin.html', import.meta.url)) },
   },
+  // Own cache: several apps can run side by side without spoiling each other's prepared packages.
+  cacheDir: 'node_modules/.vite-admin',
   server: { port: 5181, strictPort: true, proxy: backendProxy('admin') },
   preview: { port: 4181, strictPort: true, proxy: backendProxy('admin') },
 });

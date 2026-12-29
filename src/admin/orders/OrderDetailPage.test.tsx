@@ -90,7 +90,7 @@ describe('order detail (mock API)', () => {
     expect(money(/^کمیسیون/)).toBe('۵۵٬۰۰۰ تومان');
   });
 
-  it('steps follow the method: pickup has no courier step; «تعیین پیک» only on a DOKOON order', async () => {
+  it('steps follow the method: pickup has no courier step; «تعیین پیک» only on a LOGHMECHI order', async () => {
     await open('m3'); // pickup
     expect(screen.queryByText('در مسیر')).toBeNull();
     expect(screen.queryByRole('button', { name: /تعیین پیک|تغییر پیک/ })).toBeNull();
@@ -103,7 +103,7 @@ describe('order detail (mock API)', () => {
     expect(screen.queryByRole('button', { name: /تعیین پیک|تغییر پیک/ })).toBeNull();
   });
 
-  it('assigns a courier from the online ones on a DOKOON order', async () => {
+  it('assigns a courier from the online ones on a LOGHMECHI order', async () => {
     const user = userEvent.setup();
     await open('m1');
     await user.click(screen.getByRole('button', { name: 'تغییر پیک' }));

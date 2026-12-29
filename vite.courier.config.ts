@@ -86,6 +86,8 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: { input: fileURLToPath(new URL('./courier.html', import.meta.url)) },
   },
+  // Own cache: several apps can run side by side without spoiling each other's prepared packages.
+  cacheDir: 'node_modules/.vite-courier',
   server: { port: 5177, strictPort: true, proxy: backendProxy('courier') },
   preview: { port: 4177, strictPort: true, proxy: backendProxy('courier') },
 });

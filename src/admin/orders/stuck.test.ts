@@ -10,7 +10,7 @@ const order = (o: Partial<LiveOrder>): LiveOrder => ({
   restaurant: { id: 'r1', name: 'رستوران' },
   status: 'NEW',
   fulfillmentType: 'DELIVERY',
-  deliveryProvider: 'DOKOON',
+  deliveryProvider: 'LOGHMECHI',
   stageSince: ago(0),
   paymentState: 'PAID',
   attempts: 0,
@@ -38,8 +38,8 @@ describe('stuckState (KAN-217)', () => {
     ['restaurant has not answered over 3 min → rest', { status: 'NEW' }, 4, 'rest'],
     ['restaurant at 3 min is fine', { status: 'NEW' }, 3, null],
     ['preparing is never stuck', { status: 'PREPARING' }, 90, null],
-    ['DOKOON ready without courier over 5 min → cour', { status: 'READY' }, 6, 'cour'],
-    ['DOKOON ready with a courier is not stuck', { status: 'READY', courierAssigned: true }, 60, null],
+    ['LOGHMECHI ready without courier over 5 min → cour', { status: 'READY' }, 6, 'cour'],
+    ['LOGHMECHI ready with a courier is not stuck', { status: 'READY', courierAssigned: true }, 60, null],
     [
       'RESTAURANT ready over 5 min → rdel (restaurant owns it)',
       { status: 'READY', deliveryProvider: 'RESTAURANT' },
@@ -94,7 +94,7 @@ describe('stuckState (KAN-217)', () => {
     expect(pickup).toMatchObject({ owner: 'CUSTOMER', action: 'CALL_CUSTOMER' });
   });
 
-  it('never offers «تعیین پیک» / «پیک پیدا نشد» unless the order is DOKOON', () => {
+  it('never offers «تعیین پیک» / «پیک پیدا نشد» unless the order is LOGHMECHI', () => {
     for (const o of [
       order({ status: 'READY', deliveryProvider: 'RESTAURANT', stageSince: ago(60) }),
       order({ status: 'READY', fulfillmentType: 'PICKUP', deliveryProvider: null, stageSince: ago(60) }),
@@ -114,7 +114,7 @@ describe('stuckState (KAN-217)', () => {
 
 describe('delivery method and step names', () => {
   it('reads the method from the order', () => {
-    expect(deliveryMethod(order({}))).toBe('DOKOON');
+    expect(deliveryMethod(order({}))).toBe('LOGHMECHI');
     expect(deliveryMethod(order({ deliveryProvider: 'RESTAURANT' }))).toBe('RESTAURANT');
     expect(deliveryMethod(order({ fulfillmentType: 'PICKUP', deliveryProvider: null }))).toBe('PICKUP');
   });

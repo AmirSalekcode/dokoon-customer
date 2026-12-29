@@ -8,8 +8,8 @@ info:
     the wire (the client normalizes Persian/Arabic digits; the server normalizes again).
 
     Session (D-193, D-195): an HttpOnly + Secure + SameSite=Strict cookie only, never a token in the body. Every
-    write echoes the readable `dk_csrf` cookie in `X-CSRF-Token` (403 CSRF_INVALID otherwise). Every request sends
-    `X-Dokoon-Client: admin-web`. The session ends after 15 minutes without a request (401 SESSION_EXPIRED).
+    write echoes the readable `lc_csrf` cookie in `X-CSRF-Token` (403 CSRF_INVALID otherwise). Every request sends
+    `X-Loghmechi-Client: admin-web`. The session ends after 15 minutes without a request (401 SESSION_EXPIRED).
 
     Server rules for EVERY path (the panel is never the only line of defence):
       - re-validates every body/query field with the patterns and lengths written here (400 VALIDATION);
@@ -260,7 +260,7 @@ paths:
         '401': {$ref: '#/components/responses/Problem'}
     post:
       tags: [marketing]
-      summary: Create a CAMPAIGN code. payer DOKOON = Dokoon pays the discount (the restaurant keeps its full share); payer RESTAURANT = taken from that restaurant's share (needs `restaurantId`). 409 CODE_TAKEN when the code exists.
+      summary: Create a CAMPAIGN code. payer LOGHMECHI = Dokoon pays the discount (the restaurant keeps its full share); payer RESTAURANT = taken from that restaurant's share (needs `restaurantId`). 409 CODE_TAKEN when the code exists.
       x-city-scoped: true
       parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
       requestBody:
@@ -455,7 +455,7 @@ paths:
       description: >-
         `q` matches the order number or the customer's phone (any digits, the server normalizes and compares the
         full number; the answer only ever shows the masked phone). `fulfillmentType` + `deliveryProvider` filter
-        the «روش تحویل» stored on the order: DOKOON = DELIVERY+DOKOON, RESTAURANT = DELIVERY+RESTAURANT,
+        the «روش تحویل» stored on the order: LOGHMECHI = DELIVERY+LOGHMECHI, RESTAURANT = DELIVERY+RESTAURANT,
         PICKUP = PICKUP. Export of the same filters: `GET /admin/exports/orders`.
       x-city-scoped: true
       parameters:
@@ -482,7 +482,7 @@ paths:
         Every number is the server's (D-204): `money` holds the values stored on the order at placement; the panel
         never computes them. `fulfillmentType` + `deliveryProvider` are the order's own (D-203). The timeline only
         lists steps the method has (PICKUP: no courier step, no ON_WAY). `canCancel` / `cancelConsequence`
-        (Persian text of what happens to the money, e.g. the refund) and `canAssignCourier` (only DOKOON orders in
+        (Persian text of what happens to the money, e.g. the refund) and `canAssignCourier` (only LOGHMECHI orders in
         progress) are decided by the server. Phones are masked.
       x-city-scoped: true
       responses:
@@ -508,8 +508,8 @@ paths:
     parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
     put:
       tags: [orders]
-      summary: Assign or change the courier of a DOKOON order (audited)
-      description: 'Only for deliveryProvider DOKOON (400 NOT_DOKOON_ORDER otherwise). 409 COURIER_TAKEN when another courier accepted meanwhile.'
+      summary: Assign or change the courier of a LOGHMECHI order (audited)
+      description: 'Only for deliveryProvider LOGHMECHI (400 NOT_LOGHMECHI_ORDER otherwise). 409 COURIER_TAKEN when another courier accepted meanwhile.'
       x-city-scoped: true
       parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
       requestBody:
@@ -1004,7 +1004,7 @@ paths:
       summary: Full or partial refund with the payer (D-217, D-218)
       description: |
         Online order: back to the same card through the gateway (D-196). Cash order: a single-use personal discount code for the exact amount, 90 days, any restaurant (D-218); shown in the linked ticket.
-        The finance module reverses the old commission entry and writes a new one on grossTotal − refunded (floor); the restaurant sees «اصلاح بازگشت وجه». payer default: RESTAURANT for missing/wrong items or food quality, DOKOON for late delivery or a Dokoon courier problem (the panel preselects from the reason; the admin can change it).
+        The finance module reverses the old commission entry and writes a new one on grossTotal − refunded (floor); the restaurant sees «اصلاح بازگشت وجه». payer default: RESTAURANT for missing/wrong items or food quality, LOGHMECHI for late delivery or a Dokoon courier problem (the panel preselects from the reason; the admin can change it).
         409 REFUND_EXCEEDS (amount above what is left), 409 GATEWAY_NO_PARTIAL (gateway cannot refund partially).
       x-city-scoped: true
       parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
@@ -1021,7 +1021,7 @@ paths:
       tags: [finance]
       summary: Settlement rows of restaurants or couriers (KAN-228, D-205); every number comes from the server, the panel never adds or subtracts
       description: |
-        RESTAURANT rows: online sales, cash sales, commission, Dokoon-courier fee, the restaurant's own discount, cash held by the restaurant, previous balance, net. net < 0 → status DEBTOR with `carried` (the amount carried to the next settlement); a DEBTOR row can never be paid out (409 NOT_PAYABLE). A full cancel is a reversing entry (`reversedAmount`), the old entry stays. COURIER rows carry only DOKOON-method cash (D-205). Sheba is always masked here; the full value only comes from `/copy`. Export: `GET /admin/exports/settlements-restaurant|settlements-courier`.
+        RESTAURANT rows: online sales, cash sales, commission, Dokoon-courier fee, the restaurant's own discount, cash held by the restaurant, previous balance, net. net < 0 → status DEBTOR with `carried` (the amount carried to the next settlement); a DEBTOR row can never be paid out (409 NOT_PAYABLE). A full cancel is a reversing entry (`reversedAmount`), the old entry stays. COURIER rows carry only LOGHMECHI-method cash (D-205). Sheba is always masked here; the full value only comes from `/copy`. Export: `GET /admin/exports/settlements-restaurant|settlements-courier`.
       x-city-scoped: true
       parameters:
         - $ref: '#/components/parameters/CityId'
@@ -1391,7 +1391,7 @@ components:
       name: deliveryProvider
       in: query
       required: false
-      schema: {type: string, enum: [RESTAURANT, DOKOON]}
+      schema: {type: string, enum: [RESTAURANT, LOGHMECHI]}
     PageSize:
       name: pageSize
       in: query
@@ -1508,7 +1508,7 @@ components:
     OrderDispatchInfo:
       type: object
       required: [state, startedAt]
-      description: 'DOKOON delivery orders only (D-245). NOT_FOUND = «پیک پیدا نشد» (end of the last wave); the admin can assign a courier by hand.'
+      description: 'LOGHMECHI delivery orders only (D-245). NOT_FOUND = «پیک پیدا نشد» (end of the last wave); the admin can assign a courier by hand.'
       properties:
         state: {type: string, enum: [SEARCHING, FOUND, NOT_FOUND]}
         startedAt: {type: string, format: date-time}
@@ -1640,7 +1640,7 @@ components:
     OrderMoney:
       type: object
       description: 'Stored on the order at placement (toman). commissionRate is the order''s own rate; a later rate change never alters it.'
-      required: [itemsTotal, restaurantDiscount, deliveryFee, grossTotal, commissionRate, commission, dokoonDiscount, customerPays, dokoonCourierFee, restaurantShare, cashHeldByRestaurant, restaurantDue]
+      required: [itemsTotal, restaurantDiscount, deliveryFee, grossTotal, commissionRate, commission, loghmechiDiscount, customerPays, loghmechiCourierFee, restaurantShare, cashHeldByRestaurant, restaurantDue]
       properties:
         itemsTotal: {type: integer}
         restaurantDiscount: {type: integer}
@@ -1648,9 +1648,9 @@ components:
         grossTotal: {type: integer}
         commissionRate: {type: number, minimum: 0, maximum: 100}
         commission: {type: integer}
-        dokoonDiscount: {type: integer}
+        loghmechiDiscount: {type: integer}
         customerPays: {type: integer}
-        dokoonCourierFee: {type: integer}
+        loghmechiCourierFee: {type: integer}
         courierCommission: {type: integer, description: 'commission on the fee of the restaurant''s own courier'}
         restaurantShare: {type: integer}
         cashHeldByRestaurant: {type: integer}
@@ -1993,7 +1993,7 @@ components:
       enum: [CAMPAIGN, PERSONAL_REFUND]
     DiscountPayer:
       type: string
-      enum: [DOKOON, RESTAURANT]
+      enum: [LOGHMECHI, RESTAURANT]
     DiscountType:
       type: string
       enum: [PERCENT, AMOUNT]
@@ -2055,7 +2055,7 @@ components:
         cap: {type: [integer, 'null'], minimum: 1}
     DiscountPreview:
       type: object
-      required: [itemsTotal, deliveryFee, discount, customerPays, commissionRate, commission, restaurantShare, dokoonCost]
+      required: [itemsTotal, deliveryFee, discount, customerPays, commissionRate, commission, restaurantShare, loghmechiCost]
       description: 'All server numbers (floored commission, D-209). Dokoon-courier fee is not part of the sample.'
       properties:
         itemsTotal: {type: integer}
@@ -2065,7 +2065,7 @@ components:
         commissionRate: {type: number}
         commission: {type: integer}
         restaurantShare: {type: integer}
-        dokoonCost: {type: integer, description: 'what Dokoon pays for the discount (0 when the restaurant pays)'}
+        loghmechiCost: {type: integer, description: 'what Dokoon pays for the discount (0 when the restaurant pays)'}
     DiscountUsage:
       type: object
       required: [orderId, orderNumber, customerMasked, amount, at]
@@ -2083,8 +2083,8 @@ components:
         total: {type: integer, minimum: 0}
     DeliveryProvider:
       type: string
-      enum: [RESTAURANT, DOKOON]
-      description: 'D-207. «روش تحویل» of an order = fulfillmentType + deliveryProvider: DOKOON, RESTAURANT or PICKUP (deliveryProvider null).'
+      enum: [RESTAURANT, LOGHMECHI]
+      description: 'D-207. «روش تحویل» of an order = fulfillmentType + deliveryProvider: LOGHMECHI, RESTAURANT or PICKUP (deliveryProvider null).'
     FulfillmentType:
       type: string
       enum: [DELIVERY, PICKUP]
@@ -2351,7 +2351,7 @@ components:
       properties:
         courierFeeTiers:
           type: array
-          description: 'Dokoon-courier delivery fee by distance (DOKOON method only; pickup and restaurant courier never use it). Sorted by upToKm; the last tier has upToKm null. Rendered from the server, never computed in the panel.'
+          description: 'Dokoon-courier delivery fee by distance (LOGHMECHI method only; pickup and restaurant courier never use it). Sorted by upToKm; the last tier has upToKm null. Rendered from the server, never computed in the panel.'
           maxItems: 12
           items:
             type: object
@@ -2384,7 +2384,7 @@ components:
               orders: {type: integer, minimum: 0}
               grossTotal: {type: integer}
               commission: {type: integer}
-              dokoonCourierFees: {type: integer}
+              loghmechiCourierFees: {type: integer}
               courierCommission: {type: integer, description: 'commission on the fee of the restaurant''s own courier'}
               refundAdjustments: {type: integer}
         total: {type: object, properties: {orders: {type: integer}, grossTotal: {type: integer}, commission: {type: integer}, courierCommission: {type: integer}}}
@@ -2425,12 +2425,12 @@ components:
         firstApprovedBy: {type: [string, 'null']}
         firstApprovedAt: {type: [string, 'null'], format: date-time}
         bankCopyBlockedReason: {type: [string, 'null'], description: 'NO_VERIFIED_BANK_SNAPSHOT = check the bank account first'}
-        dokoonCourierFee: {type: integer, description: 'RESTAURANT only'}
+        loghmechiCourierFee: {type: integer, description: 'RESTAURANT only'}
         ownDiscount: {type: integer, description: 'RESTAURANT only; the restaurant''s own discount'}
         cashHeld: {type: integer, description: 'RESTAURANT only; cash the restaurant holds (own courier / pickup)'}
         previousBalance: {type: integer}
         earned: {type: integer, description: 'COURIER only'}
-        cashInHand: {type: integer, description: 'COURIER only; DOKOON-method cash only'}
+        cashInHand: {type: integer, description: 'COURIER only; LOGHMECHI-method cash only'}
         debtOffset: {type: integer, description: 'debt taken from this payout (server)'}
         net: {type: integer, description: 'toman; negative = the partner owes Dokoon'}
         carried: {type: integer, description: 'amount carried to the next settlement when status is DEBTOR'}
@@ -2545,7 +2545,7 @@ components:
                   amount: {type: integer, minimum: 1}
                   state: {type: string, enum: [PENDING, DONE]}
                   createdAt: {type: string, format: date-time}
-                  payer: {type: [string, 'null'], enum: [RESTAURANT, DOKOON, null]}
+                  payer: {type: [string, 'null'], enum: [RESTAURANT, LOGHMECHI, null]}
     PaymentPage:
       allOf:
         - $ref: '#/components/schemas/Page'
@@ -2559,7 +2559,7 @@ components:
         payment: {$ref: '#/components/schemas/PaymentDetail'}
     RefundPayer:
       type: string
-      enum: [RESTAURANT, DOKOON]
+      enum: [RESTAURANT, LOGHMECHI]
     RefundRequest:
       type: object
       required: [amount, payer, reasonCode]
@@ -2676,6 +2676,7 @@ components:
             CUSTOMER: {type: array, items: {$ref: '#/components/schemas/AdminTicketReason'}}
             RESTAURANT: {type: array, items: {$ref: '#/components/schemas/AdminTicketReason'}}
             COURIER: {type: array, items: {$ref: '#/components/schemas/AdminTicketReason'}}
-        rejectReasons: {type: array, items: {type: object, required: [id, label, appliesTo], properties: {id: {type: string}, label: {type: string}, fault: {type: string, enum: [RESTAURANT, DOKOON, CUSTOMER, NONE], description: 'D-251; default NONE'}, appliesTo: {type: array, items: {$ref: '#/components/schemas/FulfillmentType'}}}}}
+        rejectReasons: {type: array, items: {type: object, required: [id, label, appliesTo], properties: {id: {type: string}, label: {type: string}, fault: {type: string, enum: [RESTAURANT, LOGHMECHI, CUSTOMER, NONE], description: 'D-251; default NONE'}, appliesTo: {type: array, items: {$ref: '#/components/schemas/FulfillmentType'}}}}}
         cityPhones: {type: array, description: 'read-only here: a city''s own «تلفن پشتیبانی», when filled, overrides `phone` for that city (edited on the city screen)', items: {type: object, required: [cityId, cityName, phone], properties: {cityId: {type: string}, cityName: {type: string}, phone: {type: string, pattern: '^0[0-9]{2,10}$'}}}}
         restaurantFaq: {type: array, items: {type: object, required: [q, a], properties: {q: {type: string, maxLength: 200}, a: {type: string, maxLength: 2000}}}}
+        courierFaq: {type: array, description: 'FAQ of the courier app (GET /c/faq, D-261); left out = unchanged', items: {type: object, required: [q, a], properties: {q: {type: string, maxLength: 200}, a: {type: string, maxLength: 2000}}}}

@@ -39,7 +39,7 @@ export function RefundFormDialog({
   const [form, setForm] = useState<RefundForm>({
     mode: 'FULL',
     amount: '',
-    payer: needsPayer ? '' : 'DOKOON',
+    payer: needsPayer ? '' : 'LOGHMECHI',
     reasonCode: '',
   });
   const [errors, setErrors] = useState<RefundErrors>({});

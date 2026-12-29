@@ -16,7 +16,7 @@ describe('site API client', () => {
   });
 
   // Backend review 2026-12-07: the server tells site requests apart by this header (D-193).
-  it('names each client in X-Dokoon-Client the way the backend checks it', async () => {
+  it('names each client in X-Loghmechi-Client the way the backend checks it', async () => {
     const seen: (string | null)[] = [];
     server.use(
       http.get('*/v1/restaurants', ({ request }) => {
@@ -51,7 +51,7 @@ describe('site API client', () => {
     expect(refresh).toEqual(['customer-web', 'application/json']);
   });
 
-  // One dk_csrf serves both roles: after the owner signs in, the customer's next write is refused once.
+  // One lc_csrf serves both roles: after the owner signs in, the customer's next write is refused once.
   it('a write refused with 403 fetches its own CSRF token and is sent once more', async () => {
     const sent: string[] = [];
     server.use(

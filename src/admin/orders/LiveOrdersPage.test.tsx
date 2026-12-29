@@ -96,7 +96,7 @@ describe('live orders page (mock API)', () => {
     expect(within(searching).queryByText('پیک پیدا نشد')).toBeNull();
   });
 
-  it('«تعیین پیک» exists only on the DOKOON card; the restaurant-courier card says «تماس با رستوران»', async () => {
+  it('«تعیین پیک» exists only on the LOGHMECHI card; the restaurant-courier card says «تماس با رستوران»', async () => {
     render(<AdminApp />);
     const list = await screen.findByRole('list', { name: 'سفارش‌های در جریان' });
     const card = (n: string) =>

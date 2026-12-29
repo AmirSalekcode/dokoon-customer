@@ -126,7 +126,7 @@ export function settlementRows(s: Settlement) {
       label: `کمیسیون ${BRAND.name} (${formatDecimal(s.commissionPercent ?? 0)}٪)`,
       value: minus(s.commissionAmount ?? 0),
     },
-    { label: `هزینه‌ی پیک ${BRAND.name}`, value: minus(s.dokoonCourierFees ?? 0) },
+    { label: `هزینه‌ی پیک ${BRAND.name}`, value: minus(s.loghmechiCourierFees ?? 0) },
     ...(s.courierCommission ? [{ label: 'کمیسیون پیک شما', value: minus(s.courierCommission) }] : []),
     { label: 'نقدی که رستوران گرفته', value: minus(s.cashReceivedByRestaurant ?? 0) },
   ];

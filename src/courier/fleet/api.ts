@@ -50,7 +50,7 @@ function createFleetApi() {
     baseUrl,
     refreshPath: '/f/auth/refresh',
     csrfPath: '/f/auth/csrf',
-    client: ['X-Dokoon-Client', 'fleet-web'],
+    client: ['X-Loghmechi-Client', 'fleet-web'],
   }).http;
   let renewing: Promise<boolean> | null = null;
   const renew = async () => {

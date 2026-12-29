@@ -25,7 +25,7 @@ describe('site session', () => {
   it('signs in without keeping any session value in web storage', async () => {
     await signIn('09121234567', '1234');
     expect(useSiteSession.getState().customer).toBe('in');
-    expect(document.cookie).toContain('dk_csrf=');
+    expect(document.cookie).toContain('lc_csrf=');
     expect(storedKeys().filter((k) => /session|token|auth/i.test(k))).toEqual([]);
     const values = storedKeys().map((k) => localStorage.getItem(k) ?? sessionStorage.getItem(k));
     expect(values.join(' ')).not.toMatch(/mock-access|mock-refresh|accessToken/);
@@ -57,7 +57,7 @@ describe('site session', () => {
     await signIn('09121234567', '1234');
     await signOut('customer');
     expect(useSiteSession.getState().customer).toBe('out');
-    expect(document.cookie).not.toContain('dk_csrf=');
+    expect(document.cookie).not.toContain('lc_csrf=');
   });
 
   it('keeps the error when the server cannot answer (not a silent guest)', async () => {

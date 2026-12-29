@@ -5,7 +5,7 @@ const actor = { kind: 'SYSTEM' as const, name: 'سیستم' };
 const base = (o: Partial<OrderDetail>) =>
   ({
     fulfillmentType: 'DELIVERY',
-    deliveryProvider: 'DOKOON',
+    deliveryProvider: 'LOGHMECHI',
     timeline: [
       { step: 'CREATED', at, actor },
       { step: 'ON_WAY', at, actor },
@@ -16,7 +16,7 @@ const base = (o: Partial<OrderDetail>) =>
 describe('order steps per delivery method (D-203)', () => {
   it('pickup has no «در مسیر» step', () => {
     expect(stepsFor('PICKUP')).not.toContain('ON_WAY');
-    expect(stepsFor('DOKOON')).toContain('ON_WAY');
+    expect(stepsFor('LOGHMECHI')).toContain('ON_WAY');
     expect(stepsFor('RESTAURANT')).toContain('ON_WAY');
   });
   it('drops timeline entries the method does not have', () => {

@@ -42,7 +42,7 @@ test('cart: server totals, promo code, guest is sent to login at checkout', asyn
   const cart = screen(page, 'cart');
   const sum = cart.getByRole('region', { name: 'خلاصه‌ی پرداخت' });
   await expect(sum).toContainText('۴۶۵٬۰۰۰');
-  await cart.getByLabel('کد تخفیف').fill('DOKOON10');
+  await cart.getByLabel('کد تخفیف').fill('LOGHME10');
   await cart.getByRole('button', { name: 'اعمال' }).click();
   await expect(cart.getByText('کد تخفیف اعمال شد')).toBeVisible();
   await expect(sum).toContainText('۴۲۳٬۰۰۰');

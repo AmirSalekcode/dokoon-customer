@@ -7,7 +7,7 @@ info:
     Conventions: JSON, UTF-8. Money = integer TOMAN (no decimals). Times = ISO-8601 UTC. IDs = opaque strings.
     Numbers are sent as normal ASCII digits; the app formats to Persian digits. Persian/Arabic digits in phone input are normalized by the client AND the server.
     Every mutating POST that creates money/orders accepts `Idempotency-Key`.
-    Delivery method (D-207, D-208, contract note 62): each restaurant has ONE `deliveryProvider` (RESTAURANT = its own courier, DOKOON = Dokoon's fleet, null = not chosen yet → pickup only). The customer chooses `fulfillmentType` DELIVERY (with the restaurant's provider) or PICKUP. The order stores a snapshot (fulfillmentType, deliveryProvider, deliveryFee) that later setting changes never alter.
+    Delivery method (D-207, D-208, contract note 62): each restaurant has ONE `deliveryProvider` (RESTAURANT = its own courier, LOGHMECHI = Dokoon's fleet, null = not chosen yet → pickup only). The customer chooses `fulfillmentType` DELIVERY (with the restaurant's provider) or PICKUP. The order stores a snapshot (fulfillmentType, deliveryProvider, deliveryFee) that later setting changes never alter.
     Commission is never shown to customers and never added to their total (D-209). Support = tickets + phone (D-212, note 66); phone/hours come only from admin settings and may be null (D-220).
 servers:
   - url: https://api.dokoon.example/v1
@@ -70,7 +70,7 @@ paths:
     get: {tags: [profile], responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}}}
     patch:
       tags: [profile]
-      requestBody: {content: {application/json: {schema: {type: object, properties: {name: {type: string, minLength: 2, maxLength: 60}, referralCode: {type: string, pattern: '^DOKOON-[A-Z0-9]+$', maxLength: 40}, cityId: {type: string}}}}}}
+      requestBody: {content: {application/json: {schema: {type: object, properties: {name: {type: string, minLength: 2, maxLength: 60}, referralCode: {type: string, pattern: '^[A-Za-z0-9]{6,12}$', maxLength: 40}, cityId: {type: string}}}}}}
       responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}}
     delete: {tags: [profile], summary: Delete account (soft-delete, anonymize after retention period), responses: {'204': {description: done}}}
   /me/settings:
@@ -470,8 +470,8 @@ components:
     OrderLineInput: {type: object, required: [foodId, qty], properties: {foodId: {type: string}, qty: {type: integer, minimum: 1}, optionIds: {type: array, items: {type: string}}, clientUnitPrice: {type: integer, description: for mismatch detection only; server price wins}}}
     DeliveryProvider:
       type: string
-      enum: [RESTAURANT, DOKOON]
-      description: 'D-207: RESTAURANT = «پیک رستوران» (own courier), DOKOON = «پیک دکون»'
+      enum: [RESTAURANT, LOGHMECHI]
+      description: 'D-207: RESTAURANT = «پیک رستوران» (own courier), LOGHMECHI = «پیک دکون»'
     FulfillmentType:
       type: string
       enum: [DELIVERY, PICKUP]
@@ -546,12 +546,12 @@ components:
         step: {type: integer, minimum: 0, maximum: 4, deprecated: true, description: 'old 5-step index; use stages (D-208)'}
         fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
         deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}], description: 'snapshot at placement; null for PICKUP'}
-        dispatch: {oneOf: [{$ref: '#/components/schemas/OrderDispatch'}, {type: 'null'}], description: 'DELIVERY + DOKOON only (D-246, note 94); null otherwise. The client shows the searching state and the no-courier card exactly from this object.'}
+        dispatch: {oneOf: [{$ref: '#/components/schemas/OrderDispatch'}, {type: 'null'}], description: 'DELIVERY + LOGHMECHI only (D-246, note 94); null otherwise. The client shows the searching state and the no-courier card exactly from this object.'}
         stages: {type: array, items: {$ref: '#/components/schemas/OrderStage'}, description: 'per-method steps from the server (D-208); the StepBar renders exactly these'}
         pickup: {$ref: '#/components/schemas/PickupInfo'}
         urgentCallUntil: {type: [string, 'null'], format: date-time, description: 'show «تماس فوری» until this time (active order + activeOrderGraceMinutes after delivery); null = hidden'}
         restaurant: {$ref: '#/components/schemas/RestaurantCard'}
-        courier: {type: [object, 'null'], description: 'DOKOON orders only; always null for RESTAURANT and PICKUP (no live courier info)', properties: {name: {type: string}, phone: {type: string}}}
+        courier: {type: [object, 'null'], description: 'LOGHMECHI orders only; always null for RESTAURANT and PICKUP (no live courier info)', properties: {name: {type: string}, phone: {type: string}}}
         lines: {type: array, items: {type: object}}
         address: {$ref: '#/components/schemas/Address'}
         recipient: {type: object}
@@ -585,8 +585,8 @@ components:
       type: object
       required: [key, label, state]
       properties:
-        key: {enum: [PLACED, ACCEPTED, PREPARING, FINDING_COURIER, READY, ON_THE_WAY, DELIVERED], description: 'FINDING_COURIER «در حال پیدا کردن پیک» (D-246, note 94) only for DELIVERY + DOKOON orders, between PREPARING and READY, from the server'}
-        label: {type: string, description: 'Persian, per method: READY = «آمادهٔ تحویل به پیک» (DOKOON) or «آمادهٔ تحویل» (PICKUP); RESTAURANT has no READY stage; PICKUP has no ON_THE_WAY and DELIVERED = «تحویل شد»'}
+        key: {enum: [PLACED, ACCEPTED, PREPARING, FINDING_COURIER, READY, ON_THE_WAY, DELIVERED], description: 'FINDING_COURIER «در حال پیدا کردن پیک» (D-246, note 94) only for DELIVERY + LOGHMECHI orders, between PREPARING and READY, from the server'}
+        label: {type: string, description: 'Persian, per method: READY = «آمادهٔ تحویل به پیک» (LOGHMECHI) or «آمادهٔ تحویل» (PICKUP); RESTAURANT has no READY stage; PICKUP has no ON_THE_WAY and DELIVERED = «تحویل شد»'}
         state: {enum: [done, current, todo]}
         at: {type: [string, 'null'], format: date-time}
     PickupInfo:

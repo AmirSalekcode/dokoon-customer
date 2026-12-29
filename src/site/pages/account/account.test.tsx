@@ -33,7 +33,7 @@ vi.mock('../../auth/session', async (orig) => {
       };
     if (path === '/me/settings') return { data: method === 'PUT' ? init?.body : api.settings };
     if (path === '/me/invite')
-      return { data: { code: 'DOKOON-AMIR', link: 'https://loghmechiapp.ir/i/AMIR', text: BRAND.name } };
+      return { data: { code: 'AMIR2026', link: 'https://loghmechiapp.ir/i/AMIR', text: BRAND.name } };
     return {};
   };
   return {
@@ -161,7 +161,7 @@ describe('invite', () => {
     Object.defineProperty(navigator, 'share', { value: share, configurable: true });
     open('/account/invite');
     render(<InvitePage />);
-    expect(await screen.findByText('DOKOON-AMIR')).toBeTruthy();
+    expect(await screen.findByText('AMIR2026')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'ارسال دعوت' }));
     await waitFor(() =>
       expect(share).toHaveBeenCalledWith({

@@ -86,6 +86,8 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: { input: fileURLToPath(new URL('./panel.html', import.meta.url)) },
   },
+  // Own cache: several apps can run side by side without spoiling each other's prepared packages.
+  cacheDir: 'node_modules/.vite-panel',
   server: { port: 5175, strictPort: true, proxy: backendProxy('panel') },
   preview: { port: 4175, strictPort: true, proxy: backendProxy('panel') },
 });

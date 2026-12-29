@@ -826,7 +826,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** تاریخچه (فقط DELIVERY + DOKOON) */
+        /** تاریخچه (فقط DELIVERY + LOGHMECHI) */
         get: {
             parameters: {
                 query?: {
@@ -1368,7 +1368,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** ورود مدیر ناوگان؛ با X-Dokoon-Client fleet-web کوکی، بدون آن توکن */
+        /** ورود مدیر ناوگان؛ با X-Loghmechi-Client fleet-web کوکی، بدون آن توکن */
         post: {
             parameters: {
                 query?: never;
@@ -1746,7 +1746,7 @@ export interface components {
             /** @enum {string} */
             fulfillmentType?: "DELIVERY";
             /** @enum {string} */
-            deliveryProvider?: "DOKOON";
+            deliveryProvider?: "LOGHMECHI";
             id?: string;
             rest?: string;
             fromArea?: string;
@@ -1768,7 +1768,7 @@ export interface components {
             /** @enum {string} */
             fulfillmentType?: "DELIVERY";
             /** @enum {string} */
-            deliveryProvider?: "DOKOON";
+            deliveryProvider?: "LOGHMECHI";
             id?: string;
             no?: number;
             /** @enum {string} */
@@ -1795,12 +1795,12 @@ export interface components {
              */
             urgentCallUntil?: string | null;
         };
-        /** @description فقط سفارش‌های DELIVERY + DOKOON (فیلتر سرور، D-208) */
+        /** @description فقط سفارش‌های DELIVERY + LOGHMECHI (فیلتر سرور، D-208) */
         HistoryItem: {
             /** @enum {string} */
             fulfillmentType?: "DELIVERY";
             /** @enum {string} */
-            deliveryProvider?: "DOKOON";
+            deliveryProvider?: "LOGHMECHI";
             id: string;
             no: number;
             rest: string;

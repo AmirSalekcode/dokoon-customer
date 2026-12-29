@@ -65,11 +65,11 @@ const card = (r: Restaurant): RestaurantCard => {
 
 /**
  * Delivery method per restaurant (D-207). A restaurant without the field is a legacy one and defaults to
- * «پیک دکون» (DOKOON); `null` = not chosen yet → pickup only. `burger` delivers with its own courier
+ * «پیک دکون» (LOGHMECHI); `null` = not chosen yet → pickup only. `burger` delivers with its own courier
  * inside `OWN_COURIER_RADIUS_KM` (D-214, a restaurant setting the server checks).
  */
 const withDeliveryDefaults = (r: Restaurant): Restaurant => {
-  const deliveryProvider = r.deliveryProvider === undefined ? 'DOKOON' : r.deliveryProvider;
+  const deliveryProvider = r.deliveryProvider === undefined ? 'LOGHMECHI' : r.deliveryProvider;
   return { ...r, deliveryProvider, deliveryAvailable: deliveryProvider !== null, pickupAvailable: true };
 };
 export const OWN_COURIER_RADIUS_KM: Record<string, number> = { burger: 3 };
@@ -365,7 +365,7 @@ export const home: Home = {
 
 export const promos: Promo[] = [
   {
-    code: 'DOKOON10',
+    code: 'LOGHME10',
     title: `۱۰٪ تخفیف ${BRAND.name}`,
     sub: 'تا ۵۰ هزار تومان روی همه‌ی سفارش‌ها',
     badge: '۱۰٪',
@@ -412,10 +412,10 @@ export const reviewPage: ReviewPage = {
 export const REVIEW_PAGE_SIZE = 5;
 
 // ---- order stages per delivery method (D-208): the server sends them, the StepBar renders them ----
-export type Method = 'DOKOON' | 'RESTAURANT' | 'PICKUP';
+export type Method = 'LOGHMECHI' | 'RESTAURANT' | 'PICKUP';
 type StageKey = OrderStage['key'];
 const STAGE_KEYS: Record<Method, StageKey[]> = {
-  DOKOON: ['PLACED', 'ACCEPTED', 'PREPARING', 'READY', 'ON_THE_WAY', 'DELIVERED'],
+  LOGHMECHI: ['PLACED', 'ACCEPTED', 'PREPARING', 'READY', 'ON_THE_WAY', 'DELIVERED'],
   RESTAURANT: ['PLACED', 'ACCEPTED', 'PREPARING', 'ON_THE_WAY', 'DELIVERED'],
   PICKUP: ['PLACED', 'ACCEPTED', 'PREPARING', 'READY', 'DELIVERED'],
 };
@@ -428,9 +428,9 @@ const STAGE_LABELS: Record<StageKey, string> = {
   ON_THE_WAY: 'در راه',
   DELIVERED: 'تحویل شد',
 };
-/** DOKOON stages with the server's «در حال پیدا کردن پیک» step (D-246); `search` false = the plain list. */
+/** LOGHMECHI stages with the server's «در حال پیدا کردن پیک» step (D-246); `search` false = the plain list. */
 export const stageKeys = (m: Method, search = false) =>
-  search && m === 'DOKOON'
+  search && m === 'LOGHMECHI'
     ? ([
         'PLACED',
         'ACCEPTED',
@@ -446,7 +446,7 @@ export function methodOf(o: Pick<Order, 'fulfillmentType' | 'deliveryProvider'>)
     ? 'PICKUP'
     : o.deliveryProvider === 'RESTAURANT'
       ? 'RESTAURANT'
-      : 'DOKOON';
+      : 'LOGHMECHI';
 }
 /** Stages up to `current` are done (DELIVERED is done when reached), the rest todo. */
 export function stagesFor(
@@ -460,7 +460,7 @@ export function stagesFor(
   const at = keys.indexOf(current);
   return keys.map((key, i) => ({
     key,
-    label: key === 'READY' && m === 'DOKOON' ? 'آمادهٔ تحویل به پیک' : STAGE_LABELS[key],
+    label: key === 'READY' && m === 'LOGHMECHI' ? 'آمادهٔ تحویل به پیک' : STAGE_LABELS[key],
     state: i < at || (i === at && key === 'DELIVERED') ? 'done' : i === at ? 'current' : 'todo',
     at: i <= at ? new Date(startMs + i * stepMs).toISOString() : null,
   }));
@@ -483,8 +483,8 @@ export const orders: Order[] = [
     status: 'PREPARING',
     step: 2,
     fulfillmentType: 'DELIVERY',
-    deliveryProvider: 'DOKOON',
-    stages: stagesFor('DOKOON', 'PREPARING', Date.parse('2026-11-18T09:30:00Z'), 5 * 60_000),
+    deliveryProvider: 'LOGHMECHI',
+    stages: stagesFor('LOGHMECHI', 'PREPARING', Date.parse('2026-11-18T09:30:00Z'), 5 * 60_000),
     pickup: null,
     urgentCallUntil: null,
     restaurant: restaurantCards[0],
@@ -729,7 +729,7 @@ export const content: Record<string, { title: string; body: string; version: str
 };
 
 export const invite = {
-  code: 'DOKOON-AMIR',
-  link: `https://${BRAND.domain}/i/DOKOON-AMIR`,
-  text: `با کد DOKOON-AMIR در ${BRAND.name} ثبت‌نام کن؛ بعد از اولین سفارش هر دوی ما کد تخفیف می‌گیریم.`,
+  code: 'AMIR2026',
+  link: `https://${BRAND.domain}/i/AMIR2026`,
+  text: `با کد AMIR2026 در ${BRAND.name} ثبت‌نام کن؛ بعد از اولین سفارش هر دوی ما کد تخفیف می‌گیریم.`,
 };

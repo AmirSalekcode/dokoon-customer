@@ -20,8 +20,8 @@ const money = (
 ): Money => {
   const grossTotal = m.itemsTotal - m.restaurantDiscount + m.deliveryFee;
   const commission = Math.floor((grossTotal * m.commissionRate) / 100);
-  const customerPays = grossTotal - m.dokoonDiscount;
-  const restaurantShare = grossTotal - commission - m.dokoonCourierFee;
+  const customerPays = grossTotal - m.loghmechiDiscount;
+  const restaurantShare = grossTotal - commission - m.loghmechiCourierFee;
   return {
     ...m,
     grossTotal,
@@ -36,19 +36,19 @@ const flat = {
   restaurantDiscount: 0,
   deliveryFee: 50 * K,
   commissionRate: 12,
-  dokoonDiscount: 0,
-  dokoonCourierFee: 0,
+  loghmechiDiscount: 0,
+  loghmechiCourierFee: 0,
   cashHeldByRestaurant: 0,
 };
 
 interface Fixture {
   id: string;
   number: string;
-  method: 'DOKOON' | 'RESTAURANT' | 'PICKUP';
+  method: 'LOGHMECHI' | 'RESTAURANT' | 'PICKUP';
   money: Money;
 }
 export const FIXTURES: Fixture[] = [
-  { id: 'm1', number: '3001', method: 'DOKOON', money: money({ ...flat, dokoonCourierFee: 50 * K }) },
+  { id: 'm1', number: '3001', method: 'LOGHMECHI', money: money({ ...flat, loghmechiCourierFee: 50 * K }) },
   {
     id: 'm2',
     number: '3002',
@@ -65,7 +65,7 @@ export const FIXTURES: Fixture[] = [
     id: 'm4',
     number: '3004',
     method: 'RESTAURANT',
-    money: money({ ...flat, dokoonDiscount: 50 * K, cashHeldByRestaurant: 500 * K }),
+    money: money({ ...flat, loghmechiDiscount: 50 * K, cashHeldByRestaurant: 500 * K }),
   },
   {
     id: 'm5',
@@ -137,14 +137,14 @@ function baseFor(id: string): Base | null {
 
 function generic(total: number, ft: string, dp: string | null, pay: string): Money {
   const fee = ft === 'PICKUP' ? 0 : 50 * K;
-  const dokoon = dp === 'DOKOON';
+  const dokoon = dp === 'LOGHMECHI';
   return money({
     itemsTotal: total - fee,
     restaurantDiscount: 0,
     deliveryFee: fee,
     commissionRate: 12,
-    dokoonDiscount: 0,
-    dokoonCourierFee: dokoon ? 50 * K : 0,
+    loghmechiDiscount: 0,
+    loghmechiCourierFee: dokoon ? 50 * K : 0,
     cashHeldByRestaurant: pay === 'CASH' && !dokoon ? total : 0,
   });
 }
@@ -212,7 +212,7 @@ export function orderDetailFor(id: string): Detail | null {
       actor: ACTOR[status],
     });
   const live = !['DELIVERED', 'CANCELLED', 'REFUSED'].includes(status);
-  const dokoon = b.deliveryProvider === 'DOKOON';
+  const dokoon = b.deliveryProvider === 'LOGHMECHI';
   const assigned =
     e.courier !== undefined
       ? e.courier

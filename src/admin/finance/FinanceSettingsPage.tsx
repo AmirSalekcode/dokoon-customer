@@ -310,7 +310,7 @@ function Overrides() {
 
 const DAY = 86_400_000;
 const methodOf = (r: Report['rows'][number]): DeliveryMethod =>
-  r.fulfillmentType === 'PICKUP' ? 'PICKUP' : (r.deliveryProvider ?? 'DOKOON');
+  r.fulfillmentType === 'PICKUP' ? 'PICKUP' : (r.deliveryProvider ?? 'LOGHMECHI');
 
 function CommissionReport() {
   const me = useAdminSession((st) => st.me);
@@ -390,7 +390,7 @@ function CommissionReport() {
                   <td className={f.num}>{formatMoney(r.grossTotal)}</td>
                   <td className={f.num}>{formatMoney(r.commission)}</td>
                   <td className={f.num}>{formatMoney(r.courierCommission ?? 0)}</td>
-                  <td className={f.num}>{formatMoney(r.dokoonCourierFees ?? 0)}</td>
+                  <td className={f.num}>{formatMoney(r.loghmechiCourierFees ?? 0)}</td>
                   <td className={f.num}>{formatMoney(r.refundAdjustments ?? 0)}</td>
                 </tr>
               ))}

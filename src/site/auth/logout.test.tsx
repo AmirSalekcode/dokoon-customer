@@ -51,7 +51,7 @@ beforeEach(() => {
   useCart.getState().clear();
   useToast.setState({ toasts: [] });
   server.use(...siteMockHandlers);
-  cookie('dk_csrf', 'x');
+  cookie('lc_csrf', 'x');
   cookie('dk_mock_sid', 'customer');
 });
 afterEach(() => {

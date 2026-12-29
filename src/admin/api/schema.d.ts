@@ -761,7 +761,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Create a CAMPAIGN code. payer DOKOON = Dokoon pays the discount (the restaurant keeps its full share); payer RESTAURANT = taken from that restaurant's share (needs `restaurantId`). 409 CODE_TAKEN when the code exists. */
+        /** Create a CAMPAIGN code. payer LOGHMECHI = Dokoon pays the discount (the restaurant keeps its full share); payer RESTAURANT = taken from that restaurant's share (needs `restaurantId`). 409 CODE_TAKEN when the code exists. */
         post: {
             parameters: {
                 query?: never;
@@ -1386,7 +1386,7 @@ export interface paths {
         };
         /**
          * All orders (KAN-218) — search and filters; phones come masked, newest first
-         * @description `q` matches the order number or the customer's phone (any digits, the server normalizes and compares the full number; the answer only ever shows the masked phone). `fulfillmentType` + `deliveryProvider` filter the «روش تحویل» stored on the order: DOKOON = DELIVERY+DOKOON, RESTAURANT = DELIVERY+RESTAURANT, PICKUP = PICKUP. Export of the same filters: `GET /admin/exports/orders`.
+         * @description `q` matches the order number or the customer's phone (any digits, the server normalizes and compares the full number; the answer only ever shows the masked phone). `fulfillmentType` + `deliveryProvider` filter the «روش تحویل» stored on the order: LOGHMECHI = DELIVERY+LOGHMECHI, RESTAURANT = DELIVERY+RESTAURANT, PICKUP = PICKUP. Export of the same filters: `GET /admin/exports/orders`.
          */
         get: {
             parameters: {
@@ -1444,7 +1444,7 @@ export interface paths {
         };
         /**
          * One order (KAN-219) — timeline, payment, money, courier, call log
-         * @description Every number is the server's (D-204): `money` holds the values stored on the order at placement; the panel never computes them. `fulfillmentType` + `deliveryProvider` are the order's own (D-203). The timeline only lists steps the method has (PICKUP: no courier step, no ON_WAY). `canCancel` / `cancelConsequence` (Persian text of what happens to the money, e.g. the refund) and `canAssignCourier` (only DOKOON orders in progress) are decided by the server. Phones are masked.
+         * @description Every number is the server's (D-204): `money` holds the values stored on the order at placement; the panel never computes them. `fulfillmentType` + `deliveryProvider` are the order's own (D-203). The timeline only lists steps the method has (PICKUP: no courier step, no ON_WAY). `canCancel` / `cancelConsequence` (Persian text of what happens to the money, e.g. the refund) and `canAssignCourier` (only LOGHMECHI orders in progress) are decided by the server. Phones are masked.
          */
         get: {
             parameters: {
@@ -1539,8 +1539,8 @@ export interface paths {
         };
         get?: never;
         /**
-         * Assign or change the courier of a DOKOON order (audited)
-         * @description Only for deliveryProvider DOKOON (400 NOT_DOKOON_ORDER otherwise). 409 COURIER_TAKEN when another courier accepted meanwhile.
+         * Assign or change the courier of a LOGHMECHI order (audited)
+         * @description Only for deliveryProvider LOGHMECHI (400 NOT_LOGHMECHI_ORDER otherwise). 409 COURIER_TAKEN when another courier accepted meanwhile.
          */
         put: {
             parameters: {
@@ -3208,7 +3208,7 @@ export interface paths {
         /**
          * Full or partial refund with the payer (D-217, D-218)
          * @description Online order: back to the same card through the gateway (D-196). Cash order: a single-use personal discount code for the exact amount, 90 days, any restaurant (D-218); shown in the linked ticket.
-         *     The finance module reverses the old commission entry and writes a new one on grossTotal − refunded (floor); the restaurant sees «اصلاح بازگشت وجه». payer default: RESTAURANT for missing/wrong items or food quality, DOKOON for late delivery or a Dokoon courier problem (the panel preselects from the reason; the admin can change it).
+         *     The finance module reverses the old commission entry and writes a new one on grossTotal − refunded (floor); the restaurant sees «اصلاح بازگشت وجه». payer default: RESTAURANT for missing/wrong items or food quality, LOGHMECHI for late delivery or a Dokoon courier problem (the panel preselects from the reason; the admin can change it).
          *     409 REFUND_EXCEEDS (amount above what is left), 409 GATEWAY_NO_PARTIAL (gateway cannot refund partially).
          */
         post: {
@@ -3258,7 +3258,7 @@ export interface paths {
         };
         /**
          * Settlement rows of restaurants or couriers (KAN-228, D-205); every number comes from the server, the panel never adds or subtracts
-         * @description RESTAURANT rows: online sales, cash sales, commission, Dokoon-courier fee, the restaurant's own discount, cash held by the restaurant, previous balance, net. net < 0 → status DEBTOR with `carried` (the amount carried to the next settlement); a DEBTOR row can never be paid out (409 NOT_PAYABLE). A full cancel is a reversing entry (`reversedAmount`), the old entry stays. COURIER rows carry only DOKOON-method cash (D-205). Sheba is always masked here; the full value only comes from `/copy`. Export: `GET /admin/exports/settlements-restaurant|settlements-courier`.
+         * @description RESTAURANT rows: online sales, cash sales, commission, Dokoon-courier fee, the restaurant's own discount, cash held by the restaurant, previous balance, net. net < 0 → status DEBTOR with `carried` (the amount carried to the next settlement); a DEBTOR row can never be paid out (409 NOT_PAYABLE). A full cancel is a reversing entry (`reversedAmount`), the old entry stays. COURIER rows carry only LOGHMECHI-method cash (D-205). Sheba is always masked here; the full value only comes from `/copy`. Export: `GET /admin/exports/settlements-restaurant|settlements-courier`.
          */
         get: {
             parameters: {
@@ -4568,7 +4568,7 @@ export interface components {
         FaultCostSettingsUpdate: {
             faultCancelFeePercent: number | null;
         } & components["schemas"]["RiskConfirm"];
-        /** @description DOKOON delivery orders only (D-245). NOT_FOUND = «پیک پیدا نشد» (end of the last wave); the admin can assign a courier by hand. */
+        /** @description LOGHMECHI delivery orders only (D-245). NOT_FOUND = «پیک پیدا نشد» (end of the last wave); the admin can assign a courier by hand. */
         OrderDispatchInfo: {
             /** @enum {string} */
             state: "SEARCHING" | "FOUND" | "NOT_FOUND";
@@ -4719,9 +4719,9 @@ export interface components {
             grossTotal: number;
             commissionRate: number;
             commission: number;
-            dokoonDiscount: number;
+            loghmechiDiscount: number;
             customerPays: number;
-            dokoonCourierFee: number;
+            loghmechiCourierFee: number;
             /** @description commission on the fee of the restaurant's own courier */
             courierCommission?: number;
             restaurantShare: number;
@@ -5042,7 +5042,7 @@ export interface components {
         /** @enum {string} */
         DiscountCodeKind: "CAMPAIGN" | "PERSONAL_REFUND";
         /** @enum {string} */
-        DiscountPayer: "DOKOON" | "RESTAURANT";
+        DiscountPayer: "LOGHMECHI" | "RESTAURANT";
         /** @enum {string} */
         DiscountType: "PERCENT" | "AMOUNT";
         DiscountCode: {
@@ -5112,7 +5112,7 @@ export interface components {
             commission: number;
             restaurantShare: number;
             /** @description what Dokoon pays for the discount (0 when the restaurant pays) */
-            dokoonCost: number;
+            loghmechiCost: number;
         };
         DiscountUsage: {
             orderId: string;
@@ -5128,10 +5128,10 @@ export interface components {
             total: number;
         };
         /**
-         * @description D-207. «روش تحویل» of an order = fulfillmentType + deliveryProvider: DOKOON, RESTAURANT or PICKUP (deliveryProvider null).
+         * @description D-207. «روش تحویل» of an order = fulfillmentType + deliveryProvider: LOGHMECHI, RESTAURANT or PICKUP (deliveryProvider null).
          * @enum {string}
          */
-        DeliveryProvider: "RESTAURANT" | "DOKOON";
+        DeliveryProvider: "RESTAURANT" | "LOGHMECHI";
         /** @enum {string} */
         FulfillmentType: "DELIVERY" | "PICKUP";
         SuspensionInput: {
@@ -5369,7 +5369,7 @@ export interface components {
         };
         /** @description Initial server values (never in code): commission 12, debt cap 3,000,000, warning 80 (D-215, D-219). */
         FinanceSettings: {
-            /** @description Dokoon-courier delivery fee by distance (DOKOON method only; pickup and restaurant courier never use it). Sorted by upToKm; the last tier has upToKm null. Rendered from the server, never computed in the panel. */
+            /** @description Dokoon-courier delivery fee by distance (LOGHMECHI method only; pickup and restaurant courier never use it). Sorted by upToKm; the last tier has upToKm null. Rendered from the server, never computed in the panel. */
             courierFeeTiers?: {
                 upToKm: number | null;
                 fee: number;
@@ -5396,7 +5396,7 @@ export interface components {
                 orders: number;
                 grossTotal: number;
                 commission: number;
-                dokoonCourierFees?: number;
+                loghmechiCourierFees?: number;
                 /** @description commission on the fee of the restaurant's own courier */
                 courierCommission?: number;
                 refundAdjustments?: number;
@@ -5455,7 +5455,7 @@ export interface components {
             /** @description NO_VERIFIED_BANK_SNAPSHOT = check the bank account first */
             bankCopyBlockedReason?: string | null;
             /** @description RESTAURANT only */
-            dokoonCourierFee?: number;
+            loghmechiCourierFee?: number;
             /** @description RESTAURANT only; the restaurant's own discount */
             ownDiscount?: number;
             /** @description RESTAURANT only; cash the restaurant holds (own courier / pickup) */
@@ -5463,7 +5463,7 @@ export interface components {
             previousBalance?: number;
             /** @description COURIER only */
             earned?: number;
-            /** @description COURIER only; DOKOON-method cash only */
+            /** @description COURIER only; LOGHMECHI-method cash only */
             cashInHand?: number;
             /** @description debt taken from this payout (server) */
             debtOffset?: number;
@@ -5596,7 +5596,7 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
                 /** @enum {string|null} */
-                payer?: "RESTAURANT" | "DOKOON" | null;
+                payer?: "RESTAURANT" | "LOGHMECHI" | null;
             }[];
         };
         PaymentPage: components["schemas"]["Page"] & {
@@ -5609,7 +5609,7 @@ export interface components {
             payment: components["schemas"]["PaymentDetail"];
         };
         /** @enum {string} */
-        RefundPayer: "RESTAURANT" | "DOKOON";
+        RefundPayer: "RESTAURANT" | "LOGHMECHI";
         RefundRequest: {
             /** @description toman */
             amount: number;
@@ -5739,7 +5739,7 @@ export interface components {
                  * @description D-251; default NONE
                  * @enum {string}
                  */
-                fault?: "RESTAURANT" | "DOKOON" | "CUSTOMER" | "NONE";
+                fault?: "RESTAURANT" | "LOGHMECHI" | "CUSTOMER" | "NONE";
                 appliesTo: components["schemas"]["FulfillmentType"][];
             }[];
             /** @description read-only here: a city's own «تلفن پشتیبانی», when filled, overrides `phone` for that city (edited on the city screen) */
@@ -5749,6 +5749,11 @@ export interface components {
                 phone: string;
             }[];
             restaurantFaq?: {
+                q: string;
+                a: string;
+            }[];
+            /** @description FAQ of the courier app (GET /c/faq, D-261); left out = unchanged */
+            courierFaq?: {
                 q: string;
                 a: string;
             }[];
@@ -5773,7 +5778,7 @@ export interface components {
         Page: number;
         /** @description Delivery-method filter for order lists, reports and exports (D-207; KAN-218 uses it on its order list) */
         FulfillmentTypeFilter: "DELIVERY" | "PICKUP";
-        DeliveryProviderFilter: "RESTAURANT" | "DOKOON";
+        DeliveryProviderFilter: "RESTAURANT" | "LOGHMECHI";
         PageSize: number;
     };
     requestBodies: never;

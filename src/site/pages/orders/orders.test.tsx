@@ -76,7 +76,7 @@ describe('orders page', () => {
   it('names the delivery method on every card (KAN-264)', async () => {
     api.pages['active:'] = {
       items: [
-        order('o1', { fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' }),
+        order('o1', { fulfillmentType: 'DELIVERY', deliveryProvider: 'LOGHMECHI' }),
         order('o2', { fulfillmentType: 'DELIVERY', deliveryProvider: 'RESTAURANT' }),
         order('o3', { fulfillmentType: 'PICKUP', deliveryProvider: null }),
       ],

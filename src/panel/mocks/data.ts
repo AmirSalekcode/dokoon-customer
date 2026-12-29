@@ -85,7 +85,7 @@ export const partnerTerms = (version: string) => ({
 });
 
 /** Sample numbers only (the server prices the rescue, D-249): what a Dokoon courier costs for a mock order. */
-export const SAMPLE_DOKOON_FEE = 45_000;
+export const SAMPLE_LOGHMECHI_FEE = 45_000;
 
 export const docTypes: DocType[] = [
   {
@@ -140,7 +140,7 @@ export const hours: DayHours[] = [
 
 /**
  * The sample restaurant is a legacy one: restaurants that existed before KAN-249 default to «پیک دکون»
- * (DOKOON, D-207). Own-courier limits and the commission rate are admin data (D-221).
+ * (LOGHMECHI, D-207). Own-courier limits and the commission rate are admin data (D-221).
  */
 export const settings: RestaurantSettings = {
   allowCash: true,
@@ -148,14 +148,14 @@ export const settings: RestaurantSettings = {
   etaMin: 30,
   etaMax: 45,
   acceptTimeoutSec: ACCEPT_TIMEOUT_SEC,
-  deliveryProvider: 'DOKOON',
+  deliveryProvider: 'LOGHMECHI',
   ownCourierFee: null,
   ownCourierRadiusKm: null,
   ownCourierLimits: { maxFee: 100_000, maxRadiusKm: 10 },
   commissionPercent: 12,
   cashEnabled: true,
   cashDisabledReason: null,
-  fallbackToDokoon: true,
+  fallbackToLoghmechi: true,
   ownCourierAvailableToday: true,
   ownCourierUnavailableUntil: null,
 };
@@ -253,7 +253,7 @@ const item = (qty: number, name: string, optionsText: string, price: number) => 
   price,
 });
 
-type Method = 'DOKOON' | 'RESTAURANT' | 'PICKUP';
+type Method = 'LOGHMECHI' | 'RESTAURANT' | 'PICKUP';
 interface Seed {
   id: string;
   no: string;
@@ -262,7 +262,7 @@ interface Seed {
   name: string;
   area: string;
   phone: string;
-  /** Delivery method snapshot of the order (D-207); omitted = DOKOON (legacy). */
+  /** Delivery method snapshot of the order (D-207); omitted = LOGHMECHI (legacy). */
   method?: Method;
   deliveryFee?: number;
   /** Full number the server holds; sent only for an active own-courier order (D-211). */
@@ -381,7 +381,7 @@ const FINANCE_ORDERS: Seed[] = FINANCE_EXAMPLES.map((row, i) => ({
   name: FINANCE_NAMES[i % FINANCE_NAMES.length],
   area: 'شهرضا، خیابان امام',
   phone: '0913•••2288',
-  method: row.fulfillmentType === 'PICKUP' ? 'PICKUP' : (row.deliveryProvider ?? 'DOKOON'),
+  method: row.fulfillmentType === 'PICKUP' ? 'PICKUP' : (row.deliveryProvider ?? 'LOGHMECHI'),
   deliveryFee: row.deliveryFee,
   items: [item(2, 'چلوکباب کوبیده', 'ته‌چین', row.itemsTotal)],
   payment: row.payMethod,
@@ -454,7 +454,7 @@ const METHOD_ORDERS: Seed[] = [
 
 /** Server rule (D-208, OrderAction): the actions allowed for this order now, per method and status. */
 export function allowedActions(o: Order): OrderAction[] {
-  const dokoon = o.fulfillmentType === 'DELIVERY' && o.deliveryProvider === 'DOKOON';
+  const dokoon = o.fulfillmentType === 'DELIVERY' && o.deliveryProvider === 'LOGHMECHI';
   const own = o.fulfillmentType === 'DELIVERY' && o.deliveryProvider === 'RESTAURANT';
   const a: OrderAction[] = [];
   switch (o.status) {
@@ -464,7 +464,7 @@ export function allowedActions(o: Order): OrderAction[] {
     case 'prep':
       a.push('ready', 'extend', 'reject');
       // Rescue with a Dokoon courier (D-249): own-courier delivery before «در مسیر».
-      if (own) a.push('request_dokoon_courier');
+      if (own) a.push('request_loghmechi_courier');
       break;
     case 'ready':
       a.push('handover');
@@ -516,7 +516,7 @@ export function seedOrders(now: number): Order[] {
   return seeds.map((s) => {
     const placed = now - s.min * MIN;
     const total = s.items.reduce((a, x) => a + x.price, 0);
-    const method = s.method ?? 'DOKOON';
+    const method = s.method ?? 'LOGHMECHI';
     const delivery = method !== 'PICKUP';
     return {
       fulfillmentType: delivery ? ('DELIVERY' as const) : ('PICKUP' as const),
@@ -539,7 +539,7 @@ export function seedOrders(now: number): Order[] {
       prepMinutes: s.prep ?? 0,
       ...(s.status === 'new' ? { acceptDeadline: iso(now + ACCEPT_TIMEOUT_SEC * 1000 - s.min * MIN) } : {}),
       ...(s.reason ? { rejectReason: s.reason } : {}),
-      courier: method === 'DOKOON' && s.courier ? { ...s.courier, canCall: false } : null,
+      courier: method === 'LOGHMECHI' && s.courier ? { ...s.courier, canCall: false } : null,
     };
   });
 }
@@ -551,7 +551,7 @@ export function demoOrder(now: number, seq: number): Order {
     no: String(1248 + seq),
     status: 'new',
     fulfillmentType: 'DELIVERY',
-    deliveryProvider: 'DOKOON',
+    deliveryProvider: 'LOGHMECHI',
     deliveryFee: 45000,
     placedAt: iso(now),
     customerName: 'زهرا نوری',
@@ -684,7 +684,7 @@ function settlement(
     commissionPercent: rows[0].r.commissionRate,
     commissionAmount: sum((r) => r.commission),
     grossTotal: sum((r) => r.grossTotal),
-    dokoonCourierFees: sum((r) => r.dokoonCourierFee),
+    loghmechiCourierFees: sum((r) => r.loghmechiCourierFee),
     cashReceivedByRestaurant: sum((r) => r.cashReceivedByRestaurant),
     adjustments: 0,
     debtCarriedIn,
@@ -699,10 +699,15 @@ function settlement(
 
 /** The open week holds exactly the f1..f8 orders above (one per fixture row). */
 const OPEN_WEEK: Counts = Object.fromEntries(FINANCE_EXAMPLES.map((r) => [r.id, 1]));
-const WEEK_S2: Counts = { 'dokoon-courier': 40, 'cash-dokoon-courier': 12, pickup: 10, 'cash-pickup': 3 };
+const WEEK_S2: Counts = {
+  'loghmechi-courier': 40,
+  'cash-loghmechi-courier': 12,
+  pickup: 10,
+  'cash-pickup': 3,
+};
 const WEEK_S3: Counts = {
-  'dokoon-courier': 35,
-  'cash-dokoon-courier': 10,
+  'loghmechi-courier': 35,
+  'cash-loghmechi-courier': 10,
   pickup: 8,
   'cash-pickup': 2,
   'restaurant-courier': 4,

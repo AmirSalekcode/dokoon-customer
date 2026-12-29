@@ -135,7 +135,7 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
 
 30. **Session: cookie on the web, token in the app.** The courier security checklist says «HttpOnly cookie
     on the web, Keystore on Android, never localStorage», but `/c/auth/verify` returns only `Me` and the
-    contract declares bearer auth only. The client sends `X-Dokoon-Client: courier-web | courier-android`
+    contract declares bearer auth only. The client sends `X-Loghmechi-Client: courier-web | courier-android`
     on every request. Proposal: for `courier-web`, verify answers with
     `Set-Cookie: dkc_session=…; HttpOnly; Secure; SameSite=Strict; Path=/` and no token in the body (the
     server accepts the cookie on every `/c/*` call, the web client sends `credentials: 'include'`); for
@@ -167,7 +167,7 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
 34. **Untyped responses.** `GET /c/orders/history`, `GET /c/earnings`, `GET /c/settlements` and
     `PUT /c/status` declare no body. The app and the mock use (see `src/courier/api/types.ts`):
     history `{items: [{id, no, rest, toArea, deliveredAt, km, earn, cash, cashCollected?}], nextCursor?}`;
-    earnings `{period, total, trips, hours, avg, balance, cashHeld, dokoonOwes?, chart: [{label, amount}]}` (all
+    earnings `{period, total, trips, hours, avg, balance, cashHeld, loghmechiOwes?, chart: [{label, amount}]}` (all
     server-computed integers; the cash rule is undecided, so the app never computes money);
     settlements `[{id, periodStart, periodEnd, amount, status: paid | pending, paidAt?, shebaMasked}]`;
     `PUT /c/status` → `{online}`. A history detail screen also needs the items and the restaurant
@@ -264,11 +264,11 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
 43. **Web session via cookie + CSRF (D-150, KAN-135).** The site never receives or stores a token it can read.
     Proposal for web clients on both contracts (customer `/auth/*`, restaurant `/r/auth/*`):
     - `verify` answers with `Set-Cookie` for the session (and refresh) cookie:
-      `HttpOnly; Secure; SameSite=Lax; Path=/`, plus a readable `dk_csrf` cookie (`Secure; SameSite=Lax;
+      `HttpOnly; Secure; SameSite=Lax; Path=/`, plus a readable `lc_csrf` cookie (`Secure; SameSite=Lax;
       Path=/`, `Domain` covering the site if the API is on a subdomain). Tokens in the body are not needed;
       the site ignores them.
     - Every call is sent with `credentials: 'include'`; CORS allows the site origin with credentials.
-    - Every `POST/PUT/PATCH/DELETE` from a signed-in browser carries `X-CSRF-Token` equal to `dk_csrf`; the
+    - Every `POST/PUT/PATCH/DELETE` from a signed-in browser carries `X-CSRF-Token` equal to `lc_csrf`; the
       server compares them, checks `Origin`, and answers `403 CSRF` on mismatch.
     - `POST /auth/refresh` and `/r/auth/refresh` accept an empty body and read the refresh cookie (today the
       body `{refreshToken}` is required); `401` when it is no longer valid.
@@ -327,7 +327,7 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     (`src/site/validation/*`) are now written in both OpenAPI files, and `src/site/validation/contract.test.ts`
     checks boundary values with zod and with the contract (ajv): any difference fails CI. Added:
     `/auth/otp/verify` and `/r/auth/otp/verify` `phone` pattern, `code` digits only (≤ 8), `deviceId` ≤ 100;
-    `PATCH /me` `name` 2–60, `referralCode` `^DOKOON-[A-Z0-9]+$`; `AddressInput` `title` 1–30, `fullText`
+    `PATCH /me` `name` 2–60, `referralCode` `^LOGHMECHI-[A-Z0-9]+$`; `AddressInput` `title` 1–30, `fullText`
     5–200, `plaque` 1–5 digits, `unit` 1–4 digits, `recipientName` 2–60, `recipientPhone` `^09\d{9}$`;
     cancel `reasonId` enum (`mistake|too_slow|change|other`), `text` ≤ 300; report `typeId` enum
     (`missing|wrong|late|quality|other`), `text` 3–500, ≤ 3 photos; rating stars 1–5, `text` ≤ 500;
@@ -380,15 +380,15 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
 
 59. **Cookie clients, CSRF and referral format (backend review 2026-12-07, D-193, owner-decided).**
     - **CSRF, one scheme for every cookie-session client** (the site's customer and owner pages and courier
-      web): double-submit. The server sets a readable `dk_csrf` cookie and checks that every write
+      web): double-submit. The server sets a readable `lc_csrf` cookie and checks that every write
       (not GET/HEAD/OPTIONS) echoes it in `X-CSRF-Token`. This replaces `GET /csrf` + `X-XSRF-TOKEN` on the
-      backend (Spring: cookie name `dk_csrf`, header name `X-CSRF-Token`). Courier web now sends the header
+      backend (Spring: cookie name `lc_csrf`, header name `X-CSRF-Token`). Courier web now sends the header
       too; before, it sent none and got `403`. Android apps use bearer tokens and send no CSRF header.
-    - **Client header:** the site sends `X-Dokoon-Client: site-web` on every request (the session refresh
+    - **Client header:** the site sends `X-Loghmechi-Client: site-web` on every request (the session refresh
       included), next to courier's `courier-web | courier-android` (note 30). The server uses it to set
       HttpOnly session cookies instead of returning tokens in the body. CORS must allow the
-      `X-Dokoon-Client` and `X-CSRF-Token` request headers.
-    - **Referral codes follow the contract** (`^DOKOON-[A-Z0-9]+$`): the server issues `DOKOON-` + its
+      `X-Loghmechi-Client` and `X-CSRF-Token` request headers.
+    - **Referral codes follow the contract** (`^LOGHMECHI-[A-Z0-9]+$`): the server issues `LOGHMECHI-` + its
       8-character code. The apps and the site add the prefix when a user types the code without it, and
       normalize digits and case.
 
@@ -422,7 +422,7 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     proposed endpoint.
 
 62. **Delivery method (KAN-259, D-207, D-208, D-213, D-214).** All four contracts.
-    - Restaurant: `RestaurantSettings.deliveryProvider` (`RESTAURANT | DOKOON | null`), `ownCourierFee`,
+    - Restaurant: `RestaurantSettings.deliveryProvider` (`RESTAURANT | LOGHMECHI | null`), `ownCourierFee`,
       `ownCourierRadiusKm`, read-only `ownCourierLimits`; `RegistrationRequest` gets the same fields (the server
       requires `deliveryProvider`; in the schema's `required` since KAN-261 added the step).
       `PUT /r/settings` → 422 for a missing fee/radius or values above the limits; the change is audited and
@@ -432,7 +432,7 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
       `available` and the reason), `pickup`, `quoteId`. `POST /orders` → 409 `FULFILLMENT_CHANGED` with
       `details.quote`; 422 `OUT_OF_DELIVERY_RANGE | DELIVERY_UNAVAILABLE | CASH_NOT_ALLOWED`. `RestaurantCard`
       gains `deliveryProvider`, `deliveryAvailable`, `pickupAvailable`. `Order` gains `fulfillmentType`,
-      `deliveryProvider`, `stages[]` (replaces `step`), `pickup`, `urgentCallUntil`; `courier` only for DOKOON.
+      `deliveryProvider`, `stages[]` (replaces `step`), `pickup`, `urgentCallUntil`; `courier` only for LOGHMECHI.
       Reorder reads the restaurant's current settings.
     - Restaurant orders: `fulfillmentType`, `deliveryProvider`, `deliveryFee`, `allowedActions[]`,
       `recipient`, `grossTotal`, `finance`; new `POST /r/orders/{id}/ship` and `/deliver`; `ready` and
@@ -441,10 +441,10 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     - Naming: courier code's stage `pickup` (collecting at the restaurant) is not `PICKUP` (customer collects).
 
 63. **Commission, cash and settlement (KAN-259, D-209, D-210, D-215..D-219).** Server-only numbers.
-    - `Order.finance` (restaurant): `itemsTotal, restaurantDiscount, dokoonDiscount, deliveryFee, grossTotal,
-      customerPays, commissionRate, commission, dokoonCourierFee, restaurantShare, cashReceivedByRestaurant,
+    - `Order.finance` (restaurant): `itemsTotal, restaurantDiscount, loghmechiDiscount, deliveryFee, grossTotal,
+      customerPays, commissionRate, commission, loghmechiCourierFee, restaurantShare, cashReceivedByRestaurant,
       restaurantDue, adjustments[]` (`REFUND_ADJUSTMENT` «اصلاح بازگشت وجه», `CANCEL_REVERSAL`, with `payer`).
-    - `Settlement` gains `grossTotal, dokoonCourierFees, cashReceivedByRestaurant, adjustments, debtCarriedIn,
+    - `Settlement` gains `grossTotal, loghmechiCourierFees, cashReceivedByRestaurant, adjustments, debtCarriedIn,
       debtCarriedOut, net, netKind`; `note` is deprecated.
     - Debt: `RestaurantProfile.debtLimit`, `RestaurantSettings.cashEnabled/cashDisabledReason`,
       `GET /r/debt` (`outstanding, cap, warnAt, level, cashDisabled, cashDisabledReason, lastOffsets`),
@@ -456,11 +456,11 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
 64. **Customer phone for restaurants (KAN-259, D-211).** `Order.recipient {name, phone, phoneFull, address,
     lat, lng}`; `phoneFull = true` only for DELIVERY + RESTAURANT from acceptance until done/cancelled, decided
     by the server. `customerPhoneMasked` is deprecated. `call_customer` in `allowedActions` only then;
-    `call_courier` only for DOKOON.
+    `call_courier` only for LOGHMECHI.
 
 65. **Courier sees only Dokoon deliveries (KAN-259, D-208).** The courier API filters on the server;
     `Offer`, `ActiveOrder` and the new `HistoryItem` (now typed: `id, no, rest, toArea, deliveredAt, km, earn,
-    cash, cashCollected`) carry `fulfillmentType: DELIVERY` and `deliveryProvider: DOKOON`.
+    cash, cashCollected`) carry `fulfillmentType: DELIVERY` and `deliveryProvider: LOGHMECHI`.
 
 66. **Support tickets (KAN-259, D-212, D-220, D-222).**
     - Customer: `GET /support/info` = `SupportInfo` (`SupportSettings` + FAQs + socials; with a token also
@@ -524,10 +524,10 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
     `LiveOrderEvent` frames on `wss://…/admin/orders/live/stream?cityId=` (session cookie; `order` upserts, `removed` drops). While the
     socket is down the panel polls the list every 15 s. `GET /admin/settings/order-limits` gives the stuck limits in minutes (payment
     unknown / restaurant / courier / customer; initial 5 / 3 / 5 / 10, server only). The panel decides «stuck» (elapsed > limit of the
-    owner) and the suggested action; «پیک پیدا نشد» and «تعیین پیک» only for DOKOON, «تماس با رستوران» for RESTAURANT, PICKUP waits for the customer.
-73. **Courier: only DOKOON deliveries, urgent call grace, admin FAQ (KAN-265, D-227).** (a) The filter is the server's:
+    owner) and the suggested action; «پیک پیدا نشد» and «تعیین پیک» only for LOGHMECHI, «تماس با رستوران» for RESTAURANT, PICKUP waits for the customer.
+73. **Courier: only LOGHMECHI deliveries, urgent call grace, admin FAQ (KAN-265, D-227).** (a) The filter is the server's:
     `/c/offers`, `/c/orders/active`, the `order.*`/`offer.*` stream events, `/c/orders/history` and the aggregates of
-    `/c/earnings` and `/c/settlements` cover only `fulfillmentType=DELIVERY` + `deliveryProvider=DOKOON`; the app has
+    `/c/earnings` and `/c/settlements` cover only `fulfillmentType=DELIVERY` + `deliveryProvider=LOGHMECHI`; the app has
     no filter code (tests prove the mock pool, offers, active order, stream seeds and history). The stage name
     `pickup` of `ActiveOrder.stage` (collecting food at the restaurant) is **not** `PICKUP` fulfillment (customer
     collects at the restaurant); it is a different word for a different thing. (b) `ActiveOrder.urgentCallUntil`
@@ -541,30 +541,30 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
 74. **Customer contract cleanup (KAN-264, D-228).** `POST /orders/{id}/report` and `POST /support/messages` are removed from `contract/dokoon-openapi.yaml` (both were deprecated; nothing in the customer app or site uses them any more): «مشکل این سفارش» and the free-text feedback of «امتیاز به دکون» are tickets (`POST /support/tickets`, reason `other` for the latter; `orderId` for a problem with an order). Backend: drop the two routes for customers. `Order.step` stays deprecated (the clients render `stages`). Notification `target.screen = order` («سفارش شما آمادهٔ تحویل است», PICKUP) opens that order's tracking, like `track`. The restaurant partner's own `POST /r/support/messages` is unaffected (KAN-269).
 
 75. **All orders (KAN-218).** `GET /admin/orders` (city-scoped) searches by `q` (order number or the customer's phone — the server normalizes
-    digits and compares the whole number) and filters by `status`, `fulfillmentType` + `deliveryProvider` («روش تحویل» of the order: DOKOON =
-    DELIVERY+DOKOON, RESTAURANT = DELIVERY+RESTAURANT, PICKUP = PICKUP), `restaurantId` and Tehran days `from`/`to`. Rows carry the masked phone
+    digits and compares the whole number) and filters by `status`, `fulfillmentType` + `deliveryProvider` («روش تحویل» of the order: LOGHMECHI =
+    DELIVERY+LOGHMECHI, RESTAURANT = DELIVERY+RESTAURANT, PICKUP = PICKUP), `restaurantId` and Tehran days `from`/`to`. Rows carry the masked phone
     only. Excel uses `GET /admin/exports/orders` with the same `q` and `filters[...]` names as the list.
 
 76. **Restaurant contract leftovers (KAN-271, D-229).** (a) `Order.urgentCallUntil` (`date-time | null`) is added to `restaurant/dokoon-restaurant-openapi.yaml`, same meaning as the customer and courier fields: open order = far future, after delivery or cancel = end + `activeOrderGraceMinutes`, `null` = hidden. (b) `POST /r/support/messages` is removed (tickets replace it). (c) `POST /r/debt/payment`: the gateway callback must redirect to `https://panel.loghmechiapp.ir/reports?debtPay=ok|fail|cancel` (web) or, for the Android app, `ir.loghmechiapp.restaurant://reports?debtPay=ok|fail|cancel`; the value is only a hint, the panel re-reads `GET /r/debt`. Backend: implement all three.
 77. **Order detail (KAN-219).** `GET /admin/orders/{id}` returns the timeline (only steps the method has; PICKUP has no courier step and no
     ON_WAY), the payment (state + id), the courier (masked phone), the call log and `OrderMoney` — every number stored on the order at
     placement (`grossTotal`, the order's own `commissionRate` and `commission` = floor(12 % of the whole order incl. delivery fee),
-    `customerPays`, `dokoonCourierFee`, `restaurantShare`, `cashHeldByRestaurant`, signed `restaurantDue`); the panel only displays them.
-    `canCancel` + `cancelConsequence` (Persian refund text) and `canAssignCourier` (DOKOON orders in progress) are the server's.
+    `customerPays`, `loghmechiCourierFee`, `restaurantShare`, `cashHeldByRestaurant`, signed `restaurantDue`); the panel only displays them.
+    `canCancel` + `cancelConsequence` (Persian refund text) and `canAssignCourier` (LOGHMECHI orders in progress) are the server's.
     `POST /admin/orders/{id}/cancel` is risky (RiskConfirm + Idempotency-Key, audited). `PUT /admin/orders/{id}/courier` picks from
-    `GET /admin/couriers?status=online`; 400 `NOT_DOKOON_ORDER` for other methods, 409 `COURIER_TAKEN` when another courier accepted.
+    `GET /admin/couriers?status=online`; 400 `NOT_LOGHMECHI_ORDER` for other methods, 409 `COURIER_TAKEN` when another courier accepted.
     `POST /admin/orders/{id}/calls` stores `party`, `outcome` (fixed list) and a plain-text note (≤ 500).
 
 78. **Settlements (KAN-228, D-230).** New admin paths (proposal for the backend): `GET /admin/settlements?kind=RESTAURANT|COURIER&status=PENDING|DEBTOR|PAID&q&page&pageSize` (city-scoped; all money fields computed by the server, Sheba masked), `POST /admin/settlements/{id}/copy` (`field` SHEBA|HOLDER|AMOUNT; audited, returns the value once for the clipboard), `POST /admin/settlements/{id}/payout` (RiskConfirm + Idempotency-Key; 409 `ALREADY_RECORDED`, 409 `NOT_PAYABLE` for a DEBTOR row). Excel lists: `settlements-restaurant`, `settlements-courier` in `GET /admin/exports/{list}`. Backend: implement all three paths.
 
-79. **Finance settings (KAN-229, D-231).** `FinanceSettings.courierFeeTiers` (optional array of `{upToKm | null, fee}`, sorted, last tier open, DOKOON method only) is added to `GET|PUT /admin/settings/finance`; new `GET /admin/finance-overrides` lists restaurants with their own commission rate or debt cap (super only, paged, `q`); Excel list key `commission` for `GET /admin/reports/commission`. Backend: implement all three.
+79. **Finance settings (KAN-229, D-231).** `FinanceSettings.courierFeeTiers` (optional array of `{upToKm | null, fee}`, sorted, last tier open, LOGHMECHI method only) is added to `GET|PUT /admin/settings/finance`; new `GET /admin/finance-overrides` lists restaurants with their own commission rate or debt cap (super only, paged, `q`); Excel list key `commission` for `GET /admin/reports/commission`. Backend: implement all three.
 
 80. **Payment gateways (KAN-230, D-232).** New super-only admin paths (proposal): `GET|POST /admin/gateways` (list also returns the provider choices; create is always TEST), `PUT /admin/gateways/{id}`, `POST /admin/gateways/{id}/test|status|default|archive`. Secrets (`merchantId`, `secret`) are write-only and never returned (only `merchantMasked`); new credentials reset `tested`. 409 codes: `NOT_TESTED`, `LAST_DEFAULT`, `NOT_ACTIVE`, `IN_FLIGHT` (message carries the count). Backend: implement all of them.
 
 82. **Payments (KAN-220, D-234).** New admin paths (proposal for the backend): `GET /admin/payments` (city-scoped; `view` = NEEDS_ACTION|REFUNDS|SUCCESS|FAILED|CASH, `mismatch` = ANY|<type>, `q` = order number or gateway reference), `GET /admin/payments/{id}` (gateway trail, refunds, `verifiedAt`, `orderSentAt` — set only after the gateway verified), `POST /admin/payments/{id}/inquiry` (idempotent via `Idempotency-Key`; returns `{answered, message, payment}`). Seven states: SUCCESS, PENDING, FAILED, CHARGED_UNVERIFIED, REFUND_PENDING, REFUNDED, CASH. `Payment` has **no** full-card field: `bank` + `cardMasked` only (the schema pattern requires a mask character). `actions` (INQUIRY, REFUND) and `canPartialRefund` (gateway capability) are the server's. Backend: implement all three.
 81. **Banners (KAN-232, D-233).** New admin paths (proposal): `GET|POST /admin/banners` (list city-scoped, no paging), `PUT /admin/banners/{id}`, `POST /admin/banners/{id}/status` `{enabled}` (409 for an ended banner), `POST /admin/uploads/banner-image` (multipart `file` → `{imageId,url}`; the server checks type from the bytes, ≤ 2 MB, 3:1 ±2 %, and re-encodes). `Banner.destination` is `{kind: rest|cat|offers|none, id?, name?}` (name is response-only); `startDay`/`endDay` are Tehran days, the end day inclusive. The status shown in the list is derived from `enabled` + the days, never stored. Create/edit are not «risky» in the prototype (no reason/password); the server still audits them.
 
-84. **Payment refunds (KAN-221, D-236).** `POST /admin/orders/{id}/refunds` (note 67) is used when the payment has an order. New proposal: `POST /admin/payments/{id}/refunds` for a payment without an order (charged without order, duplicate) — same `RefundRequest` + `RiskConfirm` + `Idempotency-Key`, same 409 `REFUND_EXCEEDS` / `GATEWAY_NO_PARTIAL`, payer DOKOON. The destination is always the payment's own card and gateway reference; neither path has a field for another card or account. `canPartialRefund` on `Payment` is the gateway capability. Backend: implement the new path.
+84. **Payment refunds (KAN-221, D-236).** `POST /admin/orders/{id}/refunds` (note 67) is used when the payment has an order. New proposal: `POST /admin/payments/{id}/refunds` for a payment without an order (charged without order, duplicate) — same `RefundRequest` + `RiskConfirm` + `Idempotency-Key`, same 409 `REFUND_EXCEEDS` / `GATEWAY_NO_PARTIAL`, payer LOGHMECHI. The destination is always the payment's own card and gateway reference; neither path has a field for another card or account. `canPartialRefund` on `Payment` is the gateway capability. Backend: implement the new path.
 
 86. **Payment mismatches (KAN-222, D-238).** No new path: `GET /admin/payments?mismatch=ANY|CHARGED_WITHOUT_ORDER|VERIFIED_WITHOUT_SETTLEMENT|DUPLICATE` (note 82) returns the reconciliation list; each row's `mismatch.type/status` and `actions` (INQUIRY, REFUND) are the server's, and the panel offers exactly those buttons. Backend: a resolved mismatch stays listable (`status` RESOLVED) so the audit trail is kept.
 83. **Discount codes (KAN-233, D-235).** New admin paths (proposal): `GET|POST /admin/discount-codes` (list is paged, `kind` = CAMPAIGN | PERSONAL_REFUND and `q` filters; create is CAMPAIGN only, 409 CODE_TAKEN), `POST /admin/discount-codes/preview` (server-computed split of a sample order, floored commission), `POST /admin/discount-codes/{id}/status` (409 for a personal refund code), `GET /admin/discount-codes/{id}/usage`. Personal refund codes (D-218) carry `personal {customerName, orderId, orderNumber, createdBy, createdAt}` and are read-only; the customer name is whatever the server masks.
@@ -580,15 +580,15 @@ Nothing here is implemented as an invented endpoint; the frontend works around e
 All values are admin settings (D-221); none is a client constant. All rows D-245..D-251 are approved by the owner (2026-12-22).
 
 93. **Wave dispatch (D-245).** Server only. Offers go to online, free couriers by waves: `waves = [{radiusKm: 3, seconds: 60}, {radiusKm: 6, seconds: 60}, {radiusKm: null /* whole city */, seconds: 60}]`, then the whole city again every `repeatSeconds = 60` until accepted or cancelled. Search starts at the restaurant's `ready` or at `readyAt − leadMinutes` (4), whichever is first (`readyAt = acceptedAt + prepMinutes`, moved by `extend`). `Offer.expiresAt` = end of the wave; courier events stay `offer.created` / `offer.gone {reason: expired}`; optional `Offer.wave` (integer) for logs. Admin proposal: `GET|PUT /admin/settings/dispatch {leadMinutes 0..30, waves[1..5] {radiusKm 1..100 | null, seconds 15..600}, repeatSeconds 15..600}` (super, `RiskConfirm`). End of the last wave = «پیک پیدا نشد» on admin live orders.
-94. **Customer: searching and no-courier choice (D-246, D-247).** `Order.dispatch {state: SEARCHING | FOUND | NOT_FOUND, startedAt, options?: [WAIT, PICKUP, CANCEL], deliveryFeeRefund?}` (only DELIVERY + DOKOON, `null` otherwise); `Order.stages` gets the server stage «در حال پیدا کردن پیک». `POST /orders/{id}/no-courier-choice {choice}` with `Idempotency-Key`: `WAIT` keeps searching; `PICKUP` turns the order into `fulfillmentType PICKUP` (pickup info filled, delivery fee refunded to the same card or removed from the cash amount, `totals` updated, restaurant gets `order.updated` with new `allowedActions`); `CANCEL` = full refund. 409 `COURIER_FOUND` if a courier accepted meanwhile; 409 `INVALID_TRANSITION` after pickup by the courier. Notification at `NOT_FOUND` (`target {screen: track, id}`). Refund payer for the DOKOON case: `DOKOON` (D-247).
-95. **Restaurant: own courier unavailable today (D-248).** `RestaurantSettings.fallbackToDokoon` (boolean, default true for RESTAURANT); `PUT /r/courier-availability {available: boolean}` → `RestaurantSettings.ownCourierAvailableToday` + `ownCourierUnavailableUntil` (next Tehran midnight, server resets). While unavailable, the quote for new orders uses DOKOON (Dokoon fee tiers) when `fallbackToDokoon`, else DELIVERY is unavailable with reason «پیک رستوران امروز در دسترس نیست» and PICKUP stays. Audited; realtime `settings.updated`.
-96. **Restaurant: rescue with a Dokoon courier (D-249, D-251).** `allowedActions` gains `request_dokoon_courier` (DELIVERY + RESTAURANT, before `ship`). `POST /r/orders/{id}/dokoon-courier/quote` → `{quoteId, customerPaidFee, dokoonFee, difference, termsVersion}`; `POST /r/orders/{id}/dokoon-courier {quoteId, acknowledged: true}` (`Idempotency-Key`; 409 `QUOTE_EXPIRED`, `INVALID_TRANSITION`) → order now `deliveryProvider DOKOON` with `providerChange {from, to, at, reason: RESTAURANT_COURIER_UNAVAILABLE}`, wave dispatch from wave 1, customer notified, `phoneFull` ends (D-211 no longer applies). Customer price unchanged. `Order.finance.adjustments` gains `COURIER_RESCUE_DIFF` (restaurant pays `max(0, dokoonFee − customerPaidFee)`), `GATEWAY_FEE`, `FAULT_CANCEL_FEE` (D-251); `Settlement.adjustments` the same. Reject/cancel reasons get `fault: RESTAURANT | DOKOON | CUSTOMER | NONE` (admin support settings). Admin restaurant profile: `faultCancels30d`.
+94. **Customer: searching and no-courier choice (D-246, D-247).** `Order.dispatch {state: SEARCHING | FOUND | NOT_FOUND, startedAt, options?: [WAIT, PICKUP, CANCEL], deliveryFeeRefund?}` (only DELIVERY + LOGHMECHI, `null` otherwise); `Order.stages` gets the server stage «در حال پیدا کردن پیک». `POST /orders/{id}/no-courier-choice {choice}` with `Idempotency-Key`: `WAIT` keeps searching; `PICKUP` turns the order into `fulfillmentType PICKUP` (pickup info filled, delivery fee refunded to the same card or removed from the cash amount, `totals` updated, restaurant gets `order.updated` with new `allowedActions`); `CANCEL` = full refund. 409 `COURIER_FOUND` if a courier accepted meanwhile; 409 `INVALID_TRANSITION` after pickup by the courier. Notification at `NOT_FOUND` (`target {screen: track, id}`). Refund payer for the LOGHMECHI case: `LOGHMECHI` (D-247).
+95. **Restaurant: own courier unavailable today (D-248).** `RestaurantSettings.fallbackToLoghmechi` (boolean, default true for RESTAURANT); `PUT /r/courier-availability {available: boolean}` → `RestaurantSettings.ownCourierAvailableToday` + `ownCourierUnavailableUntil` (next Tehran midnight, server resets). While unavailable, the quote for new orders uses LOGHMECHI (Dokoon fee tiers) when `fallbackToLoghmechi`, else DELIVERY is unavailable with reason «پیک رستوران امروز در دسترس نیست» and PICKUP stays. Audited; realtime `settings.updated`.
+96. **Restaurant: rescue with a Dokoon courier (D-249, D-251).** `allowedActions` gains `request_loghmechi_courier` (DELIVERY + RESTAURANT, before `ship`). `POST /r/orders/{id}/loghmechi-courier/quote` → `{quoteId, customerPaidFee, loghmechiFee, difference, termsVersion}`; `POST /r/orders/{id}/loghmechi-courier {quoteId, acknowledged: true}` (`Idempotency-Key`; 409 `QUOTE_EXPIRED`, `INVALID_TRANSITION`) → order now `deliveryProvider LOGHMECHI` with `providerChange {from, to, at, reason: RESTAURANT_COURIER_UNAVAILABLE}`, wave dispatch from wave 1, customer notified, `phoneFull` ends (D-211 no longer applies). Customer price unchanged. `Order.finance.adjustments` gains `COURIER_RESCUE_DIFF` (restaurant pays `max(0, loghmechiFee − customerPaidFee)`), `GATEWAY_FEE`, `FAULT_CANCEL_FEE` (D-251); `Settlement.adjustments` the same. Reject/cancel reasons get `fault: RESTAURANT | LOGHMECHI | CUSTOMER | NONE` (admin support settings). Admin restaurant profile: `faultCancels30d`.
 97. **Partner terms (D-250).** `/content/partner-terms` (`{title, body, version}`), written in `/admin/settings/general` (`partnerTerms`, maxLength 20000; a save raises `version`). `RegistrationRequest.acceptedTermsVersion` (required); `GET /r/me` → `termsAccepted: boolean`, `termsVersion`; `POST /r/terms/accept {version}` (409 when not the current version). Until accepted, the panel shows the terms before any other screen. The server stores who/when/version.
-98. **Dispatch contract details (KAN-273, D-252).** All four YAMLs now carry notes 93–97: customer `Order.dispatch` (`OrderDispatch`: `state`, `startedAt`, `options`, `deliveryFeeRefund`, `restaurantFault`), `OrderStage.key = FINDING_COURIER` (DOKOON delivery only, `status` stays `PREPARING`), `POST /orders/{id}/no-courier-choice`, content key `partner-terms`; restaurant `PUT /r/courier-availability`, `GET /r/terms`, `POST /r/terms/accept`, `POST /r/orders/{id}/dokoon-courier/quote` and `…/dokoon-courier`, `RestaurantSettings.fallbackToDokoon|ownCourierAvailableToday|ownCourierUnavailableUntil`, `RestaurantProfile.termsAccepted|termsVersion`, `Order.providerChange`, `OrderAction request_dokoon_courier`, `FinanceAdjustment.kind` `COURIER_RESCUE_DIFF|GATEWAY_FEE|FAULT_CANCEL_FEE`, `Settlement.adjustmentItems`, `RejectReason.fault`, realtime `settings.updated`, `RegistrationRequest.acceptedTermsVersion` (required, 422 `TERMS_NOT_ACCEPTED`); courier `Offer.wave`; admin `GET|PUT /admin/settings/dispatch`, `GET|PUT /admin/settings/fault-costs`, `LiveOrder.dispatch` (`OrderDispatchInfo`), `GeneralSettings.partnerTerms|partnerTermsVersion`, `AdminRestaurantProfile.faultCancels30d`, reject-reason `fault`, `Settlement.rescueDiff|faultFees`, `RegistrationRequest.acceptedTermsVersion`. Generated types are rebuilt with `npm run api:gen:*`; the MSW mocks serve every state (customer `dk-mock-dispatch`).
+98. **Dispatch contract details (KAN-273, D-252).** All four YAMLs now carry notes 93–97: customer `Order.dispatch` (`OrderDispatch`: `state`, `startedAt`, `options`, `deliveryFeeRefund`, `restaurantFault`), `OrderStage.key = FINDING_COURIER` (LOGHMECHI delivery only, `status` stays `PREPARING`), `POST /orders/{id}/no-courier-choice`, content key `partner-terms`; restaurant `PUT /r/courier-availability`, `GET /r/terms`, `POST /r/terms/accept`, `POST /r/orders/{id}/loghmechi-courier/quote` and `…/dokoon-courier`, `RestaurantSettings.fallbackToLoghmechi|ownCourierAvailableToday|ownCourierUnavailableUntil`, `RestaurantProfile.termsAccepted|termsVersion`, `Order.providerChange`, `OrderAction request_loghmechi_courier`, `FinanceAdjustment.kind` `COURIER_RESCUE_DIFF|GATEWAY_FEE|FAULT_CANCEL_FEE`, `Settlement.adjustmentItems`, `RejectReason.fault`, realtime `settings.updated`, `RegistrationRequest.acceptedTermsVersion` (required, 422 `TERMS_NOT_ACCEPTED`); courier `Offer.wave`; admin `GET|PUT /admin/settings/dispatch`, `GET|PUT /admin/settings/fault-costs`, `LiveOrder.dispatch` (`OrderDispatchInfo`), `GeneralSettings.partnerTerms|partnerTermsVersion`, `AdminRestaurantProfile.faultCancels30d`, reject-reason `fault`, `Settlement.rescueDiff|faultFees`, `RegistrationRequest.acceptedTermsVersion`. Generated types are rebuilt with `npm run api:gen:*`; the MSW mocks serve every state (customer `dk-mock-dispatch`).
 
 ## Real backend (2026-12-29, D-256..D-259)
 
-99. **Client names and CSRF.** `X-Dokoon-Client` is `customer-web` / `restaurant-web` / `fleet-web` / `admin-web`; a write refused with 403 asks `…/auth/csrf` once and is sent again.
+99. **Client names and CSRF.** `X-Loghmechi-Client` is `customer-web` / `restaurant-web` / `fleet-web` / `admin-web`; a write refused with 403 asks `…/auth/csrf` once and is sent again.
 100. **Paged lists.** `GET /addresses` and `GET /favorites/restaurants` answer `{items, nextCursor}`.
 101. **Fleets.** `/f/*` (courier contract) and `/admin/fleets` (admin contract) as the backend implements them.
-102. **Missing in the backend at `debafaa`:** `/r/orders/{id}/dokoon-courier` + `/quote`, `GET /r/debt`, `POST /r/debt/payment`, `GET /r/faq`, `GET /c/faq`; the courier API has no bearer token, so the Android courier app cannot keep a session.
+102. **Missing in the backend at `debafaa`:** `/r/orders/{id}/loghmechi-courier` + `/quote`, `GET /r/debt`, `POST /r/debt/payment`, `GET /r/faq`, `GET /c/faq`; the courier API has no bearer token, so the Android courier app cannot keep a session.

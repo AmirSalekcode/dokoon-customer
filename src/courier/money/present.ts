@@ -43,7 +43,7 @@ export function statCards(e: Earnings): StatView[] {
 export const balanceView = (e: Earnings) => ({
   balance: formatMoney(e.balance),
   cash: formatMoney(e.cashHeld),
-  dokoon: e.dokoonOwes === undefined ? undefined : formatMoney(e.dokoonOwes),
+  dokoon: e.loghmechiOwes === undefined ? undefined : formatMoney(e.loghmechiOwes),
   note: SETTLEMENT_NOTE,
 });
 

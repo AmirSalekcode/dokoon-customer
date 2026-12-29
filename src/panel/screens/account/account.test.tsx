@@ -173,7 +173,7 @@ describe('delivery method', () => {
     await user.click(screen.getByRole('button', { name: 'انصراف' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(route().screen).toBe('delivery');
-    expect(db.settings.deliveryProvider).toBe('DOKOON');
+    expect(db.settings.deliveryProvider).toBe('LOGHMECHI');
   });
 
   it('back to the Dokoon courier clears fee and radius', async () => {
@@ -190,7 +190,7 @@ describe('delivery method', () => {
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'ذخیره' }));
     await waitFor(() => expect(route().screen).toBe('account'));
     expect(db.settings).toMatchObject({
-      deliveryProvider: 'DOKOON',
+      deliveryProvider: 'LOGHMECHI',
       ownCourierFee: null,
       ownCourierRadiusKm: null,
     });
@@ -244,6 +244,6 @@ describe('delivery method', () => {
     await user.click(card(`پیک ${BRAND.name}`));
     await user.click(save());
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'ذخیره' }));
-    await waitFor(() => expect(db.settings.deliveryProvider).toBe('DOKOON'));
+    await waitFor(() => expect(db.settings.deliveryProvider).toBe('LOGHMECHI'));
   });
 });

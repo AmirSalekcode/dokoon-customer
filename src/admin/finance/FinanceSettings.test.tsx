@@ -30,7 +30,7 @@ describe('commission & fee settings (mock API)', () => {
     document.cookie = 'dk_mock_admin=; Max-Age=0; Path=/';
   });
 
-  it('every field renders from the server values, with the whole-order and DOKOON-only notes', async () => {
+  it('every field renders from the server values, with the whole-order and LOGHMECHI-only notes', async () => {
     const rate = await open();
     expect(rate).toHaveValue('12');
     expect(screen.getByLabelText(/سقف بدهی پیش‌فرض/)).toHaveValue('3000000');

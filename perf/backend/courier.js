@@ -13,7 +13,7 @@
 //
 // The live socket and its ticket (`POST /c/stream/ticket`, `wss://…/v1/c/stream`) are our proposal in
 // docs/contract-notes.md 33 — not in the contract yet. The script signs in like the Android app (bearer
-// token + `X-Dokoon-Client: courier-android`, contract-notes 30); the web uses an HttpOnly cookie instead.
+// token + `X-Loghmechi-Client: courier-android`, contract-notes 30); the web uses an HttpOnly cookie instead.
 //
 // Env: BASE_URL (…/v1), WS_URL (default: BASE_URL with ws(s)://…/c/stream),
 //      TOKENS (comma list of staging courier tokens; each racer uses a different one when there are enough),
@@ -116,7 +116,7 @@ export const options = {
 const headers = (token) => ({
   Authorization: `Bearer ${token}`,
   'Content-Type': 'application/json',
-  'X-Dokoon-Client': 'courier-android',
+  'X-Loghmechi-Client': 'courier-android',
 });
 
 /** Shared start time of the race rounds, and the offers raced (generated per run for the mock). */

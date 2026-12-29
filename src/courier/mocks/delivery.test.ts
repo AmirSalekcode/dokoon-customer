@@ -4,7 +4,7 @@ import * as D from './data';
 import * as S from './db';
 import { courierHandlers, resetCourierMockDb } from './handlers';
 
-// KAN-260 / KAN-265: the courier API serves only DELIVERY + DOKOON orders (server filter, D-208, note 65)
+// KAN-260 / KAN-265: the courier API serves only DELIVERY + LOGHMECHI orders (server filter, D-208, note 65)
 // and the courier's own support tickets (D-212).
 const BASE = 'http://courier.test/v1';
 const as = (phone: string) => (method: string, p: string, body?: unknown) =>
@@ -23,7 +23,7 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-describe('server filter: only DELIVERY + DOKOON', () => {
+describe('server filter: only DELIVERY + LOGHMECHI', () => {
   it('the server pool has own-courier and pickup orders, the offers never do', async () => {
     expect(D.serverOfferPool.some((s) => !D.courierVisible(s.method))).toBe(true);
     S.setOnline(true);
@@ -31,7 +31,7 @@ describe('server filter: only DELIVERY + DOKOON', () => {
     const offers = (await (await call('GET', '/c/offers')).json()) as Json[];
     expect(offers.length).toBe(8);
     for (const o of offers) {
-      expect(o).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' });
+      expect(o).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'LOGHMECHI' });
       expect(D.HIDDEN_IDS).not.toContain(o.id);
     }
     expect((await call('POST', '/c/offers/of-own/accept')).status).toBe(404);
@@ -42,7 +42,7 @@ describe('server filter: only DELIVERY + DOKOON', () => {
     await call('POST', '/c/offers/of2/accept');
     expect(await json(await call('GET', '/c/orders/active'))).toMatchObject({
       fulfillmentType: 'DELIVERY',
-      deliveryProvider: 'DOKOON',
+      deliveryProvider: 'LOGHMECHI',
     });
     const all: Json[] = [];
     let cursor: unknown;
@@ -52,7 +52,7 @@ describe('server filter: only DELIVERY + DOKOON', () => {
       cursor = page.nextCursor;
     } while (cursor);
     expect(all.length).toBe(45);
-    expect(all.every((h) => h.fulfillmentType === 'DELIVERY' && h.deliveryProvider === 'DOKOON')).toBe(true);
+    expect(all.every((h) => h.fulfillmentType === 'DELIVERY' && h.deliveryProvider === 'LOGHMECHI')).toBe(true);
     expect(all.map((h) => h.id)).not.toContain('h-own');
     expect(all.map((h) => h.id)).not.toContain('h-pickup');
     expect(D.serverHistory().length).toBe(47);
@@ -96,23 +96,23 @@ describe('courier support tickets', () => {
   });
 });
 
-describe('KAN-265: notifications and earnings carry only DELIVERY + DOKOON', () => {
-  it('every offer the demo stream can push is a DOKOON delivery (the live "notifications")', () => {
+describe('KAN-265: notifications and earnings carry only DELIVERY + LOGHMECHI', () => {
+  it('every offer the demo stream can push is a LOGHMECHI delivery (the live "notifications")', () => {
     expect(D.extraSeeds.length).toBeGreaterThan(0);
     for (const seed of D.extraSeeds) {
-      expect(seed.offer).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' });
-      expect(seed.order).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' });
+      expect(seed.offer).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'LOGHMECHI' });
+      expect(seed.order).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'LOGHMECHI' });
     }
     for (let i = 0; i < D.extraSeeds.length + 2; i++) {
-      expect(S.addOffer()).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' });
+      expect(S.addOffer()).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'LOGHMECHI' });
     }
   });
 
-  it('the order.updated payload (the active order) is the same DOKOON delivery', async () => {
+  it('the order.updated payload (the active order) is the same LOGHMECHI delivery', async () => {
     S.setOnline(true);
     await call('POST', '/c/offers/of1/accept');
     const active = await json(await call('GET', '/c/orders/active'));
-    expect(active).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' });
+    expect(active).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'LOGHMECHI' });
   });
 
   it('earnings are server aggregates: no order rows, so no hidden-method order can appear in them', async () => {

@@ -40,7 +40,7 @@
 4. **ماسک در سرور:** موبایل مشتری، شبا، آدرس، کارت (فقط بانک + شماره‌ی ماسک‌شده). در پاسخ و در داده‌ی خروجی اکسل.
 5. **Idempotency-Key** روی هر نوشتن مالی، هر گذر وضعیت سفارش، هر تیکت، و هر اقدام پرخطر ادمین. کلید تکراری = همان نتیجه‌ی اول.
 6. **خطاها:** `{code, message, details}`. `401` در **همه‌ی** کلاینت‌ها یعنی «نشست تمام شد» و کاربر را به ورود می‌برد؛ پس برای «رمز اشتباه در دیالوگ تأیید» هرگز ۴۰۱ نده (بخش ۴).
-7. **CSRF یکسان برای همه‌ی کلاینت‌های کوکی‌دار (D-193):** کوکی خواندنی `dk_csrf` ← هدر `X-CSRF-Token` روی هر درخواست نوشتنی + بررسی Origin. `GET /csrf` و `X-XSRF-TOKEN` کنار رفته‌اند. سایت هدر `X-Dokoon-Client: site-web` هم می‌فرستد.
+7. **CSRF یکسان برای همه‌ی کلاینت‌های کوکی‌دار (D-193):** کوکی خواندنی `lc_csrf` ← هدر `X-CSRF-Token` روی هر درخواست نوشتنی + بررسی Origin. `GET /csrf` و `X-XSRF-TOKEN` کنار رفته‌اند. سایت هدر `X-Loghmechi-Client: site-web` هم می‌فرستد.
 8. **CORS اندروید:** WebView هر سه اپ اندروید از Origin **`https://localhost`** درخواست می‌فرستد؛ این Origin را کنار دامنه‌های وب برای REST و WebSocket بپذیر.
 
 ---
@@ -50,10 +50,10 @@
 ### ۲-الف. روش تحویل (D-207، D-208، D-213، D-214 · یادداشت ۶۲، ۶۴، ۶۵، ۷۳)
 
 **مدل:**
-- هر رستوران دقیقاً یک نوع پیک دارد: `deliveryProvider = RESTAURANT | DOKOON | null`.
+- هر رستوران دقیقاً یک نوع پیک دارد: `deliveryProvider = RESTAURANT | LOGHMECHI | null`.
 - مشتری همیشه دو گزینه می‌بیند: `fulfillmentType = DELIVERY` (با همان پیک رستوران) یا `PICKUP` (مراجعه‌ی حضوری). مشتری بین دو پیک انتخاب نمی‌کند.
 - روی **هر سفارش snapshot** ذخیره می‌شود: `fulfillmentType`، `deliveryProvider` (در PICKUP = `null`)، `deliveryFee` (در PICKUP = ۰). تغییر تنظیم رستوران فقط سفارش‌های جدید را عوض می‌کند. همه‌جا (پنل‌ها، اکسل، گزارش‌ها) روش **از خود سفارش** خوانده می‌شود.
-- [پیش‌فرض] رستوران‌های موجود ← `DOKOON`. رستوران جدید در ثبت‌نام باید انتخاب کند. `null` ← فقط PICKUP فعال.
+- [پیش‌فرض] رستوران‌های موجود ← `LOGHMECHI`. رستوران جدید در ثبت‌نام باید انتخاب کند. `null` ← فقط PICKUP فعال.
 - **«ارائه‌دهندگان ارسال» (KAN-231) حذف شد (D-213).** پیک دکون ناوگان خود دکون است؛ شرکت ثالث نداریم.
 
 **پیک رستوران (D-214):** `ownCourierRadiusKm` (شعاع از پین رستوران) + `ownCourierFee` (ثابت)؛ رستوران‌دار تعیین می‌کند، سقفشان `ownCourierLimits` از ادمین. فاصله را سرور می‌سنجد؛ خارج از شعاع ← DELIVERY غیرفعال با پیام «خارج از محدودهٔ ارسال این رستوران»، PICKUP فعال می‌ماند.
@@ -71,17 +71,17 @@
 - `Quote` ← `fulfillmentOptions` (هر دو گزینه با `available` و دلیل)، `pickup`، `quoteId`.
 - `POST /orders` ← `409 FULFILLMENT_CHANGED` (با `details.quote` تازه، وقتی روش/هزینه/دسترس‌پذیری بین پیش‌فاکتور و ثبت عوض شده) · `422 OUT_OF_DELIVERY_RANGE | DELIVERY_UNAVAILABLE | CASH_NOT_ALLOWED`.
 - `RestaurantCard` ← `deliveryProvider`، `deliveryAvailable`، `pickupAvailable`.
-- `Order` ← `fulfillmentType`، `deliveryProvider`، **`stages[]` (جای `step`؛ `step` منسوخ است)**، `pickup`، `urgentCallUntil`؛ `courier` فقط در DOKOON.
+- `Order` ← `fulfillmentType`، `deliveryProvider`، **`stages[]` (جای `step`؛ `step` منسوخ است)**، `pickup`، `urgentCallUntil`؛ `courier` فقط در LOGHMECHI.
 - سفارش مجدد تنظیمات **فعلی** رستوران را می‌خواند.
 - اعلان `target.screen = order` («سفارش شما آمادهٔ تحویل است» برای PICKUP) صفحه‌ی پیگیری را باز می‌کند.
 
 **تغییرات قرارداد رستوران** (`restaurant/dokoon-restaurant-openapi.yaml`):
 - `RestaurantSettings` و `RegistrationRequest` ← `deliveryProvider` (در ثبت‌نام اجباری)، `ownCourierFee`، `ownCourierRadiusKm`، `ownCourierLimits` (فقط‌خواندنی). `PUT /r/settings` ← `422` برای هزینه/شعاع خالی یا بالای سقف؛ تغییر audit می‌شود.
 - سفارش ← `fulfillmentType`، `deliveryProvider`، `deliveryFee`، `allowedActions[]`، `recipient`، `grossTotal`، `finance`، `urgentCallUntil`. فیلتر لیست `fulfillmentType`. دلیل‌های رد با `appliesTo`.
-- **شماره‌ی مشتری (D-211):** `Order.recipient {name, phone, phoneFull, address, lat, lng}`. `phoneFull = true` و شماره‌ی کامل **فقط** در DELIVERY + RESTAURANT، از پذیرش تا تحویل/لغو. بقیه‌ی زمان‌ها و روش‌ها ماسک. هرگز شماره‌ی کامل در اکسل نه. `customerPhoneMasked` منسوخ. `call_customer` فقط همان موقع در `allowedActions`؛ `call_courier` فقط در DOKOON.
+- **شماره‌ی مشتری (D-211):** `Order.recipient {name, phone, phoneFull, address, lat, lng}`. `phoneFull = true` و شماره‌ی کامل **فقط** در DELIVERY + RESTAURANT، از پذیرش تا تحویل/لغو. بقیه‌ی زمان‌ها و روش‌ها ماسک. هرگز شماره‌ی کامل در اکسل نه. `customerPhoneMasked` منسوخ. `call_customer` فقط همان موقع در `allowedActions`؛ `call_courier` فقط در LOGHMECHI.
 
 **تغییرات قرارداد پیک** (`courier/dokoon-courier-openapi.yaml`):
-- اپ پیک **فقط** `DELIVERY` + `DOKOON` می‌بیند و **فیلتر سمت سرور است** (اپ هیچ کد فیلتری ندارد): `/c/offers`، `/c/orders/active`، رویدادهای `order.*`/`offer.*`، `/c/orders/history`، و جمع‌های `/c/earnings` و `/c/settlements`.
+- اپ پیک **فقط** `DELIVERY` + `LOGHMECHI` می‌بیند و **فیلتر سمت سرور است** (اپ هیچ کد فیلتری ندارد): `/c/offers`، `/c/orders/active`، رویدادهای `order.*`/`offer.*`، `/c/orders/history`، و جمع‌های `/c/earnings` و `/c/settlements`.
 - `HistoryItem` حالا تایپ دارد: `id, no, rest, toArea, deliveredAt, km, earn, cash, cashCollected`.
 - ⚠️ نام‌گذاری: `ActiveOrder.stage = pickup` (پیک غذا را از رستوران می‌گیرد) **ربطی به** `PICKUP` (مشتری خودش می‌آید) ندارد.
 
@@ -91,13 +91,13 @@
 ```
 grossTotal      = itemsTotal − restaurantDiscount + deliveryFee
 commission      = floor(grossTotal × commissionRate)        // پیش‌فرض ۱۲٪، روی کل مبلغ شامل ارسال، هر سه روش
-customerPays    = grossTotal − dokoonDiscount
-restaurantShare = grossTotal − commission − dokoonCourierFee
+customerPays    = grossTotal − loghmechiDiscount
+restaurantShare = grossTotal − commission − loghmechiCourierFee
 restaurantDue   = restaurantShare − cashReceivedByRestaurant
 ```
 - `commissionRate` و `commission` **روی سفارش هنگام ثبت ذخیره می‌شوند**؛ تغییر نرخ سفارش قدیمی را عوض نمی‌کند. پیش‌فرض سراسری + استثنای هر رستوران فقط توسط ادمین.
 - کمیسیون به مبلغ مشتری اضافه نمی‌شود و **هرگز در قرارداد مشتری نمی‌آید**.
-- `dokoonCourierFee` = همان هزینه‌ی ارسالی که از مشتری گرفته شده (همه‌اش مال دکون)؛ کد تخفیف دکون آن را کم نمی‌کند (D-216).
+- `loghmechiCourierFee` = همان هزینه‌ی ارسالی که از مشتری گرفته شده (همه‌اش مال دکون)؛ کد تخفیف دکون آن را کم نمی‌کند (D-216).
 - **ردیف‌های مرجع با عدد دقیق:** `contract/finance-examples.json` (تست: `scripts/finance-examples.test.ts`). خروجی ماژول مالی‌ات باید همین اعداد را بدهد.
 
 **نقد:**
@@ -108,7 +108,7 @@ restaurantDue   = restaurantShare − cashReceivedByRestaurant
 
 **بازگشت وجه:**
 - آنلاین: فقط به **همان کارت** با همان مرجع درگاه؛ کامل یا جزئی. هیچ فیلد کارت/شبای دیگر نیست.
-- جزئی (D-217): `commission = floor((grossTotal − refunded) × rate)`؛ سند قبلی معکوس + سند تازه. ادمین `payer` را انتخاب می‌کند: `RESTAURANT` یا `DOKOON`. رستوران ردیف «اصلاح بازگشت وجه» (`REFUND_ADJUSTMENT`) می‌بیند.
+- جزئی (D-217): `commission = floor((grossTotal − refunded) × rate)`؛ سند قبلی معکوس + سند تازه. ادمین `payer` را انتخاب می‌کند: `RESTAURANT` یا `LOGHMECHI`. رستوران ردیف «اصلاح بازگشت وجه» (`REFUND_ADJUSTMENT`) می‌بیند.
 - سفارش **نقدی** (D-218): بدون کارت/شبا/کیف‌پول؛ مشتری یک **کد تخفیف شخصی یک‌بارمصرف** به همان مبلغ می‌گیرد (۹۰ روز، همه‌ی رستوران‌ها) ← `Promo.kind = personal_refund` (+ `amount`، `refundOrderId`، `ticketId`)، `Order.refundCode`، `totals.refunded`.
 
 **سقف بدهی (D-219):**
@@ -117,8 +117,8 @@ restaurantDue   = restaurantShare − cashReceivedByRestaurant
 - در سقف ← سرور **پرداخت نقدی سفارش‌های جدید** آن رستوران را خاموش می‌کند (`cashEnabled=false` + `cashDisabledReason`) تا بدهی با تهاتر یا پرداخت آنلاین زیر سقف برود. رستوران تعلیق نمی‌شود.
 
 **مسیرها/فیلدهای جدید رستوران:**
-- `Order.finance`: `itemsTotal, restaurantDiscount, dokoonDiscount, deliveryFee, grossTotal, customerPays, commissionRate, commission, dokoonCourierFee, restaurantShare, cashReceivedByRestaurant, restaurantDue, adjustments[]` (`REFUND_ADJUSTMENT`، `CANCEL_REVERSAL` با `payer`).
-- `Settlement` ← `grossTotal, dokoonCourierFees, cashReceivedByRestaurant, adjustments, debtCarriedIn, debtCarriedOut, net, netKind` (`note` منسوخ).
+- `Order.finance`: `itemsTotal, restaurantDiscount, loghmechiDiscount, deliveryFee, grossTotal, customerPays, commissionRate, commission, loghmechiCourierFee, restaurantShare, cashReceivedByRestaurant, restaurantDue, adjustments[]` (`REFUND_ADJUSTMENT`، `CANCEL_REVERSAL` با `payer`).
+- `Settlement` ← `grossTotal, loghmechiCourierFees, cashReceivedByRestaurant, adjustments, debtCarriedIn, debtCarriedOut, net, netKind` (`note` منسوخ).
 - `GET /r/debt` (`outstanding, cap, warnAt, level, cashDisabled, cashDisabledReason, lastOffsets`)، `POST /r/debt/payment {amount}` ← redirect درگاه، رویداد زنده‌ی `debt.updated`.
 - **callback پرداخت بدهی (یادداشت ۷۶):** وب ← `https://panel.loghmechiapp.ir/reports?debtPay=ok|fail|cancel` · اندروید ← `ir.loghmechiapp.restaurant://reports?debtPay=ok|fail|cancel`. پنل این را فقط اشاره می‌داند و دوباره `GET /r/debt` را می‌خواند.
 
@@ -162,8 +162,8 @@ restaurantDue   = restaurantShare − cashReceivedByRestaurant
 - اگر هم‌زمان پیک پیدا شد ← `409 COURIER_FOUND`.
 
 **رستوران با پیک خودش:**
-- کلید موقت «پیک خودم امروز در دسترس نیست» (`PUT /r/courier-availability`)، تا نیمه‌شب تهران. سفارش‌های جدید: اگر `fallbackToDokoon` روشن ← پیک دکون با هزینه‌ی دکون؛ وگرنه فقط حضوری.
-- نجات سفارش ثبت‌شده: `request_dokoon_courier` در `allowedActions` (قبل از «در مسیر») ← `POST /r/orders/{id}/dokoon-courier/quote` ← تأیید رستوران با `POST /r/orders/{id}/dokoon-courier`. مبلغ مشتری عوض نمی‌شود؛ **تفاوت هزینه‌ی پیک دکون را رستوران می‌دهد** (سند `COURIER_RESCUE_DIFF` در دفتر بدهی). `providerChange` روی سفارش ثبت و audit می‌شود، بعد جست‌وجوی موجی از موج ۱.
+- کلید موقت «پیک خودم امروز در دسترس نیست» (`PUT /r/courier-availability`)، تا نیمه‌شب تهران. سفارش‌های جدید: اگر `fallbackToLoghmechi` روشن ← پیک دکون با هزینه‌ی دکون؛ وگرنه فقط حضوری.
+- نجات سفارش ثبت‌شده: `request_loghmechi_courier` در `allowedActions` (قبل از «در مسیر») ← `POST /r/orders/{id}/loghmechi-courier/quote` ← تأیید رستوران با `POST /r/orders/{id}/loghmechi-courier`. مبلغ مشتری عوض نمی‌شود؛ **تفاوت هزینه‌ی پیک دکون را رستوران می‌دهد** (سند `COURIER_RESCUE_DIFF` در دفتر بدهی). `providerChange` روی سفارش ثبت و audit می‌شود، بعد جست‌وجوی موجی از موج ۱.
 - قوانین همکاری (`/content/partner-terms`، با نسخه) را رستوران در ثبت‌نام و با هر نسخه‌ی تازه می‌پذیرد (`POST /r/terms/accept`)؛ زمان و نسخه‌ی پذیرش ثبت شود.
 - لغو به تقصیر رستوران (D-251): کارمزد درگاه (`GATEWAY_FEE`) و هزینه‌ی لغو (`FAULT_CANCEL_FEE`) بدهی رستوران می‌شود؛ دلیل‌های رد/لغو ویژگی `fault` می‌گیرند. هزینه‌ی لغو به‌طور پیش‌فرض برابر نرخ کمیسیون است (یعنی کمیسیون لغو به تقصیر رستوران برنمی‌گردد). در سفارش پیک دکون که پیک پیدا نشد (تقصیر رستوران نیست) اگر مشتری لغو کند، رستوران سهمش را می‌گیرد و هزینه با دکون است (D-247).
 
@@ -173,7 +173,7 @@ restaurantDue   = restaurantShare − cashReceivedByRestaurant
 ⚠️ مسیرهایی که در یادداشت‌ها «proposal» نوشته شده‌اند پیشنهاد فرانت‌اند؛ اگر شکلشان را عوض کردی خبر بده تا کلاینت را هم عوض کنیم. فیلدها مهم‌ترند تا اسم مسیر.
 
 ### ۳-الف. نشست و دسترسی
-- **فقط کوکی:** `dk_admin_session` (HttpOnly، Secure، SameSite) + `dk_csrf` ← `X-CSRF-Token`. هیچ توکنی در storage نیست. بیکاری ۱۵ دقیقه ← نشست تمام.
+- **فقط کوکی:** `dk_admin_session` (HttpOnly، Secure، SameSite) + `lc_csrf` ← `X-CSRF-Token`. هیچ توکنی در storage نیست. بیکاری ۱۵ دقیقه ← نشست تمام.
 - ورود: موبایل (`09…`) یا ایمیل ← رمز ← کد پیامکی. قفل بعد از ۵ خطا (`423`). بدون Authenticator (D-195). «تغییر رمز» ← خروج از دستگاه‌های دیگر.
 - ادمین تازه: پنل هرگز رمز نمی‌سازد؛ سرور پیامک «تعیین رمز» می‌فرستد.
 - دو نقش: `super` و `city`. **محدودسازی شهر کار سرور است** (سفارش، تیکت، بدهی، اکسل، داشبورد…)؛ بیرون از شهر ← `403/404`. پنل فقط آینه است. مسیرهای `x-city-scoped` و `x-roles` در قرارداد علامت خورده‌اند.
@@ -194,13 +194,13 @@ restaurantDue   = restaurantShare − cashReceivedByRestaurant
 | داشبورد | KAN-216 / ۷۱ | `GET /admin/dashboard` (کاشی‌های امروز، سفارش در هر ساعت تهران، هشدارها) |
 | سفارش‌های زنده | KAN-217 / ۷۲ | `GET /admin/orders/live` (`stageSince`) + `wss://…/admin/orders/live/stream`؛ بدون WS، polling هر ۱۵ ثانیه. سن سفارش با **ساعت سرور** |
 | همه‌ی سفارش‌ها | KAN-218 / ۷۵ | `GET /admin/orders` (`q` = شماره سفارش یا موبایل، نرمال‌سازی ارقام در سرور؛ فیلتر روش تحویل) |
-| جزئیات سفارش | KAN-219 / ۷۷ | `GET /admin/orders/{id}` (timeline فقط مراحل همان روش، پول، لغو، تعیین پیک فقط DOKOON، لاگ تماس) |
+| جزئیات سفارش | KAN-219 / ۷۷ | `GET /admin/orders/{id}` (timeline فقط مراحل همان روش، پول، لغو، تعیین پیک فقط LOGHMECHI، لاگ تماس) |
 | پرداخت‌ها | KAN-220 / ۸۲ | `GET /admin/payments` (`view`، `mismatch`، `q`)، `GET /admin/payments/{id}`، استعلام درگاه. هفت حالت پرداخت؛ **کارت‌به‌کارت نداریم** |
 | بازپرداخت | KAN-221 / ۸۴ | `POST /admin/orders/{id}/refunds` و برای پرداخت بی‌سفارش `POST /admin/payments/{id}/refunds`؛ `409 REFUND_EXCEEDS` |
 | مغایرت‌ها | KAN-222 / ۸۶ | همان `GET /admin/payments?mismatch=CHARGED_WITHOUT_ORDER|VERIFIED_WITHOUT_SETTLEMENT|DUPLICATE`؛ دکمه‌ها از `actions` سرور |
 | رستوران‌ها/پیک‌ها/مشتری‌ها | KAN-223..227 | پروفایل‌ها، `GET|PUT /admin/restaurants/{id}/delivery` (تغییر نوع پیک = پرخطر، فقط سفارش‌های جدید)، درخواست‌های ثبت‌نام با **URL امضاشده‌ی کوتاه‌مدت** برای مدارک، مسدودسازی مشتری، صف تغییر شبا و صف عکس غذا |
 | تسویه‌ها | KAN-228 / ۷۸ | `GET /admin/settlements?kind&status&q`، `POST /admin/settlements/{id}/copy` (`SHEBA|HOLDER|AMOUNT`؛ audit می‌شود و مقدار کامل را برمی‌گرداند)، پرداخت پرخطر |
-| مالی | KAN-229 / ۷۹ | `GET|PUT /admin/settings/finance` (+ `courierFeeTiers` فقط DOKOON، `debtWarnPercent`، `ownCourierLimits`)، `GET /admin/finance-overrides`، `PUT /admin/restaurants/{id}/finance-overrides`، `GET /admin/reports/commission`، `GET /admin/restaurant-debts` |
+| مالی | KAN-229 / ۷۹ | `GET|PUT /admin/settings/finance` (+ `courierFeeTiers` فقط LOGHMECHI، `debtWarnPercent`، `ownCourierLimits`)، `GET /admin/finance-overrides`، `PUT /admin/restaurants/{id}/finance-overrides`، `GET /admin/reports/commission`، `GET /admin/restaurant-debts` |
 | درگاه‌ها | KAN-230 / ۸۰ | `GET|POST /admin/gateways`، `PUT …/{id}`، `POST …/{id}/test|status|default|archive`. درگاه جدید همیشه TEST؛ فعال‌سازی فقط بعد از تست موفق؛ همیشه یک پیش‌فرض فعال. **`merchantId` و `secret` فقط‌نوشتنی، هرگز در پاسخ** |
 | بنرها | KAN-232 / ۸۱ | `GET|POST /admin/banners`، `PUT …/{id}`، `POST …/{id}/status` (`409` برای بنر تمام‌شده)، `POST /admin/uploads/banner-image` (نوع را از بایت‌ها چک کن)، `GET /admin/banner-destinations`. وضعیت بنر ذخیره نمی‌شود؛ از فعال/غیرفعال + بازه (تهران، روز پایان شامل) ساخته می‌شود |
 | کدهای تخفیف | KAN-233 / ۸۳ | `GET|POST /admin/discount-codes` (`kind = CAMPAIGN | PERSONAL_REFUND`؛ `409 CODE_TAKEN`)، `POST /admin/discount-codes/preview` (**سرور** سهم‌ها را برای سفارش نمونه حساب می‌کند)، گزارش مصرف |
@@ -251,11 +251,11 @@ restaurantDue   = restaurantShare − cashReceivedByRestaurant
 
 - [ ] همه‌ی مسیرهای چهار قرارداد (به‌خصوص تغییرات بخش ۲ و همه‌ی مسیرهای ادمین بخش ۳).
 - [ ] ماژول مالی مشترک که دقیقاً اعداد `contract/finance-examples.json` را بدهد.
-- [ ] نشست کوکی + CSRF (`dk_csrf` / `X-CSRF-Token`) برای سایت، وب رستوران، وب پیک و ادمین.
+- [ ] نشست کوکی + CSRF (`lc_csrf` / `X-CSRF-Token`) برای سایت، وب رستوران، وب پیک و ادمین.
 - [ ] refresh token چرخشی برای اپ‌های اندروید (توکن‌ها در Android Keystore نگه داشته می‌شوند).
 - [ ] CORS برای `https://localhost` (WebView) کنار دامنه‌های وب — REST و WebSocket.
 - [ ] WebSocketها: سفارش‌های رستوران (قاب پیام و Idempotency، یادداشت ۲۳)، پیشنهادهای پیک (پذیرش **اتمیک**: اولین پیک برنده، بقیه `409`)، سفارش‌های زنده‌ی ادمین، رویدادهای `debt.updated` و `ticket.answered`.
-- [ ] فیلتر سمت سرور اپ پیک (فقط DELIVERY + DOKOON).
+- [ ] فیلتر سمت سرور اپ پیک (فقط DELIVERY + LOGHMECHI).
 - [ ] ماسک در سرور، محدودسازی شهر ادمین، audit برای اقدام‌های پرخطر و export.
 - [ ] URL امضاشده‌ی کوتاه‌مدت برای مدارک و عکس‌ها (میزبان باید در CSP `img-src` باشد).
 - [ ] `GET /restaurants?q=` (جست‌وجوی متنی، یادداشت ۵۵) و `/content/cookies` (یادداشت ۵۴).

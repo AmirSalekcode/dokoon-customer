@@ -31,7 +31,7 @@ describe('generated API client against mock server', () => {
         addressId: 'a1',
         payMethod: 'cash',
         lines: [{ foodId: 'n1', qty: 1 }],
-        promoCode: 'DOKOON10',
+        promoCode: 'LOGHME10',
       },
     });
     expect(data?.itemsTotal).toBe(285000);

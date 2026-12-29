@@ -72,7 +72,7 @@ test('offers tab (guest) → campaign → restaurant; system back returns step b
   const offers = onScreen(page, 'offers');
   await expect(offers.getByRole('heading', { level: 1, name: 'تخفیف‌ها' })).toBeVisible();
   await expect(
-    offers.getByRole('region', { name: 'کدهای تخفیف' }).getByRole('button', { name: 'استفاده کد DOKOON10' }),
+    offers.getByRole('region', { name: 'کدهای تخفیف' }).getByRole('button', { name: 'استفاده کد LOGHME10' }),
   ).toBeVisible();
   await expect(offers.getByRole('region', { name: 'رستوران‌های تخفیف‌دار' })).toBeVisible();
   await noHorizontalOverflow(page);

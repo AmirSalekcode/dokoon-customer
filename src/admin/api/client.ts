@@ -9,7 +9,7 @@ import type { paths } from './schema';
  * error kinds) with the cookie session and CSRF of D-193 — no token in any web storage. Every write gets an
  * `Idempotency-Key` (a caller that repeats one user action passes its own key).
  */
-export const CLIENT_HEADER = 'X-Dokoon-Client';
+export const CLIENT_HEADER = 'X-Loghmechi-Client';
 export const ADMIN_CLIENT = 'admin-web';
 export const IDEMPOTENCY_HEADER = 'Idempotency-Key';
 const SAFE = ['GET', 'HEAD', 'OPTIONS'];

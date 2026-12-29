@@ -131,8 +131,8 @@ export const courierHandlers = [
     tokenSeq += 1;
     const token = `c-${tokenSeq}-${phone}`;
     const me: VerifyResult = D.me(phone, statusOf(phone), db().docs);
-    if (request.headers.get('X-Dokoon-Client') === 'courier-android')
-      return HttpResponse.json({ ...me, accessToken: token });
+    if (request.headers.get('X-Loghmechi-Client') === 'courier-android')
+      return HttpResponse.json({ ...me, accessToken: token, refreshToken: `r-${token}`, expiresInSec: 900 });
     // Web: the session is an HttpOnly cookie; the body never carries the token. (Mock builds only: MSW
     // keeps mocked cookies in its own `__msw-cookie-store__` in localStorage; a real HttpOnly cookie is
     // unreadable to scripts and production builds contain no MSW.)

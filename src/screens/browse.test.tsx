@@ -179,7 +179,7 @@ describe('<OffersScreen /> — spec §2 offers tab', () => {
     expect(screen.getByRole('status', { name: 'در حال بارگذاری' })).toBeInTheDocument();
     const codes = await ready();
     expect(screen.getByRole('heading', { level: 1, name: 'تخفیف‌ها' })).toBeInTheDocument();
-    expect(within(codes).getByRole('button', { name: 'استفاده کد DOKOON10' })).toBeInTheDocument();
+    expect(within(codes).getByRole('button', { name: 'استفاده کد LOGHME10' })).toBeInTheDocument();
     const rests = screen.getByRole('region', { name: 'رستوران‌های تخفیف‌دار' });
     expect(cardNames(rests)).toEqual(['کباب‌سرای نقش‌جهان', 'برگر لاین']);
     const camps = screen.getByRole('region', { name: 'کمپین‌ها' });

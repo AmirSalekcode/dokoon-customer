@@ -15,7 +15,7 @@ type Options = Pick<HttpOptions, 'retries' | 'timeoutMs' | 'isOnline'> & {
 };
 
 /** Tells the server which browser client is calling; it sets the cookie session only for these names (D-256). */
-export const CLIENT_HEADER = 'X-Dokoon-Client';
+export const CLIENT_HEADER = 'X-Loghmechi-Client';
 export const CUSTOMER_CLIENT = 'customer-web';
 export const RESTAURANT_CLIENT = 'restaurant-web';
 

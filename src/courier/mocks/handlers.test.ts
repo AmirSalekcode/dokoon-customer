@@ -229,7 +229,7 @@ describe('courier mock API — session', () => {
     });
 
   it('web: the session is an HttpOnly cookie and the body carries no token', async () => {
-    const res = await verify({ 'X-Dokoon-Client': 'courier-web' });
+    const res = await verify({ 'X-Loghmechi-Client': 'courier-web' });
     const cookie = res.headers.get('Set-Cookie') ?? '';
     expect(cookie).toMatch(new RegExp(`^${SESSION_COOKIE}=c-\\d+-09131234567;`));
     expect(cookie).toContain('HttpOnly');
@@ -239,7 +239,7 @@ describe('courier mock API — session', () => {
   });
 
   it('app: the token comes in the body and no cookie is set', async () => {
-    const res = await verify({ 'X-Dokoon-Client': 'courier-android' });
+    const res = await verify({ 'X-Loghmechi-Client': 'courier-android' });
     expect(res.headers.get('Set-Cookie')).toBeNull();
     expect((await json(res)).accessToken).toMatch(/^c-\d+-09131234567$/);
   });

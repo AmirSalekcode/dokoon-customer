@@ -30,12 +30,12 @@ export interface RejectForm {
   fault: Fault;
   isNew: boolean;
 }
-export type Fault = 'RESTAURANT' | 'DOKOON' | 'CUSTOMER' | 'NONE';
-export const FAULTS: readonly Fault[] = ['NONE', 'RESTAURANT', 'DOKOON', 'CUSTOMER'];
+export type Fault = 'RESTAURANT' | 'LOGHMECHI' | 'CUSTOMER' | 'NONE';
+export const FAULTS: readonly Fault[] = ['NONE', 'RESTAURANT', 'LOGHMECHI', 'CUSTOMER'];
 export const FAULT_LABEL: Record<Fault, string> = {
   NONE: 'بدون تقصیر',
   RESTAURANT: 'تقصیر رستوران',
-  DOKOON: `تقصیر ${BRAND.name}`,
+  LOGHMECHI: `تقصیر ${BRAND.name}`,
   CUSTOMER: 'تقصیر مشتری',
 };
 export interface SupportForm {
@@ -51,6 +51,7 @@ export interface SupportForm {
   reasons: Record<Role, ReasonForm[]>;
   rejects: RejectForm[];
   faq: { q: string; a: string }[];
+  courierFaq: { q: string; a: string }[];
 }
 
 export const PHONE_MSG = 'شماره را با کد شهر و فقط رقم بنویسید (مثل ۰۲۱۱۲۳۴۵۶۷۸) یا خالی بگذارید.';
@@ -89,6 +90,7 @@ export interface SupportPayload {
   reasons: Record<Role, { code: string; label: string; active: boolean; orderRequired?: boolean }[]>;
   rejectReasons: { id: string; label: string; fault: Fault; appliesTo: ('DELIVERY' | 'PICKUP')[] }[];
   restaurantFaq: { q: string; a: string }[];
+  courierFaq: { q: string; a: string }[];
 }
 
 export function parseSupport(
@@ -157,12 +159,15 @@ export function parseSupport(
     });
   });
 
-  const restaurantFaq = f.faq.map((x, i) => {
-    const q = x.q.trim();
-    const a = x.a.trim();
-    if (!q || q.length > 200 || !a || a.length > 2000) errors[`faq-${i}`] = FAQ_MSG;
-    return { q, a };
-  });
+  const faqOf = (rows: SupportForm['faq'], key: 'faq' | 'courierFaq') =>
+    rows.map((x, i) => {
+      const q = x.q.trim();
+      const a = x.a.trim();
+      if (!q || q.length > 200 || !a || a.length > 2000) errors[`${key}-${i}`] = FAQ_MSG;
+      return { q, a };
+    });
+  const restaurantFaq = faqOf(f.faq, 'faq');
+  const courierFaq = faqOf(f.courierFaq, 'courierFaq');
 
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
@@ -176,6 +181,7 @@ export function parseSupport(
       reasons,
       rejectReasons,
       restaurantFaq,
+      courierFaq,
     },
   };
 }

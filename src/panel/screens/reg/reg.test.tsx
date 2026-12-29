@@ -153,7 +153,7 @@ describe('step 3 + submit', () => {
       lng: 51.87,
       sheba: VALID_SHEBA,
       allowCash: false,
-      deliveryProvider: 'DOKOON',
+      deliveryProvider: 'LOGHMECHI',
       ownCourierFee: null,
       ownCourierRadiusKm: null,
     });

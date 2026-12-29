@@ -4,7 +4,7 @@ import type { RestaurantSettings } from '../api/types';
 import { BRAND } from '@/brand';
 
 /** The restaurant's courier (D-207): own courier or Dokoon courier; pickup is always offered too. */
-export type Provider = 'RESTAURANT' | 'DOKOON';
+export type Provider = 'RESTAURANT' | 'LOGHMECHI';
 /** Admin limits for the own-courier fee/radius (D-214, D-221); null = only the server checks. */
 export type OwnCourierLimits = NonNullable<RestaurantSettings['ownCourierLimits']>;
 
@@ -33,7 +33,7 @@ export const PROVIDER_CARDS: { value: Provider; title: string; sub: string; icon
     icon: ICONS.home,
   },
   {
-    value: 'DOKOON',
+    value: 'LOGHMECHI',
     title: `پیک ${BRAND.name}`,
     sub: `پیک ${BRAND.name} سفارش را از رستوران تحویل می‌گیرد.`,
     icon: ICONS.bag,
@@ -96,7 +96,7 @@ export const formOf = (s: RestaurantSettings): DeliveryForm => ({
 export function cashSub(provider: Provider | null): string {
   if (provider === 'RESTAURANT')
     return 'پیک خودتان مبلغ را از مشتری می‌گیرد؛ در مراجعهٔ حضوری هم خودتان دریافت می‌کنید.';
-  if (provider === 'DOKOON')
+  if (provider === 'LOGHMECHI')
     return `پیک ${BRAND.name} مبلغ را از مشتری می‌گیرد؛ در مراجعهٔ حضوری خودتان دریافت می‌کنید.`;
   return 'در مراجعهٔ حضوری مبلغ را خودتان از مشتری می‌گیرید.';
 }

@@ -19,7 +19,7 @@ export function tokenSession(opts: {
 }
 
 /** Double-submit CSRF: the server sets this readable cookie, every write echoes it in the header. */
-export const CSRF_COOKIE = 'dk_csrf';
+export const CSRF_COOKIE = 'lc_csrf';
 export const CSRF_HEADER = 'X-CSRF-Token';
 const SAFE = ['GET', 'HEAD', 'OPTIONS'];
 
@@ -35,7 +35,7 @@ export function readCookie(name: string): string | null {
   }
 }
 
-/** Writes carry the readable `dk_csrf` cookie back in `X-CSRF-Token` (site and courier web, D-193). */
+/** Writes carry the readable `lc_csrf` cookie back in `X-CSRF-Token` (site and courier web, D-193). */
 export function addCsrf(headers: Headers, method: string): void {
   if (SAFE.includes(method.toUpperCase())) return;
   const csrf = readCookie(CSRF_COOKIE);
@@ -47,14 +47,14 @@ export function cookieSession(opts: {
   /** e.g. `/auth/refresh`; the server reads the refresh cookie. */
   refreshPath: string;
   /**
-   * e.g. `/auth/csrf`: a fresh CSRF token. The browser has one `dk_csrf` for every area and the server binds
+   * e.g. `/auth/csrf`: a fresh CSRF token. The browser has one `lc_csrf` for every area and the server binds
    * it to the last sign-in, so a write refused with 403 asks for its own token and is sent once more.
    */
   csrfPath?: string;
   /** The server no longer accepts the session. */
   onSignedOut?: () => void;
   fetchImpl?: typeof fetch;
-  /** Sent on every API request, the refresh included: `[X-Dokoon-Client, customer-web]` (D-193, D-256). */
+  /** Sent on every API request, the refresh included: `[X-Loghmechi-Client, customer-web]` (D-193, D-256). */
   client?: readonly [string, string];
 }): SessionAdapter {
   // Cookies and the CSRF value belong to the API only (KAN-174): any other origin gets neither.

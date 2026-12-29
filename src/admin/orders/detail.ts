@@ -26,7 +26,7 @@ export function stepLabel(step: OrderStep, method: DeliveryMethod): string {
     case 'READY':
       return method === 'PICKUP'
         ? 'آماده‌ی تحویل به مشتری'
-        : method === 'DOKOON'
+        : method === 'LOGHMECHI'
           ? `آماده، منتظر پیک ${BRAND.name}`
           : 'آماده‌ی ارسال با پیک رستوران';
     case 'ON_WAY':

@@ -84,6 +84,10 @@ export function createHttp(opts: HttpOptions = {}): typeof fetch {
       if (!res.ok && opts.inlineStatus?.(res.status, request)) return inPersian(res);
       if (res.status === 401 && !refreshed && opts.onUnauthorized) {
         refreshed = true;
+        // Another request already renewed the session while this one was on its way: just use the new token
+        // (a refresh token works once; renewing again could end the session).
+        const now = opts.getAccessToken?.();
+        if (token && now && now !== token) continue;
         if (await opts.onUnauthorized()) continue;
       }
       if (res.ok) return res;

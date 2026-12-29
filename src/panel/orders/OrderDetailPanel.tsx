@@ -14,7 +14,7 @@ import { panelSupportApi } from '../support/api';
 import { panelSupportNav } from '../support/nav';
 import { useOrders } from '../state/orders';
 import { runOrderAction } from './actions';
-import { requestDokoonCourier, RESCUE_NOTICE } from './rescue';
+import { requestLoghmechiCourier, RESCUE_NOTICE } from './rescue';
 import { useNow } from './hooks';
 import {
   agoText,
@@ -99,7 +99,7 @@ export function detailView(o: Order, now: number): OrderDetailView {
     tone: statusTone(o),
     placed: agoText(o.placedAt, now),
     etaText,
-    canRescue: actionsOf(o).includes('request_dokoon_courier'),
+    canRescue: actionsOf(o).includes('request_loghmechi_courier'),
     notice: o.providerChange ? RESCUE_NOTICE : '',
     canAddTime: o.status === 'prep' && actionsOf(o).includes('extend'),
     items: (o.items ?? []).map((i) => ({
@@ -156,7 +156,7 @@ export function OrderDetailPanel({ id }: { id: string }) {
           else void runOrderAction(id, act.kind);
         }}
         onSecondary={() => openOverlay({ kind: 'reason', props: { id } })}
-        onRescue={() => void requestDokoonCourier(id)}
+        onRescue={() => void requestLoghmechiCourier(id)}
         onAddTime={() => void runOrderAction(id, 'extend', { addMinutes: EXTEND_MINUTES })}
         onPrint={() => printReceipt(order)}
         paper={{ value: paper, onPick: setPaper }}

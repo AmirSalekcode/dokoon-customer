@@ -139,7 +139,7 @@ built by `vite.panel.config.ts` into `dist-panel/` with its own PWA manifest («
   rate). Tickets for all three apps come from the shared `src/sharedMocks/support.ts` (owner-only access →
   404, 422/429 rules, Idempotency-Key replay). The customer/site mock: `dk-mock-delivery` (JSON per
   restaurant id, e.g. `{"naghsh":{"deliveryProvider":"RESTAURANT","fee":30000}}`) changes a restaurant's
-  delivery settings so a seen quote goes stale (409 `FULFILLMENT_CHANGED`); `naghsh` = legacy → DOKOON,
+  delivery settings so a seen quote goes stale (409 `FULFILLMENT_CHANGED`); `naghsh` = legacy → LOGHMECHI,
   `burger` = own courier (3 km), `cafe` = not chosen (pickup only); refund code `REFUND-7Q2K` (D-218). The
   courier mock keeps own-courier/pickup orders in its "server" pool and filters them out (D-208);
   `dkc-mock-support` = the courier's support override.
@@ -191,7 +191,7 @@ from `public-courier/` (icons: `npm run brand:apply`). Plan and progress: `TASKS
   cleared → login, no refresh until the contract has one). Session: **HttpOnly cookie on the web**
   (`credentials: 'include'`, no token in JS or localStorage), **Keystore token in the Android app**
   (`dkc-session`, `hydrateCourierSession()` before the first render); every request sends
-  `X-Dokoon-Client: courier-web|courier-android`. `Idempotency-Key` on offer/order actions
+  `X-Loghmechi-Client: courier-web|courier-android`. `Idempotency-Key` on offer/order actions
   (shared `src/api/idempotency.ts`). Inline 409s: `isOfferGone` (another courier won / expired),
   `hasActiveOrder` (cannot go offline). Contract gaps: `docs/contract-notes.md` 30–37.
 - **Mocks:** `src/courier/mocks/` — MSW handlers for every operation (checked against the contract in

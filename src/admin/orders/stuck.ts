@@ -46,13 +46,13 @@ export const elapsedMinutes = (o: Pick<LiveOrder, 'stageSince'>, now: number) =>
 /**
  * Is this order stuck, and why (KAN-217)? Pure: the limits come from the server's settings, `now` is the
  * server-corrected clock. Stuck = elapsed minutes in the current stage strictly above the owner's limit.
- * Delivery method rules (D-203): only DOKOON orders can be «پیک پیدا نشد» (action «تعیین پیک»); for RESTAURANT
+ * Delivery method rules (D-203): only LOGHMECHI orders can be «پیک پیدا نشد» (action «تعیین پیک»); for RESTAURANT
  * the delivery step belongs to the restaurant («تماس با رستوران»); PICKUP has no courier step and waits for the customer.
  */
 export function stuckState(order: LiveOrder, limits: OrderLimits, now: number): Stuck | null {
   const method = deliveryMethod(order);
   // D-245: for a Dokoon courier order the end of the last wave replaces the courierMin limit.
-  if (method === 'DOKOON' && !order.courierAssigned && order.dispatch?.state === 'NOT_FOUND')
+  if (method === 'LOGHMECHI' && !order.courierAssigned && order.dispatch?.state === 'NOT_FOUND')
     return {
       cause: 'cour',
       owner: 'OPS',
@@ -105,7 +105,7 @@ const STATUS_LABEL: Record<LiveOrder['status'], string> = {
 /** Step name per method: pickup has no courier step and no «در مسیر»; READY means different things. */
 export function statusLabel(o: LiveOrder): string {
   const method = deliveryMethod(o);
-  if (method === 'DOKOON' && !o.courierAssigned && o.dispatch?.state === 'SEARCHING')
+  if (method === 'LOGHMECHI' && !o.courierAssigned && o.dispatch?.state === 'SEARCHING')
     return o.status === 'READY'
       ? 'آماده، در حال جست‌وجوی پیک'
       : `${STATUS_LABEL[o.status]}، در حال جست‌وجوی پیک`;

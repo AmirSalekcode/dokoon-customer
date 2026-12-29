@@ -20,7 +20,7 @@ const paid: Settlement = {
   commissionPercent: 12,
   commissionAmount: 1_860_000,
   grossTotal: 15_500_000,
-  dokoonCourierFees: 500_000,
+  loghmechiCourierFees: 500_000,
   cashReceivedByRestaurant: 3_100_000,
   adjustments: 0,
   debtCarriedIn: 0,
@@ -94,7 +94,7 @@ describe('all settlements table', () => {
     const sum = (r: Settlement) =>
       (r.grossTotal ?? 0) -
       (r.commissionAmount ?? 0) -
-      (r.dokoonCourierFees ?? 0) -
+      (r.loghmechiCourierFees ?? 0) -
       (r.cashReceivedByRestaurant ?? 0) +
       (r.adjustments ?? 0) -
       (r.debtCarriedIn ?? 0);

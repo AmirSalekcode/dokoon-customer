@@ -27,10 +27,10 @@ beforeEach(() => {
 });
 
 describe('three delivery methods: transitions and allowedActions (D-208)', () => {
-  it('DOKOON: accept → ready → handover; delivered is 409 INVALID_TRANSITION', async () => {
+  it('LOGHMECHI: accept → ready → handover; delivered is 409 INVALID_TRANSITION', async () => {
     expect(await order('o1')).toMatchObject({
       fulfillmentType: 'DELIVERY',
-      deliveryProvider: 'DOKOON',
+      deliveryProvider: 'LOGHMECHI',
       allowedActions: ['accept', 'reject'],
     });
     await act('o1', 'accept', { prepMinutes: 20 });
@@ -50,7 +50,7 @@ describe('three delivery methods: transitions and allowedActions (D-208)', () =>
     expect(await order('o8')).toMatchObject({
       deliveryProvider: 'RESTAURANT',
       courier: null,
-      allowedActions: ['ready', 'extend', 'reject', 'request_dokoon_courier', 'call_customer'],
+      allowedActions: ['ready', 'extend', 'reject', 'request_loghmechi_courier', 'call_customer'],
     });
     expect((await act('o8', 'handover')).status).toBe(409);
     expect(await json(await act('o8', 'ready'))).toMatchObject({ status: 'ready' });
@@ -142,7 +142,7 @@ describe('customer phone (D-211)', () => {
     expect(done.allowedActions).not.toContain('call_customer');
   });
 
-  it('masked for DOKOON and PICKUP orders and for a new own-courier order', async () => {
+  it('masked for LOGHMECHI and PICKUP orders and for a new own-courier order', async () => {
     for (const id of ['o1', 'o4', 'o10', 'o11']) {
       const r = (await order(id)).recipient as Json;
       expect(r.phoneFull).toBe(false);
@@ -159,7 +159,7 @@ describe('finance: server numbers from contract/finance-examples.json (D-209, D-
         grossTotal: row.grossTotal,
         commission: row.commission,
         commissionRate: row.commissionRate,
-        dokoonCourierFee: row.dokoonCourierFee,
+        loghmechiCourierFee: row.loghmechiCourierFee,
         restaurantShare: row.restaurantShare,
         cashReceivedByRestaurant: row.cashReceivedByRestaurant,
         restaurantDue: row.restaurantDue,
@@ -170,12 +170,12 @@ describe('finance: server numbers from contract/finance-examples.json (D-209, D-
 
   it('the open settlement adds up its fixture orders (no rate applied by the mock)', async () => {
     const s1 = await json(await call('GET', '/r/settlements/s1'));
-    const sum = (k: 'grossTotal' | 'commission' | 'restaurantDue' | 'dokoonCourierFee') =>
+    const sum = (k: 'grossTotal' | 'commission' | 'restaurantDue' | 'loghmechiCourierFee') =>
       FINANCE_EXAMPLES.reduce((a, r) => a + r[k], 0);
     expect(s1).toMatchObject({
       grossTotal: sum('grossTotal'),
       commissionAmount: sum('commission'),
-      dokoonCourierFees: sum('dokoonCourierFee'),
+      loghmechiCourierFees: sum('loghmechiCourierFee'),
       net: sum('restaurantDue'),
       netKind: 'due',
       netPayable: sum('restaurantDue'),
@@ -236,9 +236,9 @@ describe('delivery settings (D-207, D-214)', () => {
   const put = (s: Record<string, unknown>) =>
     call('PUT', '/r/settings', { allowCash: true, etaMin: 30, etaMax: 45, ...s });
 
-  it('a legacy restaurant is DOKOON with admin limits and the read-only commission', async () => {
+  it('a legacy restaurant is LOGHMECHI with admin limits and the read-only commission', async () => {
     expect(await json(await call('GET', '/r/settings'))).toMatchObject({
-      deliveryProvider: 'DOKOON',
+      deliveryProvider: 'LOGHMECHI',
       ownCourierLimits: { maxFee: 100000, maxRadiusKm: 10 },
       commissionPercent: 12,
       cashEnabled: true,
@@ -270,7 +270,7 @@ describe('delivery settings (D-207, D-214)', () => {
 
   it('cannot go back to «not chosen»; read-only fields in the body are ignored; old orders keep their method', async () => {
     expect((await put({ deliveryProvider: null })).status).toBe(422);
-    await put({ deliveryProvider: 'DOKOON', commissionPercent: 1, cashEnabled: false });
+    await put({ deliveryProvider: 'LOGHMECHI', commissionPercent: 1, cashEnabled: false });
     expect(await json(await call('GET', '/r/settings'))).toMatchObject({
       commissionPercent: 12,
       cashEnabled: true,

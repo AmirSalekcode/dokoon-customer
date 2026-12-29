@@ -88,7 +88,7 @@ export function DeliveryScreen() {
     methodDirty ||
     (!!cfg &&
       !!saved &&
-      (['allowCash', 'allowExtras', 'fallbackToDokoon', 'etaMin', 'etaMax'] as const).some(
+      (['allowCash', 'allowExtras', 'fallbackToLoghmechi', 'etaMin', 'etaMax'] as const).some(
         (k) => cfg[k] !== saved[k],
       ));
   // A restaurant without a method may still save other settings; a chosen method must be complete.
@@ -165,8 +165,8 @@ export function DeliveryScreen() {
               <ToggleRow
                 title={FALLBACK_TITLE}
                 sub={FALLBACK_SUB}
-                on={cfg.fallbackToDokoon !== false}
-                onFlip={() => setCfg({ ...cfg, fallbackToDokoon: cfg.fallbackToDokoon === false })}
+                on={cfg.fallbackToLoghmechi !== false}
+                onFlip={() => setCfg({ ...cfg, fallbackToLoghmechi: cfg.fallbackToLoghmechi === false })}
               />
             ) : null}
             <ToggleRow

@@ -90,7 +90,7 @@ test('invite: guest is sent to login', async ({ page }) => {
 test('invite: code and actions for a logged-in user', async ({ page }) => {
   await openHome(page, { loggedIn: true });
   const inv = await openFromMenu(page, 'دعوت از دوستان', 'invite');
-  await expect(inv.getByText('DOKOON-AMIR')).toBeVisible();
+  await expect(inv.getByText('AMIR2026')).toBeVisible();
   await expect(inv.getByRole('button', { name: 'کپی کد دعوت' })).toBeVisible();
   await expect(inv.getByRole('button', { name: 'ارسال برای دوستان' })).toBeVisible();
 });

@@ -43,16 +43,16 @@ describe('<SetupScreen />', () => {
     expect(next()).toBeEnabled();
   });
 
-  it('an invalid referral code blocks; DOKOON-… or a bare code is accepted (optional field)', async () => {
+  it('an invalid referral code blocks; a code with or without the old prefix is accepted (optional field)', async () => {
     render(<SetupScreen route={route('setup')} />);
     await userEvent.type(name(), 'امیر رضایی');
     await userEvent.type(ref(), 'AB 12!');
     expect(screen.getByRole('alert')).toHaveTextContent('کد معرف معتبر نیست.');
     expect(next()).toBeDisabled();
     await userEvent.clear(ref());
-    await userEvent.type(ref(), 'dokoon-amir');
+    await userEvent.type(ref(), 'dokoon-amir2026');
     expect(next()).toBeEnabled();
-    // The backend issues 8-character codes; the prefix is added (D-193).
+    // The backend issues 8-character codes without a prefix.
     await userEvent.clear(ref());
     await userEvent.type(ref(), 'ab12cd34');
     expect(next()).toBeEnabled();
@@ -68,10 +68,10 @@ describe('<SetupScreen />', () => {
     );
     render(<SetupScreen route={route('setup')} />);
     await userEvent.type(name(), '  امیر رضایی ');
-    await userEvent.type(ref(), 'dokoon-amir');
+    await userEvent.type(ref(), 'dokoon-amir2026');
     await userEvent.click(next());
     await waitFor(() => expect(stack()).toEqual(['cart', 'login', 'perms']));
-    expect(body).toEqual({ name: 'امیر رضایی', referralCode: 'DOKOON-AMIR' });
+    expect(body).toEqual({ name: 'امیر رضایی', referralCode: 'AMIR2026' });
     expect(useSession.getState().user?.name).toBe('امیر رضایی');
   });
 
@@ -83,7 +83,7 @@ describe('<SetupScreen />', () => {
     );
     render(<SetupScreen route={route('setup')} />);
     await userEvent.type(name(), 'امیر');
-    await userEvent.type(ref(), 'DOKOON-XYZ');
+    await userEvent.type(ref(), 'XYZ12345');
     await userEvent.click(next());
     expect(await screen.findByRole('alert')).toHaveTextContent('این کد معرف وجود ندارد.');
     expect(stack().at(-1)).toBe('setup');

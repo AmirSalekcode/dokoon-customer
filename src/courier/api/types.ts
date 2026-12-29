@@ -25,7 +25,7 @@ export type TicketCreate = S['TicketCreate'];
 export type TicketMessageInput = S['TicketMessageInput'];
 
 /** `POST /c/auth/verify` body as the native app receives it (token in the body, contract-notes 30). */
-export type VerifyResult = Me & { accessToken?: string };
+export type VerifyResult = Me & { accessToken?: string; refreshToken?: string; expiresInSec?: number };
 
 /** Error body `{code, message, fields}` — the courier contract declares none yet (contract-notes 37). */
 export interface ApiErrorBody {
@@ -49,7 +49,7 @@ export interface MeProfile extends Me {
 
 // ---- Proposed shapes for responses the contract leaves untyped (contract-notes 34) ----
 
-/** One finished trip (`GET /c/orders/history`, DELIVERY + DOKOON only, D-208). */
+/** One finished trip (`GET /c/orders/history`, DELIVERY + LOGHMECHI only, D-208). */
 export type HistoryItem = S['HistoryItem'];
 export interface HistoryPage {
   items: HistoryItem[];
@@ -75,7 +75,7 @@ export interface Earnings {
   /** Cash collected from customers and not yet handed to Dokoon. */
   cashHeld: number;
   /** What Dokoon owes the courier (server-computed; the balance card hides the line when absent). */
-  dokoonOwes?: number;
+  loghmechiOwes?: number;
   chart: ChartBar[];
 }
 

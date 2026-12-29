@@ -67,7 +67,7 @@ test('phone menu: keyboard, Escape and browser back', async ({ page }) => {
 
 test('a signed-in customer sees their name, which opens the account', async ({ page, context, baseURL }) => {
   await context.addCookies([
-    { name: 'dk_csrf', value: 'e2e', url: baseURL! },
+    { name: 'lc_csrf', value: 'e2e', url: baseURL! },
     { name: 'dk_mock_sid', value: 'customer', url: baseURL! },
   ]);
   await page.goto('/');

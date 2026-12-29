@@ -30,7 +30,7 @@ const ODD: Earnings = {
   avg: 99_000,
   balance: 5_000,
   cashHeld: 777_000,
-  dokoonOwes: 10,
+  loghmechiOwes: 10,
   chart: [
     { label: '9', amount: 1_000 },
     { label: '11', amount: 152_500 },
@@ -108,7 +108,7 @@ describe('earnings tab', () => {
   });
 
   it(`hides «طلب از ${BRAND.name}» when the server does not send it`, async () => {
-    const { dokoonOwes: _omit, ...rest } = ODD;
+    const { loghmechiOwes: _omit, ...rest } = ODD;
     server.use(http.get(url('/c/earnings'), () => HttpResponse.json(rest)));
     render(<CourierApp />);
     const balance = await within(top()).findByRole('region', { name: 'مانده‌ی حساب' });
