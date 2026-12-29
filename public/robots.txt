@@ -1,0 +1,3 @@
+# Crawlable on purpose: index.html carries noindex, which a crawler must be able to read (D-272).
+User-agent: *
+Allow: /

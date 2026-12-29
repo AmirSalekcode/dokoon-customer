@@ -45,7 +45,7 @@ export default function CampaignPage() {
             <>
               <div className={s.hero}>
                 <h1 className={s.title}>{campaign.title}</h1>
-                <Art src={campaign.imageUrl} className={s.heroArt} />
+                <Art src={campaign.imageUrl} name={campaign.title} className={s.heroArt} />
               </div>
               {(campaign.text ?? '')
                 .split('\n\n')

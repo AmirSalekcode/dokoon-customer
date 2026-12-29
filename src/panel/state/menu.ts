@@ -5,6 +5,7 @@ import { panelApi, type PanelApi } from '../api/client';
 import { businessError } from '../api/errors';
 import type { Food, MenuCategory } from '../api/types';
 import { showFullPageError } from '../errors/fullPage';
+import { foodArt as artByName } from '@/lib/foodArt';
 
 /** Restaurant toasts stay 2.6 s (component library). */
 const TOAST_MS = 2600;
@@ -211,4 +212,4 @@ export const useMenu = create<MenuState>((set, get) => {
 
 /** Picture of a food: the real photo only once Dokoon approved it, else the default art (screen specs §3). */
 export const foodArt = (f: Food) =>
-  f.photo?.status === 'approved' && f.photo.url ? f.photo.url : f.art || 'dk-all';
+  f.photo?.status === 'approved' && f.photo.url ? f.photo.url : f.art || (artByName(f.name) ?? 'dk-all');

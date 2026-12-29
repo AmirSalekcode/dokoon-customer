@@ -19,6 +19,20 @@ const report: Report = {
   topFoods: [{ name: 'کوبیده', qty: 9 }],
 };
 
+// A server that sends bare differences (note 110).
+it('says a bare difference in words', () => {
+  const cards = statCards({
+    ...report,
+    deltas: { revenue: '-9488000', orders: '+2', avgOrder: '0', avgPrepMinutes: '-3' },
+  });
+  expect(cards.map((c) => c.sub)).toEqual([
+    '۹٬۴۸۸٬۰۰۰ تومان کمتر',
+    '۲ سفارش بیشتر',
+    'بدون تغییر',
+    '۳ دقیقه کمتر',
+  ]);
+});
+
 // Deliberately inconsistent: net ≠ online + cash − commission, and commission ≠ 12% of anything.
 const settlement: Settlement = {
   id: 's9',

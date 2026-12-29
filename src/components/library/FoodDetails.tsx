@@ -106,7 +106,7 @@ export function FoodDetails({
         <button type="button" className={s.x} aria-label="بستن" onClick={onClose}>
           <Icon name="close" />
         </button>
-        <Art src={f.art} className={s.fa} />
+        <Art src={f.art} name={f.name} className={s.fa} />
       </div>
       <div className={s.bd} onScroll={onScroll} data-testid="food-body">
         <div className={s.t1}>

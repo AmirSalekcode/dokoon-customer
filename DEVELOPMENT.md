@@ -288,4 +288,14 @@ Run the backend repository next to this one with Docker (its `.env` from `.env.e
 BACKEND_URL=http://127.0.0.1:8090 npm run dev:panel -- --host 127.0.0.1
 ```
 
+All five apps at once in Docker (production builds, API on the same origin):
+
+```bash
+node scripts/backend/build-front.mjs && docker compose -f scripts/backend/compose.front.yml up -d
+```
+
+Customer http://localhost:5173, panel :5175, courier :5177, site :5179, admin :5181. Open them as `localhost` (the map keys refuse 127.0.0.1). The admin SMS code is the fixed OTP padded to six digits.
+
 Checks (local servers only): `node scripts/backend/compare.mjs` (contracts vs. the backend's OpenAPI), `flow.mjs` (whole orders and a fleet over the API), `ui-check.mjs`, `fleet-check.mjs` and `admin-check.mjs` (the apps in a browser). `BACKEND_ACCOUNT=2` uses the next seeded account when one has used up its codes for the hour.
+
+The development seed is English and has no pictures, texts or ratings. After it, `node scripts/backend/demo-fa.mjs` loads Persian sample data (8 restaurants, menus with options and discounts, reviews, offers, support texts) into the LOCAL database by the backend's own rules; running it again is safe. Then `docker restart dokoon-api-1` clears the cached answers.

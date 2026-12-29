@@ -1,7 +1,7 @@
 import type { LatLng } from '@/api/types';
 import { usePlaceQuery } from '@/lib/place';
 import { api } from '@/api/client';
-import { unwrap, useApi } from '@/api/useApi';
+import { orElse, unwrap, useApi } from '@/api/useApi';
 import { CouponCard } from '@/components/library/CouponCard';
 import { EmptyState } from '@/components/library/EmptyState';
 import { ErrorState } from '@/components/library/ErrorState';
@@ -16,7 +16,8 @@ import s from './browse.module.css';
 
 const loadOffers = (at: Partial<LatLng>) =>
   Promise.all([
-    unwrap(api.GET('/promos')),
+    // The server lists codes per user: a guest has none (401), and still sees the rest of the page.
+    orElse(unwrap(api.GET('/promos')), [401], []),
     unwrap(api.GET('/restaurants', { params: { query: { hasDiscount: true, ...at } } })),
     unwrap(api.GET('/campaigns')),
   ]);

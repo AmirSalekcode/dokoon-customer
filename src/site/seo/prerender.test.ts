@@ -1,7 +1,15 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { fallbackShell, fileOf, isSitePath, prerenderPages, routeRegexes, withHead } from './prerender';
+import {
+  fallbackShell,
+  fileOf,
+  isSitePath,
+  prerenderPages,
+  routeRegexes,
+  withGoogleVerification,
+  withHead,
+} from './prerender';
 import { buildHead } from './head';
 import { BRAND } from '@/brand';
 
@@ -36,6 +44,19 @@ describe('prerender', () => {
     expect(home).toContain('"@type":"Organization"');
     expect(home).toContain('"@type":"WebSite"');
     expect(new Set(pages.map((p) => p.source.match(/<title>(.*)<\/title>/)![1])).size).toBe(pages.length);
+  });
+
+  it('the Search Console tag is on every page, from the token or the whole tag', () => {
+    const token = 'x'.repeat(43);
+    const tag = `<meta name="google-site-verification" content="${token}" />`;
+    for (const value of [token, ` ${tag} `]) {
+      const html = withGoogleVerification(shell, value);
+      for (const p of prerenderPages(html, ORIGIN, false)) expect(p.source, p.fileName).toContain(tag);
+      expect(fallbackShell(html, ORIGIN, false)).toContain(tag);
+    }
+    expect(withGoogleVerification(shell, '')).toBe(shell);
+    expect(withGoogleVerification(shell, undefined)).toBe(shell);
+    expect(() => withGoogleVerification(shell, '"><script>')).toThrow('Search Console');
   });
 
   it('a demo build prerenders noindex pages', () => {

@@ -66,11 +66,14 @@ export function urlset(origin: string, entries: SitemapEntry[]): string {
 
 export const SITEMAPS = ['sitemap-pages.xml', 'sitemap-restaurants.xml'] as const;
 
-export function sitemapIndex(origin: string): string {
+/** `restaurants` false = that sitemap has no URL yet: Search Console reports an empty one as an error. */
+export function sitemapIndex(origin: string, restaurants = true): string {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...SITEMAPS.map((f) => `  <sitemap><loc>${xmlEscape(`${origin}/${f}`)}</loc></sitemap>`),
+    ...SITEMAPS.filter((f) => restaurants || f !== 'sitemap-restaurants.xml').map(
+      (f) => `  <sitemap><loc>${xmlEscape(`${origin}/${f}`)}</loc></sitemap>`,
+    ),
     '</sitemapindex>',
     '',
   ].join('\n');

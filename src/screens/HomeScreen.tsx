@@ -16,6 +16,7 @@ import { RestaurantCard } from '@/components/library/RestaurantCard';
 import { SearchBar } from '@/components/library/SearchBar';
 import { activeCount, toQuery, useDiscovery } from '@/features/discovery/filters';
 import { isFavorite, toggleFavorite, useFavorites } from '@/features/favorites';
+import { sectionTitle } from '@/lib/homeSections';
 import { toRestaurantCardVM } from '@/features/viewmodels';
 import { greeting, toFaDigits } from '@/lib/format';
 import { useNav } from '@/nav/nav';
@@ -119,7 +120,7 @@ export function HomeScreen(_: ScreenProps) {
               (home.data.sections ?? []).map((sec) => (
                 <section key={sec.id} aria-labelledby={`sec-${sec.id}`}>
                   <h2 id={`sec-${sec.id}`} className={s.sectionHead}>
-                    {sec.title}
+                    {sectionTitle(sec)}
                   </h2>
                   <div className={s.row}>{(sec.restaurants ?? []).map(card)}</div>
                 </section>

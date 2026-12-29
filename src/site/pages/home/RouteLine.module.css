@@ -1,7 +1,7 @@
 /* RouteLine (KAN-184): colours from tokens; the home end uses the success colour as in the design. */
 .wrap {
   position: relative;
-  max-inline-size: 900px;
+  max-inline-size: 75%;
   margin: 0 auto var(--sp-8);
   aspect-ratio: 900 / 110;
 }

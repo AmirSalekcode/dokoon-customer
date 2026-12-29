@@ -102,7 +102,7 @@ export default function TrackPage() {
             <div className={s.layout}>
               <div className={s.main}>
                 <div className={[s.hero, !active && !delivered && s.off].filter(Boolean).join(' ')}>
-                  <Art src={o.restaurant?.coverUrl} className={s.heroArt} />
+                  <Art src={o.restaurant?.coverUrl} name={o.restaurant?.name} className={s.heroArt} />
                   <h2 className={s.heroTitle}>
                     <span role="status">{statusText(o)}</span>
                   </h2>

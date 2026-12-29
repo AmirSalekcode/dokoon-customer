@@ -1,4 +1,4 @@
-import { unwrap } from '@/api/useApi';
+import { orElse, unwrap } from '@/api/useApi';
 import { usePlaceQuery } from '@/lib/place';
 import { siteApi } from '../auth/session';
 import { useSiteQuery } from './useSiteQuery';
@@ -14,4 +14,8 @@ export const useHomeSections = (cityId?: string) => {
   );
 };
 export const useContent = (key: 'about' | 'terms' | 'privacy' | 'cookies' | 'partner-terms') =>
-  useSiteQuery(() => unwrap(siteApi().GET('/content/{key}', { params: { path: { key } } })), [key]);
+  useSiteQuery(
+    // 404 / 422 = the owner has not published this text yet; the page says «به‌زودی», not «page not found».
+    () => orElse(unwrap(siteApi().GET('/content/{key}', { params: { path: { key } } })), [404, 422], {}),
+    [key],
+  );

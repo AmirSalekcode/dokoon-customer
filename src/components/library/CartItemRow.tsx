@@ -28,7 +28,7 @@ export function CartItemRow({ item, qtyText, onInc, onDec }: CartItemRowProps) {
   return (
     <div className={[s.ci, item.unavailable && s.off].filter(Boolean).join(' ')}>
       <div className={s.th}>
-        <Art src={item.art} className={s.art} />
+        <Art src={item.art} name={item.name} className={s.art} />
       </div>
       <div className={s.bd}>
         <h4 className={s.nm}>{item.name}</h4>

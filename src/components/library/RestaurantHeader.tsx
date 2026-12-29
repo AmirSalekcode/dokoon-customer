@@ -41,7 +41,11 @@ export function RestaurantHeader({ r, onBack, onFav, onShare, hideFav }: Restaur
   return (
     <section className={s.rh} aria-label={r.name}>
       <div className={s.cv}>
-        {photo ? <img className={s.photo} src={photo} alt="" /> : <Art src={r.art} className={s.art} />}
+        {photo ? (
+          <img className={s.photo} src={photo} alt="" />
+        ) : (
+          <Art src={r.art} name={r.name} className={s.art} />
+        )}
         <div className={s.tb}>
           <button type="button" aria-label="بازگشت" onClick={onBack}>
             <Icon name="back" />
@@ -67,7 +71,7 @@ export function RestaurantHeader({ r, onBack, onFav, onShare, hideFav }: Restaur
       <div className={s.info}>
         <div className={s.nm}>
           <span className={s.lg}>
-            <Art src={r.art} className={s.lgArt} />
+            <Art src={r.art} name={r.name} className={s.lgArt} />
           </span>
           <div>
             <h1>{r.name}</h1>
@@ -81,12 +85,18 @@ export function RestaurantHeader({ r, onBack, onFav, onShare, hideFav }: Restaur
         <div className={s.stats}>
           <div>
             <b>
-              <span className={s.star} aria-hidden="true">
-                ★
-              </span>{' '}
-              {r.rating}
+              {r.rating ? (
+                <>
+                  <span className={s.star} aria-hidden="true">
+                    ★
+                  </span>{' '}
+                  {r.rating}
+                </>
+              ) : (
+                'جدید'
+              )}
             </b>
-            {r.reviews} نظر
+            {r.rating ? `${r.reviews} نظر` : 'هنوز نظری ندارد'}
           </div>
           <div>
             <b>{r.eta}</b>

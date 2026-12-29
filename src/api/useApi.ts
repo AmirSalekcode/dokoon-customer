@@ -58,6 +58,13 @@ export function useApi<T>(
   return { ...state, reload };
 }
 
+/** `value` instead of an error when the server answers one of `statuses` (nothing there for this visitor). */
+export const orElse = <T>(p: Promise<T>, statuses: number[], value: T): Promise<T> =>
+  p.catch((error: unknown) => {
+    if (error instanceof ApiError && statuses.includes(error.status ?? 0)) return value;
+    throw error;
+  });
+
 /** Unwrap an openapi-fetch result: throw business errors so useApi sees them. */
 export async function unwrap<T>(p: Promise<{ data?: T; error?: unknown }>): Promise<T> {
   const { data, error } = await p;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api } from '@/api/client';
-import { unwrap, useApi } from '@/api/useApi';
+import { orElse, unwrap, useApi } from '@/api/useApi';
+import { EmptyState } from '@/components/library/EmptyState';
 import { ErrorState } from '@/components/library/ErrorState';
 import { FaqItem } from '@/components/library/FaqItem';
 import { LoadingState } from '@/components/library/LoadingState';
@@ -17,13 +18,18 @@ const FALLBACK_TITLE: Record<LegalKind, string> = { terms: 'قوانین و مق
 export function LegalScreen({ route }: ScreenProps) {
   const back = useNav((st) => st.back);
   const kind: LegalKind = route.params.kind === 'privacy' ? 'privacy' : 'terms';
-  const data = useApi(() => unwrap(api.GET('/content/{key}', { params: { path: { key: kind } } })), [kind]);
+  const data = useApi(
+    () => orElse(unwrap(api.GET('/content/{key}', { params: { path: { key: kind } } })), [404], {}),
+    [kind],
+  );
   const [openIdx, setOpenIdx] = useState<number | null>(null);
   const title = (data.status === 'success' && data.data.title) || FALLBACK_TITLE[kind];
 
   const body = () => {
     if (data.status === 'loading') return <LoadingState variant="list" />;
     if (data.status === 'error') return <ErrorState onRetry={data.reload} />;
+    if (!data.data.body)
+      return <EmptyState art="dk-cafe" title="به‌زودی" text="متن این صفحه به‌زودی منتشر می‌شود." />;
     const { lead, sections } = parseSections(data.data.body ?? '');
     return (
       <>
