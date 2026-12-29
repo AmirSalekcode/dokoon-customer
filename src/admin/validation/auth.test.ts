@@ -47,11 +47,12 @@ describe('loginPasswordSchema and codeSchema', () => {
 });
 
 describe('changePasswordSchema', () => {
-  const ok = { current: 'old-password', next: 'newPassword12', repeat: 'newPassword12' };
+  const ok = { code: '۱۲۳۴', current: 'old-password', next: 'newPassword12', repeat: 'newPassword12' };
   it('accepts a strong new password that is repeated', () => {
     expect(changePasswordSchema.safeParse(ok).success).toBe(true);
   });
   it.each([
+    [{ ...ok, code: '123' }, 'کد ۴رقمی پیامک را وارد کنید.'],
     [{ ...ok, current: '' }, 'رمز فعلی را وارد کنید.'],
     [{ ...ok, next: 'short1', repeat: 'short1' }, 'رمز جدید باید حداقل ۱۲ نویسه و شامل حرف و عدد باشد.'],
     [

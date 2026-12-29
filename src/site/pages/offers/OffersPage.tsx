@@ -1,3 +1,5 @@
+import type { LatLng } from '@/api/types';
+import { usePlaceQuery } from '@/lib/place';
 import { unwrap } from '@/api/useApi';
 import { CouponCard } from '@/components/library/CouponCard';
 import { ListRow } from '@/components/library/ListRow';
@@ -14,10 +16,10 @@ import { buildPath } from '../../router/routes';
 import { activePromos } from './activePromos';
 import s from './OffersPage.module.css';
 
-const loadOffers = async () => {
+const loadOffers = async (at: Partial<LatLng>) => {
   const [promos, rests, camps] = await Promise.all([
     unwrap(siteApi().GET('/promos')),
-    unwrap(siteApi().GET('/restaurants', { params: { query: { hasDiscount: true } } })),
+    unwrap(siteApi().GET('/restaurants', { params: { query: { hasDiscount: true, ...at } } })),
     unwrap(siteApi().GET('/campaigns')),
   ]);
   return { promos: activePromos(promos), discounted: rests.items ?? [], camps };
@@ -28,7 +30,8 @@ const loadOffers = async () => {
  * tab. Expired promo codes are left out; a section with nothing in it is hidden.
  */
 export default function OffersPage() {
-  const data = useSiteQuery(loadOffers, []);
+  const at = usePlaceQuery();
+  const data = useSiteQuery(() => loadOffers(at.query), [at.key]);
   return (
     <PageContainer>
       <div className={s.page}>

@@ -81,7 +81,7 @@ const OPS: Op[] = [
     method: 'post',
     path: '/c/registration',
     url: '/c/registration',
-    body: { name: 'مهدی کریمی', nationalId: '1234567890', plate: '۱۲۳ ط ۴۵', sheba: `IR${'1'.repeat(24)}` },
+    body: { name: 'مهدی کریمی', nationalId: '1234567890', plate: '12345678', sheba: `IR${'1'.repeat(24)}` },
     status: 201,
   },
   {
@@ -286,7 +286,7 @@ describe('courier mock API — session', () => {
     await call(
       'POST',
       '/c/registration',
-      { name: 'سارا کاظمی', nationalId: '1234567890', plate: '۱۲۳ ط ۴۵', sheba: `IR${'2'.repeat(24)}` },
+      { name: 'سارا کاظمی', nationalId: '1234567890', plate: '12345678', sheba: `IR${'2'.repeat(24)}` },
       { Authorization: 'Bearer c-9-09120000001' },
     );
     expect(await statusFor('09120000001')).toBe('pending');

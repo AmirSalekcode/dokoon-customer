@@ -51,10 +51,11 @@ function changesOf(a: FinanceSettings, b: FinanceSettings): RiskChange[] {
       ? `${formatMoney(x.ownCourierLimits.maxFee)} · ${formatNumber(x.ownCourierLimits.maxRadiusKm)} کیلومتر`
       : 'بدون سقف';
   const lines: [string, string, string][] = [
+    ['کمیسیون غذا (از مبلغ غذاها)', pct(a.defaultCommissionRate), pct(b.defaultCommissionRate)],
     [
-      'کمیسیون پیش‌فرض (از کل مبلغ با هزینه‌ی ارسال)',
-      pct(a.defaultCommissionRate),
-      pct(b.defaultCommissionRate),
+      'کمیسیون پیک (از هزینه‌ی ارسال)',
+      pct(a.courierCommissionRate ?? 0),
+      pct(b.courierCommissionRate ?? a.courierCommissionRate ?? 0),
     ],
     ['سقف بدهی پیش‌فرض', cap(a.defaultDebtCap), cap(b.defaultDebtCap)],
     ['درصد هشدار سقف', pct(a.debtWarnPercent), pct(b.debtWarnPercent)],
@@ -112,18 +113,28 @@ function GlobalSettings() {
     <div className={f.block}>
       <h3>تنظیمات پیش‌فرض</h3>
       <p className={f.note}>
-        کمیسیون روی کل مبلغ سفارش (با هزینه‌ی ارسال) و برای هر سه روش تحویل است. تغییر فقط برای سفارش‌های بعدی
-        اعمال می‌شود؛ سفارش‌های گذشته نرخ ذخیره‌شده‌ی خود را نگه می‌دارند.
+        دو کمیسیون جدا داریم: کمیسیون غذا فقط روی مبلغ غذاها و کمیسیون پیک فقط روی هزینه‌ی ارسال. نرخ پیک برای
+        همه‌ی پیک‌ها یکی است، مگر ناوگانی که نرخ جدا دارد. تغییر فقط برای سفارش‌های بعدی اعمال می‌شود؛
+        سفارش‌های گذشته نرخ ذخیره‌شده‌ی خود را نگه می‌دارند.
       </p>
       <div className={f.grid}>
         <TextField
-          label="کمیسیون پیش‌فرض"
+          label="کمیسیون غذا"
           suffix="٪"
           inputMode="decimal"
           ltr
           value={form.rate}
           onChange={(v) => set({ rate: v })}
           error={errors.rate}
+        />
+        <TextField
+          label="کمیسیون پیک"
+          suffix="٪"
+          inputMode="decimal"
+          ltr
+          value={form.courierRate}
+          onChange={(v) => set({ courierRate: v })}
+          error={errors.courierRate}
         />
         <TextField
           label="سقف بدهی پیش‌فرض (خالی = بدون سقف)"
@@ -365,7 +376,8 @@ function CommissionReport() {
                 <th>روش تحویل</th>
                 <th className={f.num}>سفارش</th>
                 <th className={f.num}>جمع کل</th>
-                <th className={f.num}>کمیسیون</th>
+                <th className={f.num}>کمیسیون غذا</th>
+                <th className={f.num}>کمیسیون پیک رستوران</th>
                 <th className={f.num}>هزینه‌ی پیک {BRAND.name}</th>
                 <th className={f.num}>اصلاح بازگشت وجه</th>
               </tr>
@@ -377,6 +389,7 @@ function CommissionReport() {
                   <td className={f.num}>{formatNumber(r.orders)}</td>
                   <td className={f.num}>{formatMoney(r.grossTotal)}</td>
                   <td className={f.num}>{formatMoney(r.commission)}</td>
+                  <td className={f.num}>{formatMoney(r.courierCommission ?? 0)}</td>
                   <td className={f.num}>{formatMoney(r.dokoonCourierFees ?? 0)}</td>
                   <td className={f.num}>{formatMoney(r.refundAdjustments ?? 0)}</td>
                 </tr>
@@ -388,6 +401,7 @@ function CommissionReport() {
                 <th className={f.num}>{formatNumber(data.total.orders ?? 0)}</th>
                 <th className={f.num}>{formatMoney(data.total.grossTotal ?? 0)}</th>
                 <th className={f.num}>{formatMoney(data.total.commission ?? 0)}</th>
+                <th className={f.num}>{formatMoney(data.total.courierCommission ?? 0)}</th>
                 <th />
                 <th />
               </tr>

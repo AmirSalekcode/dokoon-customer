@@ -6,7 +6,7 @@ import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
 import { TopBar } from '@/components/library/TopBar';
 import { WizardBar } from '@/components/library/WizardBar';
-import { normalizeDigits } from '@/lib/format';
+import { isValidPlate, normalizePlate, PLATE_MSG } from '@/lib/plate';
 import {
   isValidNationalId,
   isValidSheba,
@@ -33,8 +33,6 @@ const NETWORK_TEXT = 'ارتباط برقرار نشد. اتصال را بررس
 
 /** Same rules as the server (mock) so the courier rarely meets a 422; the server checks again. */
 export const isValidCourierName = (v: string) => v.trim().length >= 3;
-export const normalizePlate = (v: string) => normalizeDigits(v).replace(/\s+/g, ' ').trim();
-export const isValidPlate = (v: string) => normalizePlate(v).length >= 5;
 
 type Field = 'name' | 'nationalId' | 'plate' | 'sheba';
 /** Step that holds each field (a 422 opens the first one with an error). */
@@ -223,12 +221,13 @@ export function RegScreen({ route }: CourierScreenProps) {
               onChange={edit('plate', setPlate)}
               placeholder="مثلاً ۱۲۳ ۴۵۶۷۸"
               ltr
-              maxLength={20}
+              maxLength={12}
+              inputMode="numeric"
               autoComplete="off"
-              hint="همان‌طور که روی پلاک نوشته شده است."
+              hint="۳ رقم بالا و بعد ۵ رقم پایین پلاک."
               error={fieldError(
                 'plate',
-                plate.trim() && !isValidPlate(plate) ? 'پلاک موتور را کامل بنویسید' : undefined,
+                plate.trim() && !isValidPlate(plate) ? PLATE_MSG : undefined,
               )}
             />
           </>

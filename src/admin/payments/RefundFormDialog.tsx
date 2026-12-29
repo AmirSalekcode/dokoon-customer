@@ -35,7 +35,7 @@ export function RefundFormDialog({
   onClose: () => void;
 }) {
   const cash = p.state === 'CASH';
-  const needsPayer = p.orderId !== null;
+  const needsPayer = p.orderId !== null && p.mismatch?.type !== 'DUPLICATE';
   const [form, setForm] = useState<RefundForm>({
     mode: 'FULL',
     amount: '',

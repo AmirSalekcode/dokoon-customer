@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { api } from '@/api/client';
 import type { Address, AddressInput } from '@/api/types';
 import { readJson, writeJson } from '@/lib/storage';
+import { rememberPlace } from '@/lib/place';
 
 const KEY = 'dk-address';
 
@@ -71,6 +72,8 @@ export const useAddresses = create<AddressesState>((set, get) => ({
     set({ list: [], loaded: false, selectedId: null });
   },
 }));
+
+useAddresses.subscribe(rememberPlace);
 
 export const selectedAddress = (st: Pick<AddressesState, 'list' | 'selectedId'>) =>
   st.list.find((a) => a.id === st.selectedId) ?? null;

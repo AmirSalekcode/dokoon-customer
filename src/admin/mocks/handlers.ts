@@ -29,6 +29,9 @@ type City = components['schemas']['AdminCity'];
 
 export const DEMO_PASSWORD = 'Dokoon@1405';
 export const DEMO_CODE = '123456';
+/** The 4-digit code of the first password and the password change (D-260). */
+export const DEMO_PHONE_CODE = '1234';
+const SETUP_TOKEN = 'mock-setup-token';
 const CITIES: City[] = [
   { id: 'shahreza', name: 'شهرضا', active: true },
   { id: 'nain', name: 'نائین', active: false },
@@ -693,10 +696,24 @@ export const adminHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
   http.post(p('/auth/password'), async ({ request }) => {
+    const body = (await request.json()) as components['schemas']['FirstPasswordRequest'];
+    if (body.setupToken !== SETUP_TOKEN) return problem(401, 'UNAUTHORIZED', 'وارد شوید.');
+    const me = Object.values(ACCOUNTS)[0];
+    setCookie(SID, me.id);
+    setCookie(CSRF_COOKIE, crypto.randomUUID());
+    return HttpResponse.json(me);
+  }),
+  http.post(p('/auth/otp/request'), () => HttpResponse.json({ resendAfterSec: 60, codeLength: 4 })),
+  http.post(p('/auth/verify'), async ({ request }) => {
+    const body = (await request.json()) as components['schemas']['FirstVerifyRequest'];
+    if (body.code !== DEMO_PHONE_CODE) return problem(401, 'UNAUTHORIZED', 'وارد شوید.');
+    return HttpResponse.json({ setupToken: SETUP_TOKEN });
+  }),
+  http.post(p('/auth/password/change'), async ({ request }) => {
     if (!signedIn()) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
     const body = (await request.json()) as components['schemas']['ChangePasswordRequest'];
-    if (body.current !== DEMO_PASSWORD)
-      return problem(400, 'PASSWORD_CURRENT_INVALID', 'رمز فعلی نادرست است.');
+    if (body.currentPassword !== DEMO_PASSWORD || body.code !== DEMO_PHONE_CODE)
+      return problem(401, 'UNAUTHORIZED', 'وارد شوید.');
     return new HttpResponse(null, { status: 204 });
   }),
   http.get(p('/me'), () => {

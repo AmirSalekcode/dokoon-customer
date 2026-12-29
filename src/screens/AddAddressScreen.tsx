@@ -1,3 +1,5 @@
+import { useLaunch } from '@/auth/flow';
+import { unwrap, useApi } from '@/api/useApi';
 import { useEffect, useState } from 'react';
 import { api } from '@/api/client';
 import type { LatLng } from '@/api/types';
@@ -18,6 +20,7 @@ import c from './cart/checkout.module.css';
 import a from './cart/addaddr.module.css';
 
 /** Fallback map center (Shahreza) when the city list is unavailable. */
+/** Only until (or when) the cities do not load; otherwise the map opens on the customer's city. */
 const DEFAULT_CENTER: LatLng = { lat: 32.0089, lng: 51.8668 };
 /** The illustrated placeholder map spans ±SPAN/2 degrees around the city center. */
 const SPAN = 0.08;
@@ -52,8 +55,13 @@ export function AddAddressScreen(_: ScreenProps) {
   const back = useNav((st) => st.back);
   const user = useSession((st) => st.user);
   const [mapId, setMapId] = useState<MapId>(() => readJson<MapId>('dk-map', config.defaultMap));
-  const [center] = useState<LatLng>(DEFAULT_CENTER);
-  const [loc, setLoc] = useState<LatLng>(DEFAULT_CENTER);
+  const cityId = useLaunch((st) => st.cityId);
+  const cities = useApi(() => unwrap(api.GET('/cities')), [], { fullPageErrors: false });
+  const city =
+    cities.status === 'success' ? (cities.data.find((c) => c.id === cityId) ?? cities.data[0]) : undefined;
+  const center = city?.center ?? DEFAULT_CENTER;
+  const [picked, setLoc] = useState<LatLng | null>(null);
+  const loc = picked ?? center;
   const [zone, setZone] = useState<{ at: string; inZone: boolean } | null>(null);
   const [locating, setLocating] = useState(false);
   const [title, setTitle] = useState(TITLES[0]);

@@ -48,4 +48,28 @@ describe('fleets (mock API)', () => {
     expect(await screen.findByRole('button', { name: 'فعال‌سازی ناوگان مرکز' })).toBeInTheDocument();
     expect(JSON.stringify(mockAudit())).toContain('fleet.create');
   });
+
+  it('gives one fleet its own courier commission and returns it to the shared rate', async () => {
+    const user = userEvent.setup();
+    render(<AdminApp />);
+    const table = await screen.findByRole('table', { name: 'ناوگان‌ها' });
+    expect(within(table).getByText('نرخ مشترک پیک‌ها')).toBeInTheDocument();
+    const setRate = async (value: string) => {
+      await user.click(screen.getByRole('button', { name: 'کمیسیون ناوگان مرکز' }));
+      const form = within(await screen.findByRole('dialog'));
+      const field = form.getByLabelText(/کمیسیون ناوگان/);
+      await user.clear(field);
+      if (value) await user.type(field, value);
+      await user.click(form.getByRole('button', { name: 'ادامه' }));
+    };
+    await setRate('۱۲۰');
+    expect(screen.getByText(/بین ۰ تا ۱۰۰/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'انصراف' }));
+    await setRate('۸٫۲۵');
+    await confirm(user, 'ثبت کمیسیون');
+    expect(await screen.findByText('۸.۲۵٪')).toBeInTheDocument();
+    await setRate('');
+    await confirm(user, 'ثبت کمیسیون');
+    expect(await screen.findByText('نرخ مشترک پیک‌ها')).toBeInTheDocument();
+  });
 });

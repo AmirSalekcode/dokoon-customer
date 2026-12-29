@@ -1,3 +1,4 @@
+import { usePlaceQuery } from '@/lib/place';
 import { useEffect, useState } from 'react';
 import type { FoodHit, RestaurantCard } from '@/api/types';
 import { api } from '@/api/client';
@@ -53,9 +54,10 @@ export function SearchScreen(_: ScreenProps) {
   const settling = typed !== q;
 
   const sugg = useApi(() => unwrap(api.GET('/search/suggestions')), [], { fullPageErrors: false });
+  const at = usePlaceQuery();
   const res = useApi(
-    () => (q ? unwrap(api.GET('/search', { params: { query: { q } } })) : Promise.resolve(null)),
-    [q],
+    () => (q ? unwrap(api.GET('/search', { params: { query: { q, ...at.query } } })) : Promise.resolve(null)),
+    [q, at.key],
   );
 
   const serverRecent = sugg.status === 'success' ? sugg.data.recent : undefined;

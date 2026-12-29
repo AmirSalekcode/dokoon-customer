@@ -1,3 +1,4 @@
+import { usePlaceQuery } from '@/lib/place';
 import { api } from '@/api/client';
 import { unwrap, useApi } from '@/api/useApi';
 import { FilterSheet } from '@/components/library/FilterSheet';
@@ -32,12 +33,11 @@ const RATINGS: [number, string][] = [
 export function FilterOverlay() {
   const { closeOverlay } = useNav.getState();
   const { draft, category, editDraft, toggleTag, clearDraft, applyDraft } = useDiscovery();
-  const key = JSON.stringify(toQuery(category, draft));
-  const count = useApi(
-    () => unwrap(api.GET('/restaurants', { params: { query: toQuery(category, draft) } })),
-    [key],
-    { fullPageErrors: false },
-  );
+  const query = { ...toQuery(category, draft), ...usePlaceQuery().query };
+  const key = JSON.stringify(query);
+  const count = useApi(() => unwrap(api.GET('/restaurants', { params: { query } })), [key], {
+    fullPageErrors: false,
+  });
 
   const n = count.status === 'success' ? (count.data.items ?? []).length : null;
   const countText =

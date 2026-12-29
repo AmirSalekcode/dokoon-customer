@@ -73,7 +73,7 @@ describe('order detail (mock API)', () => {
       expect(money('سهم رستوران')).toBe(share);
       expect(settlementText()).toContain(who);
       expect(settlementText()).toContain(net);
-      expect(screen.getByText(/۱۲٪ از کل سفارش با هزینه‌ی ارسال/)).toBeInTheDocument();
+      expect(screen.getByText(/کمیسیون غذا \(نرخ ۱۲٪\)/)).toBeInTheDocument();
       expect(screen.queryByText(/از اقلام/)).toBeNull();
     },
   );
@@ -86,7 +86,7 @@ describe('order detail (mock API)', () => {
       }),
     ]);
     await open('m1');
-    expect(screen.getByText(/۱۰٪ از کل سفارش/)).toBeInTheDocument();
+    expect(screen.getByText(/نرخ ۱۰٪/)).toBeInTheDocument();
     expect(money(/^کمیسیون/)).toBe('۵۵٬۰۰۰ تومان');
   });
 

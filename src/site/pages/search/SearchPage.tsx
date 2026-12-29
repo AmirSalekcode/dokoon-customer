@@ -1,3 +1,4 @@
+import { usePlaceQuery } from '@/lib/place';
 import { useEffect, useState } from 'react';
 import type { FoodHit, RestaurantCard } from '@/api/types';
 import { unwrap } from '@/api/useApi';
@@ -39,9 +40,11 @@ export default function SearchPage() {
   const q = normalizeQuery(urlQ);
   usePageSeo(searchSeo(q));
   const suggestions = useSiteQuery(() => unwrap(siteApi().GET('/search/suggestions')), []);
+  const at = usePlaceQuery();
   const results = useSiteQuery(
-    () => (q ? unwrap(siteApi().GET('/search', { params: { query: { q } } })) : Promise.resolve(null)),
-    [q],
+    () =>
+      q ? unwrap(siteApi().GET('/search', { params: { query: { q, ...at.query } } })) : Promise.resolve(null),
+    [q, at.key],
   );
 
   const serverRecent = suggestions.status === 'success' ? suggestions.data.recent : undefined;

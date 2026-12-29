@@ -5,14 +5,17 @@ import { Badge } from '@/components/library/Badge';
 import { EmptyState } from '@/components/library/EmptyState';
 import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
+import { toFaDigits } from '@/lib/format';
 import { isValidPhone, normalizePhone } from '@/lib/validation';
 import type { components } from '../api/schema';
 import { adminApi, useAdminSession } from '../auth/session';
 import { AdminDialog } from '../components/AdminDialog';
 import d from '../components/AdminDialog.module.css';
 import { RiskyActionDialog } from '../components/RiskyActionDialog';
+import { PayoutAccountDialog, type PayoutTarget } from '../finance/PayoutAccountDialog';
 import m from '../marketing/marketing.module.css';
 import s from '../restaurants/restaurants.module.css';
+import { COURIER_RATE_MSG, parseCourierRate } from '../validation/finance';
 
 type Fleet = components['schemas']['AdminFleet'];
 type Input = components['schemas']['AdminFleetInput'];
@@ -80,6 +83,49 @@ function NewFleetDialog(props: {
   );
 }
 
+const rateText = (n: number | null | undefined) =>
+  n == null ? 'نرخ مشترک پیک‌ها' : `${toFaDigits(String(n))}٪`;
+
+/** Own courier commission of one fleet (D-258); empty = back to the shared rate. */
+function RateDialog(props: { fleet: Fleet; onSubmit: (rate: number | null) => void; onClose: () => void }) {
+  const [value, setValue] = useState(
+    props.fleet.commissionRate == null ? '' : String(props.fleet.commissionRate),
+  );
+  const [error, setError] = useState('');
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (value.trim() === '') return props.onSubmit(null);
+    const rate = parseCourierRate(value);
+    if (rate === null) return setError(COURIER_RATE_MSG);
+    props.onSubmit(rate);
+  };
+  return (
+    <AdminDialog title={`کمیسیون ${props.fleet.name}`} onClose={props.onClose}>
+      <form className={d.form} onSubmit={submit} noValidate autoComplete="off">
+        <p className={d.text}>این درصد از هزینه‌ی ارسالِ سفارش‌های همین ناوگان کم می‌شود.</p>
+        <TextField
+          label="کمیسیون ناوگان (خالی = نرخ مشترک)"
+          suffix="٪"
+          inputMode="decimal"
+          ltr
+          value={value}
+          onChange={(v) => {
+            setValue(v);
+            setError('');
+          }}
+          error={error || undefined}
+        />
+        <div className={d.actions}>
+          <Button variant="ghost" type="button" onClick={props.onClose}>
+            انصراف
+          </Button>
+          <Button type="submit">ادامه</Button>
+        </div>
+      </form>
+    </AdminDialog>
+  );
+}
+
 /** «ناوگان‌ها» (D-257): create a fleet with its manager, suspend / restore it. Drivers are the manager's. */
 export default function FleetsPage() {
   const me = useAdminSession((st) => st.me);
@@ -90,6 +136,9 @@ export default function FleetsPage() {
   const [form, setForm] = useState(false);
   const [create, setCreate] = useState<Input | null>(null);
   const [target, setTarget] = useState<Fleet | null>(null);
+  const [rateOf, setRateOf] = useState<Fleet | null>(null);
+  const [rate, setRate] = useState<{ fleet: Fleet; next: number | null } | null>(null);
+  const [bank, setBank] = useState<PayoutTarget | null>(null);
   const isSuper = me?.role === 'super';
 
   const load = useCallback(async (cursor?: string) => {
@@ -128,6 +177,8 @@ export default function FleetsPage() {
   const done = () => {
     setCreate(null);
     setTarget(null);
+    setRate(null);
+    setBank(null);
     void load();
   };
   return (
@@ -146,6 +197,7 @@ export default function FleetsPage() {
                 <th>نام</th>
                 <th>نوع</th>
                 <th>شهر</th>
+                <th>کمیسیون</th>
                 <th>وضعیت</th>
                 <th>عملیات</th>
               </tr>
@@ -158,6 +210,7 @@ export default function FleetsPage() {
                   </td>
                   <td>{TYPE[f.type]}</td>
                   <td>{cityName(f.cityId)}</td>
+                  <td>{rateText(f.commissionRate)}</td>
                   <td>
                     <Badge text={f.active ? 'فعال' : 'معلق'} tone={f.active ? 'ink' : 'red'} />
                   </td>
@@ -169,6 +222,20 @@ export default function FleetsPage() {
                     >
                       {f.active ? 'تعلیق' : 'فعال‌سازی'}
                     </Button>
+                    {isSuper ? (
+                      <>
+                        <Button variant="ghost" aria-label={`کمیسیون ${f.name}`} onClick={() => setRateOf(f)}>
+                          کمیسیون
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          aria-label={`شبای ${f.name}`}
+                          onClick={() => setBank({ kind: 'fleets', id: f.id, name: f.name })}
+                        >
+                          شبا
+                        </Button>
+                      </>
+                    ) : null}
                   </td>
                 </tr>
               ))}
@@ -213,6 +280,38 @@ export default function FleetsPage() {
           onReload={done}
         />
       ) : null}
+      {rateOf ? (
+        <RateDialog
+          fleet={rateOf}
+          onClose={() => setRateOf(null)}
+          onSubmit={(value) => {
+            setRate({ fleet: rateOf, next: value });
+            setRateOf(null);
+          }}
+        />
+      ) : null}
+      {rate ? (
+        <RiskyActionDialog
+          title={`کمیسیون ${rate.fleet.name}`}
+          text="نرخ جدید فقط برای سفارش‌های بعدی اعمال می‌شود."
+          changes={[
+            { label: 'کمیسیون', before: rateText(rate.fleet.commissionRate), after: rateText(rate.next) },
+          ]}
+          confirmLabel="ثبت کمیسیون"
+          tone="primary"
+          successMessage="کمیسیون ناوگان ثبت شد."
+          submit={(c, key) =>
+            adminApi().PUT('/admin/fleets/{id}/commission', {
+              params: { path: { id: rate.fleet.id }, header: { 'Idempotency-Key': key } },
+              body: { commissionRate: rate.next, ...c },
+            })
+          }
+          onDone={done}
+          onClose={() => setRate(null)}
+          onReload={done}
+        />
+      ) : null}
+      {bank ? <PayoutAccountDialog target={bank} onClose={() => setBank(null)} onDone={done} /> : null}
       {target ? (
         <RiskyActionDialog
           title={`${target.active ? 'تعلیق' : 'فعال‌سازی'} ${target.name}`}

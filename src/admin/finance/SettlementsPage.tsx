@@ -13,6 +13,7 @@ import { DataTable, type Column, type ListFilter } from '../table/DataTable';
 import type { ListQuery, ListQueryConfig } from '../table/listQuery';
 import { useListData, useListQuery } from '../table/useList';
 import { FinanceTabs } from './FinanceTabs';
+import { PayoutAccountDialog, type PayoutTarget } from './PayoutAccountDialog';
 import f from './finance.module.css';
 import { BRAND } from '@/brand';
 
@@ -46,9 +47,23 @@ const STATUS_TEXT: Record<Row['status'], string> = {
   DEBTOR: 'بدهکار',
   PAID: 'واریز شد',
 };
-export const statusBadge = (r: Pick<Row, 'status'>) => (
-  <Badge text={STATUS_TEXT[r.status]} tone={r.status === 'DEBTOR' ? 'red' : 'ink'} />
+/** A large payout confirmed by one super admin waits for another one (D-260). */
+const halfApproved = (r: Partial<Row>) =>
+  r.status === 'PENDING' && !!r.requiresSecondApproval && !!r.firstApprovedAt;
+export const statusBadge = (r: Pick<Row, 'status'> & Partial<Row>) => (
+  <Badge
+    text={halfApproved(r) ? 'منتظر تأیید نفر دوم' : STATUS_TEXT[r.status]}
+    tone={r.status === 'DEBTOR' ? 'red' : 'ink'}
+  />
 );
+/** Whose bank account a row is paid to; null when the server did not say. */
+function payee(r: Row): PayoutTarget | null {
+  if (r.kind === 'RESTAURANT')
+    return r.restaurantId ? { kind: 'restaurants', id: r.restaurantId, name: r.name } : null;
+  return r.beneficiaryId
+    ? { kind: r.isFleet ? 'fleets' : 'couriers', id: r.beneficiaryId, name: r.name }
+    : null;
+}
 
 const money = (key: string, label: string): Column<Row> => ({
   key,
@@ -84,7 +99,8 @@ const COLUMNS: Record<Kind, readonly Column<Row>[]> = {
     { key: 'period', label: 'دوره', mobile: 'secondary' },
     money('onlineSales', 'فروش آنلاین'),
     money('cashSales', 'فروش نقدی'),
-    money('commission', 'کمیسیون'),
+    money('commission', 'کمیسیون غذا'),
+    money('courierCommission', 'کمیسیون پیک رستوران'),
     money('dokoonCourierFee', `هزینه‌ی پیک ${BRAND.name}`),
     money('ownDiscount', 'تخفیف رستوران'),
     money('cashHeld', 'نقد نزد رستوران'),
@@ -96,7 +112,8 @@ const COLUMNS: Record<Kind, readonly Column<Row>[]> = {
   COURIER: [
     { key: 'name', label: 'پیک', mobile: 'primary', render: (r) => <strong>{r.name}</strong> },
     { key: 'period', label: 'دوره', mobile: 'secondary' },
-    money('earned', 'درآمد'),
+    money('earned', 'درآمد (پس از کمیسیون)'),
+    money('courierCommission', 'کمیسیون پیک'),
     money('cashInHand', 'نقد نزد پیک'),
     money('previousBalance', 'مانده‌ی قبلی'),
     ...COMMON_TAIL,
@@ -137,6 +154,7 @@ function Settlements({ kind }: { kind: Kind }) {
   const city = cityQuery(me, cityId).cityId;
   const { status, rows, total, retry } = useListData(loader(kind, city), query);
   const [pay, setPay] = useState<Row | null>(null);
+  const [check, setCheck] = useState<PayoutTarget | null>(null);
   const [exporting, setExporting] = useState(false);
   const restaurant = kind === 'RESTAURANT';
 
@@ -198,10 +216,20 @@ function Settlements({ kind }: { kind: Kind }) {
         empty={{ title: 'تسویه‌ای نیست', text: 'فیلتر یا جست‌وجو را تغییر دهید.' }}
         actions={(r) => (
           <div className={f.copies}>
+            {me?.role === 'super' && r.bankCopyBlockedReason && r.status !== 'PAID' && payee(r) ? (
+              <Button
+                variant="secondary"
+                aria-label={`بررسی شبا ${r.name}`}
+                onClick={() => setCheck(payee(r))}
+              >
+                بررسی شبا
+              </Button>
+            ) : null}
             {(['SHEBA', 'HOLDER', 'AMOUNT'] as const).map((field) => (
               <Button
                 key={field}
                 variant="ghost"
+                disabled={field !== 'AMOUNT' && !!r.bankCopyBlockedReason}
                 aria-label={`کپی ${COPY_LABEL[field]} ${r.name}`}
                 onClick={() => void copy(r, field)}
               >
@@ -210,7 +238,7 @@ function Settlements({ kind }: { kind: Kind }) {
             ))}
             {r.status === 'PENDING' ? (
               <Button aria-label={`ثبت واریز ${r.name}`} onClick={() => setPay(r)}>
-                ثبت واریز
+                {halfApproved(r) ? 'تأیید نفر دوم' : 'ثبت واریز'}
               </Button>
             ) : null}
           </div>
@@ -219,14 +247,22 @@ function Settlements({ kind }: { kind: Kind }) {
       {pay ? (
         <RiskyActionDialog
           title={`ثبت واریز · ${pay.name}`}
-          text="فقط ثبتِ واریزی است که بیرون از پنل انجام داده‌اید؛ بعد از ثبت، تغییرناپذیر است."
+          text={
+            pay.requiresSecondApproval
+              ? 'این مبلغ بزرگ است و دو سوپر ادمین باید آن را تأیید کنند؛ بعد از تأیید دوم، تغییرناپذیر است.'
+              : 'فقط ثبتِ واریزی است که بیرون از پنل انجام داده‌اید؛ بعد از ثبت، تغییرناپذیر است.'
+          }
           changes={[
             { label: 'وضعیت', before: STATUS_TEXT.PENDING, after: STATUS_TEXT.PAID },
             { label: 'مبلغ واریز', before: '—', after: formatMoney(pay.net) },
           ]}
           confirmLabel="ثبت واریز"
           tone="primary"
-          successMessage="واریز ثبت شد."
+          successMessage={(data) =>
+            halfApproved((data ?? {}) as Partial<Row>)
+              ? 'تأیید شما ثبت شد؛ یک سوپر ادمین دیگر هم باید تأیید کند.'
+              : 'واریز ثبت شد.'
+          }
           submit={(confirm, key) =>
             adminApi().POST('/admin/settlements/{id}/payout', {
               params: { path: { id: pay.id }, header: { 'Idempotency-Key': key } },
@@ -240,6 +276,16 @@ function Settlements({ kind }: { kind: Kind }) {
           onClose={() => setPay(null)}
           onReload={() => {
             setPay(null);
+            retry();
+          }}
+        />
+      ) : null}
+      {check ? (
+        <PayoutAccountDialog
+          target={check}
+          onClose={() => setCheck(null)}
+          onDone={() => {
+            setCheck(null);
             retry();
           }}
         />

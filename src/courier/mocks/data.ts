@@ -63,7 +63,7 @@ export const me = (
     ? {}
     : {
         nationalIdMasked: '007*****12',
-        plate: '12 345 67',
+        plate: '12345678',
         shebaMasked: 'IR** **** **** **** **** **42 10',
         shebaChangePending,
         city: 'شهرضا',

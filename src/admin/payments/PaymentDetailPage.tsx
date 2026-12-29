@@ -277,15 +277,17 @@ export default function PaymentDetailPage() {
           submit={async (c, key) => {
             const body = { ...ask.values, ...c };
             const header = { 'Idempotency-Key': key };
-            const r = p.orderId
-              ? await adminApi().POST('/admin/orders/{id}/refunds', {
-                  params: { path: { id: p.orderId }, header },
-                  body,
-                })
-              : await adminApi().POST('/admin/payments/{id}/refunds', {
-                  params: { path: { id: p.id }, header },
-                  body,
-                });
+            // A duplicate payment is refunded by its own id, never as a refund of the order (D-260).
+            const r =
+              p.orderId && p.mismatch?.type !== 'DUPLICATE'
+                ? await adminApi().POST('/admin/orders/{id}/refunds', {
+                    params: { path: { id: p.orderId }, header },
+                    body,
+                  })
+                : await adminApi().POST('/admin/payments/{id}/refunds', {
+                    params: { path: { id: p.id }, header },
+                    body,
+                  });
             refundResult.current = r.data ?? null;
             return r;
           }}

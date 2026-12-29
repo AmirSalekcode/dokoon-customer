@@ -2371,7 +2371,7 @@ export interface components {
             rating?: number;
             reviewCount?: number;
             open?: boolean;
-            /** @description read-only; set by admin (default 12 percent of the whole order incl. delivery fee, D-209/D-215) */
+            /** @description read-only; set by admin (default 12 percent of the items, D-258) */
             commissionPercent?: number;
             /** @description read-only debt cap in toman (admin, D-219); null = none set */
             debtLimit?: number | null;
@@ -2473,8 +2473,10 @@ export interface components {
             customerPays?: number;
             /** @description percent stored on the order at placement, e.g. 12 */
             commissionRate: number;
-            /** @description floor(grossTotal × rate / 100) */
+            /** @description food commission, on the items only (D-258; older orders keep the rule they were placed with) */
             commission: number;
+            /** @description commission on the delivery fee of the restaurant's own courier (D-258) */
+            courierCommission?: number;
             /** @description DOKOON only (= deliveryFee, D-216); 0 otherwise */
             dokoonCourierFee: number;
             restaurantShare: number;
@@ -2684,6 +2686,8 @@ export interface components {
             /** @description rate used for THIS settlement (orders keep their own stored rate) */
             commissionPercent?: number;
             commissionAmount?: number;
+            /** @description commission on own-courier delivery fees (D-258) */
+            courierCommission?: number;
             /** @description sum of order grossTotal (incl. delivery fees) */
             grossTotal?: number;
             dokoonCourierFees?: number;

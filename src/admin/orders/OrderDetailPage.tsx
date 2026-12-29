@@ -198,13 +198,11 @@ export default function OrderDetailPage() {
               row('تخفیف رستوران', m.restaurantDiscount),
               row('هزینه‌ی ارسال', m.deliveryFee),
               row('جمع کل سفارش', m.grossTotal),
-              [
-                `کمیسیون (${toFaDigits(m.commissionRate)}٪ از کل سفارش با هزینه‌ی ارسال)`,
-                formatMoney(m.commission),
-              ],
+              [`کمیسیون غذا (نرخ ${toFaDigits(m.commissionRate)}٪)`, formatMoney(m.commission)],
               row(`تخفیف ${BRAND.name}`, m.dokoonDiscount),
               row('مبلغ پرداختی مشتری', m.customerPays),
               row(`کارمزد پیک ${BRAND.name}`, m.dokoonCourierFee),
+              ...(m.courierCommission ? [row('کمیسیون پیک رستوران', m.courierCommission)] : []),
               row('سهم رستوران', m.restaurantShare),
               row('نقد در دست رستوران', m.cashHeldByRestaurant),
             ]}

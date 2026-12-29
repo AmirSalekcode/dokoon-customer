@@ -156,7 +156,7 @@ describe('steps 3–4: Sheba and submit', () => {
     expect(body).toEqual({
       name: 'رضا احمدی',
       nationalId: VALID_NID,
-      plate: '123 45678',
+      plate: '12345678',
       sheba: VALID_SHEBA,
     });
     await userEvent.click(cta('مشاهده‌ی وضعیت ثبت‌نام'));

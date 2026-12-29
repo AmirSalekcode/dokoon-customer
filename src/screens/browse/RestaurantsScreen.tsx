@@ -1,3 +1,4 @@
+import { usePlaceQuery } from '@/lib/place';
 import { api } from '@/api/client';
 import { unwrap, useApi } from '@/api/useApi';
 import { useLaunch } from '@/auth/flow';
@@ -27,9 +28,10 @@ export function RestaurantsScreen(_: ScreenProps) {
   const { category, applied, setCategory, reset } = useDiscovery();
   const filterCount = activeCount(applied);
   // Categories come from /home (no separate endpoint); failing to load them only hides the chips.
+  const at = usePlaceQuery();
   const home = useApi(
-    () => unwrap(api.GET('/home', { params: { query: { cityId: cityId ?? undefined } } })),
-    [cityId],
+    () => unwrap(api.GET('/home', { params: { query: { cityId: cityId ?? undefined, ...at.query } } })),
+    [cityId, at.key],
     { fullPageErrors: false },
   );
   const list = useRestaurantList(category, applied);

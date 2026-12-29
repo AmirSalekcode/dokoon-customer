@@ -36,15 +36,34 @@ export const codeSchema = z
   .transform(normalizeDigits)
   .pipe(z.string().regex(/^\d{6}$/));
 
+/** The mobile alone (first password, password change). */
+export const mobileSchema = z
+  .string()
+  .transform((v) => normalizeDigits(v).replace(/[\s-]/g, ''))
+  .pipe(z.string().regex(MOBILE, MOBILE_MSG));
+
+/** The 4-digit code of those two flows (D-260). */
+export const phoneCodeSchema = z
+  .string()
+  .transform(normalizeDigits)
+  .pipe(z.string().regex(/^\d{4}$/, 'کد ۴رقمی پیامک را وارد کنید.'));
+
+const newPassword = z.object({
+  next: z
+    .string()
+    .min(12, NEW_PASSWORD_MSG)
+    .max(128, NEW_PASSWORD_MSG)
+    .regex(/[A-Za-z]/, NEW_PASSWORD_MSG)
+    .regex(/\d/, NEW_PASSWORD_MSG),
+  repeat: z.string(),
+});
+const same = (f: { next: string; repeat: string }) => f.next === f.repeat;
+const SAME = { message: 'تکرار رمز با رمز جدید یکی نیست.', path: ['repeat'] };
+export const newPasswordSchema = newPassword.refine(same, SAME);
 export const changePasswordSchema = z
   .object({
+    code: phoneCodeSchema,
     current: z.string().min(1, 'رمز فعلی را وارد کنید.').max(128),
-    next: z
-      .string()
-      .min(12, NEW_PASSWORD_MSG)
-      .max(128, NEW_PASSWORD_MSG)
-      .regex(/[A-Za-z]/, NEW_PASSWORD_MSG)
-      .regex(/\d/, NEW_PASSWORD_MSG),
-    repeat: z.string(),
+    ...newPassword.shape,
   })
-  .refine((f) => f.next === f.repeat, { message: 'تکرار رمز با رمز جدید یکی نیست.', path: ['repeat'] });
+  .refine(same, SAME);

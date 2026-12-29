@@ -104,15 +104,53 @@ paths:
   /admin/auth/password:
     post:
       tags: [auth]
-      summary: Change password; the server ends every other session of this admin and writes an audit entry
-      description: 400 PASSWORD_CURRENT_INVALID (counts toward the lock) or PASSWORD_WEAK; 423 LOCKED.
+      security: []
+      summary: First password, step 3 (D-260) — the one-time setup token sets the password and signs the admin in
+      description: 'The token lives 10 minutes. 401 UNAUTHORIZED = invalid, used or expired token; 422 = weak password.'
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/FirstPasswordRequest'}}}
+      responses:
+        '200': {description: signed in (Set-Cookie), content: {application/json: {schema: {$ref: '#/components/schemas/AdminMe'}}}}
+        '401': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
+  /admin/auth/otp/request:
+    post:
+      tags: [auth]
+      security: []
+      summary: SMS code for the first password and for a password change (D-260)
+      description: Always the same 200, also for an unknown phone; never infer the state of the account from it.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/PhoneRequest'}}}
+      responses:
+        '200': {description: maybe sent, content: {application/json: {schema: {$ref: '#/components/schemas/PhoneCode'}}}}
+        '429': {$ref: '#/components/responses/Problem'}
+  /admin/auth/verify:
+    post:
+      tags: [auth]
+      security: []
+      summary: First password, step 2 (D-260) — phone + code without a password returns the setup token
+      description: 401 UNAUTHORIZED is the same for a wrong code, an unknown phone and an admin who has a password.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/FirstVerifyRequest'}}}
+      responses:
+        '200': {description: verified, content: {application/json: {schema: {$ref: '#/components/schemas/SetupToken'}}}}
+        '401': {$ref: '#/components/responses/Problem'}
+        '429': {$ref: '#/components/responses/Problem'}
+  /admin/auth/password/change:
+    post:
+      tags: [auth]
+      summary: Change password with a fresh SMS code; the server ends every other session of this admin (audited)
+      description: 401 UNAUTHORIZED = wrong code or wrong current password (counts toward the lock); 422 = weak password.
       requestBody:
         required: true
         content: {application/json: {schema: {$ref: '#/components/schemas/ChangePasswordRequest'}}}
       responses:
         '204': {description: changed}
-        '400': {$ref: '#/components/responses/Problem'}
-        '423': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
   /admin/me:
     get:
       tags: [me]
@@ -777,6 +815,55 @@ paths:
         '204': {description: ok}
         '400': {$ref: '#/components/responses/Problem'}
         '403': {$ref: '#/components/responses/Problem'}
+  /admin/fleets/{id}/commission:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    put:
+      tags: [couriers]
+      summary: Courier commission of one fleet; null returns to the shared rate (super only, risky, audited, D-258)
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{type: object, required: [commissionRate], properties: {commissionRate: {type: [number, 'null'], minimum: 0, maximum: 100}}}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminFleet'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /admin/payout-accounts/{kind}/{id}:
+    parameters:
+      - {name: kind, in: path, required: true, schema: {type: string, enum: [restaurants, couriers, fleets]}}
+      - {name: id, in: path, required: true, schema: {type: string, maxLength: 64}}
+    get:
+      tags: [finance]
+      summary: Manual check of a partner's bank account (super only, D-260)
+      x-roles: [super]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/PayoutAccount'}}}}
+        '404': {$ref: '#/components/responses/Problem'}
+    put:
+      tags: [finance]
+      summary: Record that the owner of the Sheba was checked (super only, risky, audited)
+      description: '409 PAYOUT_ACCOUNT_CHANGED when the Sheba is not the partner''s current one. A fleet has no Sheba screen, so the checked one is stored on it.'
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/PayoutAccountInput'}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: recorded, content: {application/json: {schema: {$ref: '#/components/schemas/PayoutAccount'}}}}
+        '409': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
+  /admin/payout-accounts/{kind}/{id}/reveal:
+    parameters:
+      - {name: kind, in: path, required: true, schema: {type: string, enum: [restaurants, couriers, fleets]}}
+      - {name: id, in: path, required: true, schema: {type: string, maxLength: 64}}
+    post:
+      tags: [finance]
+      summary: The full Sheba for the check at the bank (super only; every call is audited)
+      x-roles: [super]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {type: object, required: [value], properties: {value: {type: string}}}}}}
+        '409': {$ref: '#/components/responses/Problem'}
   /admin/restaurants:
     get:
       tags: [restaurants]
@@ -963,7 +1050,7 @@ paths:
     post:
       tags: [finance]
       summary: Record that the payout was made (risky, audited, idempotent)
-      description: 'Same Idempotency-Key = same result. 409 ALREADY_RECORDED when it was recorded before; 409 NOT_PAYABLE for a DEBTOR row.'
+      description: 'Same Idempotency-Key = same result. 409 ALREADY_RECORDED when it was recorded before; 409 NOT_PAYABLE for a DEBTOR row; 409 PAYOUT_ACCOUNT_UNAVAILABLE without a checked account; a large payout stays PENDING with requiresSecondApproval until another super admin confirms (409 SECOND_APPROVER_REQUIRED for the same one).'
       parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
       requestBody:
         required: true
@@ -1323,6 +1410,25 @@ components:
         cityId: {type: string}
         managerId: {type: string}
         active: {type: boolean}
+        commissionRate: {type: [number, 'null'], minimum: 0, maximum: 100, description: 'own courier commission of the fleet; null = the shared rate (D-258)'}
+    PayoutAccount:
+      type: object
+      required: [kind, id, name, verified]
+      properties:
+        kind: {type: string, enum: [restaurants, couriers, fleets]}
+        id: {type: string}
+        name: {type: string}
+        shebaMasked: {type: [string, 'null']}
+        bank: {type: string}
+        verified: {type: boolean}
+        holderName: {type: [string, 'null']}
+        verifiedAt: {type: [string, 'null'], format: date-time}
+    PayoutAccountInput:
+      type: object
+      required: [sheba, holderName]
+      properties:
+        sheba: {type: string, pattern: '^IR[0-9]{24}$'}
+        holderName: {type: string, minLength: 2, maxLength: 120}
     AdminFleetPage:
       type: object
       required: [items]
@@ -1545,6 +1651,7 @@ components:
         dokoonDiscount: {type: integer}
         customerPays: {type: integer}
         dokoonCourierFee: {type: integer}
+        courierCommission: {type: integer, description: 'commission on the fee of the restaurant''s own courier'}
         restaurantShare: {type: integer}
         cashHeldByRestaurant: {type: integer}
         restaurantDue: {type: integer, description: 'restaurantShare − cashHeldByRestaurant; positive = Dokoon owes the restaurant, negative = the restaurant owes Dokoon'}
@@ -1700,10 +1807,17 @@ components:
         challengeId: {type: string, minLength: 1, maxLength: 128}
     ChangePasswordRequest:
       type: object
-      required: [current, next]
+      required: [code, currentPassword, newPassword]
       properties:
-        current: {type: string, minLength: 1, maxLength: 128}
-        next: {type: string, minLength: 12, maxLength: 128, pattern: '^(?=.*[A-Za-z])(?=.*[0-9]).+$', description: 'at least 12 characters with a letter and a digit (prototype rule)'}
+        code: {type: string, pattern: '^[0-9]{4}$'}
+        currentPassword: {type: string, minLength: 1, maxLength: 128}
+        newPassword: {$ref: '#/components/schemas/NewPassword'}
+    NewPassword: {type: string, minLength: 12, maxLength: 128, pattern: '^(?=.*[A-Za-z])(?=.*[0-9]).+$', description: 'at least 12 characters with a letter and a digit (prototype rule)'}
+    PhoneRequest: {type: object, required: [phone], properties: {phone: {type: string, pattern: '^09[0-9]{9}$'}}}
+    PhoneCode: {type: object, required: [resendAfterSec, codeLength], properties: {resendAfterSec: {type: integer}, codeLength: {type: integer}}}
+    FirstVerifyRequest: {type: object, required: [phone, code], properties: {phone: {type: string, pattern: '^09[0-9]{9}$'}, code: {type: string, pattern: '^[0-9]{4}$'}}}
+    SetupToken: {type: object, required: [setupToken], properties: {setupToken: {type: [string, 'null'], description: 'one-time, 10 minutes; kept in memory only'}}}
+    FirstPasswordRequest: {type: object, required: [setupToken, newPassword], properties: {setupToken: {type: string, minLength: 1}, newPassword: {$ref: '#/components/schemas/NewPassword'}}}
     AdminRole:
       type: string
       enum: [super, city]
@@ -2245,7 +2359,8 @@ components:
             properties:
               upToKm: {type: [number, 'null'], exclusiveMinimum: 0, maximum: 100}
               fee: {type: integer, minimum: 0, maximum: 1000000}
-        defaultCommissionRate: {type: number, minimum: 0, maximum: 100}
+        defaultCommissionRate: {type: number, minimum: 0, maximum: 100, description: 'on the items only (D-258)'}
+        courierCommissionRate: {type: number, minimum: 0, maximum: 100, description: 'on the delivery fee, shared by every courier without a fleet rate; omitted in PUT = unchanged (D-258)'}
         defaultDebtCap: {type: [integer, 'null'], minimum: 0}
         debtWarnPercent: {type: integer, minimum: 1, maximum: 100}
         ownCourierLimits:
@@ -2270,8 +2385,9 @@ components:
               grossTotal: {type: integer}
               commission: {type: integer}
               dokoonCourierFees: {type: integer}
+              courierCommission: {type: integer, description: 'commission on the fee of the restaurant''s own courier'}
               refundAdjustments: {type: integer}
-        total: {type: object, properties: {orders: {type: integer}, grossTotal: {type: integer}, commission: {type: integer}}}
+        total: {type: object, properties: {orders: {type: integer}, grossTotal: {type: integer}, commission: {type: integer}, courierCommission: {type: integer}}}
     RestaurantDebt:
       type: object
       required: [restaurantId, name, outstanding, cap, level, cashDisabled]
@@ -2301,6 +2417,14 @@ components:
         onlineSales: {type: integer, description: 'RESTAURANT only'}
         cashSales: {type: integer, description: 'RESTAURANT only'}
         commission: {type: integer, description: 'RESTAURANT only; stored per order'}
+        courierCommission: {type: [integer, 'null'], description: 'commission on delivery fees (D-258)'}
+        restaurantId: {type: string, description: 'RESTAURANT only'}
+        beneficiaryId: {type: string, description: 'COURIER only; the courier or the fleet that is paid'}
+        isFleet: {type: boolean, description: 'COURIER only'}
+        requiresSecondApproval: {type: boolean, description: 'a large payout needs a second super admin; the first confirm keeps it PENDING'}
+        firstApprovedBy: {type: [string, 'null']}
+        firstApprovedAt: {type: [string, 'null'], format: date-time}
+        bankCopyBlockedReason: {type: [string, 'null'], description: 'NO_VERIFIED_BANK_SNAPSHOT = check the bank account first'}
         dokoonCourierFee: {type: integer, description: 'RESTAURANT only'}
         ownDiscount: {type: integer, description: 'RESTAURANT only; the restaurant''s own discount'}
         cashHeld: {type: integer, description: 'RESTAURANT only; cash the restaurant holds (own courier / pickup)'}

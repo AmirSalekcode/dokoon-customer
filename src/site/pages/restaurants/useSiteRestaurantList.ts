@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import type { RestaurantCard } from '@/api/types';
 import { unwrap } from '@/api/useApi';
 import { toQuery, type Filters } from '@/features/discovery/filters';
+import { usePlaceQuery } from '@/lib/place';
 import { siteApi } from '../../auth/session';
 import { useSiteQuery } from '../../lib/useSiteQuery';
 
@@ -18,7 +19,7 @@ interface More {
  * site's text search `q` (D-191, contract note 55).
  */
 export function useSiteRestaurantList(category: string, filters: Filters, q?: string) {
-  const query = { ...toQuery(category, filters), ...(q ? { q } : {}) };
+  const query = { ...toQuery(category, filters), ...(q ? { q } : {}), ...usePlaceQuery().query };
   const key = JSON.stringify(query);
   const first = useSiteQuery(() => unwrap(siteApi().GET('/restaurants', { params: { query } })), [key]);
   const [more, setMore] = useState<More | null>(null);

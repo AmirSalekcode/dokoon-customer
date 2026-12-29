@@ -69,6 +69,8 @@ function seedSettlements(): Settlement[] {
       status: 'PENDING',
       onlineSales: 4_200_000,
       cashSales: 1_500_000,
+      restaurantId: 'r1',
+      bankCopyBlockedReason: null,
       commission: 684_000,
       dokoonCourierFee: 150_000,
       ownDiscount: 100_000,
@@ -119,7 +121,20 @@ function seedSettlements(): Settlement[] {
       net: 500_000,
       paidAt: '2026-12-13T09:00:00Z',
     }),
-    cour({ id: 'c3', name: 'امیر نوری', cityId: 'nain', status: 'PENDING', earned: 300_000, net: 300_000 }),
+    cour({
+      id: 'c3',
+      name: 'امیر نوری',
+      cityId: 'nain',
+      status: 'PENDING',
+      earned: 300_000,
+      net: 300_000,
+      beneficiaryId: 'k3',
+      isFleet: false,
+      holderName: '',
+      bank: '',
+      shebaMasked: null,
+      bankCopyBlockedReason: 'NO_VERIFIED_BANK_SNAPSHOT',
+    }),
   ];
 }
 const FULL: Record<string, string> = {
@@ -171,6 +186,7 @@ type Report = components['schemas']['CommissionReport'];
 /** The server's initial finance values (live ONLY here and on the server, D-221). */
 const seedFinance = (): FinanceSettings => ({
   defaultCommissionRate: 12,
+  courierCommissionRate: 12,
   defaultDebtCap: 3_000_000,
   debtWarnPercent: 80,
   ownCourierLimits: { maxFee: 60_000, maxRadiusKm: 6 },

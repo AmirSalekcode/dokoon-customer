@@ -43,6 +43,26 @@ export function makeFleetHandlers({ signedIn, problem, checkConfirm, logAudit }:
       logAudit(me, 'fleet.create', { id: f.id, name: f.name }, null, { name: f.name }, b.reason);
       return HttpResponse.json(f, { status: 201 });
     }),
+    http.put('*/v1/admin/fleets/:id/commission', async ({ params, request }) => {
+      const { me, rows } = scoped();
+      if (!me) return problem(401, 'UNAUTHORIZED', 'وارد شوید.');
+      if (me.role !== 'super') return problem(403, 'FORBIDDEN_ROLE', 'این کار فقط با سوپر ادمین است.');
+      const f = rows.find((x) => x.id === params.id);
+      if (!f) return problem(404, 'NOT_FOUND', 'ناوگان پیدا نشد.');
+      const b = (await request.json()) as { commissionRate: number | null; reason: string; password: string };
+      const bad = checkConfirm(b);
+      if (bad) return bad;
+      logAudit(
+        me,
+        'fleet.commission',
+        { id: f.id, name: f.name },
+        f.commissionRate ?? null,
+        b.commissionRate,
+        b.reason,
+      );
+      f.commissionRate = b.commissionRate;
+      return HttpResponse.json(f);
+    }),
     http.put('*/v1/admin/fleets/:id/suspension', async ({ params, request }) => {
       const { me, rows } = scoped();
       if (!me) return problem(401, 'UNAUTHORIZED', 'وارد شوید.');

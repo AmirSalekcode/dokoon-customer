@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Address, AddressInput } from '@/api/types';
+import { rememberPlace } from '@/lib/place';
 import { readJson, writeJson } from '@/lib/storage';
 import { siteApi } from '../auth/session';
 
@@ -78,6 +79,8 @@ export const useSiteAddresses = create<State>((set, get) => ({
     set({ list: [], loaded: false, failed: false, selectedId: null });
   },
 }));
+
+useSiteAddresses.subscribe(rememberPlace);
 
 export const selectedSiteAddress = (st: Pick<State, 'list' | 'selectedId'>) =>
   st.list.find((a) => a.id === st.selectedId) ?? null;

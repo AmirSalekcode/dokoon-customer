@@ -1,4 +1,5 @@
 import { toFaDigits } from '@/lib/format';
+import { formatPlate } from '@/lib/plate';
 import type { MeProfile } from '../api/types';
 
 /*
@@ -25,7 +26,7 @@ export function infoRows(me: MeProfile) {
   if (me.name) rows.push({ label: 'نام', value: me.name });
   if (me.phone) rows.push({ label: 'موبایل', value: ltr(maskPhone(me.phone)) });
   if (me.nationalIdMasked) rows.push({ label: 'کد ملی', value: ltr(toFaDigits(me.nationalIdMasked)) });
-  if (me.plate) rows.push({ label: 'پلاک موتور', value: ltr(toFaDigits(me.plate)) });
+  if (me.plate) rows.push({ label: 'پلاک موتور', value: ltr(formatPlate(me.plate)) });
   if (me.shebaMasked) rows.push({ label: 'شماره‌ی شبا', value: ltr(toFaDigits(me.shebaMasked)) });
   return rows;
 }

@@ -58,8 +58,8 @@ describe('POST /admin/auth/otp/verify', () => {
   });
 });
 
-describe('POST /admin/auth/password', () => {
-  const change = bodyValidator('/admin/auth/password');
+describe('POST /admin/auth/password/change', () => {
+  const change = bodyValidator('/admin/auth/password/change');
   it.each([
     'short1',
     'abcdefghijk1',
@@ -68,8 +68,8 @@ describe('POST /admin/auth/password', () => {
     `a1${'x'.repeat(126)}`,
     `a1${'x'.repeat(127)}`,
   ])('new password %s', (next) => {
-    const z = changePasswordSchema.safeParse({ current: 'old', next, repeat: next });
-    expect(change({ current: 'old', next })).toBe(z.success);
+    const z = changePasswordSchema.safeParse({ code: '1234', current: 'old', next, repeat: next });
+    expect(change({ code: '1234', currentPassword: 'old', newPassword: next })).toBe(z.success);
   });
 });
 

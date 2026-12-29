@@ -274,6 +274,7 @@ export interface paths {
                     "application/json": {
                         name: string;
                         nationalId: string;
+                        /** @description motorcycle plate, 3 + 5 digits without separators (D-260) */
                         plate: string;
                         sheba: string;
                     };

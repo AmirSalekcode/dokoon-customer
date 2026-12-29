@@ -1,3 +1,4 @@
+import { usePlaceQuery } from '@/lib/place';
 import { useState } from 'react';
 import { unwrap } from '@/api/useApi';
 import { FilterSheet } from '@/components/library/FilterSheet';
@@ -37,7 +38,7 @@ interface Props {
 export function FilterPanel({ category, applied, onApply, onClose }: Props) {
   const [draft, setDraft] = useState<Filters>(applied);
   const edit = (p: Partial<Filters>) => setDraft((d) => ({ ...d, ...p }));
-  const query = toQuery(category, draft);
+  const query = { ...toQuery(category, draft), ...usePlaceQuery().query };
   const count = useSiteQuery(
     () => unwrap(siteApi().GET('/restaurants', { params: { query } })),
     [JSON.stringify(query)],

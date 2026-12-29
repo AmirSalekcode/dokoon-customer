@@ -112,7 +112,7 @@ describe('admin restaurants (mock API)', () => {
 
   it('commission: default shown from the whole order, invalid input rejected, saved with confirm', async () => {
     const user = await openProfile('کمیسیون');
-    expect(screen.getByText('۱۲٪ از کل مبلغ با هزینه‌ی ارسال')).toBeInTheDocument();
+    expect(screen.getByText('۱۲٪ از مبلغ غذاها')).toBeInTheDocument();
     const field = screen.getByLabelText(/درصد کمیسیون استثنا/);
     await user.type(field, '101');
     await user.click(screen.getByRole('button', { name: 'ثبت کمیسیون' }));

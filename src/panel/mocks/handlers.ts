@@ -257,6 +257,9 @@ export const panelHandlers = [
     if (phone) db.registrations[phone] = 'pending';
     return HttpResponse.json({ status: 'pending' as const }, { status: 201 });
   }),
+  http.get(p('/cities'), () =>
+    HttpResponse.json([{ id: 'shahreza', name: 'شهرضا', center: { lat: 32.0089, lng: 51.8668 } }]),
+  ),
   http.get(p('/r/registration/status'), ({ request }) => {
     const status = statusOf(bearerPhone(request));
     // 'new' (nothing submitted yet) is the proposed extra status of contract-notes 26.

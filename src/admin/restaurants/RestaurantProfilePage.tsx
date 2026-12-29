@@ -210,7 +210,7 @@ function CommissionTab({ r, reload }: { r: Profile; reload: () => void }) {
     <div className={s.panel}>
       <Kv
         rows={[
-          ['نرخ اعمال‌شده', `${rate(effective)} از کل مبلغ با هزینه‌ی ارسال`],
+          ['نرخ اعمال‌شده', `${rate(effective)} از مبلغ غذاها`],
           ['نوع', own == null ? 'پیش‌فرض' : 'استثنای این رستوران'],
         ]}
       />

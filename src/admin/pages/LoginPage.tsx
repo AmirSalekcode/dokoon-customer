@@ -9,6 +9,7 @@ import { adminApi, signIn } from '../auth/session';
 import { mmss, useCountdown } from '../auth/useCountdown';
 import { goUrl, safeAfter, useAdminRouter } from '../router/router';
 import { codeSchema, identifierSchema } from '../validation/auth';
+import { FirstPassword } from './FirstPassword';
 import s from './LoginPage.module.css';
 import { BRAND } from '@/brand';
 
@@ -25,6 +26,7 @@ const TITLE: Record<Step, [string, string, string]> = {
 export default function LoginPage() {
   const after = useAdminRouter((st) => st.query.get('after'));
   const [step, setStep] = useState<Step>('id');
+  const [first, setFirst] = useState(false);
   const [idv, setIdv] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [pw, setPw] = useState('');
@@ -57,6 +59,10 @@ export default function LoginPage() {
     }
   }
 
+  const enter = (me: components['schemas']['AdminMe']) => {
+    signIn(me);
+    goUrl(safeAfter(after), 'replace');
+  };
   const gotChallenge = (c: Challenge) => {
     setChallenge(c);
     setResendAt(Date.now() + c.resendAfterSec * 1000);
@@ -84,13 +90,7 @@ export default function LoginPage() {
       );
     const r = codeSchema.safeParse(code);
     if (!r.success || !challenge) return;
-    void attempt(
-      () => verifyCode(adminApi(), challenge.challengeId, r.data),
-      (me) => {
-        signIn(me);
-        goUrl(safeAfter(after), 'replace');
-      },
-    );
+    void attempt(() => verifyCode(adminApi(), challenge.challengeId, r.data), enter);
   }
 
   const backStep = () => {
@@ -140,6 +140,18 @@ export default function LoginPage() {
               </Button>
             )}
           </section>
+        ) : first ? (
+          <FirstPassword
+            busy={busy}
+            err={err}
+            setErr={setErr}
+            attempt={attempt}
+            onSignedIn={enter}
+            onBack={() => {
+              setErr('');
+              setFirst(false);
+            }}
+          />
         ) : (
           <form className={s.box} onSubmit={submit} noValidate>
             <h1 className={s.h2}>{title}</h1>
@@ -211,7 +223,17 @@ export default function LoginPage() {
               <Button variant="ghost" onClick={backStep}>
                 بازگشت
               </Button>
-            ) : null}
+            ) : (
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setErr('');
+                  setFirst(true);
+                }}
+              >
+                تعیین رمز ورود اول
+              </Button>
+            )}
             <ul className={s.notes}>
               <li>نشست پس از ۱۵ دقیقه بی‌فعالیتی بسته می‌شود.</li>
               <li>رمز حداقل ۱۲ نویسه، شامل حرف و عدد؛ هر ۹۰ روز باید عوض شود.</li>

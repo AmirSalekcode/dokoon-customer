@@ -1,3 +1,5 @@
+import { useCities } from '../../lib/publicData';
+import { useSiteCity } from '../../lib/city';
 import { useEffect, useRef, useState } from 'react';
 import type { LatLng } from '@/api/types';
 import { Button } from '@/components/base/Button';
@@ -18,6 +20,7 @@ import { siteApi } from '../../auth/session';
 import s from './addresses.module.css';
 
 /** City centre the map opens on (Shahreza, as in the app) until a city's own centre is known. */
+/** Only when the cities do not load; otherwise the map opens on the visitor's city. */
 const DEFAULT_CENTER: LatLng = { lat: 32.0089, lng: 51.8668 };
 /** The drawn map spans ±SPAN/2 degrees around the centre. */
 const SPAN = 0.08;
@@ -59,6 +62,11 @@ type MapState =
  */
 export default function AddAddressPage({ providers = siteMapProviders }: { providers?: MapProvider[] }) {
   const user = useSiteSession((st) => st.user);
+  const cities = useCities();
+  const { cityId } = useSiteCity();
+  const citiesLoading = cities.status === 'loading';
+  const center = (cities.data?.find((c) => c.id === cityId) ?? cities.data?.[0])?.center ?? DEFAULT_CENTER;
+  const { lat: cLat, lng: cLng } = center;
   const host = useRef<HTMLDivElement>(null);
   const [mapId, setMapId] = useState<MapProviderId>(() =>
     readJson<MapProviderId>(MAP_KEY, config.defaultMap),
@@ -80,11 +88,11 @@ export default function AddAddressPage({ providers = siteMapProviders }: { provi
 
   useEffect(() => {
     const el = host.current;
-    if (!el) return;
+    if (!el || citiesLoading) return;
     let alive = true;
     let destroy = () => {};
     setMap({ status: 'loading' });
-    void openMap(providers, mapId, el, { center: DEFAULT_CENTER, zoom: 15 }).then((r) => {
+    void openMap(providers, mapId, el, { center: { lat: cLat, lng: cLng }, zoom: 15 }).then((r) => {
       if (!alive) return r.ok && r.handle.destroy();
       if (!r.ok) return setMap({ status: 'failed' });
       destroy = () => r.handle.destroy();
@@ -99,7 +107,7 @@ export default function AddAddressPage({ providers = siteMapProviders }: { provi
       alive = false;
       destroy();
     };
-  }, [mapId, providers, attempt]);
+  }, [mapId, providers, attempt, citiesLoading, cLat, cLng]);
 
   const locKey = loc ? `${loc.lat},${loc.lng}` : '';
   useEffect(() => {
@@ -117,7 +125,7 @@ export default function AddAddressPage({ providers = siteMapProviders }: { provi
   const zoneKnown = !!loc && zone?.at === locKey;
   const inZone = zoneKnown ? zone.inZone : true;
   const canSave = zoneKnown && zone.inZone && !busy;
-  const pin = loc ? toPct(loc, DEFAULT_CENTER) : { x: -1, y: -1 };
+  const pin = loc ? toPct(loc, center) : { x: -1, y: -1 };
 
   const pickMap = (id: MapProviderId) => {
     setMapId(id);
@@ -189,9 +197,7 @@ export default function AddAddressPage({ providers = siteMapProviders }: { provi
                 inZone={inZone}
                 locating={locating}
                 providerTitle={map.status === 'ready' ? map.title : undefined}
-                onPick={
-                  loc || map.status === 'ready' ? (x, y) => setLoc(fromPct(x, y, DEFAULT_CENTER)) : undefined
-                }
+                onPick={loc || map.status === 'ready' ? (x, y) => setLoc(fromPct(x, y, center)) : undefined}
                 onLocate={() => void locate()}
               />
             )}

@@ -116,8 +116,8 @@ export function SettleScreen({ route }: PanelScreenProps) {
             <InfoList rows={settlementRows(load.data)} />
             <p className={s.warn}>
               درصد کمیسیون را {BRAND.name} تعیین می‌کند و هر تغییر از قبل به شما اطلاع داده می‌شود؛ هر تسویه
-              با درصد همان دوره حساب شده است. کمیسیون از کل مبلغ سفارش، با هزینه‌ی ارسال، گرفته می‌شود. اگر
-              خالص منفی باشد، بدهی شما به تسویه‌ی بعدی منتقل می‌شود.
+              با درصد همان دوره حساب شده است. کمیسیون غذا فقط از مبلغ غذاها گرفته می‌شود و کمیسیون پیک خودتان
+              جدا از هزینه‌ی ارسال. اگر خالص منفی باشد، بدهی شما به تسویه‌ی بعدی منتقل می‌شود.
             </p>
             <section className={s.section} aria-labelledby="settle-dl">
               <h2 id="settle-dl" className={s.sh}>

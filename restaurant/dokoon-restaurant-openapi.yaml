@@ -11,7 +11,7 @@ info:
     Finance (D-209, D-210, note 63): every number is a server value from one shared finance module (examples: contract/finance-examples.json). The client never multiplies, adds or rounds money.
     Every changeable operational value (support phones/hours, grace minutes, upload limits, ticket reasons, FAQ, commission rate, debt cap, own-courier limits) comes from the admin panel through this API; the client keeps no defaults in code (D-221).
     Realtime: WebSocket wss://api.dokoon.example/v1/r/stream (auth by short-lived ticket from POST /r/stream/ticket). Events listed under x-realtime.
-    Commission is a server value (default 12 percent of the WHOLE order incl. delivery fee, all three methods; admin-editable, overridable per restaurant by admins only); the restaurant only reads it. Each order and each settlement stores the commission rate used at that time.
+    Commission is a server value (default 12 percent of the items; the restaurant's own courier fee has a separate courier commission, D-258; admin-editable, overridable per restaurant by admins only); the restaurant only reads it. Each order and each settlement stores the commission rate used at that time.
 x-realtime:
   events:
     - {name: order.created, payload: Order}
@@ -526,7 +526,7 @@ components:
         rating: {type: number}
         reviewCount: {type: integer}
         open: {type: boolean}
-        commissionPercent: {type: number, description: 'read-only; set by admin (default 12 percent of the whole order incl. delivery fee, D-209/D-215)'}
+        commissionPercent: {type: number, description: 'read-only; set by admin (default 12 percent of the items, D-258)'}
         debtLimit: {type: [integer, 'null'], description: 'read-only debt cap in toman (admin, D-219); null = none set'}
         pendingShebaChange: {type: boolean}
         termsAccepted: {type: boolean, description: 'D-250: false until the current partner terms version is accepted; the panel shows the terms before any other screen'}
@@ -611,7 +611,8 @@ components:
         grossTotal: {type: integer, description: 'items − restaurant discount + delivery fee (after refunds: minus refunded)'}
         customerPays: {type: integer}
         commissionRate: {type: number, description: 'percent stored on the order at placement, e.g. 12'}
-        commission: {type: integer, description: 'floor(grossTotal × rate / 100)'}
+        commission: {type: integer, description: 'food commission, on the items only (D-258; older orders keep the rule they were placed with)'}
+        courierCommission: {type: integer, minimum: 0, description: 'commission on the delivery fee of the restaurant''s own courier (D-258)'}
         dokoonCourierFee: {type: integer, minimum: 0, description: 'DOKOON only (= deliveryFee, D-216); 0 otherwise'}
         restaurantShare: {type: integer}
         cashReceivedByRestaurant: {type: integer, minimum: 0, description: 'cash orders of RESTAURANT/PICKUP once delivered'}
@@ -760,6 +761,7 @@ components:
         cashSales: {type: integer}
         commissionPercent: {type: number, description: 'rate used for THIS settlement (orders keep their own stored rate)'}
         commissionAmount: {type: integer}
+        courierCommission: {type: integer, minimum: 0, description: 'commission on own-courier delivery fees (D-258)'}
         grossTotal: {type: integer, description: 'sum of order grossTotal (incl. delivery fees)'}
         dokoonCourierFees: {type: integer, minimum: 0}
         cashReceivedByRestaurant: {type: integer, minimum: 0}
