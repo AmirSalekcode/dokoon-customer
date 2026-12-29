@@ -4,6 +4,8 @@
 const BASE = process.argv[2] ?? 'http://127.0.0.1:8090';
 if (!['127.0.0.1', 'localhost'].includes(new URL(BASE).hostname)) throw new Error('local backend only');
 const CODE = process.env.BACKEND_OTP ?? '1234';
+/** Each seeded account gets a handful of codes per hour: pick another one (1–3) to run more often. */
+const N = process.env.BACKEND_ACCOUNT ?? '1';
 const ORIGIN = { c: 'https://courier.loghmechiapp.ir' };
 let failed = 0;
 
@@ -126,8 +128,8 @@ async function order(customer, restaurant, addressId, deliveryProvider, rescue =
   console.log(`     final status: ${final?.status}, payment: ${final?.paymentStatus}`);
 }
 
-const customer = await signIn('customer', '', '09110000001');
-const restaurant = { ...(await signIn('restaurant', '/r', '09120000001')) };
+const customer = await signIn('customer', '', `0911000000${N}`);
+const restaurant = { ...(await signIn('restaurant', '/r', `0912000000${N}`)) };
 const courier = await signIn('courier', '/c', '09130000001');
 const fleet = await signIn('fleet', '/f', '09140000001');
 
@@ -141,10 +143,14 @@ await call(
   Array.from({ length: 7 }, (_, day) => ({ day, open: true, from: '00:00', to: '23:59' })),
 );
 // Orders left over from an earlier, interrupted run would reach the courier first.
-for (const o of (await call(restaurant, 'GET', '/r/orders?tab=doing')).data?.items ?? []) {
-  const reasonId = (await call(restaurant, 'GET', '/r/reject-reasons')).data?.[0]?.id;
-  if (o.status === 'new') await call(restaurant, 'POST', `/r/orders/${o.id}/reject`, { reasonId });
-  if (o.status === 'prep') await call(restaurant, 'POST', `/r/orders/${o.id}/cancel`, { reasonId });
+for (const o of (await call(restaurant, 'GET', '/r/orders?tab=prep')).data?.items ?? []) {
+  const reasonId = (await call(restaurant, 'GET', '/r/reject-reasons')).data?.find(
+    (r) => !r.appliesTo || r.appliesTo.includes(o.fulfillmentType ?? 'DELIVERY'),
+  )?.id;
+  if (reasonId && o.status === 'new')
+    await call(restaurant, 'POST', `/r/orders/${o.id}/reject`, { reasonId });
+  if (reasonId && o.status === 'prep')
+    await call(restaurant, 'POST', `/r/orders/${o.id}/cancel`, { reasonId });
 }
 const addresses = (await call(customer, 'GET', '/addresses')).data?.items ?? [];
 const detail = (

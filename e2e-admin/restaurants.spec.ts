@@ -19,5 +19,5 @@ test('restaurants: search, suspend through the risky dialog, open the profile', 
   await page.getByRole('link', { name: 'پروفایل پیتزا ناپل' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'پیتزا ناپل' })).toBeVisible();
   await page.getByRole('tab', { name: 'کمیسیون' }).click();
-  await expect(page.getByText('۱۰٪ از کل مبلغ با هزینه‌ی ارسال')).toBeVisible();
+  await expect(page.getByText('۱۰٪ از مبلغ غذاها')).toBeVisible();
 });

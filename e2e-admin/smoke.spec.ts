@@ -27,7 +27,7 @@ test('sign in and open every menu item', async ({ page }, info) => {
     );
   if (mobile) await page.keyboard.press('Escape');
   // super admin: every group, including the three «مدیریت» screens built last
-  expect(items.length).toBeGreaterThanOrEqual(22);
+  expect(items.length).toBeGreaterThanOrEqual(24);
   for (const label of ['شهرها و محدوده‌ها', 'ادمین‌ها و دسترسی‌ها', 'تنظیمات عمومی', 'گزارش فعالیت']) {
     expect(items.map((i) => i.label)).toContain(label);
   }

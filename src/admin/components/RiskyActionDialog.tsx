@@ -22,7 +22,14 @@ export interface RiskResult {
   error?: unknown;
 }
 /** 409s that are a rule, not somebody else's change: their text stays in the form. */
-const RULES = ['PAYOUT_ACCOUNT_UNAVAILABLE', 'SECOND_APPROVER_REQUIRED', 'ORDER_NOT_CANCELED'];
+const RULES = [
+  'PAYOUT_ACCOUNT_UNAVAILABLE',
+  'SECOND_APPROVER_REQUIRED',
+  'ORDER_NOT_CANCELED',
+  'NO_ELIGIBLE_ORDERS',
+  'STATEMENT_ALREADY_FROZEN',
+  'STATEMENT_EMPTY',
+];
 
 export interface RiskyActionDialogProps {
   title: string;

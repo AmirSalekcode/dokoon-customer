@@ -288,4 +288,4 @@ Run the backend repository next to this one with Docker (its `.env` from `.env.e
 BACKEND_URL=http://127.0.0.1:8090 npm run dev:panel -- --host 127.0.0.1
 ```
 
-Checks (local servers only): `node scripts/backend/compare.mjs` (contracts vs. the backend's OpenAPI), `flow.mjs` (whole orders and a fleet over the API), `ui-check.mjs`, `fleet-check.mjs` and `admin-check.mjs` (the apps in a browser).
+Checks (local servers only): `node scripts/backend/compare.mjs` (contracts vs. the backend's OpenAPI), `flow.mjs` (whole orders and a fleet over the API), `ui-check.mjs`, `fleet-check.mjs` and `admin-check.mjs` (the apps in a browser). `BACKEND_ACCOUNT=2` uses the next seeded account when one has used up its codes for the hour.

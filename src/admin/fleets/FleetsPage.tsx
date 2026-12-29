@@ -12,6 +12,7 @@ import { adminApi, useAdminSession } from '../auth/session';
 import { AdminDialog } from '../components/AdminDialog';
 import d from '../components/AdminDialog.module.css';
 import { RiskyActionDialog } from '../components/RiskyActionDialog';
+import { FinalizeDialog } from '../finance/FinalizeDialog';
 import { PayoutAccountDialog, type PayoutTarget } from '../finance/PayoutAccountDialog';
 import m from '../marketing/marketing.module.css';
 import s from '../restaurants/restaurants.module.css';
@@ -139,6 +140,7 @@ export default function FleetsPage() {
   const [rateOf, setRateOf] = useState<Fleet | null>(null);
   const [rate, setRate] = useState<{ fleet: Fleet; next: number | null } | null>(null);
   const [bank, setBank] = useState<PayoutTarget | null>(null);
+  const [closing, setClosing] = useState<Fleet | null>(null);
   const isSuper = me?.role === 'super';
 
   const load = useCallback(async (cursor?: string) => {
@@ -221,6 +223,9 @@ export default function FleetsPage() {
                       onClick={() => setTarget(f)}
                     >
                       {f.active ? 'تعلیق' : 'فعال‌سازی'}
+                    </Button>
+                    <Button variant="ghost" aria-label={`بستن تسویه ${f.name}`} onClick={() => setClosing(f)}>
+                      بستن تسویه
                     </Button>
                     {isSuper ? (
                       <>
@@ -309,6 +314,12 @@ export default function FleetsPage() {
           onDone={done}
           onClose={() => setRate(null)}
           onReload={done}
+        />
+      ) : null}
+      {closing ? (
+        <FinalizeDialog
+          target={{ kind: 'fleet', id: closing.id, cityId: closing.cityId, name: closing.name }}
+          onClose={() => setClosing(null)}
         />
       ) : null}
       {bank ? <PayoutAccountDialog target={bank} onClose={() => setBank(null)} onDone={done} /> : null}

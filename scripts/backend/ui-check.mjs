@@ -4,6 +4,8 @@ import { chromium } from '@playwright/test';
 
 const [which = 'all', shots] = process.argv.slice(2);
 const CODE = process.env.BACKEND_OTP ?? '1234';
+/** Another seeded account (1–3) when one has used up its codes for the hour. */
+const N = process.env.BACKEND_ACCOUNT ?? '1';
 const text = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 700));
 
 async function login(page, phone) {
@@ -50,10 +52,10 @@ async function tabs(page, shot) {
   }
 }
 const APPS = {
-  customer: { port: 5173, phone: '09110000001' },
-  panel: { port: 5175, phone: '09120000001' },
-  courier: { port: 5177, phone: '09130000001' },
-  site: { port: 5179, phone: '09110000001', path: '/login?after=%2Forders' },
+  customer: { port: 5173, phone: `0911000000${N}` },
+  panel: { port: 5175, phone: `0912000000${N}` },
+  courier: { port: 5177, phone: `0913000000${N}` },
+  site: { port: 5179, phone: `0911000001${N}`, path: '/login?after=%2Forders' },
 };
 
 const browser = await chromium.launch();

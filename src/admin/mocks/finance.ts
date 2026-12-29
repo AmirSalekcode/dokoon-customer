@@ -639,6 +639,44 @@ export function makeFinanceHandlers(d: FinanceDeps) {
       );
       return HttpResponse.json(page(rows, q));
     }),
+    http.post(p('/settlements/restaurants/:id/finalize'), async ({ params, request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const b = (await request.json()) as { cityId: string; reason?: string; password?: string };
+      const bad = d.checkConfirm(b);
+      if (bad) return bad;
+      const id = `fin-${params.id}`;
+      if (settlements.some((x) => x.id === id))
+        return d.problem(409, 'NO_ELIGIBLE_ORDERS', 'سفارشی برای تسویه نیست');
+      const row = {
+        ...settlements.find((x) => x.kind === 'RESTAURANT')!,
+        id,
+        cityId: b.cityId,
+        status: 'PENDING' as const,
+      };
+      settlements = [row, ...settlements];
+      d.logAudit(g.me, 'SETTLEMENT_CLOSED', row, null, row.net, b.reason ?? '', 'settlement');
+      return HttpResponse.json(row);
+    }),
+    http.post(p('/settlements/couriers/:id/finalize'), async ({ params, request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const b = (await request.json()) as { cityId: string; reason?: string; password?: string };
+      const bad = d.checkConfirm(b);
+      if (bad) return bad;
+      const id = `fin-${params.id}`;
+      if (settlements.some((x) => x.id === id))
+        return d.problem(409, 'STATEMENT_ALREADY_FROZEN', 'سفارشی برای تسویه نیست');
+      const row = {
+        ...settlements.find((x) => x.kind === 'COURIER')!,
+        id,
+        cityId: b.cityId,
+        status: 'PENDING' as const,
+      };
+      settlements = [row, ...settlements];
+      d.logAudit(g.me, 'SETTLEMENT_CLOSED', row, null, row.net, b.reason ?? '', 'settlement');
+      return HttpResponse.json(row);
+    }),
     http.post(p('/settlements/:id/copy'), async ({ params, request }) => {
       const g = gate();
       if ('res' in g) return g.res;

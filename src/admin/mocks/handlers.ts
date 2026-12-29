@@ -11,6 +11,7 @@ import {
 import { commissionExport, makeFinanceHandlers, resetFinanceMock, settlementsExport } from './finance';
 import { makeSettingsHandlers, resetSettingsMock } from './settings';
 import { makeFleetHandlers } from './fleets';
+import { makeContentHandlers, resetContentMock } from './content';
 import { makeAdminsHandlers, resetAdminsMock } from './admins';
 import { makeCityHandlers, resetCityMock } from './cities';
 import { makeMarketingHandlers, resetMarketingMock } from './marketing';
@@ -289,6 +290,7 @@ export function resetAdminMock() {
   customerSearch.last = '';
   resetFinanceMock();
   resetPaymentsMock();
+  resetContentMock();
   resetMarketingMock();
   resetSupportMock();
   resetCityMock();
@@ -1285,6 +1287,8 @@ export const adminHandlers = [
   }),
   ...orderHandlers,
   ...makeFinanceHandlers({ signedIn, problem, checkConfirm, logAudit }),
+  // before the payments: `/payments/refunds` is not a payment id
+  ...makeContentHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makePaymentHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makeMarketingHandlers({ signedIn, problem, logAudit }),
   ...makeSupportHandlers({ signedIn, problem, checkConfirm, logAudit }),

@@ -8,6 +8,7 @@ import { formatMoney, formatNumber, toFaDigits } from '@/lib/format';
 import type { components } from '../api/schema';
 import { adminApi, useAdminSession } from '../auth/session';
 import { RiskyActionDialog, type RiskChange } from '../components/RiskyActionDialog';
+import { FinalizeDialog } from '../finance/FinalizeDialog';
 import { goUrl, pathOf, useAdminRouter } from '../router/router';
 import { isOffline } from '../table/useList';
 import { commissionSchema, deliveryFormSchema } from '../validation/restaurant';
@@ -278,6 +279,7 @@ export default function RestaurantProfilePage() {
   >({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [suspending, setSuspending] = useState(false);
+  const [closing, setClosing] = useState(false);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
@@ -337,6 +339,11 @@ export default function RestaurantProfilePage() {
       <div className={s.head}>
         <h2>{r.name}</h2>
         {statusBadge(r)}
+        {r.cityId ? (
+          <Button variant="secondary" onClick={() => setClosing(true)}>
+            بستن تسویه
+          </Button>
+        ) : null}
         <Button variant={r.status === 'ACTIVE' ? 'danger' : 'primary'} onClick={() => setSuspending(true)}>
           {r.status === 'ACTIVE' ? 'تعلیق' : 'فعال‌سازی'}
         </Button>
@@ -398,6 +405,12 @@ export default function RestaurantProfilePage() {
           </div>
         ) : null}
       </div>
+      {closing && r.cityId ? (
+        <FinalizeDialog
+          target={{ kind: 'restaurant', id: r.id, cityId: r.cityId, name: r.name }}
+          onClose={() => setClosing(false)}
+        />
+      ) : null}
       {suspending ? (
         <SuspendDialog
           restaurant={r}

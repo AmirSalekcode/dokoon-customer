@@ -46,6 +46,22 @@ try {
     if (shots) await page.screenshot({ path: `${shots}/admin-${i}.png` });
     console.log(`  [${where}] ${await text()}`);
   }
+  // A fresh database has no partner terms; registration and the rescue courier need them.
+  if (process.env.BACKEND_PUBLISH_TERMS) {
+    where = 'partner terms';
+    await page.goto('http://127.0.0.1:5181/content');
+    await page.getByLabel('متن', { exact: true }).fill('متن آزمایشی قوانین همکاری (فقط سرور محلی)');
+    await page.getByRole('button', { name: 'انتشار نسخه‌ی تازه' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel(/دلیل/).fill('آزمایش روی سرور محلی');
+    await dialog.getByLabel(/رمز عبور/).fill(password);
+    await dialog.getByRole('button', { name: 'انتشار', exact: true }).click();
+    await page.waitForTimeout(2000);
+    console.log(
+      `  [partner terms] ${(await page.getByRole('dialog').count()) ? await page.getByRole('dialog').innerText() : await text()}`,
+    );
+    if (shots) await page.screenshot({ path: `${shots}/admin-terms.png` });
+  }
 } catch (e) {
   console.log(`  STOPPED (${where}) ${String(e.message).split('\n')[0]} :: ${await text()}`);
 }

@@ -1033,6 +1033,39 @@ paths:
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/SettlementPage'}}}}
         '400': {$ref: '#/components/responses/Problem'}
+  /admin/settlements/restaurants/{id}/finalize:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [finance]
+      summary: Close the unsettled orders of one restaurant into a statement (risky, audited, D-262)
+      description: '409 NO_ELIGIBLE_ORDERS when nothing is left to settle.'
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{type: object, required: [cityId], properties: {cityId: {type: string}}}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Settlement'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/settlements/couriers/{id}/finalize:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [finance]
+      summary: Close one finished week (Saturday to Friday, Tehran) of a courier or a fleet (risky, audited, D-262)
+      description: '409 STATEMENT_ALREADY_FROZEN when the week was closed before.'
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{type: object, required: [cityId, isFleet, periodStart], properties: {cityId: {type: string}, isFleet: {type: boolean}, periodStart: {type: string, format: date, description: 'a Saturday at least 7 days ago'}}}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Settlement'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
   /admin/settlements/{id}/copy:
     parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
     post:
@@ -1157,6 +1190,135 @@ paths:
         - $ref: '#/components/parameters/PageSize'
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/PaymentPage'}}}}
+  /admin/payments/refunds:
+    get:
+      tags: [payments]
+      summary: Refunds that are paid by hand, newest first (D-262)
+      x-city-scoped: true
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [pending, manual_required, succeeded, failed]}}
+        - {name: cursor, in: query, schema: {type: string, maxLength: 200}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RefundQueuePage'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/payments/refunds/{id}/complete:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [payments]
+      summary: Record the bank reference of a refund paid outside the panel (audited, final)
+      x-city-scoped: true
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [bankReference], properties: {bankReference: {type: string, minLength: 4, maxLength: 64}}}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RefundQueueItem'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/reviews:
+    get:
+      tags: [reviews]
+      summary: Food reviews by moderation status (D-262)
+      x-city-scoped: true
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [pending, approved, rejected, removed]}}
+        - {name: cursor, in: query, schema: {type: string, maxLength: 200}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ReviewQueuePage'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/reviews/{id}/decision:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
+    post:
+      tags: [reviews]
+      summary: Publish, reject or remove one review
+      x-city-scoped: true
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/FoodReviewDecision'}}}
+      responses:
+        '204': {description: done}
+        '400': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/settings/review-moderation:
+    get:
+      tags: [reviews]
+      summary: What is published without a check (super only)
+      x-roles: [super]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ReviewModeration'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+    put:
+      tags: [reviews]
+      summary: Replace the moderation rule (super only)
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ReviewModeration'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ReviewModeration'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/content/pages/{slug}:
+    parameters: [{name: slug, in: path, required: true, schema: {$ref: '#/components/schemas/ContentSlug'}}]
+    get:
+      tags: [content]
+      summary: One public text; 404 while it was never written (super only, D-262)
+      x-roles: [super]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminContentPage'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+    put:
+      tags: [content]
+      summary: Replace a public text; partner terms have their own versioned command (super only)
+      x-roles: [super]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/AdminContentPage'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminContentPage'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /admin/content/pages/partner-terms:
+    put:
+      tags: [content]
+      summary: Publish a new version of the restaurant partner terms (super only, risky, audited)
+      description: 'Until a version is published, registration and the rescue courier answer 503 PARTNER_TERMS_UNAVAILABLE.'
+      x-roles: [super]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {allOf: [{type: object, required: [title, body], properties: {title: {type: string, minLength: 1, maxLength: 200}, body: {type: string, minLength: 1, maxLength: 20000}}}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+      responses:
+        '200': {description: published, content: {application/json: {schema: {type: object, required: [title, body, version], properties: {title: {type: string}, body: {type: string}, version: {type: string}}}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /admin/content/faqs:
+    get:
+      tags: [content]
+      summary: Questions of the customer app and the site (super only)
+      x-roles: [super]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminFaqList'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+    put:
+      tags: [content]
+      summary: Replace the customer questions (super only)
+      x-roles: [super]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/AdminFaqList'}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/AdminFaqList'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
   /admin/payments/{id}:
     parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
     get:
@@ -1411,6 +1573,69 @@ components:
         managerId: {type: string}
         active: {type: boolean}
         commissionRate: {type: [number, 'null'], minimum: 0, maximum: 100, description: 'own courier commission of the fleet; null = the shared rate (D-258)'}
+    RefundQueueItem:
+      type: object
+      required: [id, orderId, amount, reason, status, createdAt]
+      properties:
+        id: {type: string}
+        orderId: {type: string}
+        amount: {type: integer, minimum: 0, description: toman}
+        reason: {type: string}
+        status: {type: string, enum: [pending, manual_required, succeeded, failed]}
+        createdAt: {type: string, format: date-time}
+    RefundQueuePage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/RefundQueueItem'}}
+        nextCursor: {type: [string, 'null']}
+    ReviewQueueItem:
+      type: object
+      required: [id, restaurantId, rating, text, submittedAt, status]
+      properties:
+        id: {type: string}
+        restaurantId: {type: string}
+        rating: {type: integer, minimum: 1, maximum: 5}
+        text: {type: string}
+        submittedAt: {type: string, format: date-time}
+        status: {type: string, enum: [pending, approved, rejected, removed]}
+    ReviewQueuePage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/ReviewQueueItem'}}
+        nextCursor: {type: [string, 'null']}
+    FoodReviewDecision:
+      type: object
+      required: [decision, reason]
+      properties:
+        decision: {type: string, enum: [approve, reject, remove]}
+        reason: {type: string, minLength: 1, maxLength: 500}
+    ReviewModeration:
+      type: object
+      required: [autoApproveDeliveredOrders, bannedWords]
+      properties:
+        autoApproveDeliveredOrders: {type: boolean}
+        bannedWords: {type: array, maxItems: 1000, items: {type: string, minLength: 1, maxLength: 64}}
+    ContentSlug: {type: string, enum: [about, terms, privacy, partner-terms]}
+    AdminContentPage:
+      type: object
+      required: [title, body, published]
+      properties:
+        title: {type: string, minLength: 1, maxLength: 200}
+        body: {type: string, minLength: 1, maxLength: 25000}
+        published: {type: boolean}
+    AdminFaqItem:
+      type: object
+      required: [question, answer]
+      properties:
+        question: {type: string, minLength: 1, maxLength: 250}
+        answer: {type: string, minLength: 1, maxLength: 2000}
+    AdminFaqList:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, maxItems: 250, items: {$ref: '#/components/schemas/AdminFaqItem'}}
     PayoutAccount:
       type: object
       required: [kind, id, name, verified]

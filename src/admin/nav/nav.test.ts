@@ -34,7 +34,17 @@ describe('admin nav config', () => {
 
   it('the real menu hides every super-only item from a city admin', () => {
     const superOnly = NAV.flatMap((g) => g.items.filter((i) => i.superOnly).map((i) => i.key));
-    const expected = ['shebaq', 'fees', 'gateways', 'providers', 'cities', 'admins', 'settings', 'log'];
+    const expected = [
+      'shebaq',
+      'fees',
+      'gateways',
+      'providers',
+      'cities',
+      'admins',
+      'settings',
+      'content',
+      'log',
+    ];
     expect(superOnly).toEqual(expected);
     const cityKeys = navFor('city').flatMap((g) => g.items.map((i) => i.key));
     expect(cityKeys.filter((k) => superOnly.includes(k))).toEqual([]);
