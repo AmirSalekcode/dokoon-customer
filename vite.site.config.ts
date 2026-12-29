@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
 import { brandHtml } from './scripts/brand/vite-brand-html';
+import { backendProxy } from './scripts/backend/dev-proxy';
 import { APP_NAME, BRAND } from './src/brand/index';
 import path from 'node:path';
 import { readOrigin } from './src/site/seo/pageMeta';
@@ -209,6 +210,8 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: { input: fileURLToPath(new URL('./site.html', import.meta.url)) },
   },
-  server: { port: 5179, strictPort: true },
-  preview: { port: 4179, strictPort: true },
+  // Own cache: several apps can run side by side without spoiling each other's prepared packages.
+  cacheDir: 'node_modules/.vite-site',
+  server: { port: 5179, strictPort: true, proxy: backendProxy('site') },
+  preview: { port: 4179, strictPort: true, proxy: backendProxy('site') },
 });

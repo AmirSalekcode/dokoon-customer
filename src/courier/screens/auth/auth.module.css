@@ -101,13 +101,6 @@
   font-size: var(--fs-14);
   font-weight: var(--fw-bold);
 }
-.demo {
-  margin: 0;
-  font-size: var(--fs-12);
-  line-height: 1.8;
-  color: var(--mu);
-  text-align: center;
-}
 .shake {
   animation: shake 0.4s ease-in-out;
 }

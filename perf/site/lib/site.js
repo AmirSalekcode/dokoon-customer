@@ -12,7 +12,7 @@
 // never a load result.
 //
 // Session = the web cookie session (D-150, contract note 43): verify sets HttpOnly session cookies and
-// a readable `dk_csrf`; every POST/PUT/PATCH/DELETE carries `X-CSRF-Token` = dk_csrf.
+// a readable `lc_csrf`; every POST/PUT/PATCH/DELETE carries `X-CSRF-Token` = lc_csrf.
 import http from 'k6/http';
 import { check, fail } from 'k6';
 
@@ -76,9 +76,9 @@ export function login(prefix, phone, code = ACCOUNTS.otpCode) {
   }
   const ok = check(res, {
     'otp verify 200': (r) => r.status === 200,
-    'session cookie + dk_csrf': () => !!cookies.dk_csrf && Object.keys(cookies).length > 1,
+    'session cookie + lc_csrf': () => !!cookies.lc_csrf && Object.keys(cookies).length > 1,
   });
-  return ok ? { cookies, csrf: cookies.dk_csrf } : null;
+  return ok ? { cookies, csrf: cookies.lc_csrf } : null;
 }
 
 /** Request params for a signed-in browser: cookies on every call, CSRF header on writes. */

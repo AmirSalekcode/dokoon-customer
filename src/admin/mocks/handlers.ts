@@ -10,6 +10,8 @@ import {
 } from './orderDetail';
 import { commissionExport, makeFinanceHandlers, resetFinanceMock, settlementsExport } from './finance';
 import { makeSettingsHandlers, resetSettingsMock } from './settings';
+import { makeFleetHandlers } from './fleets';
+import { makeContentHandlers, resetContentMock } from './content';
 import { makeAdminsHandlers, resetAdminsMock } from './admins';
 import { makeCityHandlers, resetCityMock } from './cities';
 import { makeMarketingHandlers, resetMarketingMock } from './marketing';
@@ -28,6 +30,9 @@ type City = components['schemas']['AdminCity'];
 
 export const DEMO_PASSWORD = 'Dokoon@1405';
 export const DEMO_CODE = '123456';
+/** The 4-digit code of the first password and the password change (D-260). */
+export const DEMO_PHONE_CODE = '1234';
+const SETUP_TOKEN = 'mock-setup-token';
 const CITIES: City[] = [
   { id: 'shahreza', name: 'شهرضا', active: true },
   { id: 'nain', name: 'نائین', active: false },
@@ -285,6 +290,7 @@ export function resetAdminMock() {
   customerSearch.last = '';
   resetFinanceMock();
   resetPaymentsMock();
+  resetContentMock();
   resetMarketingMock();
   resetSupportMock();
   resetCityMock();
@@ -336,7 +342,7 @@ function seedRestaurants(): MockRest[] {
     faultCancels30d: orders30d > 100 ? 2 : 0,
     finance: { commissionRate, debtCap: null },
     defaultCommissionRate: DEFAULT_COMMISSION,
-    delivery: { deliveryProvider: 'DOKOON', ownCourierFee: null, ownCourierRadiusKm: null, history: [] },
+    delivery: { deliveryProvider: 'LOGHMECHI', ownCourierFee: null, ownCourierRadiusKm: null, history: [] },
   });
   return [
     mk('r1', 'رستوران سنتی شهرضا', 'حسین کریمی', 'shahreza', 4.7, 412, 'ACTIVE', true),
@@ -692,10 +698,24 @@ export const adminHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
   http.post(p('/auth/password'), async ({ request }) => {
+    const body = (await request.json()) as components['schemas']['FirstPasswordRequest'];
+    if (body.setupToken !== SETUP_TOKEN) return problem(401, 'UNAUTHORIZED', 'وارد شوید.');
+    const me = Object.values(ACCOUNTS)[0];
+    setCookie(SID, me.id);
+    setCookie(CSRF_COOKIE, crypto.randomUUID());
+    return HttpResponse.json(me);
+  }),
+  http.post(p('/auth/otp/request'), () => HttpResponse.json({ resendAfterSec: 60, codeLength: 4 })),
+  http.post(p('/auth/verify'), async ({ request }) => {
+    const body = (await request.json()) as components['schemas']['FirstVerifyRequest'];
+    if (body.code !== DEMO_PHONE_CODE) return problem(401, 'UNAUTHORIZED', 'وارد شوید.');
+    return HttpResponse.json({ setupToken: SETUP_TOKEN });
+  }),
+  http.post(p('/auth/password/change'), async ({ request }) => {
     if (!signedIn()) return problem(401, 'SESSION_EXPIRED', 'نشست شما تمام شد.');
     const body = (await request.json()) as components['schemas']['ChangePasswordRequest'];
-    if (body.current !== DEMO_PASSWORD)
-      return problem(400, 'PASSWORD_CURRENT_INVALID', 'رمز فعلی نادرست است.');
+    if (body.currentPassword !== DEMO_PASSWORD || body.code !== DEMO_PHONE_CODE)
+      return problem(401, 'UNAUTHORIZED', 'وارد شوید.');
     return new HttpResponse(null, { status: 204 });
   }),
   http.get(p('/me'), () => {
@@ -1243,8 +1263,8 @@ export const adminHandlers = [
     const id = String(params.id);
     const d = orderDetailFor(id);
     if (!d) return problem(404, 'NOT_FOUND', 'سفارش پیدا نشد.');
-    if (d.deliveryProvider !== 'DOKOON')
-      return problem(400, 'NOT_DOKOON_ORDER', `فقط سفارش پیک ${BRAND.name} پیک تعیین می‌شود.`);
+    if (d.deliveryProvider !== 'LOGHMECHI')
+      return problem(400, 'NOT_LOGHMECHI_ORDER', `فقط سفارش پیک ${BRAND.name} پیک تعیین می‌شود.`);
     const { courierId } = (await request.json()) as { courierId: string };
     const c = courierFor(g.me, courierId);
     if (!c) return problem(400, 'VALIDATION', 'پیک انتخاب‌شده معتبر نیست.');
@@ -1267,10 +1287,13 @@ export const adminHandlers = [
   }),
   ...orderHandlers,
   ...makeFinanceHandlers({ signedIn, problem, checkConfirm, logAudit }),
+  // before the payments: `/payments/refunds` is not a payment id
+  ...makeContentHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makePaymentHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makeMarketingHandlers({ signedIn, problem, logAudit }),
   ...makeSupportHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makeCityHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makeSettingsHandlers({ signedIn, problem, checkConfirm, logAudit, cities: () => CITIES }),
+  ...makeFleetHandlers({ signedIn, problem, checkConfirm, logAudit }),
   ...makeAdminsHandlers({ signedIn, problem, checkConfirm, logAudit, cities: () => CITIES }),
 ];

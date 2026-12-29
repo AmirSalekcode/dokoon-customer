@@ -12,7 +12,7 @@ import type { ScreenProps } from '../registry';
 import s from './more.module.css';
 import { BRAND } from '@/brand';
 
-/** «۰٫۱٫۰» — Persian digits with the Persian decimal separator. */
+/** «۱٫۰٫۰» — Persian digits with the Persian decimal separator. */
 export const appVersionFa = () => toFaDigits(__APP_VERSION__).replace(/\./g, '٫');
 
 /** About (screen-specs §6 about): draft text from GET /content/about, app version, links to legal pages. */

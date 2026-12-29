@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// KAN-139 (S3.2) + KAN-182: footer links, the demo-only seal placeholder, the design layout and back-to-top.
+// KAN-139 (S3.2) + KAN-182: footer links, the design layout and back-to-top.
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
@@ -9,7 +9,6 @@ test('footer links navigate and back returns', async ({ page }) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
   await expect(footer.getByText('ساخته‌شده برای شهرهای ما')).toBeVisible();
-  await expect(footer.getByText('جای نماد')).toBeVisible();
   await footer.getByRole('link', { name: 'قوانین و مقررات' }).click();
   await expect(page).toHaveURL(/\/terms$/);
   await page.goBack();
@@ -59,7 +58,7 @@ test('the back-to-top button appears after scrolling and returns to the top', as
   await expect(top).toHaveCount(0);
 });
 
-// KAN-194: the owner saw only the top of the giant DOKOON; every letter must be inside the footer.
+// KAN-194: the owner saw only the top of the giant LOGHMECHI; every letter must be inside the footer.
 for (const width of [390, 1440]) {
   test(`the footer wordmark shows whole at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });

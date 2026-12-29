@@ -35,7 +35,7 @@ describe('<PaidScreen /> — spec §3 paid', () => {
 
   it('shows the delivery method: Dokoon courier, own courier, pickup (KAN-264)', () => {
     const { rerender } = render(
-      <PaidScreen route={route('online', { fulfillment: 'DELIVERY', provider: 'DOKOON' })} />,
+      <PaidScreen route={route('online', { fulfillment: 'DELIVERY', provider: 'LOGHMECHI' })} />,
     );
     expect(screen.getByText(`روش تحویل: ارسال با پیک ${BRAND.name}`)).toBeInTheDocument();
     rerender(<PaidScreen route={route('online', { fulfillment: 'DELIVERY', provider: 'RESTAURANT' })} />);

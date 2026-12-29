@@ -17,7 +17,7 @@ describe('commission & fee settings (mock API)', () => {
   const open = async () => {
     history.replaceState(null, '', '/finance');
     render(<AdminApp />);
-    return screen.findByLabelText('کمیسیون پیش‌فرض');
+    return screen.findByLabelText('کمیسیون غذا');
   };
   beforeEach(() => {
     resetAdminMock();
@@ -30,7 +30,7 @@ describe('commission & fee settings (mock API)', () => {
     document.cookie = 'dk_mock_admin=; Max-Age=0; Path=/';
   });
 
-  it('every field renders from the server values, with the whole-order and DOKOON-only notes', async () => {
+  it('every field renders from the server values, with the whole-order and LOGHMECHI-only notes', async () => {
     const rate = await open();
     expect(rate).toHaveValue('12');
     expect(screen.getByLabelText(/سقف بدهی پیش‌فرض/)).toHaveValue('3000000');
@@ -38,7 +38,7 @@ describe('commission & fee settings (mock API)', () => {
     expect(screen.getByLabelText('سقف مجاز هزینه‌ی ارسال')).toHaveValue('60000');
     expect(screen.getByLabelText('پله‌ی ۱ · تا کیلومتر')).toHaveValue('2');
     expect(screen.getByLabelText('پله‌ی ۲ · هزینه')).toHaveValue('50000');
-    expect(screen.getByText(/کل مبلغ سفارش \(با هزینه‌ی ارسال\)/)).toBeInTheDocument();
+    expect(screen.getByText(/کمیسیون غذا فقط روی مبلغ غذاها/)).toBeInTheDocument();
     expect(
       screen.getByText(new RegExp(`فقط برای سفارش‌های «پیک ${BRAND.name}» اعمال می‌شود`)),
     ).toBeInTheDocument();
@@ -64,7 +64,7 @@ describe('commission & fee settings (mock API)', () => {
     await user.click(screen.getByRole('button', { name: 'ثبت تنظیمات' }));
     const dialog = await screen.findByRole('dialog');
     const changes = within(dialog).getByLabelText('تغییرات');
-    expect(within(changes).getAllByText(/کمیسیون پیش‌فرض/)).toHaveLength(1);
+    expect(within(changes).getAllByText(/کمیسیون غذا/)).toHaveLength(1);
     expect(changes).toHaveTextContent('۱۲٪');
     expect(changes).toHaveTextContent('۱۰٪');
     expect(changes).not.toHaveTextContent('سقف بدهی');
@@ -126,7 +126,7 @@ describe('commission & fee settings (mock API)', () => {
     signIn('a2');
     history.replaceState(null, '', '/finance');
     render(<AdminApp />);
-    await waitFor(() => expect(screen.queryByLabelText('کمیسیون پیش‌فرض')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('کمیسیون غذا')).toBeNull());
     expect(screen.queryByRole('table', { name: 'گزارش کمیسیون' })).toBeNull();
   });
 });

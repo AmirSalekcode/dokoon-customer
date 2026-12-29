@@ -22,7 +22,7 @@ import { BRAND } from '@/brand';
 beforeEach(() => {
   server.use(...panelHandlers);
   resetPanelMockDb();
-  dokoonOnly();
+  loghmechiOnly();
   resetRejectReasons();
   localStorage.clear();
   useToast.setState({ toasts: [] });
@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 /** The Dokoon-courier flow of KAN-65; the per-method orders have their own tests below. */
-const dokoonOnly = () => {
+const loghmechiOnly = () => {
   db.orders = db.orders.filter((o) => !['o8', 'o9', 'o10', 'o11'].includes(o.id!));
 };
 
@@ -187,7 +187,7 @@ describe('delivery methods in the order detail', () => {
     expect(within(fin).getByText(`بدهی شما به ${BRAND.name}`).nextSibling).toHaveTextContent('۶۶٬۰۰۰ تومان');
   });
 
-  it('own courier: label, full phone + call and address, «ارسال شد» → «تحویل داده شد», masked again after', async () => {
+  it('own courier: label, full phone + call and address, ready → handover → «تحویل داده شد», masked again after', async () => {
     const user = userEvent.setup();
     const d = await open('o8');
     expect(within(d).getByText('پیک رستوران')).toBeInTheDocument();
@@ -205,11 +205,14 @@ describe('delivery methods in the order detail', () => {
     expect(within(d).getByRole('button', { name: 'مسیریابی با بلد' })).toBeInTheDocument();
     openSpy.mockRestore();
     expect(within(d).getByText('نقدی هنگام تحویل؛ پیک رستوران از مشتری می‌گیرد')).toBeInTheDocument();
-    expect(within(d).queryByRole('button', { name: 'سفارش آماده است' })).toBeNull();
 
-    await user.click(within(d).getByRole('button', { name: 'ارسال شد' }));
+    await user.click(within(d).getByRole('button', { name: 'سفارش آماده است' }));
+    await waitFor(() =>
+      expect(within(d).getByRole('button', { name: 'تحویل به پیک شد' })).toBeInTheDocument(),
+    );
+    await user.click(within(d).getByRole('button', { name: 'تحویل به پیک شد' }));
     await waitFor(() => expect(within(d).getByRole('button', { name: 'تحویل داده شد' })).toBeInTheDocument());
-    expect(toastText()).toBe('ارسال سفارش ثبت شد');
+    expect(toastText()).toBe('تحویل به پیک ثبت شد');
     expect(phoneLink(d)).not.toBeNull();
     expect(within(d).queryByRole('button', { name: 'رد سفارش' })).toBeNull();
 
@@ -233,8 +236,8 @@ describe('delivery methods in the order detail', () => {
     await user.click(within(sheet).getByRole('button', { name: /^۱۵/ }));
     await user.click(within(sheet).getByRole('button', { name: 'تأیید و پذیرش سفارش' }));
     await waitFor(() => expect(within(d).getByRole('button', { name: 'آمادهٔ تحویل' })).toBeInTheDocument());
-    // Pickup never goes to «ship» or «handover».
-    expect(within(d).queryByRole('button', { name: /ارسال شد|تحویل به پیک/ })).toBeNull();
+    // A pickup order has no courier step.
+    expect(within(d).queryByRole('button', { name: /تحویل به پیک/ })).toBeNull();
 
     await user.click(within(d).getByRole('button', { name: 'آمادهٔ تحویل' }));
     await waitFor(() =>
@@ -262,7 +265,7 @@ describe('delivery methods in the order detail', () => {
     const d = await open('o8');
     // Shipped on another device without a live event reaching this one.
     db.orders.find((o) => o.id === 'o8')!.status = 'way';
-    await user.click(within(d).getByRole('button', { name: 'ارسال شد' }));
+    await user.click(within(d).getByRole('button', { name: 'سفارش آماده است' }));
     await waitFor(() => expect(toastText()).toBe('وضعیت این سفارش تغییر کرده است؛ صفحه را تازه کنید'));
     await waitFor(() => expect(within(d).getByRole('button', { name: 'تحویل داده شد' })).toBeInTheDocument());
   });

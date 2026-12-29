@@ -39,7 +39,7 @@ describe('owner panel gate', () => {
   });
 
   it('a signed-in owner stays on the panel page', async () => {
-    cookie('dk_csrf', 'x');
+    cookie('lc_csrf', 'x');
     cookie('dk_mock_sid', 'owner');
     open('/panel/menu');
     await vi.waitFor(() => expect(document.querySelector('[data-route]') ?? true).toBeTruthy());
@@ -48,14 +48,14 @@ describe('owner panel gate', () => {
   });
 
   it('a signed-in customer opening the panel gets the role-mismatch page', async () => {
-    cookie('dk_csrf', 'x');
+    cookie('lc_csrf', 'x');
     cookie('dk_mock_sid', 'customer');
     open('/panel');
     await vi.waitFor(() => expect(here()).toBe('/setup/role-mismatch'));
   });
 
   it('a 403 from the owner API gets the role-mismatch page, whatever the client believes', async () => {
-    cookie('dk_csrf', 'x');
+    cookie('lc_csrf', 'x');
     cookie('dk_mock_sid', 'owner');
     server.use(http.get('*/v1/r/me', () => HttpResponse.json({ code: 'FORBIDDEN' }, { status: 403 })));
     open('/panel');

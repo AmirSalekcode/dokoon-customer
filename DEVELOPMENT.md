@@ -139,7 +139,7 @@ built by `vite.panel.config.ts` into `dist-panel/` with its own PWA manifest («
   rate). Tickets for all three apps come from the shared `src/sharedMocks/support.ts` (owner-only access →
   404, 422/429 rules, Idempotency-Key replay). The customer/site mock: `dk-mock-delivery` (JSON per
   restaurant id, e.g. `{"naghsh":{"deliveryProvider":"RESTAURANT","fee":30000}}`) changes a restaurant's
-  delivery settings so a seen quote goes stale (409 `FULFILLMENT_CHANGED`); `naghsh` = legacy → DOKOON,
+  delivery settings so a seen quote goes stale (409 `FULFILLMENT_CHANGED`); `naghsh` = legacy → LOGHMECHI,
   `burger` = own courier (3 km), `cafe` = not chosen (pickup only); refund code `REFUND-7Q2K` (D-218). The
   courier mock keeps own-courier/pickup orders in its "server" pool and filters them out (D-208);
   `dkc-mock-support` = the courier's support override.
@@ -191,7 +191,7 @@ from `public-courier/` (icons: `npm run brand:apply`). Plan and progress: `TASKS
   cleared → login, no refresh until the contract has one). Session: **HttpOnly cookie on the web**
   (`credentials: 'include'`, no token in JS or localStorage), **Keystore token in the Android app**
   (`dkc-session`, `hydrateCourierSession()` before the first render); every request sends
-  `X-Dokoon-Client: courier-web|courier-android`. `Idempotency-Key` on offer/order actions
+  `X-Loghmechi-Client: courier-web|courier-android`. `Idempotency-Key` on offer/order actions
   (shared `src/api/idempotency.ts`). Inline 409s: `isOfferGone` (another courier won / expired),
   `hasActiveOrder` (cannot go offline). Contract gaps: `docs/contract-notes.md` 30–37.
 - **Mocks:** `src/courier/mocks/` — MSW handlers for every operation (checked against the contract in
@@ -255,14 +255,9 @@ Visual reference `prototype-site/`. **Light only:** the site never loads the the
   modules it serves the same flows with (`src/api`, `src/cart`, `src/auth`) and only the panel's explicit public
   surface `src/panel/public(.ts|/)` (to be created by the site panel epics; panel internals stay private). It
   never imports `src/courier`, customer screens/app/mocks, and no other app or shared code imports `src/site`.
-- **Design sample data (KAN-128):** the prototype's demo restaurant-owner account (09130000001 / 1234), the
-  yellow «ورود نمونه» box, fake «ارتباط با ما» numbers/address, fake home stats and the eNamad placeholder live
-  only in `src/site/config/demoData.ts`. Screens get them through `loadSiteDemo()` (`src/site/config/demo.ts`):
-  the data in the dev server and `--mode mock` builds (`isDemo()`), `null` in production, where the chunk is not
-  emitted at all. Never import `demoData.ts` directly. CI runs `npm run check:no-demo:site` (fails if a marker
-  from `scripts/check-no-demo.mjs` is in `dist-site`) and `npm run check:demo:site-mock` (the mock build must
-  still carry them); a production `APP=site` Docker build runs the same check. There is no `VITE_*` switch for
-  it: the build mode decides, so an env value can never turn demo data on in production.
+- **No sample data (KAN-128, D-256):** screens never show made-up accounts, figures or contacts; everything comes
+  from the server. Test fixtures live only in `src/*/mocks` and load only in `--mode mock` builds (automated tests).
+  CI runs `npm run check:no-demo:site` / `check:no-demo:admin` on the production builds.
 
 ## Environment variables are public
 
@@ -284,3 +279,13 @@ backend or in CI secrets (`.env.example` lists them so the secret scanner knows 
 the JSON directly (`src/brand`); `npm run brand:apply` checks the folder and regenerates the logo sprite, all
 PWA/site/admin/Android icons and splashes, the Android app names and `og-image.png`. Commit its output. Guide:
 `brand/README.md`.
+
+## Real backend
+
+Run the backend repository next to this one with Docker (its `.env` from `.env.example`), adding `-f <this repo>/scripts/backend/compose.local.yml`. The first admin needs a role: put `AdminPanel__Assignments__<admin id>__Role=super`, `__Name` and `__Email` in a git-ignored file and pass its path as `BACKEND_ADMIN_ENV`. Then start any app against it:
+
+```bash
+BACKEND_URL=http://127.0.0.1:8090 npm run dev:panel -- --host 127.0.0.1
+```
+
+Checks (local servers only): `node scripts/backend/compare.mjs` (contracts vs. the backend's OpenAPI), `flow.mjs` (whole orders and a fleet over the API), `ui-check.mjs`, `fleet-check.mjs` and `admin-check.mjs` (the apps in a browser). `BACKEND_ACCOUNT=2` uses the next seeded account when one has used up its codes for the hour.

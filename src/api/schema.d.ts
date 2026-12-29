@@ -471,20 +471,26 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description ok */
+                /** @description ok (paged, D-256) */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Address"][];
+                        "application/json": {
+                            items?: components["schemas"]["Address"][];
+                            nextCursor?: string | null;
+                        };
                     };
                 };
             };
@@ -993,20 +999,26 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description ok */
+                /** @description ok (paged, D-256) */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["RestaurantCard"][];
+                        "application/json": {
+                            items?: components["schemas"]["RestaurantCard"][];
+                            nextCursor?: string | null;
+                        };
                     };
                 };
             };
@@ -2400,10 +2412,10 @@ export interface components {
             clientUnitPrice?: number;
         };
         /**
-         * @description D-207: RESTAURANT = «پیک رستوران» (own courier), DOKOON = «پیک دکون»
+         * @description D-207: RESTAURANT = «پیک رستوران» (own courier), LOGHMECHI = «پیک دکون»
          * @enum {string}
          */
-        DeliveryProvider: "RESTAURANT" | "DOKOON";
+        DeliveryProvider: "RESTAURANT" | "LOGHMECHI";
         /**
          * @description DELIVERY = «ارسال با پیک …», PICKUP = «مراجعهٔ حضوری»
          * @enum {string}
@@ -2505,7 +2517,7 @@ export interface components {
             fulfillmentType?: components["schemas"]["FulfillmentType"];
             /** @description snapshot at placement; null for PICKUP */
             deliveryProvider?: components["schemas"]["DeliveryProvider"] | null;
-            /** @description DELIVERY + DOKOON only (D-246, note 94); null otherwise. The client shows the searching state and the no-courier card exactly from this object. */
+            /** @description DELIVERY + LOGHMECHI only (D-246, note 94); null otherwise. The client shows the searching state and the no-courier card exactly from this object. */
             dispatch?: components["schemas"]["OrderDispatch"] | null;
             /** @description per-method steps from the server (D-208); the StepBar renders exactly these */
             stages?: components["schemas"]["OrderStage"][];
@@ -2516,7 +2528,7 @@ export interface components {
              */
             urgentCallUntil?: string | null;
             restaurant?: components["schemas"]["RestaurantCard"];
-            /** @description DOKOON orders only; always null for RESTAURANT and PICKUP (no live courier info) */
+            /** @description LOGHMECHI orders only; always null for RESTAURANT and PICKUP (no live courier info) */
             courier?: {
                 name?: string;
                 phone?: string;
@@ -2569,11 +2581,11 @@ export interface components {
         };
         OrderStage: {
             /**
-             * @description FINDING_COURIER «در حال پیدا کردن پیک» (D-246, note 94) only for DELIVERY + DOKOON orders, between PREPARING and READY, from the server
+             * @description FINDING_COURIER «در حال پیدا کردن پیک» (D-246, note 94) only for DELIVERY + LOGHMECHI orders, between PREPARING and READY, from the server
              * @enum {unknown}
              */
             key: "PLACED" | "ACCEPTED" | "PREPARING" | "FINDING_COURIER" | "READY" | "ON_THE_WAY" | "DELIVERED";
-            /** @description Persian, per method: READY = «آمادهٔ تحویل به پیک» (DOKOON) or «آمادهٔ تحویل» (PICKUP); RESTAURANT has no READY stage; PICKUP has no ON_THE_WAY and DELIVERED = «تحویل شد» */
+            /** @description Persian, per method: READY = «آمادهٔ تحویل به پیک» (LOGHMECHI) or «آمادهٔ تحویل» (PICKUP); RESTAURANT has no READY stage; PICKUP has no ON_THE_WAY and DELIVERED = «تحویل شد» */
             label: string;
             /** @enum {unknown} */
             state: "done" | "current" | "todo";

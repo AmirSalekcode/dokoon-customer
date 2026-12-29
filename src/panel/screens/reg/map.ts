@@ -2,11 +2,23 @@
  * Placeholder-map coordinates for the registration pin. The shared MapPicker draws an illustrated map in
  * % of its box until the Neshan/Balad MapProvider is approved (D-51); we always store coordinates.
  */
+import { apiBaseUrl } from '@/lib/apiBase';
+
 export interface LatLng {
   lat: number;
   lng: number;
 }
-/** Map center: Shahreza (launch city), same as the customer app. */
+/** Center of the first active city (public `GET /cities`); null when it does not load. */
+export async function cityCenter(): Promise<LatLng | null> {
+  try {
+    const res = await fetch(`${apiBaseUrl()}/cities`);
+    const list = res.ok ? ((await res.json()) as { center?: LatLng }[]) : [];
+    return list[0]?.center ?? null;
+  } catch {
+    return null;
+  }
+}
+/** Map center until the city is known. */
 export const CENTER: LatLng = { lat: 32.0089, lng: 51.8668 };
 /** The illustrated map spans ±SPAN/2 degrees around the center. */
 const SPAN = 0.08;

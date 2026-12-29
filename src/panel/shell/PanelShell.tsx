@@ -14,6 +14,7 @@ import { isPanelTab, usePanelNav, type PanelTab } from '../nav/nav';
 import { useShiftLive } from './useShiftLive';
 import { panelScreenFor, SHELL_SCREENS } from '../screens/registry';
 import { useRestaurant } from '../state/restaurant';
+import { useTerms } from '../state/terms';
 import { countByTab, useOrders } from '../state/orders';
 import { toggleOpen } from './openSwitch';
 import { RBottomNav, type RNavItem } from '@/components/library/RBottomNav';
@@ -83,7 +84,9 @@ export function PanelShell() {
   const signedIn = usePanelSession((st) => !!st.accessToken);
   const [booted, setBooted] = useState(false);
   // D-250: before any other screen (also the shift screen) until the current partner terms are accepted.
-  const termsGate = signedIn && profile?.termsAccepted === false;
+  // Until the admin publishes a text there is no version to accept, so nothing may hold the restaurant back.
+  const noTermsYet = useTerms((st) => st.status === 'ready' && !st.terms?.version);
+  const termsGate = signedIn && profile?.termsAccepted === false && !noTermsYet;
   const newCount = useOrders((st) => countByTab(st.byId).new);
   // Badge on the orders tab = number of new orders (screen specs §2).
   const navItems = NAV.map((it) =>

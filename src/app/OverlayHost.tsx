@@ -1,7 +1,8 @@
 import { api } from '@/api/client';
 import { useState } from 'react';
 import { useSession } from '@/auth/session';
-import { displayName } from '@/auth/flow';
+import { displayName, useLaunch } from '@/auth/flow';
+import { unwrap, useApi } from '@/api/useApi';
 import { useCart } from '@/cart/cart';
 import { Dialog } from '@/components/base/Dialog';
 import { ChoiceSheet } from '@/components/library/ChoiceSheet';
@@ -77,6 +78,10 @@ function MenuOverlay() {
   const { closeOverlay, push } = useNav.getState();
   const user = useSession((st) => st.user);
   const name = displayName(user?.name);
+  const cityId = useLaunch((st) => st.cityId);
+  const cities = useApi(() => unwrap(api.GET('/cities')), [], { fullPageErrors: false });
+  const city =
+    cities.status === 'success' ? (cities.data.find((c) => c.id === cityId) ?? cities.data[0])?.name : '';
   const go = (screen: Parameters<typeof push>[0], params?: Record<string, string>) => () =>
     push(screen, params);
   return (
@@ -86,8 +91,8 @@ function MenuOverlay() {
         initial: name.slice(0, 1),
         phone: user?.phone ? formatPhone(user.phone) : 'وارد نشده‌اید',
       }}
-      city="شهرضا"
-      version={toFaDigits('0.1.0').replace(/\./g, '٫')}
+      city={city ?? ''}
+      version={toFaDigits(__APP_VERSION__).replace(/\./g, '٫')}
       onClose={closeOverlay}
       groups={[
         {

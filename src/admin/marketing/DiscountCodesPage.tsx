@@ -240,7 +240,7 @@ export default function DiscountCodesPage({ today: todayProp }: { today?: string
                         </small>
                       ) : null}
                     </td>
-                    <td>{c.payer === 'DOKOON' ? BRAND.name : `رستوران: ${c.restaurant?.name ?? ''}`}</td>
+                    <td>{c.payer === 'LOGHMECHI' ? BRAND.name : `رستوران: ${c.restaurant?.name ?? ''}`}</td>
                     <td>{valueText(c)}</td>
                     <td>
                       {c.cap ? formatMoney(c.cap) : 'بدون سقف'} ·{' '}

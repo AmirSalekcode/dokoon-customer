@@ -1,7 +1,7 @@
 {
   "name": "dokoon-customer",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Dokoon customer app (PWA + Capacitor Android)",
   "scripts": {

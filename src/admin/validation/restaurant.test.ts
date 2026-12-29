@@ -18,7 +18,9 @@ describe('commission', () => {
 
 describe('delivery form (§6.A)', () => {
   it('Dokoon courier needs nothing else', () => {
-    expect(deliveryFormSchema.parse({ deliveryProvider: 'DOKOON' })).toEqual({ deliveryProvider: 'DOKOON' });
+    expect(deliveryFormSchema.parse({ deliveryProvider: 'LOGHMECHI' })).toEqual({
+      deliveryProvider: 'LOGHMECHI',
+    });
   });
   it('restaurant courier requires fee and area', () => {
     expect(deliveryFormSchema.safeParse({ deliveryProvider: 'RESTAURANT' }).success).toBe(false);

@@ -5,7 +5,6 @@ import { useSession } from '@/auth/session';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
 import { TopBar } from '@/components/library/TopBar';
-import { config } from '@/config/env';
 import { formatMmss, formatPhone, toFaDigits } from '@/lib/format';
 import { readStorage, writeStorage } from '@/lib/storage';
 import { useNav } from '@/nav/nav';
@@ -119,7 +118,6 @@ export function OtpScreen({ route }: ScreenProps) {
         <Button variant="ghost" disabled={left > 0} onClick={() => void resend()}>
           ارسال مجدد کد
         </Button>
-        {config.useMocks ? <small className={s.hint}>نسخه‌ی آزمایشی: کد ۱۲۳۴ را وارد کنید.</small> : null}
         <div className={s.foot}>
           <Button
             size="lg"

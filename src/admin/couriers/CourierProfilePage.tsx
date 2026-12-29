@@ -7,6 +7,7 @@ import { LoadingState } from '@/components/library/LoadingState';
 import { formatMoney, formatNumber, toFaDigits } from '@/lib/format';
 import type { components } from '../api/schema';
 import { adminApi } from '../auth/session';
+import { FinalizeDialog } from '../finance/FinalizeDialog';
 import s from '../restaurants/restaurants.module.css';
 import { goUrl, pathOf, useAdminRouter } from '../router/router';
 import { isOffline } from '../table/useList';
@@ -49,6 +50,7 @@ export default function CourierProfilePage() {
   >({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [suspending, setSuspending] = useState(false);
+  const [closing, setClosing] = useState(false);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
@@ -104,6 +106,11 @@ export default function CourierProfilePage() {
       <div className={s.head}>
         <h2>{c.name}</h2>
         {courierBadge(c)}
+        {c.cityId ? (
+          <Button variant="secondary" onClick={() => setClosing(true)}>
+            بستن تسویه
+          </Button>
+        ) : null}
         <Button variant={c.status === 'ACTIVE' ? 'danger' : 'primary'} onClick={() => setSuspending(true)}>
           {c.status === 'ACTIVE' ? 'تعلیق' : 'فعال‌سازی'}
         </Button>
@@ -148,6 +155,12 @@ export default function CourierProfilePage() {
           <p className={s.note}>مدرکی ثبت نشده است.</p>
         )}
       </div>
+      {closing && c.cityId ? (
+        <FinalizeDialog
+          target={{ kind: 'courier', id: c.id, cityId: c.cityId, name: c.name }}
+          onClose={() => setClosing(false)}
+        />
+      ) : null}
       {suspending ? (
         <CourierSuspendDialog
           courier={c}

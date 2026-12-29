@@ -57,13 +57,13 @@ describe('promos page', () => {
   it('an expired code is shown disabled; a valid one is copied', async () => {
     api.promos = [
       { code: 'OLD5', title: 'کد قدیمی', badge: '۵٪', expiresAt: '2020-01-01T00:00:00Z' },
-      { code: 'DOKOON10', title: '۱۰٪ تخفیف', badge: '۱۰٪', expiresAt: '2099-01-01T00:00:00Z' },
+      { code: 'LOGHME10', title: '۱۰٪ تخفیف', badge: '۱۰٪', expiresAt: '2099-01-01T00:00:00Z' },
     ];
     open('/promos');
     render(<PromosPage />);
     expect(await screen.findByRole('button', { name: 'منقضی شده کد OLD5' })).toHaveProperty('disabled', true);
-    fireEvent.click(screen.getByRole('button', { name: 'استفاده کد DOKOON10' }));
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith('DOKOON10'));
+    fireEvent.click(screen.getByRole('button', { name: 'استفاده کد LOGHME10' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith('LOGHME10'));
     expect(useRouter.getState().url).toBe('/promos');
   });
 
@@ -71,12 +71,12 @@ describe('promos page', () => {
     useCart
       .getState()
       .add({ id: 'r1', name: 'کبابی' }, { foodId: 'f1', title: 'کوبیده', unitPrice: 1000, options: [] });
-    api.promos = [{ code: 'DOKOON10', title: '۱۰٪ تخفیف', badge: '۱۰٪' }];
+    api.promos = [{ code: 'LOGHME10', title: '۱۰٪ تخفیف', badge: '۱۰٪' }];
     open('/promos');
     render(<PromosPage />);
-    fireEvent.click(await screen.findByRole('button', { name: 'استفاده کد DOKOON10' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'استفاده کد LOGHME10' }));
     await waitFor(() => expect(useRouter.getState().url).toBe('/checkout'));
-    expect(useCart.getState().promoCode).toBe('DOKOON10');
+    expect(useCart.getState().promoCode).toBe('LOGHME10');
   });
 });
 

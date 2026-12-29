@@ -43,12 +43,12 @@ describe('present', () => {
     const me: MeProfile = { name: 'مهدی کریمی', phone: '09131234567', status: 'approved', city: 'شهرضا' };
     expect(strip(cardSub(me))).toBe('۰۹۱۳•••۴۵۶۷ · شهرضا');
     expect(infoRows(me).map((r) => r.label)).toEqual(['نام', 'موبایل']);
-    const full = { ...me, nationalIdMasked: '007*****12', plate: '12 345 67', shebaMasked: 'IR** 4210' };
+    const full = { ...me, nationalIdMasked: '007*****12', plate: '12345678', shebaMasked: 'IR** 4210' };
     expect(infoRows(full).map((r) => [r.label, strip(r.value)])).toEqual([
       ['نام', 'مهدی کریمی'],
       ['موبایل', '۰۹۱۳•••۴۵۶۷'],
       ['کد ملی', '۰۰۷*****۱۲'],
-      ['پلاک موتور', '۱۲ ۳۴۵ ۶۷'],
+      ['پلاک موتور', '۱۲۳ ۴۵۶۷۸'],
       ['شماره‌ی شبا', 'IR** ۴۲۱۰'],
     ]);
   });
@@ -95,7 +95,7 @@ describe('my info + Sheba change', () => {
     await openInfo();
     const text = strip(top().textContent ?? '');
     expect(text).toContain('۰۰۷*****۱۲');
-    expect(text).toContain('۱۲ ۳۴۵ ۶۷');
+    expect(text).toContain('۱۲۳ ۴۵۶۷۸');
     expect(text).toContain('IR** **** **** **** **** **۴۲ ۱۰');
     act(() => void nav().handleSystemBack());
     expect(screens()).toEqual(['account']);

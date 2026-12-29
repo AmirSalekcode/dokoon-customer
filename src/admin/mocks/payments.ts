@@ -170,7 +170,7 @@ function seed(): Row[] {
       refundedAmount: 550_000,
       verifiedAt: at(1999),
       orderSentAt: at(1999),
-      refunds: [{ id: 'R1', amount: 550_000, state: 'PENDING', createdAt: at(150), payer: 'DOKOON' }],
+      refunds: [{ id: 'R1', amount: 550_000, state: 'PENDING', createdAt: at(150), payer: 'LOGHMECHI' }],
       trail: [{ at: at(150), text: 'بازپرداخت ۵۵۰٬۰۰۰ تومان به همان کارت ثبت شد' }],
     }),
     row({
@@ -278,7 +278,7 @@ export function makePaymentHandlers(d: PaymentDeps) {
     if (!row) return d.problem(404, 'NOT_FOUND', 'پرداخت پیدا نشد.');
     const b = (await request.json()) as {
       amount: number;
-      payer: 'RESTAURANT' | 'DOKOON';
+      payer: 'RESTAURANT' | 'LOGHMECHI';
       reasonCode: string;
       reason?: string;
       password?: string;

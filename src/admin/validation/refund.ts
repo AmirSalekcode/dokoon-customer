@@ -16,14 +16,14 @@ export const REFUND_REASONS: readonly { value: RefundReason; label: string }[] =
   { value: 'courier_issue', label: `مشکل پیک ${BRAND.name}` },
   { value: 'other', label: 'سایر' },
 ];
-export const PAYER_LABEL: Record<RefundPayer, string> = { RESTAURANT: 'رستوران', DOKOON: BRAND.name };
+export const PAYER_LABEL: Record<RefundPayer, string> = { RESTAURANT: 'رستوران', LOGHMECHI: BRAND.name };
 
 /** Preselected payer from the reason (contract text); the admin may change it. `other` has none. */
 export const DEFAULT_PAYER: Record<RefundReason, RefundPayer | ''> = {
   missing_or_wrong: 'RESTAURANT',
   quality: 'RESTAURANT',
-  late: 'DOKOON',
-  courier_issue: 'DOKOON',
+  late: 'LOGHMECHI',
+  courier_issue: 'LOGHMECHI',
   other: '',
 };
 
@@ -67,7 +67,7 @@ export function parseRefund(
     if (amount < 1 || amount > rules.refundable) errors.amount = AMOUNT_MSG(rules.refundable);
   } else if (rules.refundable < 1) errors.amount = AMOUNT_MSG(rules.refundable);
   if (!f.reasonCode) errors.reasonCode = REASON_CODE_MSG;
-  const payer = rules.needsPayer ? f.payer : 'DOKOON';
+  const payer = rules.needsPayer ? f.payer : 'LOGHMECHI';
   if (!payer) errors.payer = PAYER_MSG;
   if (Object.keys(errors).length) return { ok: false, errors };
   return {

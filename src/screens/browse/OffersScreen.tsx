@@ -1,3 +1,5 @@
+import type { LatLng } from '@/api/types';
+import { usePlaceQuery } from '@/lib/place';
 import { api } from '@/api/client';
 import { unwrap, useApi } from '@/api/useApi';
 import { CouponCard } from '@/components/library/CouponCard';
@@ -12,10 +14,10 @@ import type { ScreenProps } from '../registry';
 import { RestaurantTile } from './RestaurantTile';
 import s from './browse.module.css';
 
-const loadOffers = () =>
+const loadOffers = (at: Partial<LatLng>) =>
   Promise.all([
     unwrap(api.GET('/promos')),
-    unwrap(api.GET('/restaurants', { params: { query: { hasDiscount: true } } })),
+    unwrap(api.GET('/restaurants', { params: { query: { hasDiscount: true, ...at } } })),
     unwrap(api.GET('/campaigns')),
   ]);
 
@@ -25,7 +27,8 @@ const loadOffers = () =>
  * Empty sections are hidden; nothing at all shows one empty state.
  */
 export function OffersScreen(_: ScreenProps) {
-  const data = useApi(loadOffers, []);
+  const at = usePlaceQuery();
+  const data = useApi(() => loadOffers(at.query), [at.key]);
 
   const body = () => {
     if (data.status === 'loading') return <LoadingState variant="list" rows={3} />;

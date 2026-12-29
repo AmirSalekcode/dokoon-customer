@@ -13,7 +13,7 @@ describe('deliveryFormErrors', () => {
   });
 
   it('Dokoon courier needs no fee or radius', () => {
-    expect(deliveryFormErrors({ provider: 'DOKOON', fee: '', km: '' }, LIMITS)).toEqual({});
+    expect(deliveryFormErrors({ provider: 'LOGHMECHI', fee: '', km: '' }, LIMITS)).toEqual({});
   });
 
   it('own courier needs fee and radius', () => {
@@ -46,8 +46,8 @@ describe('deliveryBody', () => {
       ownCourierFee: 25000,
       ownCourierRadiusKm: 4,
     });
-    expect(deliveryBody({ provider: 'DOKOON', fee: '25000', km: '4' })).toEqual({
-      deliveryProvider: 'DOKOON',
+    expect(deliveryBody({ provider: 'LOGHMECHI', fee: '25000', km: '4' })).toEqual({
+      deliveryProvider: 'LOGHMECHI',
       ownCourierFee: null,
       ownCourierRadiusKm: null,
     });
@@ -64,7 +64,7 @@ describe('texts', () => {
         icon: expect.any(String),
       },
       {
-        value: 'DOKOON',
+        value: 'LOGHMECHI',
         title: `پیک ${BRAND.name}`,
         sub: `پیک ${BRAND.name} سفارش را از رستوران تحویل می‌گیرد.`,
         icon: expect.any(String),
@@ -74,9 +74,9 @@ describe('texts', () => {
 
   it('cash text depends on the method', () => {
     expect(cashSub('RESTAURANT')).toMatch(/پیک خودتان/);
-    expect(cashSub('DOKOON')).toMatch(new RegExp(`پیک ${BRAND.name}`));
+    expect(cashSub('LOGHMECHI')).toMatch(new RegExp(`پیک ${BRAND.name}`));
     expect(cashSub(null)).toMatch(/مراجعهٔ حضوری/);
-    expect(new Set([cashSub('RESTAURANT'), cashSub('DOKOON'), cashSub(null)]).size).toBe(3);
+    expect(new Set([cashSub('RESTAURANT'), cashSub('LOGHMECHI'), cashSub(null)]).size).toBe(3);
   });
 });
 

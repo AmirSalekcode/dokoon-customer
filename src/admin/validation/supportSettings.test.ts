@@ -16,6 +16,7 @@ const base = (): SupportForm => ({
   },
   rejects: [],
   faq: [],
+  courierFaq: [],
 });
 
 describe('support settings form', () => {

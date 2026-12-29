@@ -58,10 +58,10 @@ beforeEach(() => {
 });
 
 describe('restaurants and quotes: three methods (D-207)', () => {
-  it('a legacy restaurant defaults to DOKOON; own courier and «not chosen» are data', async () => {
+  it('a legacy restaurant defaults to LOGHMECHI; own courier and «not chosen» are data', async () => {
     const r = async (id: string) => json(await call('GET', `/restaurants/${id}`));
     expect(await r('naghsh')).toMatchObject({
-      deliveryProvider: 'DOKOON',
+      deliveryProvider: 'LOGHMECHI',
       deliveryAvailable: true,
       pickupAvailable: true,
     });
@@ -74,12 +74,12 @@ describe('restaurants and quotes: three methods (D-207)', () => {
     expect(matches('Restaurant', await r('cafe'))).toEqual([]);
   });
 
-  it('DOKOON delivery: both options, the fee, a quoteId; matches the contract', async () => {
+  it('LOGHMECHI delivery: both options, the fee, a quoteId; matches the contract', async () => {
     const q = await quote({ addressId: await addAddress() });
     expect(matches('Quote', q)).toEqual([]);
     expect(q).toMatchObject({
       fulfillmentType: 'DELIVERY',
-      deliveryProvider: 'DOKOON',
+      deliveryProvider: 'LOGHMECHI',
       deliveryFee: 45000,
       pickup: null,
     });
@@ -150,15 +150,15 @@ describe('restaurants and quotes: three methods (D-207)', () => {
 });
 
 describe('POST /orders per method', () => {
-  it('DOKOON: six stages, courier only once on the way', async () => {
+  it('LOGHMECHI: six stages, courier only once on the way', async () => {
     localStorage.setItem('dk-mock-step-ms', '1000000');
     const res = await order({ addressId: await addAddress() });
     expect(res.status).toBe(201);
     const o = (await json(res)).order as Json;
-    expect(o).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON', pickup: null });
+    expect(o).toMatchObject({ fulfillmentType: 'DELIVERY', deliveryProvider: 'LOGHMECHI', pickup: null });
     const live = await json(await call('GET', `/orders/${o.id}`));
     expect(matches('Order', live)).toEqual([]);
-    expect((live.stages as Json[]).map((s) => s.key)).toEqual(D.stageKeys('DOKOON'));
+    expect((live.stages as Json[]).map((s) => s.key)).toEqual(D.stageKeys('LOGHMECHI'));
     expect((live.stages as Json[])[3].label).toBe('آمادهٔ تحویل به پیک');
     expect(live).toMatchObject({ status: 'PLACED', courier: null });
     expect(Date.parse(live.urgentCallUntil as string)).toBeGreaterThan(Date.now());
@@ -233,8 +233,8 @@ describe('POST /orders per method', () => {
   });
 
   it('reorder quotes the restaurant’s CURRENT method, not the old order’s', async () => {
-    localStorage.setItem('dk-mock-delivery', JSON.stringify({ burger: { deliveryProvider: 'DOKOON' } }));
-    expect((await json(await call('GET', '/orders/o0/reorder'))).deliveryProvider).toBe('DOKOON');
+    localStorage.setItem('dk-mock-delivery', JSON.stringify({ burger: { deliveryProvider: 'LOGHMECHI' } }));
+    expect((await json(await call('GET', '/orders/o0/reorder'))).deliveryProvider).toBe('LOGHMECHI');
   });
 });
 

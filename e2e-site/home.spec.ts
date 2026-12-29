@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { BRAND } from '../src/brand/index';
 
 // KAN-140 (S3.3): the landing page in the three sizes, its calls to action and accessibility.
 const axeSource = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
@@ -14,7 +13,6 @@ for (const width of [390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     await expect(page.getByRole('list', { name: 'رستوران‌های شهر شما' })).toBeVisible();
-    await expect(page.getByRole('list', { name: `${BRAND.name} در یک نگاه` })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

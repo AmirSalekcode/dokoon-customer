@@ -41,7 +41,7 @@ const STEP = 30_000;
 let t0 = 0;
 const at = (steps: number) => vi.setSystemTime(t0 + steps * STEP + 1);
 
-/** A cash DOKOON delivery order placed at t0. */
+/** A cash LOGHMECHI delivery order placed at t0. */
 async function place(payMethod: 'cash' | 'online' = 'cash') {
   const addressId = (await json(await call('POST', '/addresses', HOME))).id as string;
   const res = await call(

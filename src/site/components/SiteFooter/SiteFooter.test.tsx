@@ -1,6 +1,6 @@
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { useTheme } from '@/theme/theme';
 import { initRouter, useRouter } from '../../router/router';
 import type { SiteConfig } from '../../config/site';
@@ -11,11 +11,6 @@ import { BRAND } from '@/brand';
 
 // KAN-139 (S3.2) + KAN-182 (design parity, D-188): the design's columns, the seal, the bottom row and the
 // light/dark switch; no sample data in production.
-const state = vi.hoisted(() => ({ demo: false }));
-vi.mock('../../config/demo', () => ({
-  loadSiteDemo: async () => (state.demo ? { eNamadPlaceholder: 'seal-placeholder' } : null),
-}));
-
 const empty: SiteConfig = readSiteConfig({});
 const full = readSiteConfig({
   VITE_SITE_PWA_URL: 'https://app.example.test/',
@@ -25,9 +20,6 @@ const full = readSiteConfig({
   VITE_SITE_ENAMAD_CODE: '12345:AbC9',
 });
 
-beforeEach(() => {
-  state.demo = false;
-});
 afterEach(() => {
   cleanup();
   act(() => useTheme.getState().setMode('system'));
@@ -91,7 +83,6 @@ describe('SiteFooter', () => {
     expect(screen.queryByText('دریافت اپ')).toBeNull();
     expect(screen.queryByRole('list', { name: 'ما را دنبال کنید' })).toBeNull();
     expect(screen.queryByRole('img', { name: 'نماد اعتماد الکترونیکی' })).toBeNull();
-    expect(screen.queryByText('seal-placeholder')).toBeNull();
     for (const link of screen.getAllByRole('link')) expect(link.getAttribute('href')).toMatch(/^\//);
   });
 
@@ -126,16 +117,6 @@ describe('SiteFooter', () => {
     const { container } = render(<SiteFooter config={empty} />);
     expect(screen.getAllByRole('img', { name: BRAND.name })).toHaveLength(1);
     expect(container.querySelector('svg[aria-hidden="true"] use')).toHaveAttribute('href', '#dk-logo');
-  });
-
-  it('shows the seal placeholder only in a demo build without a real code', async () => {
-    state.demo = true;
-    render(<SiteFooter config={empty} />);
-    await waitFor(() => expect(screen.getByText('seal-placeholder')).toBeInTheDocument());
-    cleanup();
-    render(<SiteFooter config={full} />);
-    await new Promise((r) => setTimeout(r, 0));
-    expect(screen.queryByText('seal-placeholder')).toBeNull();
   });
 
   it('ignores a malformed eNamad code', () => {

@@ -13,18 +13,27 @@ export interface TierForm {
 }
 export interface FinanceForm {
   rate: string;
+  courierRate: string;
   debtCap: string;
   warn: string;
   ownMaxFee: string;
   ownMaxRadiusKm: string;
   tiers: TierForm[];
 }
-export type FinanceErrors = Partial<Record<'rate' | 'debtCap' | 'warn' | 'own' | 'tiers', string>>;
+export type FinanceErrors = Partial<
+  Record<'rate' | 'courierRate' | 'debtCap' | 'warn' | 'own' | 'tiers', string>
+>;
 
 export const MAX_TIERS = 12;
 const clean = (s: string) => normalizeDigits(s).replace(/[٫,]/g, '.').trim();
 
 export const RATE_MSG = 'درصد کمیسیون را بین ۰ تا ۱۰۰ و با حداکثر یک رقم اعشار وارد کنید.';
+export const COURIER_RATE_MSG = 'کمیسیون پیک را بین ۰ تا ۱۰۰ و با حداکثر دو رقم اعشار وارد کنید.';
+/** Courier commission percent (shared or of one fleet); null = not a valid rate. */
+export function parseCourierRate(raw: string): number | null {
+  const v = clean(raw);
+  return /^\d{1,3}(\.\d{1,2})?$/.test(v) && Number(v) <= 100 ? Number(v) : null;
+}
 export const CAP_MSG = 'سقف بدهی را به تومان و به‌صورت عدد صحیح وارد کنید (خالی = بدون سقف).';
 export const WARN_MSG = 'درصد هشدار را عددی صحیح بین ۱ تا ۱۰۰ وارد کنید.';
 export const OWN_MSG =
@@ -36,6 +45,7 @@ export function formFrom(s: FinanceSettings): FinanceForm {
   const t = (n: number | null | undefined) => (n == null ? '' : String(n));
   return {
     rate: String(s.defaultCommissionRate),
+    courierRate: t(s.courierCommissionRate),
     debtCap: t(s.defaultDebtCap),
     warn: String(s.debtWarnPercent),
     ownMaxFee: t(s.ownCourierLimits?.maxFee),
@@ -50,6 +60,9 @@ export function parseFinanceForm(f: FinanceForm): ParseResult {
   const errors: FinanceErrors = {};
   const rate = clean(f.rate);
   if (!/^\d{1,3}(\.\d)?$/.test(rate) || Number(rate) > 100) errors.rate = RATE_MSG;
+  // Empty only when the server did not send one; it is then left out, which keeps the saved rate.
+  const courierRate = f.courierRate.trim() === '' ? undefined : parseCourierRate(f.courierRate);
+  if (courierRate === null) errors.courierRate = COURIER_RATE_MSG;
   const cap = clean(f.debtCap);
   if (cap !== '' && !/^\d{1,12}$/.test(cap)) errors.debtCap = CAP_MSG;
   const warn = clean(f.warn);
@@ -85,6 +98,7 @@ export function parseFinanceForm(f: FinanceForm): ParseResult {
     ok: true,
     data: {
       defaultCommissionRate: Number(rate),
+      ...(courierRate == null ? {} : { courierCommissionRate: courierRate }),
       defaultDebtCap: cap === '' ? null : Number(cap),
       debtWarnPercent: Number(warn),
       ownCourierLimits: own,

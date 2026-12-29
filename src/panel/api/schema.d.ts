@@ -832,7 +832,58 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Reject (new) or cancel (preparing) with a reason; online payments are refunded automatically
+         * Reject a new order with a reason (new only; a preparing order is cancelled with /cancel); online payments are refunded automatically
+         * @description reasonId must apply to the order's fulfillmentType (reject-reasons appliesTo), else 422. A full cancel reverses commission/debt entries (D-210).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reasonId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Order"];
+                    };
+                };
+                409: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/r/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a preparing order with a reason (prep only); online payments are refunded automatically
          * @description reasonId must apply to the order's fulfillmentType (reject-reasons appliesTo), else 422. A full cancel reverses commission/debt entries (D-210).
          */
         post: {
@@ -1014,7 +1065,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/r/orders/{id}/dokoon-courier/quote": {
+    "/r/orders/{id}/loghmechi-courier/quote": {
         parameters: {
             query?: never;
             header?: never;
@@ -1023,7 +1074,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Price of rescuing an own-courier order with a Dokoon courier (D-249, note 96). Only when allowedActions has request_dokoon_courier. */
+        /** Price of rescuing an own-courier order with a Dokoon courier (D-249, note 96). Only when allowedActions has request_loghmechi_courier. */
         post: {
             parameters: {
                 query?: never;
@@ -1041,7 +1092,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["DokoonCourierQuote"];
+                        "application/json": components["schemas"]["LoghmechiCourierQuote"];
                     };
                 };
                 /** @description INVALID_TRANSITION */
@@ -1061,7 +1112,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/r/orders/{id}/dokoon-courier": {
+    "/r/orders/{id}/loghmechi-courier": {
         parameters: {
             query?: never;
             header?: never;
@@ -1070,7 +1121,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Request a Dokoon courier after the explicit warning (D-249). Customer price is unchanged; the restaurant pays max(0, dokoonFee - customerPaidFee) as COURIER_RESCUE_DIFF. Wave dispatch starts at wave 1. */
+        /** Request a Dokoon courier after the explicit warning (D-249). Customer price is unchanged; the restaurant pays max(0, loghmechiFee - customerPaidFee) as COURIER_RESCUE_DIFF. Wave dispatch starts at wave 1. */
         post: {
             parameters: {
                 query?: never;
@@ -1093,7 +1144,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description the order, now deliveryProvider DOKOON with providerChange */
+                /** @description the order, now deliveryProvider LOGHMECHI with providerChange */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1128,7 +1179,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** prep → ready. DOKOON: «آماده تحویل به پیک» (courier is notified). PICKUP: «آمادهٔ تحویل» (customer gets «سفارش شما آمادهٔ تحویل است»). Not allowed for RESTAURANT (409 INVALID_TRANSITION). */
+        /** prep → ready, all methods. LOGHMECHI: «آماده تحویل به پیک» (courier is notified). PICKUP: «آمادهٔ تحویل» (customer gets «سفارش شما آمادهٔ تحویل است»). */
         post: {
             parameters: {
                 query?: never;
@@ -1170,7 +1221,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Handed to the Dokoon courier (DOKOON only: ready → way). Other methods: 409 INVALID_TRANSITION. */
+        /** Handed over. Delivery: ready → way (LOGHMECHI only after a courier is assigned, else 409 COURIER_NOT_ASSIGNED; RESTAURANT: its own courier left). PICKUP: handed to the customer, ready → done. */
         post: {
             parameters: {
                 query?: never;
@@ -1212,13 +1263,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** «ارسال شد» — own courier left (RESTAURANT only: prep → way). Other methods: 409 INVALID_TRANSITION. */
+        /** Own courier leaves with the order: prep or ready → way (D-261, note 103) */
         post: {
             parameters: {
                 query?: never;
                 header?: {
-                    /** @description A new UUID per user action; a repeated key returns the first result (no double transition, ledger entry or ticket). Required by the server for ship/deliver/ticket writes and debt payment. */
-                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                    "Idempotency-Key"?: string;
                 };
                 path: {
                     id: string;
@@ -1236,7 +1286,15 @@ export interface paths {
                         "application/json": components["schemas"]["Order"];
                     };
                 };
-                409: components["responses"]["Error"];
+                /** @description INVALID_TRANSITION */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -1245,7 +1303,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/r/orders/{id}/deliver": {
+    "/r/orders/{id}/delivered": {
         parameters: {
             query?: never;
             header?: never;
@@ -1255,8 +1313,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * «تحویل داده شد» (RESTAURANT: way → done) or «تحویل مشتری شد» (PICKUP: ready → done). DOKOON: 409 INVALID_TRANSITION (the courier delivers).
-         * @description For a cash order this records that the restaurant received the cash: the finance module writes the restaurant debt entry (idempotent per order, D-210). After done the customer phone is masked again (D-211).
+         * «تحویل داده شد» — the restaurant's own courier delivered (RESTAURANT only: way → done). LOGHMECHI: the courier delivers; PICKUP: use handover. Otherwise 409 ORDER_STATE_CONFLICT.
+         * @description cashCollected (toman) closes a cash payment; ignored for an online one. After done the customer phone is masked again (D-211).
          */
         post: {
             parameters: {
@@ -1270,7 +1328,13 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        cashCollected?: number;
+                    };
+                };
+            };
             responses: {
                 /** @description ok */
                 200: {
@@ -2356,7 +2420,7 @@ export interface components {
             rating?: number;
             reviewCount?: number;
             open?: boolean;
-            /** @description read-only; set by admin (default 12 percent of the whole order incl. delivery fee, D-209/D-215) */
+            /** @description read-only; set by admin (default 12 percent of the items, D-258) */
             commissionPercent?: number;
             /** @description read-only debt cap in toman (admin, D-219); null = none set */
             debtLimit?: number | null;
@@ -2375,10 +2439,10 @@ export interface components {
             to?: string;
         };
         /**
-         * @description RESTAURANT = «پیک رستوران», DOKOON = «پیک دکون» (D-207)
+         * @description RESTAURANT = «پیک رستوران», LOGHMECHI = «پیک دکون» (D-207)
          * @enum {string}
          */
-        DeliveryProvider: "RESTAURANT" | "DOKOON";
+        DeliveryProvider: "RESTAURANT" | "LOGHMECHI";
         /** @enum {string} */
         FulfillmentType: "DELIVERY" | "PICKUP";
         /** @description deliveryProvider null = not chosen yet (only pickup is offered to customers; the app shows a prompt to choose). RESTAURANT needs ownCourierFee + ownCourierRadiusKm (422 otherwise). */
@@ -2402,7 +2466,7 @@ export interface components {
                 maxRadiusKm: number;
             } | null;
             /** @description D-248: RESTAURANT only; true (default) = while the own courier is unavailable today new orders use a Dokoon courier, false = pickup only */
-            fallbackToDokoon?: boolean;
+            fallbackToLoghmechi?: boolean;
             /** @description false while «پیک خودم امروز در دسترس نیست» is on (D-248); RESTAURANT only */
             readonly ownCourierAvailableToday?: boolean;
             /**
@@ -2427,13 +2491,14 @@ export interface components {
         };
         /**
          * @description Server-allowed actions for this order now (D-208). Per method:
-         *       DOKOON: new→accept/reject, prep→ready/extend/reject, ready→handover; call_courier while a courier is assigned.
-         *       RESTAURANT: new→accept/reject, prep→ship/extend/reject, way→deliver; call_customer while phoneFull.
-         *       PICKUP: new→accept/reject, prep→ready/extend/reject, ready→deliver.
-         *       request_dokoon_courier (D-249): DELIVERY + RESTAURANT before ship, via the quote + confirm endpoints.
+         *       LOGHMECHI: new→accept/reject, prep→ready/extend/reject, ready→handover; call_courier while a courier is assigned.
+         *       RESTAURANT: new→accept/reject, prep→ship/extend/reject, ready→ship, way→deliver; call_customer while phoneFull.
+         *       PICKUP: new→accept/reject, prep→ready/extend/reject, ready→deliver (sent to /handover).
+         *     A server that sends no allowedActions gets the same table applied by the panel (D-256).
+         *       request_loghmechi_courier (D-249): DELIVERY + RESTAURANT before handover, via the quote + confirm endpoints.
          * @enum {string}
          */
-        OrderAction: "accept" | "reject" | "extend" | "ready" | "handover" | "ship" | "deliver" | "call_courier" | "call_customer" | "request_dokoon_courier";
+        OrderAction: "accept" | "reject" | "extend" | "ready" | "ship" | "handover" | "deliver" | "call_courier" | "call_customer" | "request_loghmechi_courier";
         Recipient: {
             name: string;
             /** @description masked (e.g. 0912***6789) unless phoneFull */
@@ -2450,17 +2515,19 @@ export interface components {
             itemsTotal?: number;
             restaurantDiscount?: number;
             /** @description paid by Dokoon; never reduces restaurantShare */
-            dokoonDiscount?: number;
+            loghmechiDiscount?: number;
             deliveryFee?: number;
             /** @description items − restaurant discount + delivery fee (after refunds: minus refunded) */
             grossTotal: number;
             customerPays?: number;
             /** @description percent stored on the order at placement, e.g. 12 */
             commissionRate: number;
-            /** @description floor(grossTotal × rate / 100) */
+            /** @description food commission, on the items only (D-258; older orders keep the rule they were placed with) */
             commission: number;
-            /** @description DOKOON only (= deliveryFee, D-216); 0 otherwise */
-            dokoonCourierFee: number;
+            /** @description commission on the delivery fee of the restaurant's own courier (D-258) */
+            courierCommission?: number;
+            /** @description LOGHMECHI only (= deliveryFee, D-216); 0 otherwise */
+            loghmechiCourierFee: number;
             restaurantShare: number;
             /** @description cash orders of RESTAURANT/PICKUP once delivered */
             cashReceivedByRestaurant: number;
@@ -2470,7 +2537,7 @@ export interface components {
         };
         FinanceAdjustment: {
             /**
-             * @description COURIER_RESCUE_DIFF = max(0, dokoonFee - customerPaidFee) charged to the restaurant (D-249); GATEWAY_FEE + FAULT_CANCEL_FEE = restaurant-fault cancel costs (D-251); all negative amounts (restaurant debt)
+             * @description COURIER_RESCUE_DIFF = max(0, loghmechiFee - customerPaidFee) charged to the restaurant (D-249); GATEWAY_FEE + FAULT_CANCEL_FEE = restaurant-fault cancel costs (D-251); all negative amounts (restaurant debt)
              * @enum {string}
              */
             kind: "REFUND_ADJUSTMENT" | "CANCEL_REVERSAL" | "COURIER_RESCUE_DIFF" | "GATEWAY_FEE" | "FAULT_CANCEL_FEE";
@@ -2479,7 +2546,7 @@ export interface components {
             /** @description signed change of restaurantDue */
             amount: number;
             /** @enum {string|null} */
-            payer?: "RESTAURANT" | "DOKOON" | null;
+            payer?: "RESTAURANT" | "LOGHMECHI" | null;
             /** Format: date-time */
             at: string;
         };
@@ -2491,11 +2558,11 @@ export interface components {
             /** @enum {string} */
             reason: "RESTAURANT_COURIER_UNAVAILABLE";
         };
-        /** @description toman, all from the server (D-249). difference = max(0, dokoonFee - customerPaidFee) is what the restaurant pays; the panel only displays it. */
-        DokoonCourierQuote: {
+        /** @description toman, all from the server (D-249). difference = max(0, loghmechiFee - customerPaidFee) is what the restaurant pays; the panel only displays it. */
+        LoghmechiCourierQuote: {
             quoteId: string;
             customerPaidFee: number;
-            dokoonFee: number;
+            loghmechiFee: number;
             difference: number;
             termsVersion: string;
             /** Format: date-time */
@@ -2513,7 +2580,7 @@ export interface components {
              * @description D-251: who is at fault; RESTAURANT makes the order carry GATEWAY_FEE + FAULT_CANCEL_FEE. Display only (admin-owned).
              * @enum {string}
              */
-            fault?: "RESTAURANT" | "DOKOON" | "CUSTOMER" | "NONE";
+            fault?: "RESTAURANT" | "LOGHMECHI" | "CUSTOMER" | "NONE";
             /** @description e.g. «آدرس خارج از محدوده است» = [DELIVERY]; hide the reason when the order's type is not listed */
             appliesTo?: components["schemas"]["FulfillmentType"][];
         };
@@ -2521,7 +2588,7 @@ export interface components {
             id?: string;
             no?: string;
             /**
-             * @description meaning per method: ready = «آماده تحویل به پیک» (DOKOON) / «آمادهٔ تحویل» (PICKUP), never used by RESTAURANT; way never used by PICKUP; done = «تحویل شد» / «تحویل مشتری شد»
+             * @description meaning per method: ready = «آماده تحویل به پیک» (LOGHMECHI) / «آمادهٔ تحویل» (PICKUP), never used by RESTAURANT; way never used by PICKUP; done = «تحویل شد» / «تحویل مشتری شد»
              * @enum {string}
              */
             status?: "new" | "prep" | "ready" | "way" | "done" | "rejected" | "expired" | "cancelled";
@@ -2531,7 +2598,7 @@ export interface components {
             /** @description 0 for PICKUP */
             deliveryFee?: number;
             allowedActions?: components["schemas"]["OrderAction"][];
-            /** @description set when the order moved from RESTAURANT to DOKOON (D-249) */
+            /** @description set when the order moved from RESTAURANT to LOGHMECHI (D-249) */
             providerChange?: components["schemas"]["ProviderChange"] | null;
             recipient?: components["schemas"]["Recipient"];
             grossTotal?: number;
@@ -2549,7 +2616,7 @@ export interface components {
             note?: string;
             foodsTotal?: number;
             /**
-             * @description who collects cash follows the method: DOKOON courier, the restaurant's own courier, or at the counter (PICKUP)
+             * @description who collects cash follows the method: LOGHMECHI courier, the restaurant's own courier, or at the counter (PICKUP)
              * @enum {string}
              */
             payment?: "online" | "cash";
@@ -2562,7 +2629,7 @@ export interface components {
              * @description show the priority line «تماس فوری» until this time: open order = far future, after delivery/cancel = end + activeOrderGraceMinutes; null = hidden (KAN-271, mirrors the courier ActiveOrder)
              */
             urgentCallUntil?: string | null;
-            /** @description DOKOON only; null for RESTAURANT and PICKUP */
+            /** @description LOGHMECHI only; null for RESTAURANT and PICKUP */
             courier?: {
                 name?: string;
                 statusText?: string;
@@ -2668,9 +2735,11 @@ export interface components {
             /** @description rate used for THIS settlement (orders keep their own stored rate) */
             commissionPercent?: number;
             commissionAmount?: number;
+            /** @description commission on own-courier delivery fees (D-258) */
+            courierCommission?: number;
             /** @description sum of order grossTotal (incl. delivery fees) */
             grossTotal?: number;
-            dokoonCourierFees?: number;
+            loghmechiCourierFees?: number;
             cashReceivedByRestaurant?: number;
             /** @description sum of refund adjustments and reversals */
             adjustments?: number;

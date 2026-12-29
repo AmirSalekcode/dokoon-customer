@@ -1,7 +1,9 @@
 import { delay, http, HttpResponse, type HttpResponseResolver } from 'msw';
 import type { ApiErrorBody, CourierStatus, EarningsPeriod, HistoryPage, VerifyResult } from '../api/types';
+import { isValidPlate, PLATE_MSG } from '@/lib/plate';
 import { createSupportMock, supportSettings } from '@/sharedMocks/support';
 import * as D from './data';
+import { fleetHandlers } from './fleet';
 import * as S from './db';
 
 /** Tickets of the signed-in courier (D-212): owner = the session's phone. */
@@ -129,8 +131,8 @@ export const courierHandlers = [
     tokenSeq += 1;
     const token = `c-${tokenSeq}-${phone}`;
     const me: VerifyResult = D.me(phone, statusOf(phone), db().docs);
-    if (request.headers.get('X-Dokoon-Client') === 'courier-android')
-      return HttpResponse.json({ ...me, accessToken: token });
+    if (request.headers.get('X-Loghmechi-Client') === 'courier-android')
+      return HttpResponse.json({ ...me, accessToken: token, refreshToken: `r-${token}`, expiresInSec: 900 });
     // Web: the session is an HttpOnly cookie; the body never carries the token. (Mock builds only: MSW
     // keeps mocked cookies in its own `__msw-cookie-store__` in localStorage; a real HttpOnly cookie is
     // unreadable to scripts and production builds contain no MSW.)
@@ -138,6 +140,17 @@ export const courierHandlers = [
       headers: { 'Set-Cookie': `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict` },
     });
   }),
+  http.post(p('/c/auth/refresh'), ({ cookies }) =>
+    cookies[SESSION_COOKIE] ? noContent() : err(401, 'UNAUTHORIZED', 'وارد شوید'),
+  ),
+  http.post(
+    p('/c/auth/logout'),
+    () =>
+      new HttpResponse(null, {
+        status: 204,
+        headers: { 'Set-Cookie': `${SESSION_COOKIE}=; Path=/; Max-Age=0` },
+      }),
+  ),
 
   // ---- profile & registration ----
   http.get(
@@ -158,7 +171,7 @@ export const courierHandlers = [
       if (typeof b.name !== 'string' || b.name.trim().length < 3) fields.name = 'نام و نام خانوادگی را کامل بنویسید';
       if (typeof b.nationalId !== 'string' || !/^\d{10}$/.test(b.nationalId)) fields.nationalId = 'کد ملی ۱۰ رقم است';
       else if (b.nationalId === D.TAKEN_NATIONAL_ID) fields.nationalId = 'این کد ملی برای پیک دیگری ثبت شده است';
-      if (typeof b.plate !== 'string' || b.plate.trim().length < 5) fields.plate = 'پلاک موتور را کامل بنویسید';
+      if (typeof b.plate !== 'string' || !isValidPlate(b.plate)) fields.plate = PLATE_MSG;
       if (typeof b.sheba !== 'string' || !/^IR\d{24}$/.test(b.sheba)) fields.sheba = 'شماره‌ی شبا درست نیست';
       if (Object.keys(fields).length)
         return HttpResponse.json<ApiErrorBody>(
@@ -325,6 +338,9 @@ export const courierHandlers = [
     p('/c/settlements'),
     authed(() => HttpResponse.json(db().settlements)),
   ),
+
+  // ---- fleet manager (D-257) ----
+  ...fleetHandlers,
 
   // ---- support (D-212): tickets + phone from admin settings ----
   http.get(

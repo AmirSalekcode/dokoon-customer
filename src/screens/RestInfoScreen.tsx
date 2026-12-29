@@ -1,3 +1,4 @@
+import { feeValue } from '@/features/viewmodels';
 import { api } from '@/api/client';
 import { unwrap, useApi } from '@/api/useApi';
 import { ContactRow } from '@/components/library/ContactRow';
@@ -5,7 +6,7 @@ import { ErrorState } from '@/components/library/ErrorState';
 import { InfoList } from '@/components/library/InfoList';
 import { LoadingState } from '@/components/library/LoadingState';
 import { TopBar } from '@/components/library/TopBar';
-import { formatDecimal, formatMoney, formatNumber, toFaDigits } from '@/lib/format';
+import { formatDecimal, formatNumber, toFaDigits } from '@/lib/format';
 import { useNav } from '@/nav/nav';
 import type { ScreenProps } from './registry';
 import s from './restaurant/restinfo.module.css';
@@ -38,7 +39,7 @@ export function RestInfoScreen({ route }: ScreenProps) {
             ? `${toFaDigits(r.etaMin)} تا ${toFaDigits(r.etaMax)} دقیقه`
             : '—',
       },
-      { label: 'هزینه‌ی ارسال', value: r.fee ? formatMoney(r.fee) : 'رایگان' },
+      { label: 'هزینه‌ی ارسال', value: feeValue(r.fee) },
       { label: 'روش پرداخت', value: r.allowCash ? 'آنلاین و نقدی هنگام تحویل' : 'فقط آنلاین' },
     ];
     return (

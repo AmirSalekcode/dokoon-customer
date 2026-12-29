@@ -57,7 +57,7 @@ afterEach(() => {
 
 describe('profile of a new customer', () => {
   beforeEach(() => {
-    cookie('dk_csrf', 'x');
+    cookie('lc_csrf', 'x');
     cookie('dk_mock_sid', 'customer');
     newUser();
   });
@@ -75,10 +75,10 @@ describe('profile of a new customer', () => {
     const next = screen.getByRole('button', { name: 'ادامه' });
     expect(next).toBeDisabled();
     await userEvent.type(screen.getByLabelText('نام و نام خانوادگی'), 'رضا کریمی');
-    await userEvent.type(screen.getByLabelText('کد معرف (اختیاری)'), 'dokoon-ab12');
+    await userEvent.type(screen.getByLabelText('کد معرف (اختیاری)'), 'dokoon-ab12cd34');
     await userEvent.click(next);
     await waitFor(() => expect(here()).toBe('/cart'));
-    expect(sent).toEqual([{ name: 'رضا کریمی', referralCode: 'DOKOON-AB12' }]);
+    expect(sent).toEqual([{ name: 'رضا کریمی', referralCode: 'AB12CD34' }]);
   });
 
   it('refuses a malformed referral code', async () => {
@@ -118,7 +118,7 @@ describe('role choice', () => {
   });
 
   it('a signed-in owner changes the role without signing out', async () => {
-    cookie('dk_csrf', 'x');
+    cookie('lc_csrf', 'x');
     cookie('dk_mock_sid', 'owner');
     open('/setup');
     expect(await screen.findByRole('radio', { name: /رستوران‌دار/ })).toBeChecked();
@@ -129,7 +129,7 @@ describe('role choice', () => {
   });
 
   it('a customer who picks the owner meets the server, which says no', async () => {
-    cookie('dk_csrf', 'x');
+    cookie('lc_csrf', 'x');
     cookie('dk_mock_sid', 'customer');
     open('/setup');
     await userEvent.click(await screen.findByRole('radio', { name: /رستوران‌دار/ }));
@@ -138,7 +138,7 @@ describe('role choice', () => {
   });
 
   it('a signed-in customer picking customer goes home', async () => {
-    cookie('dk_csrf', 'x');
+    cookie('lc_csrf', 'x');
     cookie('dk_mock_sid', 'customer');
     open('/setup');
     expect(await screen.findByRole('radio', { name: /مشتری/ })).toBeChecked();

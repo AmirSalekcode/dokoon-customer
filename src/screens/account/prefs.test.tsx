@@ -110,10 +110,10 @@ describe('<PromosScreen /> — spec §6 promos', () => {
         { foodId: 'n2', title: 'کباب برگ', unitPrice: 420000, options: [] },
       );
     render(<PromosScreen route={open('promos')} />);
-    await userEvent.click(await screen.findByRole('button', { name: 'استفاده کد DOKOON10' }));
-    expect(writeText).toHaveBeenCalledWith('DOKOON10');
-    expect(useCart.getState().promoCode).toBe('DOKOON10');
-    expect(useToast.getState().toasts[0]?.text).toBe('کد DOKOON10 روی سبد خرید اعمال شد');
+    await userEvent.click(await screen.findByRole('button', { name: 'استفاده کد LOGHME10' }));
+    expect(writeText).toHaveBeenCalledWith('LOGHME10');
+    expect(useCart.getState().promoCode).toBe('LOGHME10');
+    expect(useToast.getState().toasts[0]?.text).toBe('کد LOGHME10 روی سبد خرید اعمال شد');
   });
 
   it('with an empty cart the code is only copied', async () => {

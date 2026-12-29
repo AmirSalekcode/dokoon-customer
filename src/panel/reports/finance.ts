@@ -22,7 +22,11 @@ export const signedMoney = (n: number) =>
   n < 0 ? `− ${formatMoney(-n)}` : n > 0 ? `+ ${formatMoney(n)}` : formatMoney(0);
 
 export interface FinanceView {
-  rows: { key: 'gross' | 'commission' | 'courier' | 'cash'; label: string; value: string }[];
+  rows: {
+    key: 'gross' | 'commission' | 'courier' | 'courierCommission' | 'cash';
+    label: string;
+    value: string;
+  }[];
   adjustments: { label: string; value: string }[];
   due: { kind: DueKind; label: string; value: string };
 }
@@ -37,7 +41,11 @@ export function orderFinanceView(f: OrderFinance): FinanceView {
         label: `کمیسیون ${BRAND.name} (${formatDecimal(f.commissionRate)}٪)`,
         value: minus(f.commission),
       },
-      { key: 'courier', label: `هزینه‌ی پیک ${BRAND.name}`, value: minus(f.dokoonCourierFee) },
+      { key: 'courier', label: `هزینه‌ی پیک ${BRAND.name}`, value: minus(f.loghmechiCourierFee) },
+      // Only orders sent by the restaurant's own courier carry it (D-258).
+      ...(f.courierCommission
+        ? [{ key: 'courierCommission' as const, label: 'کمیسیون پیک شما', value: minus(f.courierCommission) }]
+        : []),
       { key: 'cash', label: 'نقدی که رستوران گرفته', value: minus(f.cashReceivedByRestaurant) },
     ],
     adjustments: (f.adjustments ?? []).map((a) => ({ label: a.label, value: signedMoney(a.amount) })),

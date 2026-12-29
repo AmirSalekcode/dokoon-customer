@@ -48,13 +48,13 @@ describe('<InviteScreen /> — spec §6 invite', () => {
     const share = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'share', { configurable: true, value: share });
     render(<InviteScreen route={open('invite')} />);
-    expect(await screen.findByText('DOKOON-AMIR')).toBeInTheDocument();
+    expect(await screen.findByText('AMIR2026')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'کپی کد دعوت' }));
-    expect(writeText).toHaveBeenCalledWith('DOKOON-AMIR');
+    expect(writeText).toHaveBeenCalledWith('AMIR2026');
     expect(screen.getByRole('button', { name: 'کپی شد' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'ارسال برای دوستان' }));
     expect(share).toHaveBeenCalledWith(
-      expect.objectContaining({ url: `https://${BRAND.domain}/i/DOKOON-AMIR` }),
+      expect.objectContaining({ url: `https://${BRAND.domain}/i/AMIR2026` }),
     );
     Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
   });
@@ -130,7 +130,7 @@ describe('<AboutScreen /> + <LegalScreen /> — spec §6 about / legal', () => {
   it('about text, version, links to terms / privacy / social / rateapp', async () => {
     render(<AboutScreen route={open('about')} />);
     expect(await screen.findByText(/سفارش آنلاین غذا از رستوران‌ها/)).toBeInTheDocument();
-    expect(screen.getByText(/نسخه‌ی ۰٫۱٫۰/)).toBeInTheDocument();
+    expect(screen.getByText(/نسخه‌ی ۱٫۰٫۰/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /^قوانین و مقررات/ }));
     expect(top()).toMatchObject({ screen: 'legal', params: { kind: 'terms' } });
     nav().back();

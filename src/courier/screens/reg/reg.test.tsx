@@ -106,9 +106,9 @@ describe('step 2: documents', () => {
     await waitFor(() =>
       expect(useToast.getState().toasts.map((t) => t.text).join()).toMatch(/این نوع فایل پذیرفته نمی‌شود/),
     );
-    await upload(/کارت ملی/, file('id.pdf', 'application/pdf', 11 * 1024 * 1024));
+    await upload(/کارت ملی/, file('id.jpg', 'image/jpeg', 11 * 1024 * 1024));
     await waitFor(() =>
-      expect(useToast.getState().toasts.map((t) => t.text).join()).toMatch(/حجم فایل بیشتر از ۱۰ مگابایت/),
+      expect(useToast.getState().toasts.map((t) => t.text).join()).toMatch(/حجم فایل بیشتر از ۵ مگابایت/),
     );
     expect(within(top()).getByRole('button', { name: /کارت ملی/ })).not.toHaveTextContent('بارگذاری شد');
   });
@@ -156,7 +156,7 @@ describe('steps 3–4: Sheba and submit', () => {
     expect(body).toEqual({
       name: 'رضا احمدی',
       nationalId: VALID_NID,
-      plate: '123 45678',
+      plate: '12345678',
       sheba: VALID_SHEBA,
     });
     await userEvent.click(cta('مشاهده‌ی وضعیت ثبت‌نام'));

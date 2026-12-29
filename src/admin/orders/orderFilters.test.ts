@@ -3,9 +3,9 @@ import { ORDERS_QUERY, serverFilters } from './orderFilters';
 
 describe('order list filters (KAN-218)', () => {
   it('maps the three delivery methods to the contract filters', () => {
-    expect(serverFilters({ method: 'DOKOON' })).toEqual({
+    expect(serverFilters({ method: 'LOGHMECHI' })).toEqual({
       fulfillmentType: 'DELIVERY',
-      deliveryProvider: 'DOKOON',
+      deliveryProvider: 'LOGHMECHI',
     });
     expect(serverFilters({ method: 'RESTAURANT' })).toEqual({
       fulfillmentType: 'DELIVERY',

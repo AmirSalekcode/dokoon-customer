@@ -105,7 +105,7 @@ const courierRoutes = [
 ];
 
 // ---- public site (KAN-176): the endpoints perf/site/*.js use, with the web cookie session (D-150) ----
-/** session id → csrf token. verify sets an HttpOnly session cookie and a readable dk_csrf (contract note 43). */
+/** session id → csrf token. verify sets an HttpOnly session cookie and a readable lc_csrf (contract note 43). */
 const sessions = new Map();
 const cookiesOf = (req) =>
   Object.fromEntries(
@@ -137,7 +137,7 @@ const otpVerify = (req, res) => {
   if (sessions.size > 50_000) sessions.clear();
   res.setHeader('Set-Cookie', [
     `dk_session=${sid}; HttpOnly; SameSite=Lax; Path=/`,
-    `dk_csrf=${csrf}; SameSite=Lax; Path=/`,
+    `lc_csrf=${csrf}; SameSite=Lax; Path=/`,
   ]);
   json(res, 200, { user: { id: 'u1', name: 'کاربر آزمایشی' }, isNew: false });
 };
@@ -251,7 +251,7 @@ const server = createServer((req, res) => {
     (CUSTOMER_ONLY.test(path) || (path !== '/orders' && (path.startsWith('/r/') || path.startsWith('/c/'))))
   )
     return json(res, 401, { code: 'UNAUTHORIZED' });
-  // Cookie session: every write must echo dk_csrf in X-CSRF-Token (D-150).
+  // Cookie session: every write must echo lc_csrf in X-CSRF-Token (D-150).
   if (session && req.method !== 'GET' && req.headers['x-csrf-token'] !== session.csrf)
     return json(res, 403, { code: 'CSRF_FAILED' });
   for (const [method, re, fn] of [...siteRoutes, ...routes, ...courierRoutes]) {

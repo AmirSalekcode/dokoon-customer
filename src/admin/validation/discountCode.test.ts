@@ -2,8 +2,8 @@ import { codeStatus, normalizeCode, parseCode, type CodeForm } from './discountC
 
 const TODAY = '2026-12-20';
 const ok: CodeForm = {
-  code: 'dokoon10',
-  payer: 'DOKOON',
+  code: 'loghme10',
+  payer: 'LOGHMECHI',
   restaurantId: '',
   type: 'PERCENT',
   value: '۱۰',
@@ -16,9 +16,9 @@ const ok: CodeForm = {
 
 describe('discount code form', () => {
   it('normalizes the code and digits', () => {
-    expect(normalizeCode(' dokoon ۱۰ ')).toBe('DOKOON10');
+    expect(normalizeCode(' loghme ۱۰ ')).toBe('LOGHME10');
     const r = parseCode(ok, TODAY);
-    expect(r).toMatchObject({ ok: true, data: { code: 'DOKOON10', value: 10, cap: null, usageLimit: 100 } });
+    expect(r).toMatchObject({ ok: true, data: { code: 'LOGHME10', value: 10, cap: null, usageLimit: 100 } });
   });
   it.each([
     ['short code', { code: 'AB1' }, 'code'],

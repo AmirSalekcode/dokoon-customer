@@ -22,7 +22,7 @@ export function PaidScreen({ route }: ScreenProps) {
       {fulfillment ? (
         <p className={s.sub}>
           روش تحویل:{' '}
-          {fulfillmentTitle(type, provider === 'RESTAURANT' || provider === 'DOKOON' ? provider : null)}
+          {fulfillmentTitle(type, provider === 'RESTAURANT' || provider === 'LOGHMECHI' ? provider : null)}
         </p>
       ) : null}
       {method === 'cash' ? (

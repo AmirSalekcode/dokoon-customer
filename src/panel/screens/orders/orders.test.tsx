@@ -16,7 +16,7 @@ import { signedIn, signedOut, testStream } from '../../test/session';
 import { BRAND } from '@/brand';
 
 /** KAN-63 counts are the Dokoon-courier flow; the per-method orders have their own tests at the end. */
-const dokoonOnly = () => {
+const loghmechiOnly = () => {
   db.orders = db.orders.filter((o) => !['o8', 'o9', 'o10', 'o11'].includes(o.id!));
 };
 
@@ -24,7 +24,7 @@ const dokoonOnly = () => {
 beforeEach(() => {
   server.use(...panelHandlers);
   resetPanelMockDb();
-  dokoonOnly();
+  loghmechiOnly();
   localStorage.clear();
   useToast.setState({ toasts: [] });
   useRestaurant.setState({ profile: null, status: 'idle', switching: false });
@@ -162,18 +162,20 @@ describe('orders list: delivery methods', () => {
     expect(within(tileOf('۱۲۴۶')).getByText(`پیک ${BRAND.name}`)).toBeInTheDocument();
   });
 
-  it('card buttons per method: «ارسال شد» (own), «سفارش آماده است» (Dokoon), «آمادهٔ تحویل» (pickup)', async () => {
+  it('card buttons per method: «سفارش آماده است» (own and Dokoon), «آمادهٔ تحویل» (pickup)', async () => {
     const user = userEvent.setup();
     await boot();
     await user.click(tab(/^در حال آماده‌سازی/));
-    expect(within(tileOf('۱۲۴۹')).getByRole('button', { name: 'ارسال شد' })).toBeInTheDocument();
     expect(within(tileOf('۱۲۴۶')).getByRole('button', { name: 'سفارش آماده است' })).toBeInTheDocument();
-    await user.click(within(tileOf('۱۲۴۹')).getByRole('button', { name: 'ارسال شد' }));
-    await waitFor(() => expect(toastText()).toBe('ارسال سفارش ثبت شد'));
+    await user.click(within(tileOf('۱۲۴۹')).getByRole('button', { name: 'سفارش آماده است' }));
+    await waitFor(() => expect(toastText()).toBe('سفارش آماده شد'));
 
     await user.click(tab(/^آماده \/ در مسیر/));
     // Own courier on the way → «تحویل داده شد»; pickup ready → «تحویل مشتری شد»; Dokoon ready → handover.
-    expect(within(tileOf('۱۲۴۹')).getByRole('button', { name: 'تحویل داده شد' })).toBeInTheDocument();
+    await user.click(within(tileOf('۱۲۴۹')).getByRole('button', { name: 'تحویل به پیک شد' }));
+    await waitFor(() =>
+      expect(within(tileOf('۱۲۴۹')).getByRole('button', { name: 'تحویل داده شد' })).toBeInTheDocument(),
+    );
     expect(within(tileOf('۱۲۵۰')).getByRole('button', { name: 'تحویل داده شد' })).toBeInTheDocument();
     expect(within(tileOf('۱۲۵۲')).getByRole('button', { name: 'تحویل مشتری شد' })).toBeInTheDocument();
     expect(within(tileOf('۱۲۵۲')).getByText('آمادهٔ تحویل', { selector: 'span' })).toBeInTheDocument();

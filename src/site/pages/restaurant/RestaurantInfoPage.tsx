@@ -1,8 +1,9 @@
+import { feeValue } from '@/features/viewmodels';
 import { unwrap } from '@/api/useApi';
 import { ContactRow } from '@/components/library/ContactRow';
 import { InfoList } from '@/components/library/InfoList';
 import { Art } from '@/components/primitives/Art';
-import { formatDecimal, formatMoney, formatNumber, toFaDigits } from '@/lib/format';
+import { formatDecimal, formatNumber, toFaDigits } from '@/lib/format';
 import { siteApi } from '../../auth/session';
 import { AsyncView } from '../../components/AsyncView/AsyncView';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
@@ -61,7 +62,7 @@ export default function RestaurantInfoPage() {
                         ? `${toFaDigits(r.etaMin)} تا ${toFaDigits(r.etaMax)} دقیقه`
                         : '—',
                   },
-                  { label: 'هزینه‌ی ارسال', value: r.fee ? formatMoney(r.fee) : 'رایگان' },
+                  { label: 'هزینه‌ی ارسال', value: feeValue(r.fee) },
                   { label: 'روش پرداخت', value: r.allowCash ? 'آنلاین و نقدی هنگام تحویل' : 'فقط آنلاین' },
                 ]}
               />

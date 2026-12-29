@@ -21,9 +21,7 @@ test('renew an expiring document: warning dot → upload → in review', async (
 
   const chooser = page.waitForEvent('filechooser');
   await top(page).getByRole('button', { name: 'بارگذاری مجدد بیمه‌نامه شخص ثالث' }).click();
-  await (
-    await chooser
-  ).setFiles({ name: 'ins.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(2000) });
+  await (await chooser).setFiles({ name: 'ins.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(2000) });
   await expect(list).toContainText('در حال بررسی');
   await expect(top(page).getByRole('button', { name: 'بارگذاری مجدد بیمه‌نامه شخص ثالث' })).toHaveCount(0);
   expect(await overflow(page)).toBeLessThanOrEqual(0);

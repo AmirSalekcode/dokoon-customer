@@ -17,7 +17,7 @@ export interface OrderDetailView {
   /** Prep time / deadline / reason line; '' = none. */
   etaText?: string;
   canAddTime?: boolean;
-  /** Own-courier order the restaurant may hand to a Dokoon courier (server `request_dokoon_courier`). */
+  /** Own-courier order the restaurant may hand to a Dokoon courier (server `request_loghmechi_courier`). */
   canRescue?: boolean;
   /** After a rescue: «پیک شما در دسترس نبود…»; '' = none. */
   notice?: string;

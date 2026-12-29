@@ -27,43 +27,42 @@ beforeEach(() => {
 });
 
 describe('three delivery methods: transitions and allowedActions (D-208)', () => {
-  it('DOKOON: accept → ready → handover; ship and deliver are 409 INVALID_TRANSITION', async () => {
+  it('LOGHMECHI: accept → ready → handover; delivered is 409 INVALID_TRANSITION', async () => {
     expect(await order('o1')).toMatchObject({
       fulfillmentType: 'DELIVERY',
-      deliveryProvider: 'DOKOON',
+      deliveryProvider: 'LOGHMECHI',
       allowedActions: ['accept', 'reject'],
     });
     await act('o1', 'accept', { prepMinutes: 20 });
     expect((await order('o1')).allowedActions).toEqual(['ready', 'extend', 'reject']);
-    for (const bad of ['ship', 'deliver']) {
-      const res = await act('o1', bad);
-      expect(res.status).toBe(409);
-      expect((await json(res)).code).toBe('INVALID_TRANSITION');
-    }
+    const early = await act('o1', 'delivered');
+    expect(early.status).toBe(409);
+    expect((await json(early)).code).toBe('INVALID_TRANSITION');
     expect(await json(await act('o1', 'ready'))).toMatchObject({
       status: 'ready',
       allowedActions: ['handover', 'call_courier'],
     });
-    expect((await act('o1', 'deliver')).status).toBe(409);
+    expect((await act('o1', 'delivered')).status).toBe(409);
     expect((await json(await act('o1', 'handover'))).status).toBe('way');
   });
 
-  it('RESTAURANT (own courier): prep → ship → way → deliver → done; ready/handover are 409', async () => {
+  it('RESTAURANT (own courier): prep → ready → handover → delivered', async () => {
     expect(await order('o8')).toMatchObject({
       deliveryProvider: 'RESTAURANT',
       courier: null,
-      allowedActions: ['ship', 'extend', 'reject', 'request_dokoon_courier', 'call_customer'],
+      allowedActions: ['ready', 'extend', 'reject', 'request_loghmechi_courier', 'call_customer'],
     });
-    expect((await act('o8', 'ready')).status).toBe(409);
     expect((await act('o8', 'handover')).status).toBe(409);
-    expect(await json(await act('o8', 'ship'))).toMatchObject({
+    expect(await json(await act('o8', 'ready'))).toMatchObject({ status: 'ready' });
+    expect((await act('o8', 'delivered')).status).toBe(409);
+    expect(await json(await act('o8', 'handover'))).toMatchObject({
       status: 'way',
       allowedActions: ['deliver', 'call_customer'],
     });
-    expect(await json(await act('o8', 'deliver'))).toMatchObject({ status: 'done', allowedActions: [] });
+    expect(await json(await act('o8', 'delivered'))).toMatchObject({ status: 'done', allowedActions: [] });
   });
 
-  it('PICKUP: accept → ready → deliver → done; ship/handover are 409; no courier, no delivery fee', async () => {
+  it('PICKUP: accept → ready → handover → done; delivered is 409; no courier, no delivery fee', async () => {
     expect(await order('o10')).toMatchObject({
       fulfillmentType: 'PICKUP',
       deliveryProvider: null,
@@ -71,22 +70,22 @@ describe('three delivery methods: transitions and allowedActions (D-208)', () =>
       courier: null,
     });
     await act('o10', 'accept', { prepMinutes: 15 });
-    expect((await act('o10', 'ship')).status).toBe(409);
+    expect((await act('o10', 'handover')).status).toBe(409);
     expect(await json(await act('o10', 'ready'))).toMatchObject({
       status: 'ready',
-      allowedActions: ['deliver'],
+      allowedActions: ['handover'],
     });
-    expect((await act('o10', 'handover')).status).toBe(409);
-    expect((await json(await act('o10', 'deliver'))).status).toBe('done');
+    expect((await act('o10', 'delivered')).status).toBe(409);
+    expect((await json(await act('o10', 'handover'))).status).toBe('done');
   });
 
   it('a repeated Idempotency-Key returns the first result instead of a second transition', async () => {
     const key = { 'Idempotency-Key': 'k-1' };
-    const first = await call('POST', '/r/orders/o8/ship', undefined, key);
-    expect((await json(first)).status).toBe('way');
-    const again = await call('POST', '/r/orders/o8/ship', undefined, key);
+    const first = await call('POST', '/r/orders/o8/ready', undefined, key);
+    expect((await json(first)).status).toBe('ready');
+    const again = await call('POST', '/r/orders/o8/ready', undefined, key);
     expect(again.status).toBe(200);
-    expect((await json(again)).status).toBe('way');
+    expect((await json(again)).status).toBe('ready');
   });
 
   it('reject reasons carry appliesTo; «آدرس خارج از محدوده» on a PICKUP order is 422', async () => {
@@ -113,8 +112,9 @@ describe('urgentCallUntil on restaurant orders (KAN-271)', () => {
   it('open order = far future, delivered = end + activeOrderGraceMinutes, old history = null', async () => {
     expect((await order('o1')).urgentCallUntil).toBe('9999-12-31T23:59:59.000Z');
     const start = Date.now();
-    await act('o8', 'ship');
-    await act('o8', 'deliver');
+    await act('o8', 'ready');
+    await act('o8', 'handover');
+    await act('o8', 'delivered');
     const until = Date.parse(String((await order('o8')).urgentCallUntil));
     expect(until - start).toBeGreaterThanOrEqual(15 * 60_000 - 1000);
     expect(until - start).toBeLessThan(15 * 60_000 + 10_000);
@@ -133,15 +133,16 @@ describe('customer phone (D-211)', () => {
     const o8 = await order('o8');
     expect(o8.recipient).toMatchObject({ phone: '09131234410', phoneFull: true });
     expect((o8.recipient as Json).address).toContain('طالقانی');
-    await act('o8', 'ship');
-    await act('o8', 'deliver');
+    await act('o8', 'ready');
+    await act('o8', 'handover');
+    await act('o8', 'delivered');
     const done = await order('o8');
     expect(done.recipient).toMatchObject({ phoneFull: false, address: null });
     expect((done.recipient as Json).phone).toMatch(/•/);
     expect(done.allowedActions).not.toContain('call_customer');
   });
 
-  it('masked for DOKOON and PICKUP orders and for a new own-courier order', async () => {
+  it('masked for LOGHMECHI and PICKUP orders and for a new own-courier order', async () => {
     for (const id of ['o1', 'o4', 'o10', 'o11']) {
       const r = (await order(id)).recipient as Json;
       expect(r.phoneFull).toBe(false);
@@ -158,7 +159,7 @@ describe('finance: server numbers from contract/finance-examples.json (D-209, D-
         grossTotal: row.grossTotal,
         commission: row.commission,
         commissionRate: row.commissionRate,
-        dokoonCourierFee: row.dokoonCourierFee,
+        loghmechiCourierFee: row.loghmechiCourierFee,
         restaurantShare: row.restaurantShare,
         cashReceivedByRestaurant: row.cashReceivedByRestaurant,
         restaurantDue: row.restaurantDue,
@@ -169,12 +170,12 @@ describe('finance: server numbers from contract/finance-examples.json (D-209, D-
 
   it('the open settlement adds up its fixture orders (no rate applied by the mock)', async () => {
     const s1 = await json(await call('GET', '/r/settlements/s1'));
-    const sum = (k: 'grossTotal' | 'commission' | 'restaurantDue' | 'dokoonCourierFee') =>
+    const sum = (k: 'grossTotal' | 'commission' | 'restaurantDue' | 'loghmechiCourierFee') =>
       FINANCE_EXAMPLES.reduce((a, r) => a + r[k], 0);
     expect(s1).toMatchObject({
       grossTotal: sum('grossTotal'),
       commissionAmount: sum('commission'),
-      dokoonCourierFees: sum('dokoonCourierFee'),
+      loghmechiCourierFees: sum('loghmechiCourierFee'),
       net: sum('restaurantDue'),
       netKind: 'due',
       netPayable: sum('restaurantDue'),
@@ -192,9 +193,10 @@ describe('debt (D-210, D-219)', () => {
   it('starts with this week’s own cash; a cash own-courier delivery adds its commission once', async () => {
     const before = await json(await call('GET', '/r/debt'));
     expect(before).toMatchObject({ outstanding: 126000, cap: 3_000_000, level: 'ok', cashDisabled: false });
-    await act('o8', 'ship');
-    await act('o8', 'deliver');
-    await act('o8', 'deliver');
+    await act('o8', 'ready');
+    await act('o8', 'handover');
+    await act('o8', 'delivered');
+    await act('o8', 'delivered');
     expect((await json(await call('GET', '/r/debt'))).outstanding).toBe(126000 + 66000);
   });
 
@@ -234,9 +236,9 @@ describe('delivery settings (D-207, D-214)', () => {
   const put = (s: Record<string, unknown>) =>
     call('PUT', '/r/settings', { allowCash: true, etaMin: 30, etaMax: 45, ...s });
 
-  it('a legacy restaurant is DOKOON with admin limits and the read-only commission', async () => {
+  it('a legacy restaurant is LOGHMECHI with admin limits and the read-only commission', async () => {
     expect(await json(await call('GET', '/r/settings'))).toMatchObject({
-      deliveryProvider: 'DOKOON',
+      deliveryProvider: 'LOGHMECHI',
       ownCourierLimits: { maxFee: 100000, maxRadiusKm: 10 },
       commissionPercent: 12,
       cashEnabled: true,
@@ -268,7 +270,7 @@ describe('delivery settings (D-207, D-214)', () => {
 
   it('cannot go back to «not chosen»; read-only fields in the body are ignored; old orders keep their method', async () => {
     expect((await put({ deliveryProvider: null })).status).toBe(422);
-    await put({ deliveryProvider: 'DOKOON', commissionPercent: 1, cashEnabled: false });
+    await put({ deliveryProvider: 'LOGHMECHI', commissionPercent: 1, cashEnabled: false });
     expect(await json(await call('GET', '/r/settings'))).toMatchObject({
       commissionPercent: 12,
       cashEnabled: true,

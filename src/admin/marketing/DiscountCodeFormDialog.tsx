@@ -37,7 +37,7 @@ export function PreviewBox({ p }: { p: Preview }) {
         {row('مشتری می‌پردازد', formatMoney(p.customerPays))}
         {row(`کمیسیون (${toFaDigits(p.commissionRate)}٪)`, formatMoney(p.commission))}
         {row('سهم رستوران', formatMoney(p.restaurantShare))}
-        {row(`هزینه‌ی ${BRAND.name} برای تخفیف`, formatMoney(p.dokoonCost))}
+        {row(`هزینه‌ی ${BRAND.name} برای تخفیف`, formatMoney(p.loghmechiCost))}
       </tbody>
     </table>
   );
@@ -65,7 +65,7 @@ export function DiscountCodeFormDialog({
 }) {
   const [f, setF] = useState<CodeForm>({
     code: '',
-    payer: 'DOKOON',
+    payer: 'LOGHMECHI',
     restaurantId: '',
     type: 'PERCENT',
     value: '',
@@ -120,7 +120,7 @@ export function DiscountCodeFormDialog({
         <label>
           تخفیف از حساب چه کسی کم شود؟
           <select value={f.payer} onChange={(e) => set('payer')(e.target.value as CodeForm['payer'])}>
-            <option value="DOKOON">{BRAND.name} (رستوران سهم کامل را می‌گیرد)</option>
+            <option value="LOGHMECHI">{BRAND.name} (رستوران سهم کامل را می‌گیرد)</option>
             <option value="RESTAURANT">یک رستوران مشخص (از سهم همان رستوران کم می‌شود)</option>
           </select>
         </label>

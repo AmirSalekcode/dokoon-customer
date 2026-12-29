@@ -4,6 +4,7 @@ import { ErrorScreen } from './ErrorScreen';
 import { BootScreen } from './auth/BootScreen';
 import { LoginScreen } from './auth/LoginScreen';
 import { WaitScreen } from './auth/WaitScreen';
+import { FleetScreen } from '../fleet/FleetScreen';
 import { PermScreen } from './perm/PermScreen';
 import { RegScreen } from './reg/RegScreen';
 import { OrderScreen } from './orders/OrderScreen';
@@ -19,6 +20,7 @@ import type { CourierScreenProps } from './types';
 const SCREENS: Record<CourierScreen, ComponentType<CourierScreenProps>> = {
   boot: BootScreen,
   login: LoginScreen,
+  fleet: FleetScreen,
   reg: RegScreen,
   wait: WaitScreen,
   perm: PermScreen,

@@ -68,7 +68,7 @@ function ProfileForm({ after }: { after: string | null }) {
           }}
           ltr
           autoCapitalize="characters"
-          placeholder="DOKOON-..."
+          placeholder="کد دوستتان"
           error={refError}
         />
         {failed ? (

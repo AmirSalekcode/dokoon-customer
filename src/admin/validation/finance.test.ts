@@ -3,6 +3,7 @@ import { formFrom, parseFinanceForm, type FinanceForm } from './finance';
 
 const ok: FinanceForm = {
   rate: '12',
+  courierRate: '12',
   debtCap: '3000000',
   warn: '80',
   ownMaxFee: '60000',

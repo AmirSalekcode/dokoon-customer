@@ -151,7 +151,7 @@ export function SettleScreen() {
   return (
     <div className={s.page}>
       <TopBar title="تسویه‌حساب‌ها" onBack={back} />
-      <p className={s.note}>{BRAND.name} هر هفته درآمد شما را به شبای ثبت‌شده واریز می‌کند. اعداد نمونه‌اند تا قانون تسویه‌ی نقدی قطعی شود.</p>
+      <p className={s.note}>{BRAND.name} هر هفته درآمد شما را به شبای ثبت‌شده واریز می‌کند. نقدی که از مشتری گرفته‌اید از آن کم می‌شود.</p>
       {body}
     </div>
   );
@@ -166,7 +166,7 @@ export function SettleDetailScreen({ route }: CourierScreenProps) {
       {x ? (
         <>
           <InfoList rows={settlementRows(x)} />
-          <p className={s.note}>اعداد نمونه‌اند تا قانون تسویه‌ی نقدی قطعی شود.</p>
+          <p className={s.note}>نقدی که از مشتری گرفته‌اید از طلب شما کم شده است.</p>
         </>
       ) : (
         <EmptyState level={2} art="dk-cake" title="این تسویه پیدا نشد" text="به فهرست تسویه‌ها برگردید و دوباره انتخاب کنید." />

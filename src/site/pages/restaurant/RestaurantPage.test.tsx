@@ -11,7 +11,7 @@ import { BRAND } from '@/brand';
 const state = vi.hoisted(() => ({
   open: true,
   missing: false,
-  provider: 'DOKOON' as 'DOKOON' | 'RESTAURANT' | null,
+  provider: 'LOGHMECHI' as 'LOGHMECHI' | 'RESTAURANT' | null,
 }));
 vi.mock('../../auth/session', () => ({
   // A guest: the favourite heart sends to sign-in (KAN-158).
@@ -49,7 +49,7 @@ let stop: () => void;
 beforeEach(() => {
   state.open = true;
   state.missing = false;
-  state.provider = 'DOKOON';
+  state.provider = 'LOGHMECHI';
   useCart.getState().clear();
   window.history.replaceState(null, '', '/r/r1');
   stop = initRouter();
@@ -61,7 +61,7 @@ afterEach(() => {
 
 describe('RestaurantPage delivery method (KAN-264)', () => {
   it.each([
-    ['DOKOON', `ارسال با پیک ${BRAND.name} · هزینه‌ی ارسال ۱۵٬۰۰۰ تومان`, 'مراجعهٔ حضوری ممکن است'],
+    ['LOGHMECHI', `ارسال با پیک ${BRAND.name} · هزینه‌ی ارسال ۱۵٬۰۰۰ تومان`, 'مراجعهٔ حضوری ممکن است'],
     ['RESTAURANT', 'ارسال با پیک رستوران · هزینه‌ی ارسال ۱۵٬۰۰۰ تومان', 'مراجعهٔ حضوری ممکن است'],
     [null, 'ارسال با پیک ندارد', 'فقط مراجعهٔ حضوری'],
   ] as const)('provider %s shows the courier type, fee and pickup', async (provider, delivery, pickup) => {

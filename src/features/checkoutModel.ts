@@ -92,7 +92,7 @@ export const PICKUP_TITLE = 'مراجعهٔ حضوری';
 export const deliveryTitle = (provider: DeliveryProvider | null | undefined) =>
   provider === 'RESTAURANT'
     ? 'ارسال با پیک رستوران'
-    : provider === 'DOKOON'
+    : provider === 'LOGHMECHI'
       ? `ارسال با پیک ${BRAND.name}`
       : 'ارسال با پیک';
 

@@ -96,7 +96,7 @@ export function RestaurantCard({ r, onOpen, onFav, href }: RestaurantCardProps) 
       ) : null}
       <div className={s.rm}>
         <span>{r.eta ? `${r.eta} دقیقه` : ''}</span>
-        <strong className={r.free ? s.free : undefined}>{r.feeText}</strong>
+        {r.feeText ? <strong className={r.free ? s.free : undefined}>{r.feeText}</strong> : null}
       </div>
     </div>
   );

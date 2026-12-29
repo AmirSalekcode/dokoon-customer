@@ -37,7 +37,7 @@ import {
 import { TermsAgree } from '../terms/TermsAgree';
 import { useTerms } from '../../state/terms';
 import { DocsUploader } from './DocsUploader';
-import { fromPct, toPct, type LatLng, currentPosition } from './map';
+import { CENTER, cityCenter, fromPct, toPct, type LatLng, currentPosition } from './map';
 import r from './reg.module.css';
 import { BRAND } from '@/brand';
 
@@ -58,6 +58,14 @@ export function RegScreen({ route }: PanelScreenProps) {
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [loc, setLoc] = useState<LatLng | null>(null);
+  const [center, setCenter] = useState(CENTER);
+  useEffect(() => {
+    let alive = true;
+    void cityCenter().then((c) => alive && c && setCenter(c));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [locating, setLocating] = useState(false);
   const [docs, setDocs] = useState<Docs>({ kind: 'loading' });
   const [docsNonce, setDocsNonce] = useState(0);
@@ -197,7 +205,7 @@ export function RegScreen({ route }: PanelScreenProps) {
     }
   };
 
-  const pin = loc ? toPct(loc) : { x: -1, y: -1 };
+  const pin = loc ? toPct(loc, center) : { x: -1, y: -1 };
 
   return (
     <div className={r.wrap}>
@@ -245,7 +253,7 @@ export function RegScreen({ route }: PanelScreenProps) {
               label="نقشه برای انتخاب محل رستوران"
               emptyHint="روی نقشه بزنید تا محل رستوران مشخص شود"
               zoneLabel={null}
-              onPick={(x, y) => setLoc(fromPct(x, y))}
+              onPick={(x, y) => setLoc(fromPct(x, y, center))}
               onLocate={() => void locate()}
             />
             <p className={r.muted}>

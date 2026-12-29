@@ -1,5 +1,5 @@
 import { formatMoney, toFaDigits } from '@/lib/format';
-import type { Order, OrderStatus } from '../api/types';
+import type { Order, OrderAction, OrderStatus } from '../api/types';
 import { BRAND } from '@/brand';
 
 /**
@@ -7,7 +7,7 @@ import { BRAND } from '@/brand';
  * Every Persian string of the orders UI lives here so tiles, the detail and the alert agree.
  */
 export type OrderTone = 'new' | 'prep' | 'ready' | 'way' | 'done' | 'bad';
-export type ActionKind = 'accept' | 'ready' | 'handover' | 'ship' | 'deliver';
+export type ActionKind = 'accept' | 'ready' | 'ship' | 'handover' | 'deliver';
 export interface PrimaryAction {
   kind: ActionKind;
   label: string;
@@ -16,14 +16,18 @@ export interface PrimaryAction {
 }
 
 /** How an order is delivered, from the order's own snapshot (D-207), never from today's settings. */
-export type Method = 'RESTAURANT' | 'DOKOON' | 'PICKUP';
+export type Method = 'RESTAURANT' | 'LOGHMECHI' | 'PICKUP';
 export const METHOD_LABEL: Record<Method, string> = {
   RESTAURANT: 'پیک رستوران',
-  DOKOON: `پیک ${BRAND.name}`,
+  LOGHMECHI: `پیک ${BRAND.name}`,
   PICKUP: 'مراجعهٔ حضوری',
 };
 export const methodOf = (o: Order): Method =>
-  o.fulfillmentType === 'PICKUP' ? 'PICKUP' : o.deliveryProvider === 'RESTAURANT' ? 'RESTAURANT' : 'DOKOON';
+  o.fulfillmentType === 'PICKUP'
+    ? 'PICKUP'
+    : o.deliveryProvider === 'RESTAURANT'
+      ? 'RESTAURANT'
+      : 'LOGHMECHI';
 export const methodLabel = (o: Order) => METHOD_LABEL[methodOf(o)];
 
 const STATUS: Record<OrderStatus, [string, OrderTone]> = {
@@ -48,30 +52,53 @@ export function statusLabel(o: Order) {
 export const statusTone = (o: Order): OrderTone => STATUS[o.status ?? 'new'][1];
 
 /** Main-button order when the server allows several at once. */
-const MAIN: ActionKind[] = ['accept', 'ship', 'ready', 'handover', 'deliver'];
+const MAIN: ActionKind[] = ['accept', 'ready', 'ship', 'handover', 'deliver'];
 
-/** The one action of the current step: the first of the server's `allowedActions` (D-208); none = no button. */
+/**
+ * What may be done with an order now. The server's `allowedActions` decide (D-208); a server that sends
+ * none gets the backend's own state machine applied here (D-256), and still refuses a wrong step with 409.
+ */
+export function actionsOf(o: Order): OrderAction[] {
+  if (o.allowedActions) return o.allowedActions;
+  const m = methodOf(o);
+  switch (o.status) {
+    case 'new':
+      return ['accept', 'reject'];
+    case 'prep':
+      return ['ready', 'extend', 'reject'];
+    case 'ready':
+      // A Dokoon delivery is handed over only after a courier accepted it (COURIER_NOT_ASSIGNED).
+      return m === 'LOGHMECHI' && !o.courier ? [] : ['handover'];
+    case 'way':
+      return m === 'RESTAURANT' ? ['deliver'] : [];
+    default:
+      return [];
+  }
+}
+
+/** The one action of the current step: the first of `actionsOf`; none = no button. */
 export function primaryAction(o: Order): PrimaryAction | null {
-  const allowed = o.allowedActions ?? [];
+  const allowed = actionsOf(o);
   const kind = MAIN.find((k) => allowed.includes(k));
   if (!kind) return null;
   const m = methodOf(o);
   switch (kind) {
     case 'accept':
       return { kind, label: 'پذیرش سفارش', tone: 'new' };
-    case 'ship':
-      return { kind, label: 'ارسال شد', tone: 'dark' };
     case 'ready':
       return { kind, label: m === 'PICKUP' ? 'آمادهٔ تحویل' : 'سفارش آماده است', tone: 'ok' };
+    case 'ship':
     case 'handover':
-      return { kind, label: 'تحویل به پیک شد', tone: 'dark' };
+      return m === 'PICKUP'
+        ? { kind, label: 'تحویل مشتری شد', tone: 'ok' }
+        : { kind, label: 'تحویل به پیک شد', tone: 'dark' };
     case 'deliver':
       return { kind, label: m === 'PICKUP' ? 'تحویل مشتری شد' : 'تحویل داده شد', tone: 'ok' };
   }
 }
 
 /** Reject (new) / cancel (prep) is the secondary action of those two steps, when the server allows it. */
-export const canReject = (o: Order) => (o.allowedActions ?? []).includes('reject');
+export const canReject = (o: Order) => actionsOf(o).includes('reject');
 
 /**
  * The customer phone as the server sent it: full (with a `tel:` link) only when `recipient.phoneFull`
@@ -140,7 +167,7 @@ export function extraText(o: Order, now: number): string {
       return o.prepMinutes ? `زمان آماده‌سازی: ${toFaDigits(o.prepMinutes)} دقیقه` : '';
     case 'ready':
     case 'way':
-      return methodOf(o) === 'DOKOON' && o.courier?.name
+      return methodOf(o) === 'LOGHMECHI' && o.courier?.name
         ? toFaDigits(`پیک: ${o.courier.name}${o.courier.statusText ? ` · ${o.courier.statusText}` : ''}`)
         : '';
     case 'rejected':

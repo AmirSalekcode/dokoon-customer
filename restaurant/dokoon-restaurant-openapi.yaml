@@ -7,11 +7,11 @@ info:
     Conventions: JSON, UTF-8. Money = integer TOMAN. Times = ISO-8601 UTC. IDs = opaque strings. ASCII digits on the wire; the app formats Persian digits.
     Auth = same phone+OTP flow as customers but under /r/auth with role=restaurant. Every endpoint is scoped to the restaurant of the token (never accept a restaurantId from the client for authorization).
     Restaurant Sheba is ALWAYS masked. The customer phone is masked EXCEPT in an own-courier order (fulfillmentType DELIVERY + deliveryProvider RESTAURANT) from acceptance until delivered/cancelled, where the server sends the full number in `recipient.phone` with `recipient.phoneFull = true` (D-211, contract note 64); the client never unmasks anything itself. All writes validate server-side (do not trust client validation).
-    Delivery method (D-207, D-208, note 62): the restaurant picks ONE deliveryProvider (RESTAURANT or DOKOON) in settings/registration; every order carries its own snapshot. Order buttons come ONLY from `Order.allowedActions`; an illegal transition answers 409 INVALID_TRANSITION. Transition writes (accept, ready, ship, deliver, handover, reject) take `Idempotency-Key`.
+    Delivery method (D-207, D-208, note 62): the restaurant picks ONE deliveryProvider (RESTAURANT or LOGHMECHI) in settings/registration; every order carries its own snapshot. Order buttons come ONLY from `Order.allowedActions`; an illegal transition answers 409 INVALID_TRANSITION. Transition writes (accept, ready, ship, deliver, handover, reject) take `Idempotency-Key`.
     Finance (D-209, D-210, note 63): every number is a server value from one shared finance module (examples: contract/finance-examples.json). The client never multiplies, adds or rounds money.
     Every changeable operational value (support phones/hours, grace minutes, upload limits, ticket reasons, FAQ, commission rate, debt cap, own-courier limits) comes from the admin panel through this API; the client keeps no defaults in code (D-221).
     Realtime: WebSocket wss://api.dokoon.example/v1/r/stream (auth by short-lived ticket from POST /r/stream/ticket). Events listed under x-realtime.
-    Commission is a server value (default 12 percent of the WHOLE order incl. delivery fee, all three methods; admin-editable, overridable per restaurant by admins only); the restaurant only reads it. Each order and each settlement stores the commission rate used at that time.
+    Commission is a server value (default 12 percent of the items; the restaurant's own courier fee has a separate courier commission, D-258; admin-editable, overridable per restaurant by admins only); the restaurant only reads it. Each order and each settlement stores the commission rate used at that time.
 x-realtime:
   events:
     - {name: order.created, payload: Order}
@@ -186,7 +186,17 @@ paths:
   /r/orders/{id}/reject:
     post:
       tags: [orders]
-      summary: Reject (new) or cancel (preparing) with a reason; online payments are refunded automatically
+      summary: Reject a new order with a reason (new only; a preparing order is cancelled with /cancel); online payments are refunded automatically
+      description: 'reasonId must apply to the order''s fulfillmentType (reject-reasons appliesTo), else 422. A full cancel reverses commission/debt entries (D-210).'
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [reasonId], properties: {reasonId: {type: string}}}}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
+        '409': {$ref: '#/components/responses/Error'}
+  /r/orders/{id}/cancel:
+    post:
+      tags: [orders]
+      summary: Cancel a preparing order with a reason (prep only); online payments are refunded automatically
       description: 'reasonId must apply to the order''s fulfillmentType (reject-reasons appliesTo), else 422. A full cancel reverses commission/debt entries (D-210).'
       parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
       requestBody: {required: true, content: {application/json: {schema: {type: object, required: [reasonId], properties: {reasonId: {type: string}}}}}}
@@ -217,27 +227,27 @@ paths:
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RestaurantProfile'}}}}
         '409': {description: 'TERMS_VERSION_MISMATCH', content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
-  /r/orders/{id}/dokoon-courier/quote:
+  /r/orders/{id}/loghmechi-courier/quote:
     post:
       tags: [orders]
-      summary: 'Price of rescuing an own-courier order with a Dokoon courier (D-249, note 96). Only when allowedActions has request_dokoon_courier.'
+      summary: 'Price of rescuing an own-courier order with a Dokoon courier (D-249, note 96). Only when allowedActions has request_loghmechi_courier.'
       parameters: [{name: id, in: path, required: true, schema: {type: string}}]
       responses:
-        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/DokoonCourierQuote'}}}}
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/LoghmechiCourierQuote'}}}}
         '409': {description: INVALID_TRANSITION, content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
-  /r/orders/{id}/dokoon-courier:
+  /r/orders/{id}/loghmechi-courier:
     post:
       tags: [orders]
-      summary: 'Request a Dokoon courier after the explicit warning (D-249). Customer price is unchanged; the restaurant pays max(0, dokoonFee - customerPaidFee) as COURIER_RESCUE_DIFF. Wave dispatch starts at wave 1.'
+      summary: 'Request a Dokoon courier after the explicit warning (D-249). Customer price is unchanged; the restaurant pays max(0, loghmechiFee - customerPaidFee) as COURIER_RESCUE_DIFF. Wave dispatch starts at wave 1.'
       parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
       requestBody: {required: true, content: {application/json: {schema: {type: object, required: [quoteId, acknowledged], properties: {quoteId: {type: string}, acknowledged: {const: true}}}}}}
       responses:
-        '200': {description: 'the order, now deliveryProvider DOKOON with providerChange', content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
+        '200': {description: 'the order, now deliveryProvider LOGHMECHI with providerChange', content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
         '409': {description: 'QUOTE_EXPIRED (ask for a new quote) or INVALID_TRANSITION', content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
   /r/orders/{id}/ready:
     post:
       tags: [orders]
-      summary: 'prep → ready. DOKOON: «آماده تحویل به پیک» (courier is notified). PICKUP: «آمادهٔ تحویل» (customer gets «سفارش شما آمادهٔ تحویل است»). Not allowed for RESTAURANT (409 INVALID_TRANSITION).'
+      summary: 'prep → ready, all methods. LOGHMECHI: «آماده تحویل به پیک» (courier is notified). PICKUP: «آمادهٔ تحویل» (customer gets «سفارش شما آمادهٔ تحویل است»).'
       parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
@@ -245,7 +255,7 @@ paths:
   /r/orders/{id}/handover:
     post:
       tags: [orders]
-      summary: 'Handed to the Dokoon courier (DOKOON only: ready → way). Other methods: 409 INVALID_TRANSITION.'
+      summary: 'Handed over. Delivery: ready → way (LOGHMECHI only after a courier is assigned, else 409 COURIER_NOT_ASSIGNED; RESTAURANT: its own courier left). PICKUP: handed to the customer, ready → done.'
       parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
@@ -253,17 +263,18 @@ paths:
   /r/orders/{id}/ship:
     post:
       tags: [orders]
-      summary: '«ارسال شد» — own courier left (RESTAURANT only: prep → way). Other methods: 409 INVALID_TRANSITION.'
-      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      summary: 'Own courier leaves with the order: prep or ready → way (D-261, note 103)'
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {name: Idempotency-Key, in: header, schema: {type: string}}]
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
-        '409': {$ref: '#/components/responses/Error'}
-  /r/orders/{id}/deliver:
+        '409': {description: INVALID_TRANSITION, content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
+  /r/orders/{id}/delivered:
     post:
       tags: [orders]
-      summary: '«تحویل داده شد» (RESTAURANT: way → done) or «تحویل مشتری شد» (PICKUP: ready → done). DOKOON: 409 INVALID_TRANSITION (the courier delivers).'
-      description: 'For a cash order this records that the restaurant received the cash: the finance module writes the restaurant debt entry (idempotent per order, D-210). After done the customer phone is masked again (D-211).'
+      summary: '«تحویل داده شد» — the restaurant''s own courier delivered (RESTAURANT only: way → done). LOGHMECHI: the courier delivers; PICKUP: use handover. Otherwise 409 ORDER_STATE_CONFLICT.'
+      description: 'cashCollected (toman) closes a cash payment; ignored for an online one. After done the customer phone is masked again (D-211).'
       parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {required: false, content: {application/json: {schema: {type: object, properties: {cashCollected: {type: integer, minimum: 0}}}}}}
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
         '409': {$ref: '#/components/responses/Error'}
@@ -523,7 +534,7 @@ components:
         rating: {type: number}
         reviewCount: {type: integer}
         open: {type: boolean}
-        commissionPercent: {type: number, description: 'read-only; set by admin (default 12 percent of the whole order incl. delivery fee, D-209/D-215)'}
+        commissionPercent: {type: number, description: 'read-only; set by admin (default 12 percent of the items, D-258)'}
         debtLimit: {type: [integer, 'null'], description: 'read-only debt cap in toman (admin, D-219); null = none set'}
         pendingShebaChange: {type: boolean}
         termsAccepted: {type: boolean, description: 'D-250: false until the current partner terms version is accepted; the panel shows the terms before any other screen'}
@@ -538,8 +549,8 @@ components:
         to: {type: string, pattern: '^\d{2}:\d{2}$', description: may be after midnight}
     DeliveryProvider:
       type: string
-      enum: [RESTAURANT, DOKOON]
-      description: 'RESTAURANT = «پیک رستوران», DOKOON = «پیک دکون» (D-207)'
+      enum: [RESTAURANT, LOGHMECHI]
+      description: 'RESTAURANT = «پیک رستوران», LOGHMECHI = «پیک دکون» (D-207)'
     FulfillmentType:
       type: string
       enum: [DELIVERY, PICKUP]
@@ -563,7 +574,7 @@ components:
           oneOf:
             - {type: object, required: [maxFee, maxRadiusKm], properties: {maxFee: {type: integer, minimum: 0}, maxRadiusKm: {type: number, exclusiveMinimum: 0}}}
             - {type: 'null'}
-        fallbackToDokoon: {type: boolean, description: 'D-248: RESTAURANT only; true (default) = while the own courier is unavailable today new orders use a Dokoon courier, false = pickup only'}
+        fallbackToLoghmechi: {type: boolean, description: 'D-248: RESTAURANT only; true (default) = while the own courier is unavailable today new orders use a Dokoon courier, false = pickup only'}
         ownCourierAvailableToday: {type: boolean, readOnly: true, description: 'false while «پیک خودم امروز در دسترس نیست» is on (D-248); RESTAURANT only'}
         ownCourierUnavailableUntil: {type: [string, 'null'], format: date-time, readOnly: true, description: 'next Tehran midnight while unavailable; the server resets it'}
         commissionPercent: {type: number, readOnly: true}
@@ -578,13 +589,14 @@ components:
         price: {type: integer}
     OrderAction:
       type: string
-      enum: [accept, reject, extend, ready, handover, ship, deliver, call_courier, call_customer, request_dokoon_courier]
+      enum: [accept, reject, extend, ready, ship, handover, deliver, call_courier, call_customer, request_loghmechi_courier]
       description: |
         Server-allowed actions for this order now (D-208). Per method:
-          DOKOON: new→accept/reject, prep→ready/extend/reject, ready→handover; call_courier while a courier is assigned.
-          RESTAURANT: new→accept/reject, prep→ship/extend/reject, way→deliver; call_customer while phoneFull.
-          PICKUP: new→accept/reject, prep→ready/extend/reject, ready→deliver.
-          request_dokoon_courier (D-249): DELIVERY + RESTAURANT before ship, via the quote + confirm endpoints.
+          LOGHMECHI: new→accept/reject, prep→ready/extend/reject, ready→handover; call_courier while a courier is assigned.
+          RESTAURANT: new→accept/reject, prep→ship/extend/reject, ready→ship, way→deliver; call_customer while phoneFull.
+          PICKUP: new→accept/reject, prep→ready/extend/reject, ready→deliver (sent to /handover).
+        A server that sends no allowedActions gets the same table applied by the panel (D-256).
+          request_loghmechi_courier (D-249): DELIVERY + RESTAURANT before handover, via the quote + confirm endpoints.
     Recipient:
       type: object
       required: [name, phone, phoneFull]
@@ -598,17 +610,18 @@ components:
     OrderFinance:
       type: object
       description: 'Server numbers only (D-209, D-210); fixture: contract/finance-examples.json. The panel formats, never computes.'
-      required: [grossTotal, commissionRate, commission, dokoonCourierFee, restaurantShare, cashReceivedByRestaurant, restaurantDue]
+      required: [grossTotal, commissionRate, commission, loghmechiCourierFee, restaurantShare, cashReceivedByRestaurant, restaurantDue]
       properties:
         itemsTotal: {type: integer}
         restaurantDiscount: {type: integer, minimum: 0}
-        dokoonDiscount: {type: integer, minimum: 0, description: 'paid by Dokoon; never reduces restaurantShare'}
+        loghmechiDiscount: {type: integer, minimum: 0, description: 'paid by Dokoon; never reduces restaurantShare'}
         deliveryFee: {type: integer, minimum: 0}
         grossTotal: {type: integer, description: 'items − restaurant discount + delivery fee (after refunds: minus refunded)'}
         customerPays: {type: integer}
         commissionRate: {type: number, description: 'percent stored on the order at placement, e.g. 12'}
-        commission: {type: integer, description: 'floor(grossTotal × rate / 100)'}
-        dokoonCourierFee: {type: integer, minimum: 0, description: 'DOKOON only (= deliveryFee, D-216); 0 otherwise'}
+        commission: {type: integer, description: 'food commission, on the items only (D-258; older orders keep the rule they were placed with)'}
+        courierCommission: {type: integer, minimum: 0, description: 'commission on the delivery fee of the restaurant''s own courier (D-258)'}
+        loghmechiCourierFee: {type: integer, minimum: 0, description: 'LOGHMECHI only (= deliveryFee, D-216); 0 otherwise'}
         restaurantShare: {type: integer}
         cashReceivedByRestaurant: {type: integer, minimum: 0, description: 'cash orders of RESTAURANT/PICKUP once delivered'}
         restaurantDue: {type: integer, description: '> 0 = Dokoon owes the restaurant («طلب»), < 0 = restaurant owes Dokoon («بدهی»)'}
@@ -617,10 +630,10 @@ components:
       type: object
       required: [kind, label, amount, at]
       properties:
-        kind: {type: string, enum: [REFUND_ADJUSTMENT, CANCEL_REVERSAL, COURIER_RESCUE_DIFF, GATEWAY_FEE, FAULT_CANCEL_FEE], description: 'COURIER_RESCUE_DIFF = max(0, dokoonFee - customerPaidFee) charged to the restaurant (D-249); GATEWAY_FEE + FAULT_CANCEL_FEE = restaurant-fault cancel costs (D-251); all negative amounts (restaurant debt)'}
+        kind: {type: string, enum: [REFUND_ADJUSTMENT, CANCEL_REVERSAL, COURIER_RESCUE_DIFF, GATEWAY_FEE, FAULT_CANCEL_FEE], description: 'COURIER_RESCUE_DIFF = max(0, loghmechiFee - customerPaidFee) charged to the restaurant (D-249); GATEWAY_FEE + FAULT_CANCEL_FEE = restaurant-fault cancel costs (D-251); all negative amounts (restaurant debt)'}
         label: {type: string, description: 'e.g. «اصلاح بازگشت وجه» (D-217)'}
         amount: {type: integer, description: 'signed change of restaurantDue'}
-        payer: {type: [string, 'null'], enum: [RESTAURANT, DOKOON, null]}
+        payer: {type: [string, 'null'], enum: [RESTAURANT, LOGHMECHI, null]}
         at: {type: string, format: date-time}
     ProviderChange:
       type: object
@@ -630,14 +643,14 @@ components:
         to: {$ref: '#/components/schemas/DeliveryProvider'}
         at: {type: string, format: date-time}
         reason: {type: string, enum: [RESTAURANT_COURIER_UNAVAILABLE]}
-    DokoonCourierQuote:
+    LoghmechiCourierQuote:
       type: object
-      required: [quoteId, customerPaidFee, dokoonFee, difference, termsVersion, expiresAt]
-      description: 'toman, all from the server (D-249). difference = max(0, dokoonFee - customerPaidFee) is what the restaurant pays; the panel only displays it.'
+      required: [quoteId, customerPaidFee, loghmechiFee, difference, termsVersion, expiresAt]
+      description: 'toman, all from the server (D-249). difference = max(0, loghmechiFee - customerPaidFee) is what the restaurant pays; the panel only displays it.'
       properties:
         quoteId: {type: string}
         customerPaidFee: {type: integer, minimum: 0}
-        dokoonFee: {type: integer, minimum: 0}
+        loghmechiFee: {type: integer, minimum: 0}
         difference: {type: integer, minimum: 0}
         termsVersion: {type: string}
         expiresAt: {type: string, format: date-time}
@@ -650,19 +663,19 @@ components:
       properties:
         id: {type: string}
         label: {type: string}
-        fault: {type: string, enum: [RESTAURANT, DOKOON, CUSTOMER, NONE], description: 'D-251: who is at fault; RESTAURANT makes the order carry GATEWAY_FEE + FAULT_CANCEL_FEE. Display only (admin-owned).'}
+        fault: {type: string, enum: [RESTAURANT, LOGHMECHI, CUSTOMER, NONE], description: 'D-251: who is at fault; RESTAURANT makes the order carry GATEWAY_FEE + FAULT_CANCEL_FEE. Display only (admin-owned).'}
         appliesTo: {type: array, items: {$ref: '#/components/schemas/FulfillmentType'}, description: 'e.g. «آدرس خارج از محدوده است» = [DELIVERY]; hide the reason when the order''s type is not listed'}
     Order:
       type: object
       properties:
         id: {type: string}
         no: {type: string}
-        status: {type: string, enum: [new, prep, ready, way, done, rejected, expired, cancelled], description: 'meaning per method: ready = «آماده تحویل به پیک» (DOKOON) / «آمادهٔ تحویل» (PICKUP), never used by RESTAURANT; way never used by PICKUP; done = «تحویل شد» / «تحویل مشتری شد»'}
+        status: {type: string, enum: [new, prep, ready, way, done, rejected, expired, cancelled], description: 'meaning per method: ready = «آماده تحویل به پیک» (LOGHMECHI) / «آمادهٔ تحویل» (PICKUP), never used by RESTAURANT; way never used by PICKUP; done = «تحویل شد» / «تحویل مشتری شد»'}
         fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
         deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}], description: 'snapshot at placement; null for PICKUP'}
         deliveryFee: {type: integer, minimum: 0, description: '0 for PICKUP'}
         allowedActions: {type: array, items: {$ref: '#/components/schemas/OrderAction'}}
-        providerChange: {oneOf: [{$ref: '#/components/schemas/ProviderChange'}, {type: 'null'}], description: 'set when the order moved from RESTAURANT to DOKOON (D-249)'}
+        providerChange: {oneOf: [{$ref: '#/components/schemas/ProviderChange'}, {type: 'null'}], description: 'set when the order moved from RESTAURANT to LOGHMECHI (D-249)'}
         recipient: {$ref: '#/components/schemas/Recipient'}
         grossTotal: {type: integer}
         finance: {$ref: '#/components/schemas/OrderFinance'}
@@ -673,12 +686,12 @@ components:
         items: {type: array, items: {$ref: '#/components/schemas/OrderItem'}}
         note: {type: string}
         foodsTotal: {type: integer}
-        payment: {type: string, enum: [online, cash], description: 'who collects cash follows the method: DOKOON courier, the restaurant''s own courier, or at the counter (PICKUP)'}
+        payment: {type: string, enum: [online, cash], description: 'who collects cash follows the method: LOGHMECHI courier, the restaurant''s own courier, or at the counter (PICKUP)'}
         prepMinutes: {type: integer}
         acceptDeadline: {type: string, format: date-time}
         rejectReason: {type: string}
         urgentCallUntil: {type: [string, 'null'], format: date-time, description: 'show the priority line «تماس فوری» until this time: open order = far future, after delivery/cancel = end + activeOrderGraceMinutes; null = hidden (KAN-271, mirrors the courier ActiveOrder)'}
-        courier: {type: object, nullable: true, description: 'DOKOON only; null for RESTAURANT and PICKUP', properties: {name: {type: string}, statusText: {type: string}, canCall: {type: boolean}}}
+        courier: {type: object, nullable: true, description: 'LOGHMECHI only; null for RESTAURANT and PICKUP', properties: {name: {type: string}, statusText: {type: string}, canCall: {type: boolean}}}
     MenuCategory:
       type: object
       properties: {id: {type: string}, label: {type: string}, sort: {type: integer}}
@@ -756,8 +769,9 @@ components:
         cashSales: {type: integer}
         commissionPercent: {type: number, description: 'rate used for THIS settlement (orders keep their own stored rate)'}
         commissionAmount: {type: integer}
+        courierCommission: {type: integer, minimum: 0, description: 'commission on own-courier delivery fees (D-258)'}
         grossTotal: {type: integer, description: 'sum of order grossTotal (incl. delivery fees)'}
-        dokoonCourierFees: {type: integer, minimum: 0}
+        loghmechiCourierFees: {type: integer, minimum: 0}
         cashReceivedByRestaurant: {type: integer, minimum: 0}
         adjustments: {type: integer, description: 'sum of refund adjustments and reversals'}
         adjustmentItems: {type: array, items: {$ref: '#/components/schemas/FinanceAdjustment'}, description: 'D-249/D-251: every adjustment row incl. COURIER_RESCUE_DIFF, GATEWAY_FEE, FAULT_CANCEL_FEE'}

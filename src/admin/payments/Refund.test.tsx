@@ -13,7 +13,7 @@ const rules = { refundable: 550_000, canPartial: true, needsPayer: true };
 const form = (o: Partial<RefundForm> = {}): RefundForm => ({
   mode: 'FULL',
   amount: '',
-  payer: 'DOKOON',
+  payer: 'LOGHMECHI',
   reasonCode: 'late',
   ...o,
 });
@@ -38,10 +38,10 @@ describe('parseRefund', () => {
     const r = parseRefund(form({ mode: 'PARTIAL', amount: '1000' }), { ...rules, canPartial: false });
     expect(r.ok).toBe(false);
   });
-  it('the payer is required for an order payment, and fixed to DOKOON without an order', () => {
+  it('the payer is required for an order payment, and fixed to LOGHMECHI without an order', () => {
     expect(parseRefund(form({ payer: '' }), rules).ok).toBe(false);
     const r = parseRefund(form({ payer: '' }), { ...rules, needsPayer: false });
-    expect(r.ok && r.data.payer).toBe('DOKOON');
+    expect(r.ok && r.data.payer).toBe('LOGHMECHI');
     expect(DEFAULT_PAYER.other).toBe('');
   });
   it('a reason is required', () => {

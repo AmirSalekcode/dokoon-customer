@@ -75,13 +75,13 @@ describe('<CartScreen /> — spec §3 cart', () => {
     await userEvent.click(screen.getByRole('button', { name: 'اعمال' }));
     expect(await screen.findByText('کد تخفیف معتبر نیست')).toBeInTheDocument();
     await userEvent.clear(input);
-    await userEvent.type(input, 'dokoon10');
+    await userEvent.type(input, 'loghme10');
     await userEvent.click(screen.getByRole('button', { name: 'اعمال' }));
     expect(await screen.findByText('کد تخفیف اعمال شد')).toBeInTheDocument();
     const s = await summary();
     expect(s).toHaveTextContent('تخفیف−۴۲٬۰۰۰ تومان');
     expect(s).toHaveTextContent('مبلغ قابل پرداخت۴۲۳٬۰۰۰ تومان');
-    expect(useCart.getState().promoCode).toBe('DOKOON10');
+    expect(useCart.getState().promoCode).toBe('LOGHME10');
   });
 
   it('the cart note is the only note and is kept in the shared cart', async () => {

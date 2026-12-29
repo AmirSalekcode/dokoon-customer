@@ -26,6 +26,10 @@ import DiscountCodesPage from './marketing/DiscountCodesPage';
 import LoginPage from './pages/LoginPage';
 import SettingsPage from './settings/SettingsPage';
 import AdminsPage from './admins/AdminsPage';
+import FleetsPage from './fleets/FleetsPage';
+import ContentPage from './content/ContentPage';
+import RefundsPage from './payments/RefundsPage';
+import ReviewsPage from './reviews/ReviewsPage';
 import CitiesPage from './cities/CitiesPage';
 import SupportSettingsPage from './support/SupportSettingsPage';
 import TicketDetailPage from './support/TicketDetailPage';
@@ -91,6 +95,9 @@ export function AdminApp() {
   else if (route === 'payments') page = <PaymentsPage />;
   else if (route === 'payment') page = <PaymentDetailPage />;
   else if (route === 'paymentMismatches') page = <MismatchesPage />;
+  else if (route === 'refunds') page = <RefundsPage />;
+  else if (route === 'reviews') page = <ReviewsPage />;
+  else if (route === 'content') page = <ContentPage />;
   else if (route === 'paymentRules') page = <PaymentRulesPage />;
   else if (route === 'supportSettings') page = <SupportSettingsPage />;
   else if (route === 'tickets') page = <TicketsPage />;
@@ -103,6 +110,7 @@ export function AdminApp() {
   else if (route === 'settlementsCourier') page = <SettlementsPage kind="COURIER" />;
   else if (route === 'restaurantDebts') page = <DebtsPage />;
   else if (route === 'settings') page = <SettingsPage />;
+  else if (route === 'fleets') page = <FleetsPage />;
   else if (route === 'admins') page = <AdminsPage />;
   else if (route === 'cities') page = <CitiesPage />;
   else if (route === 'log') page = <ActivityLogPage />;

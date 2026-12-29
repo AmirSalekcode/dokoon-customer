@@ -117,9 +117,6 @@
   margin-block-start: var(--sp-4);
   text-align: center;
 }
-.stats {
-  padding-block-start: var(--site-section);
-}
 .pair,
 .bento,
 .three {

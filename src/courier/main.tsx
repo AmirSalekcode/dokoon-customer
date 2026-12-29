@@ -7,6 +7,7 @@ import { registerPwa } from '@/pwa';
 import { CourierApp } from './CourierApp';
 import { isNative } from '@/lib/platform';
 import { hydrateCourierSession } from './api/session';
+import { hydrateFleetSession } from './fleet/api';
 import { installCourierNative } from './native/device';
 import { setCourierSocketFactory } from './realtime/live';
 
@@ -26,7 +27,7 @@ async function start() {
   // Android app: native permissions and the foreground location service (KAN-104).
   if (isNative()) installCourierNative();
   // Android app: the Keystore token must be in memory before routing (courier security checklist).
-  await hydrateCourierSession().catch((err: unknown) =>
+  await Promise.all([hydrateCourierSession(), hydrateFleetSession()]).catch((err: unknown) =>
     console.error('[courier] secure session unavailable', err),
   );
   createRoot(document.getElementById('root')!).render(

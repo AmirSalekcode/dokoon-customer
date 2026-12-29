@@ -8,7 +8,7 @@ const ok = () => new Response('{}', { status: 200 });
 const denied = () => new Response('{}', { status: 401 });
 
 beforeEach(() => {
-  document.cookie = 'dk_csrf=; Max-Age=0; Path=/';
+  document.cookie = 'lc_csrf=; Max-Age=0; Path=/';
 });
 
 function cookieHttp(answer: (req: Request) => Response) {
@@ -25,7 +25,7 @@ function cookieHttp(answer: (req: Request) => Response) {
 
 describe('cookieSession', () => {
   it('sends cookies and no Authorization header; GET has no CSRF header', async () => {
-    document.cookie = 'dk_csrf=abc';
+    document.cookie = 'lc_csrf=abc';
     const { http, session, seen } = cookieHttp(ok);
     await http(`${BASE}/me`);
     expect(session.kind).toBe('cookie');
@@ -35,7 +35,7 @@ describe('cookieSession', () => {
   });
 
   it.each(['POST', 'PUT', 'PATCH', 'DELETE'])('%s sends the CSRF cookie as X-CSRF-Token', async (method) => {
-    document.cookie = 'dk_csrf=a%3Db';
+    document.cookie = 'lc_csrf=a%3Db';
     const { http, seen } = cookieHttp(ok);
     await http(`${BASE}/me`, { method });
     expect(seen[0].headers.get('X-CSRF-Token')).toBe('a=b');
@@ -43,7 +43,7 @@ describe('cookieSession', () => {
 
   // KAN-174: cookies and the CSRF value go to the API only, never to another origin.
   it.each(['GET', 'POST'])('%s to another origin carries no cookie and no CSRF header', async (method) => {
-    document.cookie = 'dk_csrf=abc';
+    document.cookie = 'lc_csrf=abc';
     const { http, seen } = cookieHttp(ok);
     await http('https://elsewhere.test/v1/x', { method });
     await http('https://api.test.evil.test/v1/x', { method });
@@ -61,7 +61,7 @@ describe('cookieSession', () => {
   });
 
   it('refreshes once on 401 (CSRF-protected, no body token) and retries', async () => {
-    document.cookie = 'dk_csrf=abc';
+    document.cookie = 'lc_csrf=abc';
     let expired = true;
     const { http, seen } = cookieHttp((req) => {
       if (req.url.endsWith('/auth/refresh')) {

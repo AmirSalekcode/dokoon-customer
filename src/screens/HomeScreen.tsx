@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+import { useAddresses } from '@/features/addresses';
+import { usePlaceQuery } from '@/lib/place';
 import type { Campaign, RestaurantCard as Card } from '@/api/types';
 import { api } from '@/api/client';
 import { unwrap, useApi } from '@/api/useApi';
@@ -31,9 +34,14 @@ export function HomeScreen(_: ScreenProps) {
   const favs = useFavorites((st) => st.overrides);
   const loggedIn = useSession((st) => !!st.accessToken);
 
+  const at = usePlaceQuery();
+  useEffect(() => {
+    // A signed-in customer's chosen address gives the lists their delivery point.
+    if (loggedIn && !useAddresses.getState().loaded) void useAddresses.getState().load();
+  }, [loggedIn]);
   const home = useApi(
-    () => unwrap(api.GET('/home', { params: { query: { cityId: cityId ?? undefined } } })),
-    [cityId],
+    () => unwrap(api.GET('/home', { params: { query: { cityId: cityId ?? undefined, ...at.query } } })),
+    [cityId, at.key],
   );
   const cities = useApi(() => unwrap(api.GET('/cities')), [], { fullPageErrors: false });
   const queryKey = JSON.stringify(toQuery(category, applied));
@@ -41,8 +49,10 @@ export function HomeScreen(_: ScreenProps) {
     () =>
       browsing
         ? Promise.resolve(null)
-        : unwrap(api.GET('/restaurants', { params: { query: toQuery(category, applied) } })),
-    [browsing, queryKey],
+        : unwrap(
+            api.GET('/restaurants', { params: { query: { ...toQuery(category, applied), ...at.query } } }),
+          ),
+    [browsing, queryKey, at.key],
   );
 
   const cityName = cities.status === 'success' ? cities.data.find((c) => c.id === cityId)?.name : undefined;

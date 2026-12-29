@@ -57,10 +57,10 @@ test('a protected page asks for the login and comes back after it', async ({ pag
   await expect(page.locator('[data-route="orders"]')).toBeVisible();
 });
 
-test('the sample owner account of the mock build opens the panel', async ({ page }) => {
+test('a restaurant owner opens the panel', async ({ page }) => {
   await page.goto('/login');
   await page.getByRole('radio', { name: 'رستوران‌دار هستم' }).check();
-  await page.getByRole('button', { name: 'پر کردن شماره' }).click();
+  await page.getByLabel('شماره‌ی موبایل').fill('09130000001');
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'دریافت کد تأیید' }).click();
   await page.getByLabel('کد تأیید').fill('1234');

@@ -1,7 +1,7 @@
 // Stand-in admin API for the k6 admin scenarios' CI smoke run (KAN-238). NOT the real API: contract-shaped
 // answers only, so the scripts can be proven. Real capacity numbers come only from running perf/admin/*.js against
 // the backend's STAGING (K6_BASE_URL). Session = the admin cookie session (HttpOnly dk_admin_session + readable
-// dk_csrf); every answer except sign-in needs the cookie.
+// lc_csrf); every answer except sign-in needs the cookie.
 import { randomUUID } from 'node:crypto';
 
 const sessions = new Set();
@@ -27,7 +27,7 @@ const liveOrder = (i) => ({
   status: ['NEW', 'PREPARING', 'READY', 'ON_WAY'][i % 4],
   restaurantName: `رستوران ${(i % 20) + 1}`,
   stageSince: new Date(Date.now() - (i % 15) * 60_000).toISOString(),
-  deliveryMethod: ['DOKOON', 'RESTAURANT', 'PICKUP'][i % 3],
+  deliveryMethod: ['LOGHMECHI', 'RESTAURANT', 'PICKUP'][i % 3],
   total: 150000 + i * 1000,
 });
 const payment = (i) => ({
@@ -75,7 +75,7 @@ export function adminApi(req, res, path, url) {
       if (sessions.size > 50_000) sessions.clear();
       res.setHeader('Set-Cookie', [
         `dk_admin_session=${sid}; HttpOnly; SameSite=Lax; Path=/`,
-        `dk_csrf=${randomUUID()}; SameSite=Lax; Path=/`,
+        `lc_csrf=${randomUUID()}; SameSite=Lax; Path=/`,
       ]);
       reply(res, 200, { id: 'a1', name: 'k6', email: 'k6@example.test', role: 'super', city: null });
     });

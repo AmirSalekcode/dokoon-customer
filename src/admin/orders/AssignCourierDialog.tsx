@@ -10,7 +10,7 @@ import s from './OrderDetailPage.module.css';
 type Courier = components['schemas']['AdminCourierRow'];
 
 /**
- * «تعیین / تغییر پیک» of a DOKOON order: the city's online couriers. 409 means another courier accepted
+ * «تعیین / تغییر پیک» of a LOGHMECHI order: the city's online couriers. 409 means another courier accepted
  * meanwhile: say so and load the order again (the dialog closes).
  */
 export function AssignCourierDialog(props: {

@@ -4,7 +4,7 @@ import { normalizeDigits } from '@/lib/format';
 /** Discount-code form (KAN-233, contract `DiscountCodeInput`); the server validates again. */
 export interface CodeForm {
   code: string;
-  payer: 'DOKOON' | 'RESTAURANT';
+  payer: 'LOGHMECHI' | 'RESTAURANT';
   restaurantId: string;
   type: 'PERCENT' | 'AMOUNT';
   value: string;

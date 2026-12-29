@@ -18,8 +18,18 @@ export interface RiskChange {
 /** What a high-risk command call returns (an openapi-fetch result). */
 export interface RiskResult {
   response: Response;
+  data?: unknown;
   error?: unknown;
 }
+/** 409s that are a rule, not somebody else's change: their text stays in the form. */
+const RULES = [
+  'PAYOUT_ACCOUNT_UNAVAILABLE',
+  'SECOND_APPROVER_REQUIRED',
+  'ORDER_NOT_CANCELED',
+  'NO_ELIGIBLE_ORDERS',
+  'STATEMENT_ALREADY_FROZEN',
+  'STATEMENT_EMPTY',
+];
 
 export interface RiskyActionDialogProps {
   title: string;
@@ -33,7 +43,7 @@ export interface RiskyActionDialogProps {
    * The server checks the password, writes the audit entry and answers 409/412 on a concurrent change.
    */
   submit: (confirm: RiskConfirm, idempotencyKey: string) => Promise<RiskResult>;
-  successMessage: string;
+  successMessage: string | ((data: unknown) => string);
   onDone: () => void;
   onClose: () => void;
   /** After «این مورد هم‌زمان تغییر کرد»: load the object again (the dialog closes). */
@@ -80,12 +90,14 @@ export function RiskyActionDialog(props: RiskyActionDialogProps) {
     sending.current = true;
     setBusy(true);
     try {
-      const { response, error } = await submit(r.data, key);
+      const { response, data, error } = await submit(r.data, key);
       const p = (error ?? {}) as Problem;
       if (response.ok) {
-        toast(props.successMessage, 'success');
+        const done = props.successMessage;
+        toast(typeof done === 'string' ? done : done(data), 'success');
         return props.onDone();
       }
+      if (p.code && RULES.includes(p.code)) return setErr(p.message ?? '');
       if (response.status === 409 || response.status === 412) {
         setConflictText(p.message ?? '');
         return setConflict(true);

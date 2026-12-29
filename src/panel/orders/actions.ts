@@ -10,7 +10,7 @@ import { isActive, useOrders } from '../state/orders';
 /** Restaurant toasts stay 2.6 s (component library). */
 export const TOAST_MS = 2600;
 
-export type OrderActionKind = 'accept' | 'reject' | 'extend' | 'ready' | 'handover' | 'ship' | 'deliver';
+export type OrderActionKind = 'accept' | 'reject' | 'extend' | 'ready' | 'ship' | 'handover' | 'deliver';
 export interface OrderActionArgs {
   prepMinutes?: number;
   reasonId?: string;
@@ -19,23 +19,35 @@ export interface OrderActionArgs {
 /** ok: done; conflict: 409/400 (shown as a toast, order re-read); error: full page or toast. */
 export type OrderActionResult = 'ok' | 'conflict' | 'error';
 
-function post(api: PanelApi, id: string, kind: OrderActionKind, a: OrderActionArgs) {
+function post(
+  api: PanelApi,
+  id: string,
+  kind: OrderActionKind,
+  a: OrderActionArgs,
+  before: Order | undefined,
+) {
   const params = { path: { id } };
   switch (kind) {
     case 'accept':
       return api.POST('/r/orders/{id}/accept', { params, body: { prepMinutes: a.prepMinutes ?? 0 } });
     case 'reject':
-      return api.POST('/r/orders/{id}/reject', { params, body: { reasonId: a.reasonId ?? '' } });
+      // One «رد/لغو» action on screen, two routes on the server: a preparing order is cancelled.
+      return before?.status === 'prep'
+        ? api.POST('/r/orders/{id}/cancel', { params, body: { reasonId: a.reasonId ?? '' } })
+        : api.POST('/r/orders/{id}/reject', { params, body: { reasonId: a.reasonId ?? '' } });
     case 'extend':
       return api.POST('/r/orders/{id}/extend', { params, body: { addMinutes: a.addMinutes ?? 5 } });
     case 'ready':
       return api.POST('/r/orders/{id}/ready', { params });
-    case 'handover':
-      return api.POST('/r/orders/{id}/handover', { params });
     case 'ship':
       return api.POST('/r/orders/{id}/ship', { params });
+    case 'handover':
+      return api.POST('/r/orders/{id}/handover', { params });
     case 'deliver':
-      return api.POST('/r/orders/{id}/deliver', { params });
+      // Handing a ready pickup order to the customer is the server's «handover» step.
+      return before?.status === 'ready'
+        ? api.POST('/r/orders/{id}/handover', { params })
+        : api.POST('/r/orders/{id}/delivered', { params });
   }
 }
 
@@ -50,11 +62,12 @@ export function doneText(kind: OrderActionKind, before: Order | undefined, a: Or
     case 'ready':
       return before && methodOf(before) === 'PICKUP'
         ? 'سفارش آماده شد؛ مشتری مطلع می‌شود'
-        : 'سفارش آماده شد؛ پیک مطلع می‌شود';
-    case 'handover':
-      return 'تحویل به پیک ثبت شد';
+        : before && methodOf(before) === 'RESTAURANT'
+          ? 'سفارش آماده شد'
+          : 'سفارش آماده شد؛ پیک مطلع می‌شود';
     case 'ship':
-      return 'ارسال سفارش ثبت شد';
+    case 'handover':
+      return before && methodOf(before) === 'PICKUP' ? 'تحویل سفارش ثبت شد' : 'تحویل به پیک ثبت شد';
     case 'deliver':
       return 'تحویل سفارش ثبت شد';
   }
@@ -90,14 +103,15 @@ export async function runOrderAction(
   const before = store.byId[id];
   store.setBusy(id, true);
   try {
-    const { data, error } = await post(api, id, kind, args);
+    const { data, error } = await post(api, id, kind, args, before);
     if (error !== undefined || !data) {
       const b = businessError(error);
       toast(b?.message ?? 'مشکلی پیش آمد؛ دوباره تلاش کنید', 'warn', TOAST_MS);
       void refresh(api, id);
       return 'conflict';
     }
-    settle(data);
+    // The server answers most actions with the changed fields only: the card keeps its items, customer, …
+    settle({ ...before, ...data, ...(data.allowedActions ? {} : { allowedActions: undefined }) });
     toast(doneText(kind, before, args), 'info', TOAST_MS);
     return 'ok';
   } catch (e) {

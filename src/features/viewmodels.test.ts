@@ -1,5 +1,6 @@
 import * as D from '@/mocks/data';
 import {
+  feeValue,
   requiredSatisfied,
   toFoodCardVM,
   toRestaurantCardVM,
@@ -22,6 +23,14 @@ describe('view models', () => {
       isOpen: true,
     });
     expect(toRestaurantCardVM(D.restaurantCards[1])).toMatchObject({ feeText: 'ارسال رایگان', free: true });
+  });
+
+  it('an unknown delivery fee is never shown as free (D-260)', () => {
+    const vm = toRestaurantCardVM({ ...D.restaurantCards[0], fee: undefined });
+    expect(vm.feeText).toBeUndefined();
+    expect(vm.free).toBe(false);
+    expect(feeValue(undefined)).toContain('موقعیت را انتخاب کنید');
+    expect(feeValue(0)).toBe('رایگان');
   });
 
   it('hides extras when the restaurant does not allow them', () => {

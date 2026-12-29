@@ -1,7 +1,6 @@
 import { Icon } from '@/components/primitives/Icon';
 import { Logo } from '@/components/primitives/Logo';
 import { siteConfig, type SiteConfig } from '../../config/site';
-import { useSiteDemo } from '../../config/useSiteDemo';
 import { FOOTER_ABOUT, FOOTER_COLUMNS, FOOTER_TAGLINE } from '../../content/footer';
 import { SiteLink } from '../../router/SiteLink';
 import { openCookieSettings } from '../CookieBanner/CookieBanner';
@@ -14,9 +13,8 @@ const year = () => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeri
 /** Only the year: some engines append the era. */
 const persianYear = () => year().replace(/[^۰-۹]/g, '');
 
-/** The real seal when its code is configured; the design's placeholder box in demo builds; otherwise nothing. */
+/** The real seal when its code is configured; otherwise nothing. */
 function Seal({ enamad }: { enamad: SiteConfig['enamad'] }) {
-  const demo = useSiteDemo();
   if (enamad) {
     const query = `id=${enamad.id}&Code=${enamad.code}`;
     return (
@@ -38,7 +36,7 @@ function Seal({ enamad }: { enamad: SiteConfig['enamad'] }) {
       </a>
     );
   }
-  return demo ? <div className={`${s.seal} ${s.placeholder}`}>{demo.eNamadPlaceholder}</div> : null;
+  return null;
 }
 
 /** «حالت تیره» / «حالت روشن» (D-188). The label names what a press does, so it needs no pressed state. */

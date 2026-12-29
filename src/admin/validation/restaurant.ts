@@ -45,9 +45,9 @@ const radius = z
       .refine((n) => n > 0, RADIUS_MSG),
   );
 
-/** Courier type: RESTAURANT needs the delivery fee and area (§6.A); DOKOON carries neither. */
+/** Courier type: RESTAURANT needs the delivery fee and area (§6.A); LOGHMECHI carries neither. */
 export const deliveryFormSchema = z.discriminatedUnion('deliveryProvider', [
-  z.object({ deliveryProvider: z.literal('DOKOON') }),
+  z.object({ deliveryProvider: z.literal('LOGHMECHI') }),
   z.object({
     deliveryProvider: z.literal('RESTAURANT'),
     ownCourierFee: fee,

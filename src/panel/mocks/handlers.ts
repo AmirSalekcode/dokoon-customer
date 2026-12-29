@@ -131,7 +131,7 @@ const orderAction = (action: Transition) =>
         return err(400, 'EXTEND_INVALID', 'زمان اضافه نامعتبر است');
       arg.addMinutes = m;
     }
-    if (action === 'reject') {
+    if (action === 'reject' || action === 'cancel') {
       const reason = D.rejectReasons.find((r) => r.id === body.reasonId);
       if (!reason) return err(400, 'REASON_INVALID', 'دلیل را انتخاب کنید');
       // A reason must apply to the order's method (D-208): «آدرس خارج از محدوده» never for PICKUP.
@@ -234,7 +234,7 @@ export const panelHandlers = [
       sheba?: string;
     } & Partial<RestaurantSettings>;
     // deliveryProvider is required since KAN-261 (D-207); RESTAURANT also needs fee + radius.
-    if (b.deliveryProvider !== 'RESTAURANT' && b.deliveryProvider !== 'DOKOON')
+    if (b.deliveryProvider !== 'RESTAURANT' && b.deliveryProvider !== 'LOGHMECHI')
       return HttpResponse.json<ApiErrorBody>(
         {
           code: 'VALIDATION',
@@ -257,6 +257,9 @@ export const panelHandlers = [
     if (phone) db.registrations[phone] = 'pending';
     return HttpResponse.json({ status: 'pending' as const }, { status: 201 });
   }),
+  http.get(p('/cities'), () =>
+    HttpResponse.json([{ id: 'shahreza', name: 'شهرضا', center: { lat: 32.0089, lng: 51.8668 } }]),
+  ),
   http.get(p('/r/registration/status'), ({ request }) => {
     const status = statusOf(bearerPhone(request));
     // 'new' (nothing submitted yet) is the proposed extra status of contract-notes 26.
@@ -354,11 +357,12 @@ export const panelHandlers = [
     return order ? HttpResponse.json(present(order)) : err(404, 'NOT_FOUND', 'سفارش پیدا نشد');
   }),
   orderAction('accept'),
-  orderAction('ship'),
-  orderAction('deliver'),
+  orderAction('cancel'),
+  orderAction('delivered'),
   orderAction('extend'),
   orderAction('reject'),
   orderAction('ready'),
+  orderAction('ship'),
   orderAction('handover'),
   // ---- own courier unavailable today (D-248), rescue with a Dokoon courier (D-249), terms (D-250) ----
   http.put(p('/r/courier-availability'), async ({ request }) => {
@@ -383,37 +387,37 @@ export const panelHandlers = [
     db.profile = { ...db.profile, termsAccepted: true };
     return HttpResponse.json(db.profile);
   }),
-  http.post(p('/r/orders/:id/dokoon-courier/quote'), ({ params }) => {
+  http.post(p('/r/orders/:id/loghmechi-courier/quote'), ({ params }) => {
     const order = findOrder(String(params.id));
     if (!order) return err(404, 'NOT_FOUND', 'سفارش پیدا نشد');
-    if (!D.allowedActions(order).includes('request_dokoon_courier'))
+    if (!D.allowedActions(order).includes('request_loghmechi_courier'))
       return err(409, 'INVALID_TRANSITION', 'وضعیت این سفارش تغییر کرده است؛ صفحه را تازه کنید');
     const customerPaidFee = order.deliveryFee ?? 0;
-    const dokoonFee = D.SAMPLE_DOKOON_FEE;
+    const loghmechiFee = D.SAMPLE_LOGHMECHI_FEE;
     return HttpResponse.json({
       quoteId: `rq-${order.id}`,
       customerPaidFee,
-      dokoonFee,
-      difference: Math.max(0, dokoonFee - customerPaidFee),
+      loghmechiFee,
+      difference: Math.max(0, loghmechiFee - customerPaidFee),
       termsVersion: db.profile.termsVersion ?? 'v1',
       expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
     });
   }),
-  http.post(p('/r/orders/:id/dokoon-courier'), async ({ params, request }) => {
+  http.post(p('/r/orders/:id/loghmechi-courier'), async ({ params, request }) => {
     const order = findOrder(String(params.id));
     if (!order) return err(404, 'NOT_FOUND', 'سفارش پیدا نشد');
     const body = (await request.json()) as { quoteId?: string; acknowledged?: boolean };
     if (body.acknowledged !== true) return err(400, 'VALIDATION', 'باید هشدار را تأیید کنید');
     if (body.quoteId !== `rq-${order.id}`)
       return err(409, 'QUOTE_EXPIRED', 'قیمت منقضی شده است؛ دوباره قیمت بگیرید');
-    if (!D.allowedActions(order).includes('request_dokoon_courier'))
+    if (!D.allowedActions(order).includes('request_loghmechi_courier'))
       return err(409, 'INVALID_TRANSITION', 'وضعیت این سفارش تغییر کرده است؛ صفحه را تازه کنید');
     const customerPaidFee = order.deliveryFee ?? 0;
-    const difference = Math.max(0, D.SAMPLE_DOKOON_FEE - customerPaidFee);
-    order.deliveryProvider = 'DOKOON';
+    const difference = Math.max(0, D.SAMPLE_LOGHMECHI_FEE - customerPaidFee);
+    order.deliveryProvider = 'LOGHMECHI';
     order.providerChange = {
       from: 'RESTAURANT',
-      to: 'DOKOON',
+      to: 'LOGHMECHI',
       at: new Date().toISOString(),
       reason: 'RESTAURANT_COURIER_UNAVAILABLE',
     };
@@ -434,7 +438,7 @@ export const panelHandlers = [
       ];
       order.finance = {
         ...order.finance,
-        dokoonCourierFee: D.SAMPLE_DOKOON_FEE,
+        loghmechiCourierFee: D.SAMPLE_LOGHMECHI_FEE,
         restaurantDue: (order.finance.restaurantDue ?? 0) - difference,
         adjustments,
       };

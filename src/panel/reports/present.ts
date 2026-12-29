@@ -1,6 +1,5 @@
 import { formatDecimal, formatMoney, formatNumber, toFaDigits } from '@/lib/format';
 import type { Report, Settlement } from '../api/types';
-import { reportDisplay } from './display';
 import { DUE_LABEL, dueKind, minus, signedMoney } from './finance';
 import { BRAND } from '@/brand';
 
@@ -119,7 +118,7 @@ export function settlementRows(s: Settlement) {
   const rows = [
     { label: 'فروش آنلاین', value: formatMoney(s.onlineSales ?? 0) },
     {
-      label: `فروش نقدی${reportDisplay().sampleNumbers ? ' · نمونه' : ''}`,
+      label: 'فروش نقدی',
       value: formatMoney(s.cashSales ?? 0),
     },
     { label: 'جمع کل سفارش‌ها (با ارسال)', value: formatMoney(s.grossTotal ?? 0) },
@@ -127,7 +126,8 @@ export function settlementRows(s: Settlement) {
       label: `کمیسیون ${BRAND.name} (${formatDecimal(s.commissionPercent ?? 0)}٪)`,
       value: minus(s.commissionAmount ?? 0),
     },
-    { label: `هزینه‌ی پیک ${BRAND.name}`, value: minus(s.dokoonCourierFees ?? 0) },
+    { label: `هزینه‌ی پیک ${BRAND.name}`, value: minus(s.loghmechiCourierFees ?? 0) },
+    ...(s.courierCommission ? [{ label: 'کمیسیون پیک شما', value: minus(s.courierCommission) }] : []),
     { label: 'نقدی که رستوران گرفته', value: minus(s.cashReceivedByRestaurant ?? 0) },
   ];
   if (s.adjustments) rows.push({ label: 'اصلاح بازگشت وجه', value: signedMoney(s.adjustments) });

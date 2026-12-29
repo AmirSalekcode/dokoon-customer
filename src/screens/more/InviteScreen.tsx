@@ -108,7 +108,7 @@ function InviteCode() {
       <p className={s.desc}>
         هر دوست که با کد تو ثبت‌نام کند و اولین سفارشش را بدهد، هر دوی شما کد تخفیف می‌گیرید.
       </p>
-      <div className={s.code} dir="ltr">
+      <div className={s.code} dir="ltr" data-latin>
         {code}
       </div>
       <div className={s.acts}>

@@ -18,7 +18,10 @@ import s from './account.module.css';
  * favourite foods are out of scope.
  */
 export default function FavoritesPage() {
-  const data = useSiteQuery(() => unwrap(siteApi().GET('/favorites/restaurants')), []);
+  const data = useSiteQuery(
+    () => unwrap(siteApi().GET('/favorites/restaurants', { params: { query: { limit: 50 } } })),
+    [],
+  );
   const [removed, setRemoved] = useState<string[]>([]);
 
   const remove = async (id: string) => {
@@ -38,7 +41,7 @@ export default function FavoritesPage() {
       <AsyncView
         loading="grid"
         state={data}
-        isEmpty={(d) => d.filter((r) => !removed.includes(r.id ?? '')).length === 0}
+        isEmpty={(d) => (d.items ?? []).filter((r) => !removed.includes(r.id ?? '')).length === 0}
         empty={{
           art: 'dk-all',
           title: 'هنوز علاقه‌مندی ندارید',
@@ -46,7 +49,7 @@ export default function FavoritesPage() {
           action: <Button onClick={() => go('restaurants')}>دیدن رستوران‌ها</Button>,
         }}
       >
-        {(list) => (
+        {({ items: list = [] }) => (
           <>
             {/* RestaurantCard titles are h3. */}
             <h2 className="visually-hidden">رستوران‌های محبوب</h2>

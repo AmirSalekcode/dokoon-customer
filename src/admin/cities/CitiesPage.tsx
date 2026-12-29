@@ -12,6 +12,9 @@ import s from '../restaurants/restaurants.module.css';
 import type { CityPayload } from '../validation/city';
 import { CityFormDialog } from './CityFormDialog';
 
+/** The server may hold a city whose radius was never set. */
+const radius = (km: number | null | undefined) => (km == null ? 'ثبت نشده' : `${toFaDigits(km)} کیلومتر`);
+
 type Config = components['schemas']['AdminCityConfig'];
 
 type Pending =
@@ -102,7 +105,7 @@ export default function CitiesPage() {
                 <td>
                   <bdi dir="ltr">{coords(c.center)}</bdi>
                 </td>
-                <td>{toFaDigits(c.radiusKm)} کیلومتر</td>
+                <td>{radius(c.radiusKm)}</td>
                 <td>{workDays(c)}</td>
                 <td>{toFaDigits(c.restaurantCount)}</td>
                 <td>{toFaDigits(c.courierCount)}</td>
@@ -180,8 +183,8 @@ export default function CitiesPage() {
             },
             {
               label: 'شعاع محدوده',
-              before: `${toFaDigits(pending.city.radiusKm)} کیلومتر`,
-              after: `${toFaDigits(pending.payload.radiusKm)} کیلومتر`,
+              before: radius(pending.city.radiusKm),
+              after: radius(pending.payload.radiusKm),
             },
             {
               label: 'ساعت کاری',

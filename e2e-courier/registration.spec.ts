@@ -5,9 +5,9 @@ import { signIn } from './helpers';
 // a 422 (national code already registered) opens the details step with the server message.
 const top = (page: Page) => page.locator('main:not([hidden])');
 const cta = (page: Page, name: string) => top(page).getByRole('button', { name, exact: true });
-const pdf = (name: string) => ({
+const photo = (name: string) => ({
   name,
-  mimeType: 'application/pdf',
+  mimeType: 'image/jpeg',
   buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
 });
 const overflow = (page: Page) =>
@@ -32,7 +32,7 @@ async function documents(page: Page) {
     const tile = top(page).getByRole('button', { name: new RegExp(label) });
     const chooser = page.waitForEvent('filechooser');
     await tile.click();
-    await (await chooser).setFiles(pdf(`${label}.pdf`));
+    await (await chooser).setFiles(photo(`${label}.jpg`));
     await expect(tile).toContainText('بارگذاری شد');
   }
   await cta(page, 'ادامه').click();

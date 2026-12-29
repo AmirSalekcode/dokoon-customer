@@ -22,8 +22,6 @@ import { siteApi } from '../../auth/session';
 import { useSiteQuery } from '../../lib/useSiteQuery';
 import { closeOverlay, openOverlay } from '../../router/router';
 
-/** Most of one dish per add (same limit as the app). */
-const MAX_QTY = 20;
 
 /**
  * The food sheet (`?food=<id>`, KAN-149): option groups with their min/max, quantity, a live price and
@@ -105,7 +103,7 @@ export function FoodOverlay({ foodId, restaurant: r }: { foodId: string; restaur
             : 'گزینه‌ی الزامی را انتخاب کنید'
       }
       onClose={closeOverlay}
-      onInc={() => setQty((q) => Math.min(q + 1, MAX_QTY))}
+      onInc={() => setQty((q) => q + 1)}
       onDec={() => setQty((q) => Math.max(q - 1, 1))}
       onAdd={add}
     />

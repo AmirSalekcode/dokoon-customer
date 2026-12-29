@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { brandHtml } from './scripts/brand/vite-brand-html';
+import { backendProxy } from './scripts/backend/dev-proxy';
 import { APP_NAME } from './src/brand/index';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
@@ -53,8 +54,10 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
-  server: { port: 5173, strictPort: true },
-  preview: { port: 4173, strictPort: true },
+  // Own cache: several apps can run side by side without spoiling each other's prepared packages.
+  cacheDir: 'node_modules/.vite-customer',
+  server: { port: 5173, strictPort: true, proxy: backendProxy('customer') },
+  preview: { port: 4173, strictPort: true, proxy: backendProxy('customer') },
   test: {
     globals: true,
     environment: 'jsdom',

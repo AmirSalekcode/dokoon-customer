@@ -2,9 +2,9 @@ import { Button } from '@/components/base/Button';
 import { goUrl, pathOf } from '../router/router';
 import s from './payments.module.css';
 
-type Tab = 'payments' | 'paymentMismatches' | 'paymentRules';
+type Tab = 'payments' | 'paymentMismatches' | 'refunds' | 'paymentRules';
 
-/** The three payment screens side by side: all payments, reconciliation mismatches, state rules. */
+/** The payment screens side by side: all payments, reconciliation mismatches, refunds, state rules. */
 export function PaymentTabs({ current }: { current: Tab }) {
   const tab = (to: Tab, label: string) => (
     <Button
@@ -19,6 +19,7 @@ export function PaymentTabs({ current }: { current: Tab }) {
     <div className={s.tabs} role="group" aria-label="بخش پرداخت‌ها">
       {tab('payments', 'همه‌ی پرداخت‌ها')}
       {tab('paymentMismatches', 'مغایرت‌ها')}
+      {tab('refunds', 'بازپرداخت‌ها')}
       {tab('paymentRules', 'قوانین حالت‌ها')}
     </div>
   );

@@ -91,7 +91,7 @@ test('a restaurant marked with the heart appears in favourites and can be remove
 
 test('invite shows the code; rate-app page renders', async ({ page }) => {
   await signIn(page, '/account/invite');
-  await expect(page.getByText(/^DOKOON-/)).toBeVisible();
+  await expect(page.getByText(/^[A-Z0-9]{6,12}$/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'ارسال دعوت' })).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await page.goto('/account/rate-app');

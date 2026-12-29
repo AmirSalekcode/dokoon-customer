@@ -11,7 +11,13 @@ import { deliveryTitle } from '@/features/checkoutModel';
 import { discountBadge, discountPercent, endsText, isActive } from '@/lib/discount';
 import { formatDecimal, formatEtaRange, formatNumber, toFaDigits } from '@/lib/format';
 
-export function feeText(fee: number | undefined): { text: string; free: boolean } {
+/** The server leaves `fee` out while it does not know where to deliver (D-260); 0 is free. */
+export const FEE_UNKNOWN = 'برای مشاهده‌ی هزینه، موقعیت را انتخاب کنید';
+export const feeValue = (fee: number | null | undefined) =>
+  fee == null ? FEE_UNKNOWN : fee ? `${formatNumber(fee)} تومان` : 'رایگان';
+
+export function feeText(fee: number | null | undefined): { text?: string; free: boolean } {
+  if (fee == null) return { free: false };
   if (!fee) return { text: 'ارسال رایگان', free: true };
   return { text: `${formatNumber(fee)} تومان`, free: false };
 }
@@ -43,7 +49,12 @@ export function deliveryInfoVM(
   r: Pick<Restaurant, 'deliveryProvider' | 'deliveryAvailable' | 'pickupAvailable' | 'fee'>,
 ): { delivery: string; pickup: string } {
   const delivers = !!r.deliveryProvider && r.deliveryAvailable !== false;
-  const fee = r.fee ? `هزینه‌ی ارسال ${formatNumber(r.fee)} تومان` : 'ارسال رایگان';
+  const fee =
+    r.fee == null
+      ? 'هزینه‌ی ارسال پس از انتخاب موقعیت'
+      : r.fee
+        ? `هزینه‌ی ارسال ${formatNumber(r.fee)} تومان`
+        : 'ارسال رایگان';
   return {
     delivery: delivers ? `${deliveryTitle(r.deliveryProvider)} · ${fee}` : 'ارسال با پیک ندارد',
     pickup:
@@ -62,7 +73,7 @@ export function toRestaurantHeaderVM(r: Restaurant): RestaurantHeaderData {
     ...deliveryInfoVM(r),
     cover: r.coverUrl,
     art: r.coverUrl,
-    feeShort: r.fee ? formatNumber(r.fee) : 'رایگان',
+    feeShort: r.fee == null ? '—' : r.fee ? formatNumber(r.fee) : 'رایگان',
     hours: r.hours,
     opensNext: r.opensNext,
     offer: r.offer || undefined,

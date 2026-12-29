@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
 import { TopBar } from '@/components/library/TopBar';
-import { config } from '@/config/env';
 import { formatMmss, formatPhone, toFaDigits } from '@/lib/format';
 import { panelApi } from '../../api/client';
 import { businessError } from '../../api/errors';
@@ -253,11 +252,6 @@ export function LoginScreen({ route }: PanelScreenProps) {
             </button>
           </>
         )}
-        {config.useMocks ? (
-          <p className={s.demo}>
-            نسخه‌ی نمایشی: کد {toFaDigits('1234')} · ثبت‌نام تازه با {toFaDigits('09130000000')}
-          </p>
-        ) : null}
       </form>
     </div>
   );

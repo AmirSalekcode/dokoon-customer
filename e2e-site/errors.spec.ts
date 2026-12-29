@@ -27,7 +27,7 @@ test('a session the server cannot answer shows the 500 page, not the login', asy
   baseURL,
 }) => {
   await context.addCookies([
-    { name: 'dk_csrf', value: 'e2e', url: baseURL! },
+    { name: 'lc_csrf', value: 'e2e', url: baseURL! },
     { name: 'dk_mock_sid', value: 'customer', url: baseURL! },
   ]);
   await page.addInitScript(() => localStorage.setItem('dk-mock-status', '500'));

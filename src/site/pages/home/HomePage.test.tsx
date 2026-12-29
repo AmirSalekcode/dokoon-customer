@@ -6,16 +6,11 @@ import { initRouter, useRouter } from '../../router/router';
 import { axeViolations } from '../../test/axe';
 import HomePage from './HomePage';
 
-// KAN-140 (S3.3): data-driven home page; sample figures only in demo builds.
+// KAN-140 (S3.3): data-driven home page.
 type Result = { data?: unknown; error?: unknown };
 const state = vi.hoisted(() => ({
-  demo: false,
   gets: {} as Record<string, () => Promise<{ data?: unknown; error?: unknown }>>,
   calls: [] as { path: string; cityId?: string }[],
-}));
-vi.mock('../../config/demo', () => ({
-  loadSiteDemo: async () =>
-    state.demo ? { homeStats: [{ value: 3, suffix: '', label: 'شهر فعال' }] } : null,
 }));
 vi.mock('../../auth/session', () => ({
   siteApi: () => ({
@@ -32,7 +27,6 @@ let stop: () => void;
 
 beforeEach(() => {
   localStorage.clear();
-  state.demo = false;
   state.calls = [];
   state.gets = {
     '/cities': ok([
@@ -138,18 +132,6 @@ describe('HomePage', () => {
     fail = false;
     await userEvent.click(retry);
     expect(await within(region).findByText(HOME.restaurants.emptyTitle)).toBeInTheDocument();
-  });
-
-  it('hides the figures without server data in production', async () => {
-    render(<HomePage />);
-    await suggested();
-    expect(screen.queryByRole('list', { name: HOME.statsLabel })).toBeNull();
-  });
-
-  it('shows the sample figures in a demo build', async () => {
-    state.demo = true;
-    render(<HomePage />);
-    expect(await screen.findByRole('list', { name: HOME.statsLabel })).toHaveTextContent('شهر فعال');
   });
 
   it('drops the FAQ when the server has none', async () => {

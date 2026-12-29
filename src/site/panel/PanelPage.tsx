@@ -5,7 +5,6 @@ import {
   PrintHost,
   reconnectLive,
   setPanelApi,
-  setReportDisplay,
   toggleOpen,
   useLive,
   usePanelNav,
@@ -27,7 +26,6 @@ import {
   targetForRoute,
   urlForScreen,
 } from './panelUrls';
-import { isDemo } from '../config/demo';
 import { ReportExport } from './reports/ReportExport';
 import { samePanelUrl, useReportsPeriodUrl, useSettlementsAnchor } from './reportsUrl';
 import { needsShift, rememberShiftTarget, takeShiftTarget } from './shiftGate';
@@ -144,8 +142,6 @@ export default function PanelPage() {
   // Before the first screen renders: the screens fetch with the cookie-session client (idempotent).
   useState(() => {
     setPanelApi(siteRestaurantApi() as unknown as PanelApi);
-    // Mock settlement figures of demo builds are labelled «نمونه»; production shows server numbers (D-157).
-    setReportDisplay({ sampleNumbers: isDemo() });
   });
 
   useEffect(() => {

@@ -16,10 +16,12 @@ async function openEarnings(page: Page) {
   await expect(top(page).getByRole('region', { name: 'مانده‌ی حساب' })).toContainText('۱٬۳۲۰٬۰۰۰ تومان');
 }
 
-test('today first; balance is labelled sample; week and month load their own numbers', async ({ page }) => {
+test('today first; the settlement rule is stated; week and month load their own numbers', async ({
+  page,
+}) => {
   await openEarnings(page);
   const balance = top(page).getByRole('region', { name: 'مانده‌ی حساب' });
-  await expect(balance).toContainText('نمونه');
+  await expect(balance).toContainText('هفتگی تسویه می‌شود');
   await expect(balance).toContainText('۵۹۸٬۰۰۰ تومان');
   await expect(top(page).getByRole('tab', { name: 'امروز' })).toHaveAttribute('aria-selected', 'true');
   await expect(top(page).getByText('۴۸۰٬۰۰۰ تومان')).toBeVisible();

@@ -9,7 +9,7 @@
 // Without K6_ADMIN_BASE_URL the scripts talk to the stand-in perf/backend/mock-server.mjs on loopback. That run
 // (CI: `k6 run --vus 1 --iterations 1`) only proves the script works; it is never a load result.
 //
-// Session = the cookie session: verify sets HttpOnly dk_admin_session and a readable dk_csrf (all calls here are
+// Session = the cookie session: verify sets HttpOnly dk_admin_session and a readable lc_csrf (all calls here are
 // GETs, so no CSRF header is needed).
 import http from 'k6/http';
 import { check, fail } from 'k6';

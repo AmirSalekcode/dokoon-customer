@@ -13,7 +13,6 @@ import { BRAND } from '@/brand';
 
 // KAN-141 (S3.4): public pages from the server; no made-up numbers, no HTML from the server.
 const state = vi.hoisted(() => ({
-  demo: false,
   info: {} as unknown,
   content: {} as Record<string, unknown>,
   fail: false,
@@ -22,7 +21,6 @@ const state = vi.hoisted(() => ({
   order: null as unknown,
   gets: [] as string[],
 }));
-vi.mock('../../config/demo', () => ({ loadSiteDemo: async () => (state.demo ? {} : null) }));
 vi.mock('../../auth/session', () => ({
   siteApi: () => ({
     GET: async (path: string, opts?: { params?: { path?: { key?: string } } }) => {
@@ -39,7 +37,6 @@ vi.mock('../../auth/session', () => ({
 
 let stop: () => void;
 beforeEach(() => {
-  state.demo = false;
   state.fail = false;
   state.info = {};
   state.content = {};
@@ -190,13 +187,6 @@ describe('content pages', () => {
     expect(container.querySelector('img')).toBeNull();
     expect(screen.queryByText('پیش‌نویس', { exact: false })).toBeNull();
     expect(await axeViolations(container)).toEqual([]);
-  });
-
-  it('labels the text as a draft in demo builds only', async () => {
-    state.demo = true;
-    state.content.privacy = { title: 'حریم خصوصی', body: 'متن' };
-    render(<LegalPage kind="privacy" />);
-    expect(await screen.findByText(/پیش‌نویس/)).toBeInTheDocument();
   });
 
   it('shows the partner terms from /content/partner-terms on /partner-terms (KAN-278, D-250)', async () => {

@@ -94,14 +94,14 @@ describe('all orders (mock API)', () => {
       Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() }),
     );
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    await open('/orders?method=DOKOON&status=DELIVERED&q=2000');
+    await open('/orders?method=LOGHMECHI&status=DELIVERED&q=2000');
     await user.click(screen.getByRole('button', { name: 'خروجی اکسل' }));
     expect(await screen.findByText('فایل اکسل آماده شد و در گزارش فعالیت ثبت شد.')).toBeInTheDocument();
     expect(exportHits).toHaveLength(1);
     const e = exportHits[0];
     expect(e.get('q')).toBe('2000');
     expect(e.get('filters[fulfillmentType]')).toBe('DELIVERY');
-    expect(e.get('filters[deliveryProvider]')).toBe('DOKOON');
+    expect(e.get('filters[deliveryProvider]')).toBe('LOGHMECHI');
     expect(e.get('filters[status]')).toBe('DELIVERED');
     expect(e.get('filters[method]')).toBeNull();
     click.mockRestore();

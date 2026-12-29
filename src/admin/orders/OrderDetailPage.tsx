@@ -198,13 +198,11 @@ export default function OrderDetailPage() {
               row('تخفیف رستوران', m.restaurantDiscount),
               row('هزینه‌ی ارسال', m.deliveryFee),
               row('جمع کل سفارش', m.grossTotal),
-              [
-                `کمیسیون (${toFaDigits(m.commissionRate)}٪ از کل سفارش با هزینه‌ی ارسال)`,
-                formatMoney(m.commission),
-              ],
-              row(`تخفیف ${BRAND.name}`, m.dokoonDiscount),
+              [`کمیسیون غذا (نرخ ${toFaDigits(m.commissionRate)}٪)`, formatMoney(m.commission)],
+              row(`تخفیف ${BRAND.name}`, m.loghmechiDiscount),
               row('مبلغ پرداختی مشتری', m.customerPays),
-              row(`کارمزد پیک ${BRAND.name}`, m.dokoonCourierFee),
+              row(`کارمزد پیک ${BRAND.name}`, m.loghmechiCourierFee),
+              ...(m.courierCommission ? [row('کمیسیون پیک رستوران', m.courierCommission)] : []),
               row('سهم رستوران', m.restaurantShare),
               row('نقد در دست رستوران', m.cashHeldByRestaurant),
             ]}
@@ -230,7 +228,7 @@ export default function OrderDetailPage() {
             ) : (
               <p className={s.small}>هنوز پیکی تعیین نشده است.</p>
             )}
-            {method === 'DOKOON' && o.canAssignCourier ? (
+            {method === 'LOGHMECHI' && o.canAssignCourier ? (
               <div className={s.actions}>
                 <Button variant="secondary" onClick={() => setDialog('courier')}>
                   {o.courier ? 'تغییر پیک' : 'تعیین پیک'}
@@ -263,7 +261,7 @@ export default function OrderDetailPage() {
           onReload={reload}
         />
       ) : null}
-      {dialog === 'courier' && method === 'DOKOON' ? (
+      {dialog === 'courier' && method === 'LOGHMECHI' ? (
         <AssignCourierDialog
           orderId={o.id}
           current={o.courier?.id ?? null}

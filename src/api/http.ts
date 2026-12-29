@@ -19,6 +19,22 @@ export interface HttpOptions {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** The backend writes its messages in English (D-256): an error body goes to the screens in Persian. */
+async function inPersian(res: Response): Promise<Response> {
+  try {
+    const body: unknown = await res.clone().json();
+    if (!body || typeof body !== 'object') return res;
+    const { message, fields } = body as { message?: unknown; fields?: unknown };
+    if (typeof message !== 'string' || (!fields && /[\u0600-\u06FF]/.test(message))) return res;
+    const { persianBody } = await import('./errorTexts');
+    const headers = new Headers(res.headers);
+    headers.delete('Content-Length');
+    return new Response(JSON.stringify(persianBody(body)), { status: res.status, headers });
+  } catch {
+    return res; // no JSON body, or the texts could not be loaded
+  }
+}
+
 /**
  * Central HTTP layer (screen-specs §5): timeout, retry with exponential backoff for 503/504,
  * bearer auth, single refresh on 401, and status → ErrorKind mapping via ApiError.
@@ -65,9 +81,13 @@ export function createHttp(opts: HttpOptions = {}): typeof fetch {
         await sleep(backoffMs * 2 ** attempt);
         continue;
       }
-      if (!res.ok && opts.inlineStatus?.(res.status, request)) return res;
+      if (!res.ok && opts.inlineStatus?.(res.status, request)) return inPersian(res);
       if (res.status === 401 && !refreshed && opts.onUnauthorized) {
         refreshed = true;
+        // Another request already renewed the session while this one was on its way: just use the new token
+        // (a refresh token works once; renewing again could end the session).
+        const now = opts.getAccessToken?.();
+        if (token && now && now !== token) continue;
         if (await opts.onUnauthorized()) continue;
       }
       if (res.ok) return res;
@@ -84,7 +104,7 @@ export function createHttp(opts: HttpOptions = {}): typeof fetch {
       const kind = kindForStatus(res.status);
       if (kind === null) {
         // Business error: hand the Response back so openapi-fetch exposes `error` to the screen.
-        return res;
+        return inPersian(res);
       }
       throw new ApiError({ status: res.status, kind, code, message });
     }

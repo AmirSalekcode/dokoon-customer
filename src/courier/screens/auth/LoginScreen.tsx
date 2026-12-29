@@ -4,7 +4,6 @@ import { TextField } from '@/components/base/TextField';
 import { TopBar } from '@/components/library/TopBar';
 import { Art } from '@/components/primitives/Art';
 import { CourierLogo } from '@/components/primitives/CourierLogo';
-import { config } from '@/config/env';
 import { formatMmss, formatPhone, toFaDigits } from '@/lib/format';
 import { isValidOtp, isValidPhone, normalizePhone, phoneError } from '@/lib/validation';
 import { toast } from '@/ui/toast';
@@ -15,6 +14,7 @@ import { enter } from '../../auth/flow';
 import { CookieCard } from '../../consent/CookieCard';
 import { syncCourierConsent } from '../../consent/consent';
 import { showFullPageError } from '../../errors/fullPage';
+import { fleetApi, verifyFleetOtp } from '../../fleet/api';
 import { setCourierBackInterceptor, useCourierNav } from '../../nav/nav';
 import type { CourierScreenProps } from '../types';
 import s from './auth.module.css';
@@ -37,6 +37,8 @@ const clock = () => Date.now();
  */
 export function LoginScreen({ route }: CourierScreenProps) {
   const register = route.params.mode === 'register';
+  /** «مدیر ناوگان»: the same two steps against `/f/auth/*` (D-257). */
+  const fleet = route.params.mode === 'fleet';
   const [phase, setPhase] = useState<'phone' | 'code'>('phone');
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
@@ -75,9 +77,9 @@ export function LoginScreen({ route }: CourierScreenProps) {
     setBusy(true);
     setError('');
     try {
-      const { error: err, response } = await courierApi().POST('/c/auth/otp', {
-        body: { phone: normalized },
-      });
+      const { error: err, response } = await (fleet
+        ? fleetApi().POST('/f/auth/otp/request', { body: { phone: normalized } })
+        : courierApi().POST('/c/auth/otp', { body: { phone: normalized } }));
       if (response.status === 429) {
         setError(RATE_LIMIT_TEXT);
         return false;
@@ -118,6 +120,15 @@ export function LoginScreen({ route }: CourierScreenProps) {
     setBusy(true);
     setError('');
     try {
+      if (fleet) {
+        const failed = await verifyFleetOtp(normalized, value);
+        if (failed) {
+          setError(failed);
+          setCode('');
+          setShake((n) => n + 1);
+        } else useCourierNav.getState().resetTo('fleet');
+        return;
+      }
       const api = courierApi();
       const { data, error: err, response } = await verifyOtp(api, normalized, value);
       if (err !== undefined || !data) {
@@ -158,8 +169,8 @@ export function LoginScreen({ route }: CourierScreenProps) {
 
   return (
     <div className={s.wrap}>
-      {register ? (
-        <TopBar title="ثبت‌نام پیک" onBack={back} />
+      {register || fleet ? (
+        <TopBar title={fleet ? 'مدیر ناوگان' : 'ثبت‌نام پیک'} onBack={back} />
       ) : (
         <header className={s.hero}>
           <CourierLogo height={64} />
@@ -179,7 +190,7 @@ export function LoginScreen({ route }: CourierScreenProps) {
       >
         {phase === 'phone' ? (
           <>
-            <h2>{register ? 'ثبت‌نام پیک جدید' : 'ورود به اپ پیک'}</h2>
+            <h2>{fleet ? 'ورود مدیر ناوگان' : register ? 'ثبت‌نام پیک جدید' : 'ورود به اپ پیک'}</h2>
             {register ? (
               <p className={s.lede}>
                 اول شماره‌ی موبایل خودتان را تأیید کنید؛ بعد اطلاعات، مدارک و شبا را وارد می‌کنید.
@@ -209,13 +220,27 @@ export function LoginScreen({ route }: CourierScreenProps) {
             <Button type="submit" size="lg" block disabled={!isValidPhone(normalized)} loading={busy}>
               دریافت کد تأیید
             </Button>
-            {register ? null : (
+            {fleet ? (
+              <p className={s.lede}>
+                پیک‌های ناوگان خودتان را اینجا اضافه و مدیریت می‌کنید. ساخت ناوگان با پشتیبانی است.
+              </p>
+            ) : null}
+            {register || fleet ? null : (
               <button
                 type="button"
                 className={s.link}
                 onClick={() => useCourierNav.getState().push('login', { mode: 'register' })}
               >
                 پیک جدید هستم، ثبت‌نام می‌کنم
+              </button>
+            )}
+            {register || fleet ? null : (
+              <button
+                type="button"
+                className={s.link}
+                onClick={() => useCourierNav.getState().push('login', { mode: 'fleet' })}
+              >
+                مدیر ناوگان هستم
               </button>
             )}
           </>
@@ -266,12 +291,6 @@ export function LoginScreen({ route }: CourierScreenProps) {
             </button>
           </>
         )}
-        {config.useMocks ? (
-          <p className={s.demo}>
-            نسخه‌ی نمایشی: کد {toFaDigits('1234')} · ثبت‌نام تازه {toFaDigits('09120000001')} · در انتظار
-            تأیید {toFaDigits('09120000002')}
-          </p>
-        ) : null}
       </form>
       <CookieCard />
     </div>

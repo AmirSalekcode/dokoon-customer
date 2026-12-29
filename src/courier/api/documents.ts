@@ -3,11 +3,11 @@ import type { CourierApi } from './client';
 
 /**
  * `DocType` in the courier contract has no type/size rule (contract-notes 38). Until it does, the app
- * allows photos and PDF up to 10 MB (the size the mock rejects with `413`); photos are shrunk first.
+ * allows photos only (owner decision 20, D-259); they are shrunk first.
  */
 export const COURIER_DOC_RULE: UploadRule = {
-  accept: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
-  maxMb: 10,
+  accept: ['image/jpeg', 'image/png', 'image/webp'],
+  maxMb: 5,
 };
 
 /**

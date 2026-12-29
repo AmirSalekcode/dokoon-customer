@@ -70,7 +70,7 @@ describe('request a Dokoon courier', () => {
     expect(db.orders.find((o) => o.id === 'o8')?.deliveryProvider).toBe('RESTAURANT');
     await user.click(within(dlg).getByRole('button', { name: /می‌پذیرم/ }));
     await waitFor(() => expect(toastText()).toBe(`پیک ${BRAND.name} برای این سفارش درخواست شد`));
-    expect(db.orders.find((o) => o.id === 'o8')?.deliveryProvider).toBe('DOKOON');
+    expect(db.orders.find((o) => o.id === 'o8')?.deliveryProvider).toBe('LOGHMECHI');
     expect(
       within(await screen.findByTestId('order-detail')).getByText(`پیک ${BRAND.name}`),
     ).toBeInTheDocument();
@@ -95,19 +95,19 @@ describe('request a Dokoon courier', () => {
     let quotes = 0;
     let posts = 0;
     server.use(
-      http.post('*/v1/r/orders/:id/dokoon-courier', () => {
+      http.post('*/v1/r/orders/:id/loghmechi-courier', () => {
         posts += 1;
         return HttpResponse.json(
           { code: 'QUOTE_EXPIRED', message: 'قیمت منقضی شده است؛ دوباره قیمت بگیرید' },
           { status: 409 },
         );
       }),
-      http.post('*/v1/r/orders/:id/dokoon-courier/quote', () => {
+      http.post('*/v1/r/orders/:id/loghmechi-courier/quote', () => {
         quotes += 1;
         return HttpResponse.json({
           quoteId: `q${quotes}`,
           customerPaidFee: 30000,
-          dokoonFee: 40000 + quotes * 5000,
+          loghmechiFee: 40000 + quotes * 5000,
           difference: 10000 + quotes * 5000,
           termsVersion: 'v1',
           expiresAt: new Date(Date.now() + 60_000).toISOString(),

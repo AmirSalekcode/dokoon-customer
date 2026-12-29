@@ -14,20 +14,28 @@ type Options = Pick<HttpOptions, 'retries' | 'timeoutMs' | 'isOnline'> & {
   onSignedOut?: () => void;
 };
 
-/** Tells the server a request comes from the site (cookie session), like the courier's header (D-193). */
-export const CLIENT_HEADER = 'X-Dokoon-Client';
-export const SITE_CLIENT = 'site-web';
+/** Tells the server which browser client is calling; it sets the cookie session only for these names (D-256). */
+export const CLIENT_HEADER = 'X-Loghmechi-Client';
+export const CUSTOMER_CLIENT = 'customer-web';
+export const RESTAURANT_CLIENT = 'restaurant-web';
 
-function cookieHttp(refreshPath: string, { baseUrl = apiBaseUrl(), onSignedOut, ...http }: Options) {
-  const session = cookieSession({ baseUrl, refreshPath, onSignedOut, client: [CLIENT_HEADER, SITE_CLIENT] });
+function cookieHttp(auth: string, client: string, { baseUrl = apiBaseUrl(), onSignedOut, ...http }: Options) {
+  const session = cookieSession({
+    baseUrl,
+    refreshPath: `${auth}/refresh`,
+    csrfPath: `${auth}/csrf`,
+    onSignedOut,
+    client: [CLIENT_HEADER, client],
+  });
   return { baseUrl, credentials: 'include' as const, fetch: createHttp({ ...http, ...session.http }) };
 }
 
 /** Customer contract (contract/dokoon-openapi.yaml). */
-export const createSiteApi = (opts: Options = {}) => createClient<paths>(cookieHttp('/auth/refresh', opts));
+export const createSiteApi = (opts: Options = {}) =>
+  createClient<paths>(cookieHttp('/auth', CUSTOMER_CLIENT, opts));
 /** Restaurant contract, for the owner's pages. */
 export const createSiteRestaurantApi = (opts: Options = {}) =>
-  createClient<PanelPaths>(cookieHttp('/r/auth/refresh', opts));
+  createClient<PanelPaths>(cookieHttp('/r/auth', RESTAURANT_CLIENT, opts));
 
 export type SiteApi = ReturnType<typeof createSiteApi>;
 export type SiteRestaurantApi = ReturnType<typeof createSiteRestaurantApi>;

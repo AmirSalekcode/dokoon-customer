@@ -124,6 +124,7 @@ function seedSettings(): Settings {
     ],
     cityPhones: [{ cityId: 'shahreza', cityName: 'شهرضا', phone: '03199998888' }],
     restaurantFaq: [{ q: 'تسویه کی انجام می‌شود؟', a: 'هر هفته.' }],
+    courierFaq: [{ q: 'درآمد من کی واریز می‌شود؟', a: 'هر هفته.' }],
   };
 }
 let settings = seedSettings();

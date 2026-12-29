@@ -72,16 +72,13 @@ describe('profile (PATCH /me)', () => {
     const z = validateEditProfile({ name });
     expect(me(z.ok ? z.body : { name })).toBe(z.ok);
   });
-  it.each(['DOKOON-AB12', 'DOKOON-', 'dokoon-ab', 'X-1', 'DOKOON-A B', 'ab12cd34'])(
-    'referral %s',
-    (referralCode) => {
-      // The form normalizes (prefix, upper case, D-193); the server receives what the form sends.
-      const sent = normalizeReferral(referralCode);
-      expect(me({ name: 'سارا', referralCode: sent })).toBe(
-        profileSchema.safeParse({ name: 'سارا', referral: referralCode }).success,
-      );
-    },
-  );
+  it.each(['DOKOON-AB12CD34', 'dokoon-ab', 'X-1', 'AB 12CD', 'ab12cd34'])('referral %s', (referralCode) => {
+    // The form normalizes (prefix, upper case, D-193); the server receives what the form sends.
+    const sent = normalizeReferral(referralCode);
+    expect(me({ name: 'سارا', referralCode: sent })).toBe(
+      profileSchema.safeParse({ name: 'سارا', referral: referralCode }).success,
+    );
+  });
 });
 
 describe('address (POST /addresses → AddressInput)', () => {

@@ -11,7 +11,7 @@ interface Row {
   grossTotal: number;
   commissionRate: number;
   commission: number;
-  dokoonCourierFee: number;
+  loghmechiCourierFee: number;
   cashReceivedByRestaurant: number;
   restaurantDue: number;
 }
@@ -50,7 +50,7 @@ rows.forEach((row, i) => {
     await expect(line(`کمیسیون ${BRAND.name} (${fa(row.commissionRate)}٪)`)).toContainText(
       minus(row.commission),
     );
-    await expect(line(`هزینه‌ی پیک ${BRAND.name}`)).toContainText(minus(row.dokoonCourierFee));
+    await expect(line(`هزینه‌ی پیک ${BRAND.name}`)).toContainText(minus(row.loghmechiCourierFee));
     await expect(line('نقدی که رستوران گرفته')).toContainText(minus(row.cashReceivedByRestaurant));
     const due =
       row.restaurantDue > 0

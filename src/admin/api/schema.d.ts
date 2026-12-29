@@ -221,8 +221,142 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Change password; the server ends every other session of this admin and writes an audit entry
-         * @description 400 PASSWORD_CURRENT_INVALID (counts toward the lock) or PASSWORD_WEAK; 423 LOCKED.
+         * First password, step 3 (D-260) — the one-time setup token sets the password and signs the admin in
+         * @description The token lives 10 minutes. 401 UNAUTHORIZED = invalid, used or expired token; 422 = weak password.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FirstPasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description signed in (Set-Cookie) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminMe"];
+                    };
+                };
+                401: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auth/otp/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * SMS code for the first password and for a password change (D-260)
+         * @description Always the same 200, also for an unknown phone; never infer the state of the account from it.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PhoneRequest"];
+                };
+            };
+            responses: {
+                /** @description maybe sent */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PhoneCode"];
+                    };
+                };
+                429: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auth/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * First password, step 2 (D-260) — phone + code without a password returns the setup token
+         * @description 401 UNAUTHORIZED is the same for a wrong code, an unknown phone and an admin who has a password.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FirstVerifyRequest"];
+                };
+            };
+            responses: {
+                /** @description verified */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SetupToken"];
+                    };
+                };
+                401: components["responses"]["Problem"];
+                429: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auth/password/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change password with a fresh SMS code; the server ends every other session of this admin (audited)
+         * @description 401 UNAUTHORIZED = wrong code or wrong current password (counts toward the lock); 422 = weak password.
          */
         post: {
             parameters: {
@@ -244,8 +378,8 @@ export interface paths {
                     };
                     content?: never;
                 };
-                400: components["responses"]["Problem"];
-                423: components["responses"]["Problem"];
+                401: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
             };
         };
         delete?: never;
@@ -627,7 +761,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Create a CAMPAIGN code. payer DOKOON = Dokoon pays the discount (the restaurant keeps its full share); payer RESTAURANT = taken from that restaurant's share (needs `restaurantId`). 409 CODE_TAKEN when the code exists. */
+        /** Create a CAMPAIGN code. payer LOGHMECHI = Dokoon pays the discount (the restaurant keeps its full share); payer RESTAURANT = taken from that restaurant's share (needs `restaurantId`). 409 CODE_TAKEN when the code exists. */
         post: {
             parameters: {
                 query?: never;
@@ -1252,7 +1386,7 @@ export interface paths {
         };
         /**
          * All orders (KAN-218) — search and filters; phones come masked, newest first
-         * @description `q` matches the order number or the customer's phone (any digits, the server normalizes and compares the full number; the answer only ever shows the masked phone). `fulfillmentType` + `deliveryProvider` filter the «روش تحویل» stored on the order: DOKOON = DELIVERY+DOKOON, RESTAURANT = DELIVERY+RESTAURANT, PICKUP = PICKUP. Export of the same filters: `GET /admin/exports/orders`.
+         * @description `q` matches the order number or the customer's phone (any digits, the server normalizes and compares the full number; the answer only ever shows the masked phone). `fulfillmentType` + `deliveryProvider` filter the «روش تحویل» stored on the order: LOGHMECHI = DELIVERY+LOGHMECHI, RESTAURANT = DELIVERY+RESTAURANT, PICKUP = PICKUP. Export of the same filters: `GET /admin/exports/orders`.
          */
         get: {
             parameters: {
@@ -1310,7 +1444,7 @@ export interface paths {
         };
         /**
          * One order (KAN-219) — timeline, payment, money, courier, call log
-         * @description Every number is the server's (D-204): `money` holds the values stored on the order at placement; the panel never computes them. `fulfillmentType` + `deliveryProvider` are the order's own (D-203). The timeline only lists steps the method has (PICKUP: no courier step, no ON_WAY). `canCancel` / `cancelConsequence` (Persian text of what happens to the money, e.g. the refund) and `canAssignCourier` (only DOKOON orders in progress) are decided by the server. Phones are masked.
+         * @description Every number is the server's (D-204): `money` holds the values stored on the order at placement; the panel never computes them. `fulfillmentType` + `deliveryProvider` are the order's own (D-203). The timeline only lists steps the method has (PICKUP: no courier step, no ON_WAY). `canCancel` / `cancelConsequence` (Persian text of what happens to the money, e.g. the refund) and `canAssignCourier` (only LOGHMECHI orders in progress) are decided by the server. Phones are masked.
          */
         get: {
             parameters: {
@@ -1405,8 +1539,8 @@ export interface paths {
         };
         get?: never;
         /**
-         * Assign or change the courier of a DOKOON order (audited)
-         * @description Only for deliveryProvider DOKOON (400 NOT_DOKOON_ORDER otherwise). 409 COURIER_TAKEN when another courier accepted meanwhile.
+         * Assign or change the courier of a LOGHMECHI order (audited)
+         * @description Only for deliveryProvider LOGHMECHI (400 NOT_LOGHMECHI_ORDER otherwise). 409 COURIER_TAKEN when another courier accepted meanwhile.
          */
         put: {
             parameters: {
@@ -2315,6 +2449,297 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/fleets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Courier fleets, newest first (D-257) */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminFleetPage"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        /** Create a fleet and its manager's account (risky, audited; the manager signs in with an SMS code) */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminFleetInput"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminFleet"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/fleets/{id}/suspension": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Suspend or restore a fleet (risky, audited) */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SuspensionInput"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/fleets/{id}/commission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Courier commission of one fleet; null returns to the shared rate (super only, risky, audited, D-258) */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        commissionRate: number | null;
+                    } & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminFleet"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/payout-accounts/{kind}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "restaurants" | "couriers" | "fleets";
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Manual check of a partner's bank account (super only, D-260) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kind: "restaurants" | "couriers" | "fleets";
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PayoutAccount"];
+                    };
+                };
+                404: components["responses"]["Problem"];
+            };
+        };
+        /**
+         * Record that the owner of the Sheba was checked (super only, risky, audited)
+         * @description 409 PAYOUT_ACCOUNT_CHANGED when the Sheba is not the partner's current one. A fleet has no Sheba screen, so the checked one is stored on it.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    kind: "restaurants" | "couriers" | "fleets";
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PayoutAccountInput"] & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description recorded */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PayoutAccount"];
+                    };
+                };
+                409: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/payout-accounts/{kind}/{id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "restaurants" | "couriers" | "fleets";
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The full Sheba for the check at the bank (super only; every call is audited) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kind: "restaurants" | "couriers" | "fleets";
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            value: string;
+                        };
+                    };
+                };
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/restaurants": {
         parameters: {
             query?: never;
@@ -2783,7 +3208,7 @@ export interface paths {
         /**
          * Full or partial refund with the payer (D-217, D-218)
          * @description Online order: back to the same card through the gateway (D-196). Cash order: a single-use personal discount code for the exact amount, 90 days, any restaurant (D-218); shown in the linked ticket.
-         *     The finance module reverses the old commission entry and writes a new one on grossTotal − refunded (floor); the restaurant sees «اصلاح بازگشت وجه». payer default: RESTAURANT for missing/wrong items or food quality, DOKOON for late delivery or a Dokoon courier problem (the panel preselects from the reason; the admin can change it).
+         *     The finance module reverses the old commission entry and writes a new one on grossTotal − refunded (floor); the restaurant sees «اصلاح بازگشت وجه». payer default: RESTAURANT for missing/wrong items or food quality, LOGHMECHI for late delivery or a Dokoon courier problem (the panel preselects from the reason; the admin can change it).
          *     409 REFUND_EXCEEDS (amount above what is left), 409 GATEWAY_NO_PARTIAL (gateway cannot refund partially).
          */
         post: {
@@ -2833,7 +3258,7 @@ export interface paths {
         };
         /**
          * Settlement rows of restaurants or couriers (KAN-228, D-205); every number comes from the server, the panel never adds or subtracts
-         * @description RESTAURANT rows: online sales, cash sales, commission, Dokoon-courier fee, the restaurant's own discount, cash held by the restaurant, previous balance, net. net < 0 → status DEBTOR with `carried` (the amount carried to the next settlement); a DEBTOR row can never be paid out (409 NOT_PAYABLE). A full cancel is a reversing entry (`reversedAmount`), the old entry stays. COURIER rows carry only DOKOON-method cash (D-205). Sheba is always masked here; the full value only comes from `/copy`. Export: `GET /admin/exports/settlements-restaurant|settlements-courier`.
+         * @description RESTAURANT rows: online sales, cash sales, commission, Dokoon-courier fee, the restaurant's own discount, cash held by the restaurant, previous balance, net. net < 0 → status DEBTOR with `carried` (the amount carried to the next settlement); a DEBTOR row can never be paid out (409 NOT_PAYABLE). A full cancel is a reversing entry (`reversedAmount`), the old entry stays. COURIER rows carry only LOGHMECHI-method cash (D-205). Sheba is always masked here; the full value only comes from `/copy`. Export: `GET /admin/exports/settlements-restaurant|settlements-courier`.
          */
         get: {
             parameters: {
@@ -2866,6 +3291,123 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settlements/restaurants/{id}/finalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close the unsettled orders of one restaurant into a statement (risky, audited, D-262)
+         * @description 409 NO_ELIGIBLE_ORDERS when nothing is left to settle.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        cityId: string;
+                    } & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Settlement"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settlements/couriers/{id}/finalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close one finished week (Saturday to Friday, Tehran) of a courier or a fleet (risky, audited, D-262)
+         * @description 409 STATEMENT_ALREADY_FROZEN when the week was closed before.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        cityId: string;
+                        isFleet: boolean;
+                        /**
+                         * Format: date
+                         * @description a Saturday at least 7 days ago
+                         */
+                        periodStart: string;
+                    } & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Settlement"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2938,7 +3480,7 @@ export interface paths {
         put?: never;
         /**
          * Record that the payout was made (risky, audited, idempotent)
-         * @description Same Idempotency-Key = same result. 409 ALREADY_RECORDED when it was recorded before; 409 NOT_PAYABLE for a DEBTOR row.
+         * @description Same Idempotency-Key = same result. 409 ALREADY_RECORDED when it was recorded before; 409 NOT_PAYABLE for a DEBTOR row; 409 PAYOUT_ACCOUNT_UNAVAILABLE without a checked account; a large payout stays PENDING with requiresSecondApproval until another super admin confirms (409 SECOND_APPROVER_REQUIRED for the same one).
          */
         post: {
             parameters: {
@@ -3320,6 +3862,441 @@ export interface paths {
             };
         };
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/payments/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Refunds that are paid by hand, newest first (D-262) */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "pending" | "manual_required" | "succeeded" | "failed";
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RefundQueuePage"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/payments/refunds/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the bank reference of a refund paid outside the panel (audited, final) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        bankReference: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RefundQueueItem"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Food reviews by moderation status (D-262) */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "pending" | "approved" | "rejected" | "removed";
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReviewQueuePage"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reviews/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish, reject or remove one review */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FoodReviewDecision"];
+                };
+            };
+            responses: {
+                /** @description done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                400: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settings/review-moderation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is published without a check (super only) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReviewModeration"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        /** Replace the moderation rule (super only) */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReviewModeration"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReviewModeration"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/content/pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: components["schemas"]["ContentSlug"];
+            };
+            cookie?: never;
+        };
+        /** One public text; 404 while it was never written (super only, D-262) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: components["schemas"]["ContentSlug"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminContentPage"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        /** Replace a public text; partner terms have their own versioned command (super only) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: components["schemas"]["ContentSlug"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminContentPage"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminContentPage"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/content/pages/partner-terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Publish a new version of the restaurant partner terms (super only, risky, audited)
+         * @description Until a version is published, registration and the rescue courier answer 503 PARTNER_TERMS_UNAVAILABLE.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description A new UUID per user action; the server answers a repeated key with the first result. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title: string;
+                        body: string;
+                    } & components["schemas"]["RiskConfirm"];
+                };
+            };
+            responses: {
+                /** @description published */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            title: string;
+                            body: string;
+                            version: string;
+                        };
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/content/faqs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Questions of the customer app and the site (super only) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminFaqList"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        /** Replace the customer questions (super only) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminFaqList"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminFaqList"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                403: components["responses"]["Problem"];
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -4040,6 +5017,96 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdminFleet: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            type: "taxi" | "motor_team";
+            cityId: string;
+            managerId?: string;
+            active: boolean;
+            /** @description own courier commission of the fleet; null = the shared rate (D-258) */
+            commissionRate?: number | null;
+        };
+        RefundQueueItem: {
+            id: string;
+            orderId: string;
+            /** @description toman */
+            amount: number;
+            reason: string;
+            /** @enum {string} */
+            status: "pending" | "manual_required" | "succeeded" | "failed";
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RefundQueuePage: {
+            items: components["schemas"]["RefundQueueItem"][];
+            nextCursor?: string | null;
+        };
+        ReviewQueueItem: {
+            id: string;
+            restaurantId: string;
+            rating: number;
+            text: string;
+            /** Format: date-time */
+            submittedAt: string;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected" | "removed";
+        };
+        ReviewQueuePage: {
+            items: components["schemas"]["ReviewQueueItem"][];
+            nextCursor?: string | null;
+        };
+        FoodReviewDecision: {
+            /** @enum {string} */
+            decision: "approve" | "reject" | "remove";
+            reason: string;
+        };
+        ReviewModeration: {
+            autoApproveDeliveredOrders: boolean;
+            bannedWords: string[];
+        };
+        /** @enum {string} */
+        ContentSlug: "about" | "terms" | "privacy" | "partner-terms";
+        AdminContentPage: {
+            title: string;
+            body: string;
+            published: boolean;
+        };
+        AdminFaqItem: {
+            question: string;
+            answer: string;
+        };
+        AdminFaqList: {
+            items: components["schemas"]["AdminFaqItem"][];
+        };
+        PayoutAccount: {
+            /** @enum {string} */
+            kind: "restaurants" | "couriers" | "fleets";
+            id: string;
+            name: string;
+            shebaMasked?: string | null;
+            bank?: string;
+            verified: boolean;
+            holderName?: string | null;
+            /** Format: date-time */
+            verifiedAt?: string | null;
+        };
+        PayoutAccountInput: {
+            sheba: string;
+            holderName: string;
+        };
+        AdminFleetPage: {
+            items: components["schemas"]["AdminFleet"][];
+            nextCursor?: string | null;
+        };
+        AdminFleetInput: {
+            cityId: string;
+            name: string;
+            /** @enum {string} */
+            type: "taxi" | "motor_team";
+            managerPhone: string;
+        };
         Problem: {
             /** @description machine code e.g. VALIDATION, INVALID_CREDENTIALS, OTP_INVALID, LOCKED, RATE_LIMITED, SESSION_EXPIRED, CSRF_INVALID, FORBIDDEN_ROLE, FORBIDDEN_CITY, CONFLICT */
             code: string;
@@ -4105,7 +5172,7 @@ export interface components {
         FaultCostSettingsUpdate: {
             faultCancelFeePercent: number | null;
         } & components["schemas"]["RiskConfirm"];
-        /** @description DOKOON delivery orders only (D-245). NOT_FOUND = «پیک پیدا نشد» (end of the last wave); the admin can assign a courier by hand. */
+        /** @description LOGHMECHI delivery orders only (D-245). NOT_FOUND = «پیک پیدا نشد» (end of the last wave); the admin can assign a courier by hand. */
         OrderDispatchInfo: {
             /** @enum {string} */
             state: "SEARCHING" | "FOUND" | "NOT_FOUND";
@@ -4256,9 +5323,11 @@ export interface components {
             grossTotal: number;
             commissionRate: number;
             commission: number;
-            dokoonDiscount: number;
+            loghmechiDiscount: number;
             customerPays: number;
-            dokoonCourierFee: number;
+            loghmechiCourierFee: number;
+            /** @description commission on the fee of the restaurant's own courier */
+            courierCommission?: number;
             restaurantShare: number;
             cashHeldByRestaurant: number;
             /** @description restaurantShare − cashHeldByRestaurant; positive = Dokoon owes the restaurant, negative = the restaurant owes Dokoon */
@@ -4415,9 +5484,30 @@ export interface components {
             challengeId: string;
         };
         ChangePasswordRequest: {
-            current: string;
-            /** @description at least 12 characters with a letter and a digit (prototype rule) */
-            next: string;
+            code: string;
+            currentPassword: string;
+            newPassword: components["schemas"]["NewPassword"];
+        };
+        /** @description at least 12 characters with a letter and a digit (prototype rule) */
+        NewPassword: string;
+        PhoneRequest: {
+            phone: string;
+        };
+        PhoneCode: {
+            resendAfterSec: number;
+            codeLength: number;
+        };
+        FirstVerifyRequest: {
+            phone: string;
+            code: string;
+        };
+        SetupToken: {
+            /** @description one-time, 10 minutes; kept in memory only */
+            setupToken: string | null;
+        };
+        FirstPasswordRequest: {
+            setupToken: string;
+            newPassword: components["schemas"]["NewPassword"];
         };
         /** @enum {string} */
         AdminRole: "super" | "city";
@@ -4556,7 +5646,7 @@ export interface components {
         /** @enum {string} */
         DiscountCodeKind: "CAMPAIGN" | "PERSONAL_REFUND";
         /** @enum {string} */
-        DiscountPayer: "DOKOON" | "RESTAURANT";
+        DiscountPayer: "LOGHMECHI" | "RESTAURANT";
         /** @enum {string} */
         DiscountType: "PERCENT" | "AMOUNT";
         DiscountCode: {
@@ -4626,7 +5716,7 @@ export interface components {
             commission: number;
             restaurantShare: number;
             /** @description what Dokoon pays for the discount (0 when the restaurant pays) */
-            dokoonCost: number;
+            loghmechiCost: number;
         };
         DiscountUsage: {
             orderId: string;
@@ -4642,10 +5732,10 @@ export interface components {
             total: number;
         };
         /**
-         * @description D-207. «روش تحویل» of an order = fulfillmentType + deliveryProvider: DOKOON, RESTAURANT or PICKUP (deliveryProvider null).
+         * @description D-207. «روش تحویل» of an order = fulfillmentType + deliveryProvider: LOGHMECHI, RESTAURANT or PICKUP (deliveryProvider null).
          * @enum {string}
          */
-        DeliveryProvider: "RESTAURANT" | "DOKOON";
+        DeliveryProvider: "RESTAURANT" | "LOGHMECHI";
         /** @enum {string} */
         FulfillmentType: "DELIVERY" | "PICKUP";
         SuspensionInput: {
@@ -4883,12 +5973,15 @@ export interface components {
         };
         /** @description Initial server values (never in code): commission 12, debt cap 3,000,000, warning 80 (D-215, D-219). */
         FinanceSettings: {
-            /** @description Dokoon-courier delivery fee by distance (DOKOON method only; pickup and restaurant courier never use it). Sorted by upToKm; the last tier has upToKm null. Rendered from the server, never computed in the panel. */
+            /** @description Dokoon-courier delivery fee by distance (LOGHMECHI method only; pickup and restaurant courier never use it). Sorted by upToKm; the last tier has upToKm null. Rendered from the server, never computed in the panel. */
             courierFeeTiers?: {
                 upToKm: number | null;
                 fee: number;
             }[];
+            /** @description on the items only (D-258) */
             defaultCommissionRate: number;
+            /** @description on the delivery fee, shared by every courier without a fleet rate; omitted in PUT = unchanged (D-258) */
+            courierCommissionRate?: number;
             defaultDebtCap: number | null;
             debtWarnPercent: number;
             ownCourierLimits: {
@@ -4907,13 +6000,16 @@ export interface components {
                 orders: number;
                 grossTotal: number;
                 commission: number;
-                dokoonCourierFees?: number;
+                loghmechiCourierFees?: number;
+                /** @description commission on the fee of the restaurant's own courier */
+                courierCommission?: number;
                 refundAdjustments?: number;
             }[];
             total: {
                 orders?: number;
                 grossTotal?: number;
                 commission?: number;
+                courierCommission?: number;
             };
         };
         RestaurantDebt: {
@@ -4947,8 +6043,23 @@ export interface components {
             cashSales?: number;
             /** @description RESTAURANT only; stored per order */
             commission?: number;
+            /** @description commission on delivery fees (D-258) */
+            courierCommission?: number | null;
             /** @description RESTAURANT only */
-            dokoonCourierFee?: number;
+            restaurantId?: string;
+            /** @description COURIER only; the courier or the fleet that is paid */
+            beneficiaryId?: string;
+            /** @description COURIER only */
+            isFleet?: boolean;
+            /** @description a large payout needs a second super admin; the first confirm keeps it PENDING */
+            requiresSecondApproval?: boolean;
+            firstApprovedBy?: string | null;
+            /** Format: date-time */
+            firstApprovedAt?: string | null;
+            /** @description NO_VERIFIED_BANK_SNAPSHOT = check the bank account first */
+            bankCopyBlockedReason?: string | null;
+            /** @description RESTAURANT only */
+            loghmechiCourierFee?: number;
             /** @description RESTAURANT only; the restaurant's own discount */
             ownDiscount?: number;
             /** @description RESTAURANT only; cash the restaurant holds (own courier / pickup) */
@@ -4956,7 +6067,7 @@ export interface components {
             previousBalance?: number;
             /** @description COURIER only */
             earned?: number;
-            /** @description COURIER only; DOKOON-method cash only */
+            /** @description COURIER only; LOGHMECHI-method cash only */
             cashInHand?: number;
             /** @description debt taken from this payout (server) */
             debtOffset?: number;
@@ -5089,7 +6200,7 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
                 /** @enum {string|null} */
-                payer?: "RESTAURANT" | "DOKOON" | null;
+                payer?: "RESTAURANT" | "LOGHMECHI" | null;
             }[];
         };
         PaymentPage: components["schemas"]["Page"] & {
@@ -5102,7 +6213,7 @@ export interface components {
             payment: components["schemas"]["PaymentDetail"];
         };
         /** @enum {string} */
-        RefundPayer: "RESTAURANT" | "DOKOON";
+        RefundPayer: "RESTAURANT" | "LOGHMECHI";
         RefundRequest: {
             /** @description toman */
             amount: number;
@@ -5232,7 +6343,7 @@ export interface components {
                  * @description D-251; default NONE
                  * @enum {string}
                  */
-                fault?: "RESTAURANT" | "DOKOON" | "CUSTOMER" | "NONE";
+                fault?: "RESTAURANT" | "LOGHMECHI" | "CUSTOMER" | "NONE";
                 appliesTo: components["schemas"]["FulfillmentType"][];
             }[];
             /** @description read-only here: a city's own «تلفن پشتیبانی», when filled, overrides `phone` for that city (edited on the city screen) */
@@ -5242,6 +6353,11 @@ export interface components {
                 phone: string;
             }[];
             restaurantFaq?: {
+                q: string;
+                a: string;
+            }[];
+            /** @description FAQ of the courier app (GET /c/faq, D-261); left out = unchanged */
+            courierFaq?: {
                 q: string;
                 a: string;
             }[];
@@ -5266,7 +6382,7 @@ export interface components {
         Page: number;
         /** @description Delivery-method filter for order lists, reports and exports (D-207; KAN-218 uses it on its order list) */
         FulfillmentTypeFilter: "DELIVERY" | "PICKUP";
-        DeliveryProviderFilter: "RESTAURANT" | "DOKOON";
+        DeliveryProviderFilter: "RESTAURANT" | "LOGHMECHI";
         PageSize: number;
     };
     requestBodies: never;

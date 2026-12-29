@@ -14,5 +14,5 @@ const meta = {
 export default meta;
 type S = StoryObj<typeof meta>;
 export const Empty: S = {};
-export const Ok: S = { args: { value: 'DOKOON10', status: 'ok', message: 'کد تخفیف اعمال شد' } };
+export const Ok: S = { args: { value: 'LOGHME10', status: 'ok', message: 'کد تخفیف اعمال شد' } };
 export const Err: S = { args: { value: 'ABC', status: 'err', message: 'کد تخفیف معتبر نیست' } };

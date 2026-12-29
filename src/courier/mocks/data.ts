@@ -63,7 +63,7 @@ export const me = (
     ? {}
     : {
         nationalIdMasked: '007*****12',
-        plate: '12 345 67',
+        plate: '12345678',
         shebaMasked: 'IR** **** **** **** **** **42 10',
         shebaChangePending,
         city: 'شهرضا',
@@ -85,20 +85,20 @@ export interface OfferSeed {
 }
 
 /**
- * Delivery method of an order on the server (D-207). The courier API only ever sees DELIVERY + DOKOON
+ * Delivery method of an order on the server (D-207). The courier API only ever sees DELIVERY + LOGHMECHI
  * (server filter, D-208, contract note 65): the mock keeps other methods in its "server" pool and filters
  * them out exactly where the server does, so the app never filters anything itself.
  */
 export interface ServerMethod {
   fulfillmentType: 'DELIVERY' | 'PICKUP';
-  deliveryProvider: 'DOKOON' | 'RESTAURANT' | null;
+  deliveryProvider: 'LOGHMECHI' | 'RESTAURANT' | null;
 }
 export const courierVisible = (m: ServerMethod) =>
-  m.fulfillmentType === 'DELIVERY' && m.deliveryProvider === 'DOKOON';
-const DOKOON = { fulfillmentType: 'DELIVERY', deliveryProvider: 'DOKOON' } as const;
+  m.fulfillmentType === 'DELIVERY' && m.deliveryProvider === 'LOGHMECHI';
+const LOGHMECHI = { fulfillmentType: 'DELIVERY', deliveryProvider: 'LOGHMECHI' } as const;
 const dokoon = (s: OfferSeed): OfferSeed => ({
-  offer: { ...DOKOON, ...s.offer },
-  order: { ...DOKOON, ...s.order },
+  offer: { ...LOGHMECHI, ...s.offer },
+  order: { ...LOGHMECHI, ...s.order },
 });
 
 const RAW_OFFERS: OfferSeed[] = [
@@ -212,7 +212,7 @@ const HIDDEN_OFFERS: (OfferSeed & { method: ServerMethod })[] = [
 ];
 /** Everything the server has ready for pickup by a courier, before its filter. */
 export const serverOfferPool: (OfferSeed & { method: ServerMethod })[] = [
-  ...offerSeeds.map((s) => ({ ...s, method: { ...DOKOON } as ServerMethod })),
+  ...offerSeeds.map((s) => ({ ...s, method: { ...LOGHMECHI } as ServerMethod })),
   ...HIDDEN_OFFERS,
 ];
 /** Ids of orders the courier must never see (tests). */
@@ -294,12 +294,12 @@ export function serverHistory(now = Date.now()): (HistoryItem & { method: Server
   });
   return [
     hidden('h-own', { fulfillmentType: 'DELIVERY', deliveryProvider: 'RESTAURANT' }),
-    ...seedTrips(now).map((t) => ({ ...t, method: { ...DOKOON } as ServerMethod })),
+    ...seedTrips(now).map((t) => ({ ...t, method: { ...LOGHMECHI } as ServerMethod })),
     hidden('h-pickup', { fulfillmentType: 'PICKUP', deliveryProvider: null }),
   ];
 }
 
-/** History after the server filter (DELIVERY + DOKOON only), as GET /c/orders/history serves it. */
+/** History after the server filter (DELIVERY + LOGHMECHI only), as GET /c/orders/history serves it. */
 export function seedHistory(now = Date.now()): HistoryItem[] {
   return serverHistory(now)
     .filter((h) => courierVisible(h.method))
@@ -313,7 +313,7 @@ function seedTrips(now: number): HistoryItem[] {
   return Array.from({ length: 45 }, (_, i) => {
     const cash = i % 3 === 0;
     return {
-      ...DOKOON,
+      ...LOGHMECHI,
       id: `h${i + 1}`,
       no: 4820 - i,
       rest: rests[i % rests.length],
@@ -341,7 +341,7 @@ export const earnings: Record<EarningsPeriod, Earnings> = {
     avg: 80000,
     balance: 1_320_000,
     cashHeld: 598000,
-    dokoonOwes: 1_918_000,
+    loghmechiOwes: 1_918_000,
     chart: bars(['۱۰', '۱۲', '۱۴', '۱۶', '۱۸'], [40000, 120000, 150000, 60000, 110000]),
   },
   week: {
@@ -352,7 +352,7 @@ export const earnings: Record<EarningsPeriod, Earnings> = {
     avg: 75000,
     balance: 1_320_000,
     cashHeld: 598000,
-    dokoonOwes: 1_918_000,
+    loghmechiOwes: 1_918_000,
     chart: bars(
       ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'],
       [420000, 380000, 510000, 300000, 450000, 480000, 320000],
@@ -366,7 +366,7 @@ export const earnings: Record<EarningsPeriod, Earnings> = {
     avg: 75000,
     balance: 1_320_000,
     cashHeld: 598000,
-    dokoonOwes: 1_918_000,
+    loghmechiOwes: 1_918_000,
     chart: bars(['هفته ۱', 'هفته ۲', 'هفته ۳', 'هفته ۴'], [2_600_000, 2_890_000, 3_050_000, 2_860_000]),
   },
 };
@@ -422,7 +422,7 @@ export const courierFaq = [
   },
   {
     q: 'نقدی که از مشتری گرفتم چه می‌شود؟',
-    a: 'در سفارش نقدی پول را از مشتری می‌گیرید و هنگام تحویل مبلغ دریافتی را وارد می‌کنید. اگر با مبلغ سفارش فرق داشت، مغایرت گزارش می‌شود. روش تسویه‌ی نقدی هنوز قطعی نشده و اعداد بخش درآمد نمونه‌اند.',
+    a: 'در سفارش نقدی پول را از مشتری می‌گیرید و هنگام تحویل مبلغ دریافتی را وارد می‌کنید. اگر با مبلغ سفارش فرق داشت، مغایرت گزارش می‌شود. نقدی که گرفته‌اید از طلب شما کم می‌شود و هفتگی تسویه می‌شود.',
   },
   {
     q: 'چرا موقعیتم ثبت می‌شود؟',

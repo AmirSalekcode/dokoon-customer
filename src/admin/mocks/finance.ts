@@ -36,7 +36,7 @@ function seedSettlements(): Settlement[] {
       onlineSales: 0,
       cashSales: 0,
       commission: 0,
-      dokoonCourierFee: 0,
+      loghmechiCourierFee: 0,
       ownDiscount: 0,
       cashHeld: 0,
       previousBalance: 0,
@@ -69,8 +69,10 @@ function seedSettlements(): Settlement[] {
       status: 'PENDING',
       onlineSales: 4_200_000,
       cashSales: 1_500_000,
+      restaurantId: 'r1',
+      bankCopyBlockedReason: null,
       commission: 684_000,
-      dokoonCourierFee: 150_000,
+      loghmechiCourierFee: 150_000,
       ownDiscount: 100_000,
       cashHeld: 300_000,
       previousBalance: 0,
@@ -119,7 +121,20 @@ function seedSettlements(): Settlement[] {
       net: 500_000,
       paidAt: '2026-12-13T09:00:00Z',
     }),
-    cour({ id: 'c3', name: 'امیر نوری', cityId: 'nain', status: 'PENDING', earned: 300_000, net: 300_000 }),
+    cour({
+      id: 'c3',
+      name: 'امیر نوری',
+      cityId: 'nain',
+      status: 'PENDING',
+      earned: 300_000,
+      net: 300_000,
+      beneficiaryId: 'k3',
+      isFleet: false,
+      holderName: '',
+      bank: '',
+      shebaMasked: null,
+      bankCopyBlockedReason: 'NO_VERIFIED_BANK_SNAPSHOT',
+    }),
   ];
 }
 const FULL: Record<string, string> = {
@@ -171,6 +186,7 @@ type Report = components['schemas']['CommissionReport'];
 /** The server's initial finance values (live ONLY here and on the server, D-221). */
 const seedFinance = (): FinanceSettings => ({
   defaultCommissionRate: 12,
+  courierCommissionRate: 12,
   defaultDebtCap: 3_000_000,
   debtWarnPercent: 80,
   ownCourierLimits: { maxFee: 60_000, maxRadiusKm: 6 },
@@ -189,11 +205,11 @@ const overrides = seedOverrides();
 const reportRows: Report['rows'] = [
   {
     fulfillmentType: 'DELIVERY',
-    deliveryProvider: 'DOKOON',
+    deliveryProvider: 'LOGHMECHI',
     orders: 120,
     grossTotal: 66_000_000,
     commission: 7_920_000,
-    dokoonCourierFees: 6_000_000,
+    loghmechiCourierFees: 6_000_000,
     refundAdjustments: -120_000,
   },
   {
@@ -202,7 +218,7 @@ const reportRows: Report['rows'] = [
     orders: 40,
     grossTotal: 22_000_000,
     commission: 2_640_000,
-    dokoonCourierFees: 0,
+    loghmechiCourierFees: 0,
     refundAdjustments: 0,
   },
   {
@@ -211,7 +227,7 @@ const reportRows: Report['rows'] = [
     orders: 25,
     grossTotal: 12_500_000,
     commission: 1_500_000,
-    dokoonCourierFees: 0,
+    loghmechiCourierFees: 0,
     refundAdjustments: 0,
   },
 ];
@@ -622,6 +638,44 @@ export function makeFinanceHandlers(d: FinanceDeps) {
           (!text || r.name.includes(text)),
       );
       return HttpResponse.json(page(rows, q));
+    }),
+    http.post(p('/settlements/restaurants/:id/finalize'), async ({ params, request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const b = (await request.json()) as { cityId: string; reason?: string; password?: string };
+      const bad = d.checkConfirm(b);
+      if (bad) return bad;
+      const id = `fin-${params.id}`;
+      if (settlements.some((x) => x.id === id))
+        return d.problem(409, 'NO_ELIGIBLE_ORDERS', 'سفارشی برای تسویه نیست');
+      const row = {
+        ...settlements.find((x) => x.kind === 'RESTAURANT')!,
+        id,
+        cityId: b.cityId,
+        status: 'PENDING' as const,
+      };
+      settlements = [row, ...settlements];
+      d.logAudit(g.me, 'SETTLEMENT_CLOSED', row, null, row.net, b.reason ?? '', 'settlement');
+      return HttpResponse.json(row);
+    }),
+    http.post(p('/settlements/couriers/:id/finalize'), async ({ params, request }) => {
+      const g = gate();
+      if ('res' in g) return g.res;
+      const b = (await request.json()) as { cityId: string; reason?: string; password?: string };
+      const bad = d.checkConfirm(b);
+      if (bad) return bad;
+      const id = `fin-${params.id}`;
+      if (settlements.some((x) => x.id === id))
+        return d.problem(409, 'STATEMENT_ALREADY_FROZEN', 'سفارشی برای تسویه نیست');
+      const row = {
+        ...settlements.find((x) => x.kind === 'COURIER')!,
+        id,
+        cityId: b.cityId,
+        status: 'PENDING' as const,
+      };
+      settlements = [row, ...settlements];
+      d.logAudit(g.me, 'SETTLEMENT_CLOSED', row, null, row.net, b.reason ?? '', 'settlement');
+      return HttpResponse.json(row);
     }),
     http.post(p('/settlements/:id/copy'), async ({ params, request }) => {
       const g = gate();

@@ -150,7 +150,7 @@ describe('track page', () => {
 
 // KAN-264: the step bar renders the server's per-method stages; contacts and place follow the method.
 const stage = (key: string, label: string, state: 'done' | 'current' | 'todo') => ({ key, label, state });
-const DOKOON = [
+const LOGHMECHI = [
   stage('PLACED', 'ثبت شد', 'done'),
   stage('ACCEPTED', 'تأیید رستوران', 'done'),
   stage('PREPARING', 'در حال آماده‌سازی', 'done'),
@@ -177,8 +177,8 @@ describe('track page, delivery method (KAN-264)', () => {
         status: 'ON_THE_WAY',
         step: 3,
         fulfillmentType: 'DELIVERY',
-        deliveryProvider: 'DOKOON',
-        stages: DOKOON,
+        deliveryProvider: 'LOGHMECHI',
+        stages: LOGHMECHI,
         courier: { name: 'رضا', phone: '09130000000' },
       },
     ];
@@ -199,7 +199,7 @@ describe('track page, delivery method (KAN-264)', () => {
         step: 3,
         fulfillmentType: 'DELIVERY',
         deliveryProvider: 'RESTAURANT',
-        stages: DOKOON.filter((s) => s.key !== 'READY'),
+        stages: LOGHMECHI.filter((s) => s.key !== 'READY'),
         courier: { name: 'رضا', phone: '09130000000' },
       },
     ];

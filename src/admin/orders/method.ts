@@ -5,16 +5,16 @@ import { BRAND } from '@/brand';
 type Order = Pick<components['schemas']['LiveOrder'], 'fulfillmentType' | 'deliveryProvider'>;
 
 /** «روش تحویل» of an order (D-203/D-207): read from the order itself, never from the restaurant's current setting. */
-export type DeliveryMethod = 'DOKOON' | 'RESTAURANT' | 'PICKUP';
-export const DELIVERY_METHODS: readonly DeliveryMethod[] = ['DOKOON', 'RESTAURANT', 'PICKUP'];
+export type DeliveryMethod = 'LOGHMECHI' | 'RESTAURANT' | 'PICKUP';
+export const DELIVERY_METHODS: readonly DeliveryMethod[] = ['LOGHMECHI', 'RESTAURANT', 'PICKUP'];
 
 export function deliveryMethod(o: Order): DeliveryMethod {
   if (o.fulfillmentType === 'PICKUP') return 'PICKUP';
-  return o.deliveryProvider ?? 'DOKOON';
+  return o.deliveryProvider ?? 'LOGHMECHI';
 }
 
 export const METHOD_LABEL: Record<DeliveryMethod, string> = {
-  DOKOON: `پیک ${BRAND.name}`,
+  LOGHMECHI: `پیک ${BRAND.name}`,
   RESTAURANT: 'پیک رستوران',
   PICKUP: 'حضوری',
 };

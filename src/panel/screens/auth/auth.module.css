@@ -105,12 +105,6 @@
   font-size: var(--fs-14);
   font-weight: var(--fw-bold);
 }
-.demo {
-  margin: 0;
-  font-size: var(--fs-12);
-  color: var(--mu);
-  text-align: center;
-}
 .note {
   margin: 0;
   padding: var(--sp-3) var(--sp-4);

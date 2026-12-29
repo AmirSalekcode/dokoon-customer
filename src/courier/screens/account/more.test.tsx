@@ -94,14 +94,14 @@ describe('my documents', () => {
 
     await userEvent.upload(
       within(top()).getByTestId('doc-file'),
-      new File([new Uint8Array(1000)], 'ins.pdf', { type: 'application/pdf' }),
+      new File([new Uint8Array(1000)], 'ins.jpg', { type: 'image/jpeg' }),
     );
     // No row picked yet: nothing is sent.
     expect(within(list).queryByText('در حال بررسی')).toBeNull();
     await userEvent.click(within(top()).getByRole('button', { name: 'بارگذاری مجدد بیمه‌نامه شخص ثالث' }));
     await userEvent.upload(
       within(top()).getByTestId('doc-file'),
-      new File([new Uint8Array(1000)], 'ins.pdf', { type: 'application/pdf' }),
+      new File([new Uint8Array(1000)], 'ins.jpg', { type: 'image/jpeg' }),
     );
     await waitFor(() => expect(list).toHaveTextContent('در حال بررسی'));
     expect(within(top()).queryByRole('button', { name: 'بارگذاری مجدد بیمه‌نامه شخص ثالث' })).toBeNull();
@@ -116,7 +116,7 @@ describe('my documents', () => {
     await userEvent.click(await within(top()).findByRole('button', { name: 'بارگذاری مجدد بیمه‌نامه شخص ثالث' }));
     await userEvent.upload(
       within(top()).getByTestId('doc-file'),
-      new File([new Uint8Array(11 * 1024 * 1024)], 'big.pdf', { type: 'application/pdf' }),
+      new File([new Uint8Array(11 * 1024 * 1024)], 'big.jpg', { type: 'image/jpeg' }),
     );
     await waitFor(() => expect(useToast.getState().toasts.map((t) => t.text).join()).toMatch(/حجم/));
   });

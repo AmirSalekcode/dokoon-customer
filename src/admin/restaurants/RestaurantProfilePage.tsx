@@ -8,6 +8,7 @@ import { formatMoney, formatNumber, toFaDigits } from '@/lib/format';
 import type { components } from '../api/schema';
 import { adminApi, useAdminSession } from '../auth/session';
 import { RiskyActionDialog, type RiskChange } from '../components/RiskyActionDialog';
+import { FinalizeDialog } from '../finance/FinalizeDialog';
 import { goUrl, pathOf, useAdminRouter } from '../router/router';
 import { isOffline } from '../table/useList';
 import { commissionSchema, deliveryFormSchema } from '../validation/restaurant';
@@ -31,7 +32,7 @@ type Tab = (typeof TABS)[number][0];
 
 const PROVIDER_LABEL: Record<Provider, string> = {
   RESTAURANT: 'پیک خود رستوران',
-  DOKOON: `پیک ${BRAND.name}`,
+  LOGHMECHI: `پیک ${BRAND.name}`,
 };
 const rate = (n: number) => `${toFaDigits(String(n))}٪`;
 const when = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
@@ -54,7 +55,7 @@ function Kv({ rows }: { rows: readonly (readonly [string, React.ReactNode])[] })
 }
 
 function DeliveryTab({ r, d, reload }: { r: Profile; d: Delivery; reload: () => void }) {
-  const [provider, setProvider] = useState<Provider>(d.deliveryProvider ?? 'DOKOON');
+  const [provider, setProvider] = useState<Provider>(d.deliveryProvider ?? 'LOGHMECHI');
   const [fee, setFee] = useState(d.ownCourierFee == null ? '' : String(d.ownCourierFee));
   const [radius, setRadius] = useState(d.ownCourierRadiusKm == null ? '' : String(d.ownCourierRadiusKm));
   const [errs, setErrs] = useState<{ fee?: string; radius?: string }>({});
@@ -107,7 +108,7 @@ function DeliveryTab({ r, d, reload }: { r: Profile; d: Delivery; reload: () => 
       </p>
       <fieldset className={s.radios}>
         <legend className={s.note}>نوع پیک</legend>
-        {(['DOKOON', 'RESTAURANT'] as const).map((p) => (
+        {(['LOGHMECHI', 'RESTAURANT'] as const).map((p) => (
           <label key={p} className={s.radio}>
             <input type="radio" name="provider" checked={provider === p} onChange={() => setProvider(p)} />
             {PROVIDER_LABEL[p]}
@@ -144,7 +145,7 @@ function DeliveryTab({ r, d, reload }: { r: Profile; d: Delivery; reload: () => 
         <p className={s.note}>پله‌های هزینه‌ی ارسال فقط برای «پیک {BRAND.name}» اعمال می‌شود.</p>
       )}
       <div>
-        <Button onClick={submit} disabled={current === provider && provider === 'DOKOON'}>
+        <Button onClick={submit} disabled={current === provider && provider === 'LOGHMECHI'}>
           ثبت تغییر نوع پیک
         </Button>
       </div>
@@ -210,7 +211,7 @@ function CommissionTab({ r, reload }: { r: Profile; reload: () => void }) {
     <div className={s.panel}>
       <Kv
         rows={[
-          ['نرخ اعمال‌شده', `${rate(effective)} از کل مبلغ با هزینه‌ی ارسال`],
+          ['نرخ اعمال‌شده', `${rate(effective)} از مبلغ غذاها`],
           ['نوع', own == null ? 'پیش‌فرض' : 'استثنای این رستوران'],
         ]}
       />
@@ -278,6 +279,7 @@ export default function RestaurantProfilePage() {
   >({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [suspending, setSuspending] = useState(false);
+  const [closing, setClosing] = useState(false);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
@@ -337,6 +339,11 @@ export default function RestaurantProfilePage() {
       <div className={s.head}>
         <h2>{r.name}</h2>
         {statusBadge(r)}
+        {r.cityId ? (
+          <Button variant="secondary" onClick={() => setClosing(true)}>
+            بستن تسویه
+          </Button>
+        ) : null}
         <Button variant={r.status === 'ACTIVE' ? 'danger' : 'primary'} onClick={() => setSuspending(true)}>
           {r.status === 'ACTIVE' ? 'تعلیق' : 'فعال‌سازی'}
         </Button>
@@ -398,6 +405,12 @@ export default function RestaurantProfilePage() {
           </div>
         ) : null}
       </div>
+      {closing && r.cityId ? (
+        <FinalizeDialog
+          target={{ kind: 'restaurant', id: r.id, cityId: r.cityId, name: r.name }}
+          onClose={() => setClosing(false)}
+        />
+      ) : null}
       {suspending ? (
         <SuspendDialog
           restaurant={r}

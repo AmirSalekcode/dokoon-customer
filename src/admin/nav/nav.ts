@@ -49,7 +49,7 @@ export const NAV: readonly NavGroup[] = [
         label: 'پرداخت‌ها',
         icon: 'pay',
         route: 'payments',
-        also: ['payment', 'paymentMismatches', 'paymentRules'],
+        also: ['payment', 'paymentMismatches', 'refunds', 'paymentRules'],
       },
     ],
   },
@@ -65,6 +65,7 @@ export const NAV: readonly NavGroup[] = [
         also: ['request'],
       },
       { key: 'couriers', label: 'پیک‌ها', icon: 'cour', route: 'couriers', also: ['courier'] },
+      { key: 'fleets', label: 'ناوگان‌ها', icon: 'cour', route: 'fleets' },
       { key: 'creq', label: 'درخواست پیک‌ها', icon: 'cour', route: 'courierRequests' },
       { key: 'custs', label: 'مشتری‌ها', icon: 'cust', route: 'customers', also: ['customer'] },
       { key: 'shebaq', label: 'تغییر شماره‌ی شبا', icon: 'fin', superOnly: true, route: 'shebaRequests' },
@@ -99,6 +100,7 @@ export const NAV: readonly NavGroup[] = [
     items: [
       { key: 'tickets', label: 'تیکت‌ها و شکایت‌ها', icon: 'sup', route: 'tickets', also: ['ticket'] },
       { key: 'supportSettings', label: 'تنظیمات پشتیبانی', icon: 'set', route: 'supportSettings' },
+      { key: 'reviews', label: 'نظر مشتری‌ها', icon: 'sup', route: 'reviews' },
     ],
   },
   {
@@ -107,6 +109,7 @@ export const NAV: readonly NavGroup[] = [
       { key: 'cities', label: 'شهرها و محدوده‌ها', icon: 'city', superOnly: true, route: 'cities' },
       { key: 'admins', label: 'ادمین‌ها و دسترسی‌ها', icon: 'cust', superOnly: true, route: 'admins' },
       { key: 'settings', label: 'تنظیمات عمومی', icon: 'set', superOnly: true, route: 'settings' },
+      { key: 'content', label: 'متن‌ها و قوانین', icon: 'log', superOnly: true, route: 'content' },
       { key: 'log', label: 'گزارش فعالیت', icon: 'log', superOnly: true, route: 'log' },
     ],
   },

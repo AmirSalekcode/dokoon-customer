@@ -66,6 +66,7 @@ function toForm(x: Settings): SupportForm {
       isNew: false,
     })),
     faq: (x.restaurantFaq ?? []).map((f) => ({ ...f })),
+    courierFaq: (x.courierFaq ?? []).map((f) => ({ ...f })),
   };
 }
 
@@ -79,6 +80,11 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
     </fieldset>
   );
 }
+
+const FAQS = [
+  { key: 'faq', title: 'پرسش‌های پرتکرار رستوران' },
+  { key: 'courierFaq', title: 'پرسش‌های پرتکرار پیک' },
+] as const;
 
 /**
  * «تنظیمات پشتیبانی» (KAN-244, D-206/D-220/D-221/D-222): every value the apps show about support — phones,
@@ -434,40 +440,42 @@ export default function SupportSettingsPage({ today: todayProp }: { today?: stri
           ) : null}
         </Block>
 
-        <Block title="پرسش‌های پرتکرار رستوران">
-          {f.faq.map((x, i) => (
-            <div key={i} className={m.form}>
-              <TextField
-                label={`سؤال ${toFaDigits(i + 1)}`}
-                value={x.q}
-                maxLength={200}
-                onChange={(v) => put({ faq: f.faq.map((y, j) => (j === i ? { ...y, q: v } : y)) })}
-                error={err(`faq-${i}`)}
-              />
-              <TextField
-                label={`پاسخ ${toFaDigits(i + 1)}`}
-                rows={3}
-                value={x.a}
-                maxLength={2000}
-                onChange={(v) => put({ faq: f.faq.map((y, j) => (j === i ? { ...y, a: v } : y)) })}
-              />
-              {canEdit ? (
-                <Button
-                  variant="ghost"
-                  aria-label={`حذف پرسش ${toFaDigits(i + 1)}`}
-                  onClick={() => put({ faq: f.faq.filter((_, j) => j !== i) })}
-                >
-                  حذف
-                </Button>
-              ) : null}
-            </div>
-          ))}
-          {canEdit ? (
-            <Button variant="secondary" onClick={() => put({ faq: [...f.faq, { q: '', a: '' }] })}>
-              پرسش تازه
-            </Button>
-          ) : null}
-        </Block>
+        {FAQS.map(({ key, title }) => (
+          <Block key={key} title={title}>
+            {f[key].map((x, i) => (
+              <div key={i} className={m.form}>
+                <TextField
+                  label={`سؤال ${toFaDigits(i + 1)}`}
+                  value={x.q}
+                  maxLength={200}
+                  onChange={(v) => put({ [key]: f[key].map((y, j) => (j === i ? { ...y, q: v } : y)) })}
+                  error={err(`${key}-${i}`)}
+                />
+                <TextField
+                  label={`پاسخ ${toFaDigits(i + 1)}`}
+                  rows={3}
+                  value={x.a}
+                  maxLength={2000}
+                  onChange={(v) => put({ [key]: f[key].map((y, j) => (j === i ? { ...y, a: v } : y)) })}
+                />
+                {canEdit ? (
+                  <Button
+                    variant="ghost"
+                    aria-label={`حذف پرسش ${toFaDigits(i + 1)}`}
+                    onClick={() => put({ [key]: f[key].filter((_, j) => j !== i) })}
+                  >
+                    حذف
+                  </Button>
+                ) : null}
+              </div>
+            ))}
+            {canEdit ? (
+              <Button variant="secondary" onClick={() => put({ [key]: [...f[key], { q: '', a: '' }] })}>
+                پرسش تازه
+              </Button>
+            ) : null}
+          </Block>
+        ))}
       </fieldset>
 
       {canEdit ? (

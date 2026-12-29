@@ -84,13 +84,13 @@ describe('discount codes (mock API)', () => {
         within(screen.getByRole('table', { name: 'پیش‌نمایش سهم‌ها' })).getByText(/۴۴۰٬۰۰۰/),
       ).toBeInTheDocument(),
     );
-    expect(previewFor({ payer: 'DOKOON', type: 'PERCENT', value: 10 })).toMatchObject({
+    expect(previewFor({ payer: 'LOGHMECHI', type: 'PERCENT', value: 10 })).toMatchObject({
       restaurantShare: 484_000,
-      dokoonCost: 50_000,
+      loghmechiCost: 50_000,
     });
     expect(previewFor({ payer: 'RESTAURANT', type: 'PERCENT', value: 10 })).toMatchObject({
       restaurantShare: 440_000,
-      dokoonCost: 0,
+      loghmechiCost: 0,
     });
   });
 
@@ -123,7 +123,7 @@ describe('discount codes (mock API)', () => {
     };
     const dialog = await fill('nowruz15');
     await waitFor(() =>
-      expect(mockCodes()[0]).toMatchObject({ code: 'NOWRUZ15', payer: 'DOKOON', value: 15 }),
+      expect(mockCodes()[0]).toMatchObject({ code: 'NOWRUZ15', payer: 'LOGHMECHI', value: 15 }),
     );
     expect(mockAudit()[0]).toMatchObject({ action: 'CODE_CREATED' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

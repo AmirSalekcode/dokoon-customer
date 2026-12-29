@@ -20,7 +20,7 @@ export interface Seed extends Omit<LiveOrder, 'stageSince'> {
 const base = {
   restaurant: { id: 'r1', name: 'رستوران سنتی شهرضا' },
   fulfillmentType: 'DELIVERY' as const,
-  deliveryProvider: 'DOKOON' as const,
+  deliveryProvider: 'LOGHMECHI' as const,
   paymentState: 'PAID' as const,
   attempts: 0,
   total: 550_000,
@@ -143,7 +143,7 @@ export const ALL: Full[] = Array.from({ length: 45 }, (_, i) => {
     phoneFull,
     status: STATUSES[i % STATUSES.length],
     fulfillmentType: kind === 2 ? 'PICKUP' : 'DELIVERY',
-    deliveryProvider: kind === 2 ? null : kind === 1 ? 'RESTAURANT' : 'DOKOON',
+    deliveryProvider: kind === 2 ? null : kind === 1 ? 'RESTAURANT' : 'LOGHMECHI',
     payMethod: i % 4 === 0 ? 'CASH' : 'ONLINE',
     total: 300_000 + i * 10_000,
   };

@@ -73,7 +73,7 @@ export function SetupScreen({ route }: ScreenProps) {
           }}
           dir="ltr"
           autoCapitalize="characters"
-          placeholder="DOKOON-..."
+          placeholder="کد دوستتان"
           error={refError}
         />
       </div>

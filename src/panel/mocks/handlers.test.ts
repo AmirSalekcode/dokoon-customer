@@ -76,7 +76,7 @@ const OPS: Op[] = [
       lat: 32.0,
       lng: 51.86,
       sheba: 'IR062960000000100324200001',
-      deliveryProvider: 'DOKOON',
+      deliveryProvider: 'LOGHMECHI',
     },
     status: 201,
   },
@@ -138,6 +138,13 @@ const OPS: Op[] = [
     body: { reasonId: 'r1' },
     status: 200,
   },
+  {
+    method: 'post',
+    path: '/r/orders/{id}/cancel',
+    url: '/r/orders/o3/cancel',
+    body: { reasonId: 'r1' },
+    status: 200,
+  },
   { method: 'post', path: '/r/orders/{id}/ready', url: '/r/orders/o3/ready', status: 200 },
   {
     method: 'put',
@@ -159,25 +166,25 @@ const OPS: Op[] = [
   { method: 'post', path: '/r/terms/accept', url: '/r/terms/accept', body: { version: 'v1' }, status: 200 },
   {
     method: 'post',
-    path: '/r/orders/{id}/dokoon-courier/quote',
-    url: '/r/orders/o8/dokoon-courier/quote',
+    path: '/r/orders/{id}/loghmechi-courier/quote',
+    url: '/r/orders/o8/loghmechi-courier/quote',
     status: 200,
     setup: withMethods,
   },
   {
     method: 'post',
-    path: '/r/orders/{id}/dokoon-courier',
-    url: '/r/orders/o8/dokoon-courier',
+    path: '/r/orders/{id}/loghmechi-courier',
+    url: '/r/orders/o8/loghmechi-courier',
     body: { quoteId: 'rq-o8', acknowledged: true },
     status: 200,
     setup: withMethods,
   },
   { method: 'post', path: '/r/orders/{id}/handover', url: '/r/orders/o4/handover', status: 200 },
-  { method: 'post', path: '/r/orders/{id}/ship', url: '/r/orders/o8/ship', status: 200, setup: withMethods },
+  { method: 'post', path: '/r/orders/{id}/ship', url: '/r/orders/o8/ship', status: 200 },
   {
     method: 'post',
-    path: '/r/orders/{id}/deliver',
-    url: '/r/orders/o11/deliver',
+    path: '/r/orders/{id}/delivered',
+    url: '/r/orders/o9/delivered',
     status: 200,
     setup: withMethods,
   },
@@ -368,7 +375,7 @@ describe('restaurant mock API — server behaviour the panel relies on', () => {
       status: 'rejected',
       rejectReason: 'مواد اولیه تمام شده',
     });
-    expect((await json(await call('POST', '/r/orders/o3/reject', { reasonId: 'r2' }))).status).toBe(
+    expect((await json(await call('POST', '/r/orders/o3/cancel', { reasonId: 'r2' }))).status).toBe(
       'cancelled',
     );
   });

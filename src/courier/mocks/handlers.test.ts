@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { server } from '@/mocks/node';
 import { validate } from '@/test/jsonSchema';
+import { MOCK_MANAGER_PHONE, resetFleetMock } from './fleet';
 import { courierHandlers, resetCourierMockDb, SESSION_COOKIE } from './handlers';
 import * as S from './db';
 
@@ -72,13 +73,15 @@ const OPS: Op[] = [
     body: { phone: '09131234567', code: '1234' },
     status: 200,
   },
+  { method: 'post', path: '/c/auth/refresh', url: '/c/auth/refresh', body: {}, status: 401 },
+  { method: 'post', path: '/c/auth/logout', url: '/c/auth/logout', status: 204 },
   { method: 'get', path: '/c/me', url: '/c/me', status: 200 },
   { method: 'get', path: '/c/doc-types', url: '/c/doc-types', status: 200 },
   {
     method: 'post',
     path: '/c/registration',
     url: '/c/registration',
-    body: { name: 'مهدی کریمی', nationalId: '1234567890', plate: '۱۲۳ ط ۴۵', sheba: `IR${'1'.repeat(24)}` },
+    body: { name: 'مهدی کریمی', nationalId: '1234567890', plate: '12345678', sheba: `IR${'1'.repeat(24)}` },
     status: 201,
   },
   {
@@ -170,6 +173,15 @@ const OPS: Op[] = [
     body: { performance: true, analytics: false },
     status: 204,
   },
+  // Fleet manager (D-257).
+  { method: 'post', path: '/f/auth/otp/request', url: '/f/auth/otp/request', body: { phone: MOCK_MANAGER_PHONE }, status: 204 },
+  { method: 'post', path: '/f/auth/otp/verify', url: '/f/auth/otp/verify', body: { phone: MOCK_MANAGER_PHONE, code: '1234' }, status: 200 },
+  { method: 'post', path: '/f/auth/refresh', url: '/f/auth/refresh', body: {}, status: 204, setup: () => resetFleetMock(true) },
+  { method: 'post', path: '/f/auth/logout', url: '/f/auth/logout', status: 204 },
+  { method: 'get', path: '/f/me', url: '/f/me', status: 200, setup: () => resetFleetMock(true) },
+  { method: 'get', path: '/f/drivers', url: '/f/drivers', status: 200, setup: () => resetFleetMock(true) },
+  { method: 'post', path: '/f/drivers', url: '/f/drivers', body: { name: 'علی رضایی', phone: '09131112233', vehicleType: 'car' }, status: 201, setup: () => resetFleetMock(true) },
+  { method: 'patch', path: '/f/drivers/{id}', url: '/f/drivers/fd1', body: { active: false }, status: 200, setup: () => resetFleetMock(true) },
 ];
 
 /** `Me` fields proposed in contract-notes 35 (masked profile for «اطلاعات من»). */
@@ -217,7 +229,7 @@ describe('courier mock API — session', () => {
     });
 
   it('web: the session is an HttpOnly cookie and the body carries no token', async () => {
-    const res = await verify({ 'X-Dokoon-Client': 'courier-web' });
+    const res = await verify({ 'X-Loghmechi-Client': 'courier-web' });
     const cookie = res.headers.get('Set-Cookie') ?? '';
     expect(cookie).toMatch(new RegExp(`^${SESSION_COOKIE}=c-\\d+-09131234567;`));
     expect(cookie).toContain('HttpOnly');
@@ -227,7 +239,7 @@ describe('courier mock API — session', () => {
   });
 
   it('app: the token comes in the body and no cookie is set', async () => {
-    const res = await verify({ 'X-Dokoon-Client': 'courier-android' });
+    const res = await verify({ 'X-Loghmechi-Client': 'courier-android' });
     expect(res.headers.get('Set-Cookie')).toBeNull();
     expect((await json(res)).accessToken).toMatch(/^c-\d+-09131234567$/);
   });
@@ -274,7 +286,7 @@ describe('courier mock API — session', () => {
     await call(
       'POST',
       '/c/registration',
-      { name: 'سارا کاظمی', nationalId: '1234567890', plate: '۱۲۳ ط ۴۵', sheba: `IR${'2'.repeat(24)}` },
+      { name: 'سارا کاظمی', nationalId: '1234567890', plate: '12345678', sheba: `IR${'2'.repeat(24)}` },
       { Authorization: 'Bearer c-9-09120000001' },
     );
     expect(await statusFor('09120000001')).toBe('pending');

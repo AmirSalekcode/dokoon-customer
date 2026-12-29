@@ -12,8 +12,8 @@ describe('contract note 43: cookie session', () => {
   it('asks for HttpOnly + Secure + SameSite session cookies, Path=/', () => {
     expect(note43).toMatch(/HttpOnly; Secure; SameSite=(Lax|Strict); Path=\//);
   });
-  it('asks for a readable dk_csrf cookie echoed as X-CSRF-Token on every write, checked with Origin', () => {
-    expect(note43).toContain('dk_csrf');
+  it('asks for a readable lc_csrf cookie echoed as X-CSRF-Token on every write, checked with Origin', () => {
+    expect(note43).toContain('lc_csrf');
     expect(note43).toMatch(/POST\/PUT\/PATCH\/DELETE[^]*X-CSRF-Token/);
     expect(note43).toMatch(/Origin/);
     expect(note43).toMatch(/403/);
