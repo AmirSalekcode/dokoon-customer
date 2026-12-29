@@ -24,6 +24,7 @@ const TEXTS: Record<string, string> = {
   SHEBA_REQUEST_NOT_PENDING: 'این درخواست شبا قبلاً بررسی شده است',
   STATEMENT_ALREADY_FROZEN: 'این صورت‌حساب قبلاً بسته شده است',
   STATEMENT_EMPTY: 'سفارشی برای بستن صورت‌حساب نیست',
+  STATEMENT_INVALID: 'این دوره هنوز تمام نشده یا درست نیست؛ صفحه را تازه کنید',
   STATEMENT_NOT_PAYABLE: 'این صورت‌حساب قابل واریز نیست',
   ACTIVE_ORDER: 'یک سفارش در جریان دارید؛ اول آن را تحویل دهید',
   ADDRESS_INVALID: 'آدرس درست نیست؛ آن را کامل‌تر بنویسید',

@@ -127,8 +127,8 @@ function seedSettings(): Settings {
       { id: 'busy', label: 'شلوغی رستوران', fault: 'RESTAURANT', appliesTo: ['DELIVERY', 'PICKUP'] },
     ],
     cityPhones: [{ cityId: 'shahreza', cityName: 'شهرضا', phone: '03199998888' }],
-    restaurantFaq: [{ q: 'تسویه کی انجام می‌شود؟', a: 'هر هفته.' }],
-    courierFaq: [{ q: 'درآمد من کی واریز می‌شود؟', a: 'هر هفته.' }],
+    restaurantFaq: [{ q: 'تسویه کی انجام می‌شود؟', a: 'روزهای ۱۰، ۲۰ و ۳۰ هر ماه.' }],
+    courierFaq: [{ q: 'درآمد من کی واریز می‌شود؟', a: 'روزهای ۱۰، ۲۰ و ۳۰ هر ماه.' }],
   };
 }
 let settings = seedSettings();

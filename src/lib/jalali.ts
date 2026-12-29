@@ -56,6 +56,9 @@ function jalali(t: number) {
   return { y: Number(p.year), m: Number(p.month), d: Number(p.day) };
 }
 
+/** Jalali day of the month (1..31) of an instant, in Tehran. */
+export const jalaliDayOfMonth = (t: number): number => jalali(t).d;
+
 export interface CalendarCell {
   /** Gregorian Tehran day, `YYYY-MM-DD`. */
   iso: string;

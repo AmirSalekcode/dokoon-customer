@@ -88,7 +88,7 @@ describe('earnings tab', () => {
       '۷۷۷٬۰۰۰ تومان',
       '۱۰ تومان',
     ]);
-    expect(balance).toHaveTextContent('هفتگی تسویه می‌شود');
+    expect(balance).toHaveTextContent('روزهای ۱۰، ۲۰ و ۳۰ هر ماه تسویه می‌شود');
     expect(within(top()).getByText('۱۲۳٬۰۰۰ تومان')).toBeInTheDocument();
     expect(within(top()).getByText('۹۹٬۰۰۰ تومان')).toBeInTheDocument();
     const chart = within(top()).getByRole('img', { name: /درآمد ساعتی امروز/ });

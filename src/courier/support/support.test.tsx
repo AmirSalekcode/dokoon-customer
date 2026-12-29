@@ -109,7 +109,7 @@ describe('support from the main menu', () => {
     expect(await t.findByRole('link', { name: /تماس با پشتیبانی/ })).toHaveAttribute('href', 'tel:03153000000');
     expect(t.getByText('همه‌روزه')).toBeInTheDocument();
     await userEvent.click(t.getByRole('button', { name: 'نقدی که از مشتری گرفتم چه می‌شود؟' }));
-    expect(top()).toHaveTextContent('هفتگی تسویه می‌شود');
+    expect(top()).toHaveTextContent('روزهای ۱۰، ۲۰ و ۳۰ هر ماه تسویه می‌شود');
     // The old contact rows with sample numbers are gone.
     expect(top()).not.toHaveTextContent('تماس فوری با مدیر شهر');
   });

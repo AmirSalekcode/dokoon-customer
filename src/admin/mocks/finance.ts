@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import type { components } from '../api/schema';
 import { BRAND } from '@/brand';
+import { closedPeriods } from '@/lib/settlementPeriods';
 
 /**
  * Settlements mock (KAN-228, mock builds and tests only). Every number below is what the server would send; the
@@ -661,9 +662,16 @@ export function makeFinanceHandlers(d: FinanceDeps) {
     http.post(p('/settlements/couriers/:id/finalize'), async ({ params, request }) => {
       const g = gate();
       if ('res' in g) return g.res;
-      const b = (await request.json()) as { cityId: string; reason?: string; password?: string };
+      const b = (await request.json()) as {
+        cityId: string;
+        periodStart: string;
+        reason?: string;
+        password?: string;
+      };
       const bad = d.checkConfirm(b);
       if (bad) return bad;
+      if (!closedPeriods(new Date(), 36).some((x) => x.from === b.periodStart))
+        return d.problem(400, 'STATEMENT_INVALID', 'این دوره هنوز تمام نشده یا درست نیست');
       const id = `fin-${params.id}`;
       if (settlements.some((x) => x.id === id))
         return d.problem(409, 'STATEMENT_ALREADY_FROZEN', 'سفارشی برای تسویه نیست');

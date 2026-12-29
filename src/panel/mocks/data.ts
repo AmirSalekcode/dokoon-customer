@@ -833,7 +833,7 @@ export const seedTickets = (now: number): StoredTicket[] => [
 export const seedNotifications = (now: number): Notification[] => [
   {
     id: 'n1',
-    title: 'واریز هفتگی انجام شد',
+    title: 'واریز تسویه انجام شد',
     text: 'مبلغ 27,100,000 تومان به حساب شما واریز شد.',
     createdAt: iso(now - 24 * 60 * MIN),
     unread: true,

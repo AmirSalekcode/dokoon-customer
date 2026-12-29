@@ -110,7 +110,7 @@ export function SettleScreen({ route }: PanelScreenProps) {
               </span>
               <div>
                 <h2>{SETTLE_STATUS[load.data.status ?? 'pending']}</h2>
-                <p>تسویه هر هفته به شبای ثبت‌شده انجام می‌شود</p>
+                <p>تسویه روزهای ۱۰، ۲۰ و ۳۰ هر ماه به شبای ثبت‌شده انجام می‌شود</p>
               </div>
             </div>
             <InfoList rows={settlementRows(load.data)} />

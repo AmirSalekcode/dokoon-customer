@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Button } from '@/components/base/Button';
 import { formatMoney } from '@/lib/format';
+import { closedPeriods } from '@/lib/settlementPeriods';
 import { adminApi } from '../auth/session';
 import { AdminDialog } from '../components/AdminDialog';
 import d from '../components/AdminDialog.module.css';
 import { RiskyActionDialog } from '../components/RiskyActionDialog';
 import { jalaliDayText } from '../marketing/dayText';
-import { closedWeeks } from './weeks';
 
 export interface FinalizeTarget {
   kind: 'restaurant' | 'courier' | 'fleet';
@@ -14,29 +14,30 @@ export interface FinalizeTarget {
   cityId: string;
   name: string;
 }
-const weekText = (w: { from: string; to: string }) => `${jalaliDayText(w.from)} تا ${jalaliDayText(w.to)}`;
+const periodText = (w: { from: string; to: string }) => `${jalaliDayText(w.from)} تا ${jalaliDayText(w.to)}`;
 
 /**
  * «بستن تسویه» (D-262): the server gathers the unsettled deliveries into one statement, which then shows up on
- * the settlement pages for payout. A restaurant closes everything so far; a courier or fleet one finished week.
+ * the settlement pages for payout. A restaurant closes everything delivered in finished periods; a courier or fleet one
+ * finished period (D-265: they end on days 10, 20 and 30 of the month).
  */
 export function FinalizeDialog({ target: t, onClose }: { target: FinalizeTarget; onClose: () => void }) {
-  const [weeks] = useState(() => closedWeeks(new Date(), 8));
-  const [week, setWeek] = useState(weeks[0].from);
+  const [periods] = useState(() => closedPeriods(new Date(), 8));
+  const [start, setStart] = useState(periods[0].from);
   const [ask, setAsk] = useState(t.kind === 'restaurant');
-  const chosen = weeks.find((w) => w.from === week) ?? weeks[0];
+  const chosen = periods.find((w) => w.from === start) ?? periods[0];
 
   if (!ask)
     return (
       <AdminDialog title={`بستن تسویه · ${t.name}`} onClose={onClose}>
         <div className={d.form}>
-          <p className={d.text}>هفته از شنبه تا جمعه است و فقط هفته‌ی تمام‌شده بسته می‌شود.</p>
+          <p className={d.text}>تسویه روزهای ۱۰، ۲۰ و ۳۰ هر ماه است و فقط دوره‌ی تمام‌شده بسته می‌شود.</p>
           <label>
-            هفته
-            <select value={week} onChange={(e) => setWeek(e.target.value)}>
-              {weeks.map((w) => (
+            دوره
+            <select value={start} onChange={(e) => setStart(e.target.value)}>
+              {periods.map((w) => (
                 <option key={w.from} value={w.from}>
-                  {weekText(w)}
+                  {periodText(w)}
                 </option>
               ))}
             </select>
@@ -58,7 +59,10 @@ export function FinalizeDialog({ target: t, onClose }: { target: FinalizeTarget;
         {
           label: 'بازه',
           before: 'تسویه‌نشده',
-          after: t.kind === 'restaurant' ? 'همه‌ی سفارش‌ها تا الان' : weekText(chosen),
+          after:
+            t.kind === 'restaurant'
+              ? `سفارش‌های تحویل‌شده تا پایان ${jalaliDayText(periods[0].to)}`
+              : periodText(chosen),
         },
       ]}
       confirmLabel="بستن تسویه"

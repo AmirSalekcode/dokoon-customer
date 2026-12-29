@@ -151,7 +151,7 @@ describe('notifications', () => {
     const user = await openAccount();
     expect(await screen.findByRole('button', { name: /اعلان‌ها.*۲ پیام خوانده‌نشده/ })).toBeInTheDocument();
     await open(user, /اعلان‌ها/);
-    await user.click(await screen.findByRole('button', { name: /واریز هفتگی انجام شد/ }));
+    await user.click(await screen.findByRole('button', { name: /واریز تسویه انجام شد/ }));
     await waitFor(() => expect(db.notifications.find((n) => n.id === 'n1')?.unread).toBe(false));
     expect(db.notifications.find((n) => n.id === 'n2')?.unread).toBe(true);
     await user.click(screen.getByRole('button', { name: 'خواندن همه' }));
@@ -169,7 +169,7 @@ describe('notifications', () => {
   it('a live notification is added and toasted', async () => {
     const user = await openAccount();
     await open(user, /اعلان‌ها/);
-    await screen.findByRole('button', { name: /واریز هفتگی انجام شد/ });
+    await screen.findByRole('button', { name: /واریز تسویه انجام شد/ });
     await waitFor(() => expect(useLive.getState().status).toBe('open'));
     act(() =>
       testStream.emit({

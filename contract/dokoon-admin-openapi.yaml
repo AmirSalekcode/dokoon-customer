@@ -1038,7 +1038,7 @@ paths:
     post:
       tags: [finance]
       summary: Close the unsettled orders of one restaurant into a statement (risky, audited, D-262)
-      description: '409 NO_ELIGIBLE_ORDERS when nothing is left to settle.'
+      description: 'Takes only orders delivered in finished settlement periods (D-265). 409 NO_ELIGIBLE_ORDERS when nothing is left to settle.'
       x-city-scoped: true
       parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
       requestBody:
@@ -1053,13 +1053,13 @@ paths:
     parameters: [{name: id, in: path, required: true, schema: {type: string, maxLength: 64}}]
     post:
       tags: [finance]
-      summary: Close one finished week (Saturday to Friday, Tehran) of a courier or a fleet (risky, audited, D-262)
-      description: '409 STATEMENT_ALREADY_FROZEN when the week was closed before.'
+      summary: Close one finished settlement period (they end on days 10, 20 and 30 of the Persian month, Tehran) of a courier or a fleet (risky, audited, D-262, D-265)
+      description: '409 STATEMENT_ALREADY_FROZEN when the period was closed before; 400 STATEMENT_INVALID when periodStart is not the first day of a finished period.'
       x-city-scoped: true
       parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
       requestBody:
         required: true
-        content: {application/json: {schema: {allOf: [{type: object, required: [cityId, isFleet, periodStart], properties: {cityId: {type: string}, isFleet: {type: boolean}, periodStart: {type: string, format: date, description: 'a Saturday at least 7 days ago'}}}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
+        content: {application/json: {schema: {allOf: [{type: object, required: [cityId, isFleet, periodStart], properties: {cityId: {type: string}, isFleet: {type: boolean}, periodStart: {type: string, format: date, description: 'Gregorian first day of a finished period: day 1, 11 or 21 of the Persian month, or day 31, which opens the period that ends on day 10 (day 1 is then not a start)'}}}, {$ref: '#/components/schemas/RiskConfirm'}]}}}
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Settlement'}}}}
         '400': {$ref: '#/components/responses/Problem'}

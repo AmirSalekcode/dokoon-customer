@@ -151,7 +151,7 @@ export function SettleScreen() {
   return (
     <div className={s.page}>
       <TopBar title="تسویه‌حساب‌ها" onBack={back} />
-      <p className={s.note}>{BRAND.name} هر هفته درآمد شما را به شبای ثبت‌شده واریز می‌کند. نقدی که از مشتری گرفته‌اید از آن کم می‌شود.</p>
+      <p className={s.note}>{BRAND.name} روزهای ۱۰، ۲۰ و ۳۰ هر ماه درآمد شما را به شبای ثبت‌شده واریز می‌کند. نقدی که از مشتری گرفته‌اید از آن کم می‌شود.</p>
       {body}
     </div>
   );

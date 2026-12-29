@@ -21,7 +21,7 @@ test('today first; the settlement rule is stated; week and month load their own 
 }) => {
   await openEarnings(page);
   const balance = top(page).getByRole('region', { name: 'مانده‌ی حساب' });
-  await expect(balance).toContainText('هفتگی تسویه می‌شود');
+  await expect(balance).toContainText('روزهای ۱۰، ۲۰ و ۳۰ هر ماه تسویه می‌شود');
   await expect(balance).toContainText('۵۹۸٬۰۰۰ تومان');
   await expect(top(page).getByRole('tab', { name: 'امروز' })).toHaveAttribute('aria-selected', 'true');
   await expect(top(page).getByText('۴۸۰٬۰۰۰ تومان')).toBeVisible();

@@ -3310,7 +3310,7 @@ export interface paths {
         put?: never;
         /**
          * Close the unsettled orders of one restaurant into a statement (risky, audited, D-262)
-         * @description 409 NO_ELIGIBLE_ORDERS when nothing is left to settle.
+         * @description Takes only orders delivered in finished settlement periods (D-265). 409 NO_ELIGIBLE_ORDERS when nothing is left to settle.
          */
         post: {
             parameters: {
@@ -3364,8 +3364,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Close one finished week (Saturday to Friday, Tehran) of a courier or a fleet (risky, audited, D-262)
-         * @description 409 STATEMENT_ALREADY_FROZEN when the week was closed before.
+         * Close one finished settlement period (they end on days 10, 20 and 30 of the Persian month, Tehran) of a courier or a fleet (risky, audited, D-262, D-265)
+         * @description 409 STATEMENT_ALREADY_FROZEN when the period was closed before; 400 STATEMENT_INVALID when periodStart is not the first day of a finished period.
          */
         post: {
             parameters: {
@@ -3386,7 +3386,7 @@ export interface paths {
                         isFleet: boolean;
                         /**
                          * Format: date
-                         * @description a Saturday at least 7 days ago
+                         * @description Gregorian first day of a finished period: day 1, 11 or 21 of the Persian month, or day 31, which opens the period that ends on day 10 (day 1 is then not a start)
                          */
                         periodStart: string;
                     } & components["schemas"]["RiskConfirm"];
