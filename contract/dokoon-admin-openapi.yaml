@@ -1361,7 +1361,7 @@ paths:
   /admin/support/tickets:
     get:
       tags: [support]
-      summary: Shared inbox of customer, restaurant and courier tickets (KAN-234); ACTIVE_ORDER first, then newest activity
+      summary: Shared inbox of customer, restaurant and courier tickets (KAN-234); unanswered customer cancel_request tickets first (D-269), then ACTIVE_ORDER, then newest activity
       x-city-scoped: true
       parameters:
         - $ref: '#/components/parameters/CityId'
@@ -1739,7 +1739,7 @@ components:
         startedAt: {type: string, format: date-time}
         wave: {type: integer, minimum: 1, description: 'current wave number while SEARCHING'}
         customerChoice: {type: [string, 'null'], enum: [WAIT, PICKUP, CANCEL, null], description: 'D-246: what the customer chose after NOT_FOUND, null while undecided'}
-        restaurantFault: {type: boolean, description: 'true when the order was rescued from an own-courier order (D-251)'}
+        restaurantFault: {type: boolean, description: 'true when the order was rescued from an own-courier order; a cancel after NOT_FOUND carries no restaurant cost (D-269)'}
     LiveOrderStatus:
       type: string
       enum: [AWAIT_PAY, NEW, PREPARING, READY, ON_WAY]

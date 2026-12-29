@@ -197,7 +197,14 @@ describe('new ticket (§3.3)', () => {
       within(group)
         .getAllByRole('radio')
         .map((r) => r.textContent),
-    ).toEqual(['سفارش دیر رسید', 'غذا کم یا اشتباه بود', 'کیفیت غذا', 'پرداخت و بازگشت وجه', 'سایر']);
+    ).toEqual([
+      'درخواست لغو سفارش',
+      'سفارش دیر رسید',
+      'غذا کم یا اشتباه بود',
+      'کیفیت غذا',
+      'پرداخت و بازگشت وجه',
+      'سایر',
+    ]);
     const send = screen.getByRole('button', { name: 'ثبت تیکت' });
     await userEvent.type(screen.getByLabelText('پیام'), 'غذا سرد بود');
     expect(send).toBeDisabled(); // reason first
@@ -268,7 +275,7 @@ describe('new ticket (§3.3)', () => {
       'tel:03153000000',
     );
     await userEvent.click(sendBtn);
-    await waitFor(() => expect(body).toMatchObject({ reasonCode: 'other', orderId: 'o1' }));
+    await waitFor(() => expect(body).toMatchObject({ reasonCode: 'cancel_request', orderId: 'o1' }));
   });
 
   it('failed send keeps text and photos; «تلاش دوباره» reuses the same Idempotency-Key', async () => {

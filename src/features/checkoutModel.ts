@@ -44,7 +44,6 @@ export function toDraft(
     quoteId?: string;
   } = {},
 ): OrderDraft {
-  const pickup = extra.fulfillmentType === 'PICKUP';
   return {
     restaurantId: cart.restaurant?.id ?? '',
     lines: cart.lines.map((l) => ({
@@ -54,7 +53,8 @@ export function toDraft(
       clientUnitPrice: l.unitPrice,
     })),
     ...(extra.fulfillmentType ? { fulfillmentType: extra.fulfillmentType } : {}),
-    ...(pickup && !extra.addressId ? {} : { addressId: extra.addressId ?? '' }),
+    // No address (a guest, or pickup): leave it out, an empty id is not a valid one.
+    ...(extra.addressId ? { addressId: extra.addressId } : {}),
     payMethod: extra.payMethod ?? 'online',
     ...(extra.recipient ? { recipient: extra.recipient } : {}),
     ...(cart.promoCode ? { promoCode: cart.promoCode } : {}),
@@ -72,13 +72,23 @@ export function summaryRows(
   ];
   if (q.fulfillmentType !== 'PICKUP')
     rows.push(
-      q.deliveryFee
-        ? { label: 'هزینه‌ی ارسال', value: formatMoney(q.deliveryFee) }
-        : { label: 'هزینه‌ی ارسال', value: 'رایگان', tone: 'good' },
+      q.deliveryFee == null
+        ? { label: 'هزینه‌ی ارسال', value: 'بعد از انتخاب آدرس' }
+        : q.deliveryFee
+          ? { label: 'هزینه‌ی ارسال', value: formatMoney(q.deliveryFee) }
+          : { label: 'هزینه‌ی ارسال', value: 'رایگان', tone: 'good' },
     );
   if (q.discount) rows.push({ label: 'تخفیف', value: `−${formatMoney(q.discount)}`, tone: 'good' });
   return rows;
 }
+
+/** The server's promo message; its codes (`PROMO_…`) are never shown to the customer as they are. */
+export const promoText = (message: string | undefined) =>
+  !message?.startsWith('PROMO_')
+    ? message
+    : message === 'PROMO_SIGN_IN_REQUIRED'
+      ? 'برای استفاده از کد تخفیف وارد شوید'
+      : 'این کد تخفیف قابل استفاده نیست';
 
 /** Lines the server says are unavailable (by foodId). */
 export const unavailableFoods = (q: Quote | null) =>
@@ -134,9 +144,11 @@ export function fulfillmentChoices(q: Quote | null | undefined): FulfillmentChoi
       available: delivery.available,
       sub: !delivery.available
         ? (delivery.unavailableMessage ?? 'ارسال برای این سفارش ممکن نیست')
-        : delivery.deliveryFee
-          ? `هزینه‌ی ارسال ${formatMoney(delivery.deliveryFee)}`
-          : 'ارسال رایگان',
+        : delivery.deliveryFee == null
+          ? 'هزینه‌ی ارسال بعد از انتخاب آدرس معلوم می‌شود'
+          : delivery.deliveryFee
+            ? `هزینه‌ی ارسال ${formatMoney(delivery.deliveryFee)}`
+            : 'ارسال رایگان',
     });
   if (pickup)
     out.push({

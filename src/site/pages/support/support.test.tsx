@@ -19,6 +19,7 @@ vi.mock('../../auth/session', async (orig) => {
         if (path === '/support/reasons')
           return {
             data: [
+              { code: 'cancel_request', label: 'درخواست لغو سفارش', orderRequired: true },
               { code: 'late', label: 'تأخیر', orderRequired: true },
               { code: 'other', label: 'سایر', orderRequired: false },
             ],
@@ -75,6 +76,7 @@ describe('new ticket page', () => {
     open('/support/new?order=o1');
     render(<NewTicketPage />);
     expect(await screen.findByText(/سفارش ۱۰۳۰۱/)).toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: 'درخواست لغو سفارش' })).toBeInTheDocument();
     fireEvent.click(await screen.findByRole('radio', { name: 'تأخیر' }));
     fireEvent.change(screen.getByLabelText('پیام'), { target: { value: 'دیر رسید' } });
     fireEvent.change(screen.getByLabelText(/افزودن عکس/), {
@@ -100,7 +102,7 @@ describe('new ticket page', () => {
     expect(screen.queryByRole('radiogroup')).toBeNull();
     await waitFor(() => expect(api.posts).toHaveLength(1));
     expect(api.posts[0].body).toEqual({
-      reasonCode: 'other',
+      reasonCode: 'cancel_request',
       text: 'درخواست لغو این سفارش را دارم.',
       attachmentIds: [],
       orderId: 'o1',
@@ -112,6 +114,7 @@ describe('new ticket page', () => {
     render(<NewTicketPage />);
     expect(await screen.findByRole('radio', { name: 'سایر' })).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: 'تأخیر' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'درخواست لغو سفارش' })).toBeNull();
     fireEvent.click(screen.getByRole('radio', { name: 'سایر' }));
     fireEvent.change(screen.getByLabelText('پیام'), { target: { value: 'سؤال' } });
     fireEvent.click(screen.getByRole('button', { name: 'ثبت تیکت' }));

@@ -165,7 +165,7 @@ restaurantDue   = restaurantShare − cashReceivedByRestaurant
 - کلید موقت «پیک خودم امروز در دسترس نیست» (`PUT /r/courier-availability`)، تا نیمه‌شب تهران. سفارش‌های جدید: اگر `fallbackToLoghmechi` روشن ← پیک دکون با هزینه‌ی دکون؛ وگرنه فقط حضوری.
 - نجات سفارش ثبت‌شده: `request_loghmechi_courier` در `allowedActions` (قبل از «در مسیر») ← `POST /r/orders/{id}/loghmechi-courier/quote` ← تأیید رستوران با `POST /r/orders/{id}/loghmechi-courier`. مبلغ مشتری عوض نمی‌شود؛ **تفاوت هزینه‌ی پیک دکون را رستوران می‌دهد** (سند `COURIER_RESCUE_DIFF` در دفتر بدهی). `providerChange` روی سفارش ثبت و audit می‌شود، بعد جست‌وجوی موجی از موج ۱.
 - قوانین همکاری (`/content/partner-terms`، با نسخه) را رستوران در ثبت‌نام و با هر نسخه‌ی تازه می‌پذیرد (`POST /r/terms/accept`)؛ زمان و نسخه‌ی پذیرش ثبت شود.
-- لغو به تقصیر رستوران (D-251): کارمزد درگاه (`GATEWAY_FEE`) و هزینه‌ی لغو (`FAULT_CANCEL_FEE`) بدهی رستوران می‌شود؛ دلیل‌های رد/لغو ویژگی `fault` می‌گیرند. هزینه‌ی لغو به‌طور پیش‌فرض برابر نرخ کمیسیون است (یعنی کمیسیون لغو به تقصیر رستوران برنمی‌گردد). در سفارش پیک دکون که پیک پیدا نشد (تقصیر رستوران نیست) اگر مشتری لغو کند، رستوران سهمش را می‌گیرد و هزینه با دکون است (D-247).
+- لغو به تقصیر رستوران (D-251): کارمزد درگاه (`GATEWAY_FEE`) و هزینه‌ی لغو (`FAULT_CANCEL_FEE`) بدهی رستوران می‌شود؛ دلیل‌های رد/لغو ویژگی `fault` می‌گیرند. هزینه‌ی لغو به‌طور پیش‌فرض برابر نرخ کمیسیون است (یعنی کمیسیون لغو به تقصیر رستوران برنمی‌گردد). در سفارش پیک دکون که پیک پیدا نشد (تقصیر رستوران نیست) اگر مشتری لغو کند، رستوران سهمش را می‌گیرد و هزینه با دکون است (D-247). **استثنا (D-269):** لغو بعد از نجات ناموفق دیگر تقصیر رستوران نیست؛ نه `COURIER_RESCUE_DIFF` می‌ماند، نه `GATEWAY_FEE` و `FAULT_CANCEL_FEE` ثبت می‌شود، و کل پول مشتری با هزینه‌ی ارسال برمی‌گردد.
 
 ## ۳. پنل مدیریت — قرارداد کاملاً جدید
 
@@ -204,7 +204,7 @@ restaurantDue   = restaurantShare − cashReceivedByRestaurant
 | درگاه‌ها | KAN-230 / ۸۰ | `GET|POST /admin/gateways`، `PUT …/{id}`، `POST …/{id}/test|status|default|archive`. درگاه جدید همیشه TEST؛ فعال‌سازی فقط بعد از تست موفق؛ همیشه یک پیش‌فرض فعال. **`merchantId` و `secret` فقط‌نوشتنی، هرگز در پاسخ** |
 | بنرها | KAN-232 / ۸۱ | `GET|POST /admin/banners`، `PUT …/{id}`، `POST …/{id}/status` (`409` برای بنر تمام‌شده)، `POST /admin/uploads/banner-image` (نوع را از بایت‌ها چک کن)، `GET /admin/banner-destinations`. وضعیت بنر ذخیره نمی‌شود؛ از فعال/غیرفعال + بازه (تهران، روز پایان شامل) ساخته می‌شود |
 | کدهای تخفیف | KAN-233 / ۸۳ | `GET|POST /admin/discount-codes` (`kind = CAMPAIGN | PERSONAL_REFUND`؛ `409 CODE_TAKEN`)، `POST /admin/discount-codes/preview` (**سرور** سهم‌ها را برای سفارش نمونه حساب می‌کند)، گزارش مصرف |
-| صندوق تیکت | KAN-234 / ۸۷ | `GET /admin/support/tickets` (+ `{id}`، `messages`، `notes`، `archive`)، `GET /admin/support/reasons`. مرتب‌سازی (سفارش در جریان اول)، فیلتر و صفحه‌بندی کار سرور |
+| صندوق تیکت | KAN-234 / ۸۷ | `GET /admin/support/tickets` (+ `{id}`، `messages`، `notes`، `archive`)، `GET /admin/support/reasons`. مرتب‌سازی (اول `cancel_request` پاسخ‌داده‌نشده، D-269؛ بعد سفارش در جریان)، فیلتر و صفحه‌بندی کار سرور |
 | تنظیمات پشتیبانی | KAN-244 / ۸۸ | `GET /admin/support/settings` (هر دو نقش، ادمین شهر فقط شهر خودش)، `PUT` فقط super + `RiskConfirm` |
 | شهرها و محدوده‌ها | KAN-235 / ۸۹ | `GET|POST /admin/city-settings`، `PUT …/{id}`. محدوده = دایره ۱ تا ۱۰۰ کیلومتر؛ شهر جدید همیشه غیرفعال؛ فعال‌سازی نیاز به محدوده + حداقل یک روز کاری؛ `409 CITY_EXISTS` |
 | ادمین‌ها | KAN-236 / ۹۰ | `GET|POST /admin/admins`، `POST /admin/admins/{id}/status`. هرگز رمز/hash در پاسخ؛ `cityId` فقط برای نقش city |

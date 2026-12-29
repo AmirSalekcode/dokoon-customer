@@ -14,7 +14,7 @@ interface Settled {
 /**
  * The customer app's `useQuote` on the site's cookie-session client: POST /checkout/quote of the shared
  * cart, again whenever the cart, promo, address or delivery method changes; the last quote stays while the next loads.
- * `enabled` is false for a guest (the quote needs a signed-in customer).
+ * `enabled` is false while it is not known yet whether the visitor is signed in; a guest is quoted without an address.
  */
 export function useSiteQuote({
   addressId = '',

@@ -8,6 +8,7 @@ import {
   safeImageUrl,
   TICKET_STATUS_LABEL,
   urgentCallOpen,
+  cancelReason,
 } from './support';
 
 const RULES = { maxCount: 3, maxBytes: 5 * 1024 * 1024, types: ['image/jpeg', 'image/png', 'image/webp'] };
@@ -91,5 +92,14 @@ describe('support logic (KAN-267, D-212, D-220, D-222)', () => {
     expect(phoneMode(mm(true))).toBe('tel');
     expect(phoneMode(mm(false))).toBe('copy');
     expect(phoneMode(undefined)).toBe('tel');
+  });
+});
+
+describe('cancel request reason (D-267, D-269)', () => {
+  it('uses the server reason, falls back to «سایر» when the admin disabled it, else none', () => {
+    const [cancel, other, late] = ['cancel_request', 'other', 'late'].map((code) => ({ code }));
+    expect(cancelReason([late, other, cancel])).toBe('cancel_request');
+    expect(cancelReason([late, other])).toBe('other');
+    expect(cancelReason([late])).toBe('');
   });
 });

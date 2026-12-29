@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { installMockFetch } from '@/lib/mockFetch';
 import { AdminApp } from '../AdminApp';
@@ -32,6 +32,30 @@ describe('support inbox (mock API)', () => {
     expect(within(table).getAllByText('مشتری', { selector: 'td' })).toHaveLength(2);
     expect(within(table).getByText('رستوران', { selector: 'td' })).toBeInTheDocument();
     expect(within(table).queryByText('T-104')).toBeNull(); // archived hidden
+  });
+
+  it('an unanswered cancel request is above every other ticket until support answers it', async () => {
+    const [late] = mockTickets();
+    const cancel = {
+      ...structuredClone(late),
+      id: 't9',
+      number: 'T-109',
+      reasonCode: 'cancel_request',
+      reasonLabel: 'درخواست لغو سفارش',
+      updatedAt: '2026-12-19T08:00:00Z', // older than the other active-order ticket
+    };
+    mockTickets().push(cancel);
+    await open();
+    const table = await screen.findByRole('table', { name: 'تیکت‌ها' });
+    const first = async () => (await within(table).findAllByRole('row'))[1];
+    expect(within(await first()).getByText('T-109')).toBeInTheDocument();
+    expect(within(await first()).getByText('درخواست لغو سفارش')).toBeInTheDocument();
+
+    cleanup();
+    cancel.status = 'ANSWERED';
+    await open();
+    const answered = await screen.findByRole('table', { name: 'تیکت‌ها' });
+    expect(within((await within(answered).findAllByRole('row'))[1]).getByText('T-101')).toBeInTheDocument();
   });
 
   it('role, status, reason and the order-number search become query params', async () => {

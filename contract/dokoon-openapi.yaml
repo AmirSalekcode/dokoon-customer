@@ -168,16 +168,19 @@ paths:
   /checkout/quote:
     post:
       tags: [orders]
+      security: [{}, {bearer: []}]
       summary: Server-side price check of the client cart (authoritative totals, availability, min order, promo, allowed payment methods, both fulfillment options)
       description: |
         Called again on every change of fulfillmentType, address, lines or promo (the client keeps cart, note and selected address when the method changes).
         A DELIVERY draft whose address is outside the restaurant's range (own courier: radius, D-214) or whose restaurant has no provider still answers 200: `fulfillmentOptions[DELIVERY].available = false` with the reason, and PICKUP stays available.
         `quoteId` is returned so POST /orders can detect a stale quote (409 FULFILLMENT_CHANGED).
+        Guest (no Authorization header and no session cookie; an expired session still gets 401): `addressId` is not needed and is ignored. `deliveryFee` (also in `fulfillmentOptions[DELIVERY]`) is left out when it depends on the address (LOGHMECHI courier) and `total` is then without it; show "after choosing an address", never "free". Promo codes are not checked (`promo.status = err`, `message = PROMO_SIGN_IN_REQUIRED`) and there is no `quoteId`. At most 100 lines. POST /orders still needs a signed-in customer.
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/OrderDraft'}}}}
       responses:
         '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Quote'}}}}
         '409': {description: items changed / restaurant closed, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
-        '422': {description: 'VALIDATION — e.g. DELIVERY without addressId, PICKUP without recipient name/phone', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '401': {description: 'a session was sent but it is not valid any more (renew it); never returned to a guest', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: 'VALIDATION — e.g. signed-in DELIVERY without addressId, PICKUP without recipient name/phone', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /orders:
     get:
       tags: [orders]
@@ -480,7 +483,7 @@ components:
       type: object
       required: [restaurantId, lines, payMethod]
       description: |
-        fulfillmentType omitted = DELIVERY (older clients). addressId is required for DELIVERY and ignored for PICKUP (the client may keep it in state).
+        fulfillmentType omitted = DELIVERY (older clients). addressId is required for DELIVERY (except a guest's price check) and ignored for PICKUP (the client may keep it in state).
         PICKUP needs recipient.name + recipient.phone (no address to take them from). quoteId: the Quote the customer confirmed (409 FULFILLMENT_CHANGED when stale).
       properties:
         restaurantId: {type: string}
@@ -498,8 +501,6 @@ components:
       then:
         required: [recipient]
         properties: {recipient: {required: [name, phone]}}
-      else:
-        required: [addressId]
     FulfillmentOption:
       type: object
       required: [fulfillmentType, available]
@@ -509,7 +510,7 @@ components:
         available: {type: boolean}
         unavailableCode: {type: [string, 'null'], enum: [OUT_OF_DELIVERY_RANGE, DELIVERY_UNAVAILABLE, null]}
         unavailableMessage: {type: [string, 'null'], description: 'Persian, e.g. «خارج از محدودهٔ ارسال این رستوران»'}
-        deliveryFee: {type: integer, minimum: 0, description: '0 for PICKUP'}
+        deliveryFee: {type: integer, minimum: 0, description: '0 for PICKUP; absent = not known yet (guest without an address)'}
         total: {type: integer, description: 'what the customer would pay with this option'}
         etaMin: {type: integer, description: 'DELIVERY: delivery estimate; PICKUP: preparation estimate (both set by the restaurant)'}
         etaMax: {type: integer}
@@ -518,16 +519,16 @@ components:
       properties:
         lines: {type: array, items: {type: object, properties: {foodId: {type: string}, title: {type: string}, qty: {type: integer}, unitPrice: {type: integer}, total: {type: integer}, available: {type: boolean}}}}
         itemsTotal: {type: integer}
-        deliveryFee: {type: integer}
+        deliveryFee: {type: integer, description: 'absent = not known yet (guest without an address)'}
         discount: {type: integer}
-        total: {type: integer}
+        total: {type: integer, description: 'without the delivery fee when deliveryFee is absent'}
         minOrder: {type: integer}
         belowMinBy: {type: integer}
         promo: {type: object, properties: {status: {enum: [none, ok, err]}, message: {type: string}}}
         etaMin: {type: integer, description: 'for the selected fulfillmentType: delivery estimate, or preparation estimate for PICKUP'}
         etaMax: {type: integer}
         payMethods: {type: array, items: {enum: [online, cash]}, description: 'cash label: DELIVERY = «پرداخت نقدی به پیک», PICKUP = «پرداخت نقدی در رستوران»'}
-        quoteId: {type: string, description: 'echo in POST /orders'}
+        quoteId: {type: string, description: 'echo in POST /orders; absent for a guest'}
         fulfillmentType: {$ref: '#/components/schemas/FulfillmentType'}
         deliveryProvider: {oneOf: [{$ref: '#/components/schemas/DeliveryProvider'}, {type: 'null'}]}
         fulfillmentOptions: {type: array, items: {$ref: '#/components/schemas/FulfillmentOption'}, description: 'always both DELIVERY and PICKUP, so the selector can show the disabled reason'}
@@ -574,7 +575,7 @@ components:
         startedAt: {type: string, format: date-time, description: 'when the search began (restaurant ready, or readyAt - leadMinutes)'}
         options: {type: array, items: {$ref: '#/components/schemas/NoCourierOption'}, description: 'present only when state = NOT_FOUND; the card renders exactly these'}
         deliveryFeeRefund: {type: integer, minimum: 0, description: 'toman returned when PICKUP is chosen (online: to the same card; cash: lowers the amount due); only with state = NOT_FOUND'}
-        restaurantFault: {type: boolean, description: 'true when this NOT_FOUND follows a rescue of an own-courier order (D-251); only changes the wording'}
+        restaurantFault: {type: boolean, description: 'true when this NOT_FOUND follows a rescue of an own-courier order; only changes the wording. Canceling then puts no fault or cost on the restaurant and refunds the full payment (D-269)'}
     NoCourierOption: {enum: [WAIT, PICKUP, CANCEL]}
     NoCourierChoiceInput:
       type: object
@@ -639,7 +640,7 @@ components:
       type: object
       required: [code, label]
       properties:
-        code: {type: string, description: 'stable id, e.g. late, missing_or_wrong, quality, payment_refund, other (customer)'}
+        code: {type: string, description: 'stable id, e.g. cancel_request (always orderRequired, D-269), late, missing_or_wrong, quality, payment_refund, other (customer)'}
         label: {type: string}
         orderRequired: {type: boolean, description: 'true = only offered from an order'}
     TicketStatus: {type: string, enum: [SUBMITTED, IN_REVIEW, ANSWERED], description: 'ثبت شد / در حال بررسی / پاسخ داده شد'}

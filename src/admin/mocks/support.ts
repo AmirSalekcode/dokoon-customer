@@ -24,6 +24,7 @@ export interface SupportDeps {
 
 const REASONS: Reasons = {
   CUSTOMER: [
+    { code: 'cancel_request', label: 'درخواست لغو سفارش', active: true, orderRequired: true },
     { code: 'order', label: 'مشکل سفارش', active: true, orderRequired: true },
     { code: 'payment', label: 'پرداخت', active: true },
     { code: 'old', label: 'دلیل قدیمی', active: false },
@@ -34,6 +35,9 @@ const REASONS: Reasons = {
   ],
   COURIER: [{ code: 'earnings', label: 'درآمد', active: true }],
 };
+/** D-269: an unanswered cancel request leads the inbox (food can be ready within minutes). */
+const isUrgentCancel = (t: Detail) =>
+  t.requesterRole === 'CUSTOMER' && t.reasonCode === 'cancel_request' && t.status !== 'ANSWERED';
 const label = (role: keyof Reasons, code: string) =>
   REASONS[role]?.find((r) => r.code === code)?.label ?? code;
 
@@ -205,6 +209,7 @@ export function makeSupportHandlers(d: SupportDeps) {
         .filter((t) => !q || t.number.includes(q) || (t.orderNumber ?? '').includes(q))
         .sort(
           (a, b) =>
+            Number(isUrgentCancel(b)) - Number(isUrgentCancel(a)) ||
             Number(b.priority === 'ACTIVE_ORDER') - Number(a.priority === 'ACTIVE_ORDER') ||
             (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''),
         );

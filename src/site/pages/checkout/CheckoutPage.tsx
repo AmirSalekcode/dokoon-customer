@@ -24,6 +24,7 @@ import {
   fulfillmentTitle,
   needsSelfContact,
   recipientFor,
+  promoText,
   summaryRows,
   toDraft,
   unavailableFoods,
@@ -355,7 +356,7 @@ export default function CheckoutPage() {
           <PromoCodeInput
             value={code}
             status={promoShown ? (promo?.status === 'ok' ? 'ok' : 'err') : ''}
-            message={promoShown ? promo?.message : undefined}
+            message={promoShown ? promoText(promo?.message) : undefined}
             busy={loading}
             onInput={setCode}
             onApply={() => cart.setPromo(code.trim())}

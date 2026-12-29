@@ -6,7 +6,7 @@ import { initRouter, useRouter } from '../../router/router';
 import CartPage from './CartPage';
 
 // KAN-151 (S6.1): /cart on the site — empty state, lines, remove at zero after a confirmation,
-// Persian amounts, guest → login with `after=/checkout`. Quotes only for a signed-in customer.
+// Persian amounts, guest → login with `after=/checkout`. A guest is quoted too, without an address.
 const api = vi.hoisted(() => ({ calls: 0, quote: null as unknown }));
 vi.mock('../../auth/session', async (orig) => {
   const real = await orig<typeof import('../../auth/session')>();
@@ -61,7 +61,6 @@ describe('CartPage', () => {
     const list = screen.getByRole('list', { name: 'غذاهای سبد' });
     expect(within(list).getByText('غذا f1')).toBeTruthy();
     expect(screen.getByRole('button', { name: /ادامه/ }).textContent).toContain('۲۴۰٬۰۰۰ تومان');
-    expect(api.calls).toBe(0);
   });
 
   it('asks before removing a line at zero', () => {
@@ -82,6 +81,28 @@ describe('CartPage', () => {
     render(<CartPage />);
     fireEvent.click(screen.getByRole('button', { name: /ادامه/ }));
     expect(useRouter.getState().url).toBe('/login?after=%2Fcheckout');
+  });
+
+  it('quotes a guest: the unknown delivery fee is not free and a promo code asks for a sign-in', async () => {
+    add('f1', 120000);
+    useCart.getState().setPromo('WELCOME');
+    api.quote = {
+      lines: [{ foodId: 'f1', unitPrice: 120000, available: true }],
+      itemsTotal: 120000,
+      total: 120000,
+      promo: { status: 'err', message: 'PROMO_SIGN_IN_REQUIRED' },
+    };
+    render(<CartPage />);
+    expect(await screen.findByText('بعد از انتخاب آدرس')).toBeTruthy();
+    expect(screen.getByText('برای استفاده از کد تخفیف وارد شوید')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /ادامه/ }).hasAttribute('disabled')).toBe(false);
+  });
+
+  it('does not quote before it knows whether the customer is signed in', () => {
+    useSiteSession.setState({ customer: 'unknown' });
+    add('f1', 120000);
+    render(<CartPage />);
+    expect(api.calls).toBe(0);
   });
 
   it('quotes a signed-in customer; an unavailable food blocks, a minimum order does not', async () => {
