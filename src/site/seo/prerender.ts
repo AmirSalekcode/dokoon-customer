@@ -26,6 +26,19 @@ const attr = (s: string) =>
 
 const strip = (html: string) => OWN_TAGS.reduce((h, re) => h.replace(re, ''), html);
 
+/**
+ * The shell with Google Search Console's ownership tag. `value` is the token or the whole tag as Google shows
+ * it; empty = no tag, anything else that is not a token fails the build instead of a silent failed check.
+ */
+export function withGoogleVerification(html: string, value: string | undefined): string {
+  const text = value?.trim();
+  if (!text) return html;
+  const token = /content=["']([^"']+)["']/.exec(text)?.[1] ?? text;
+  if (!/^[\w-]{20,100}$/.test(token))
+    throw new Error('VITE_SITE_GOOGLE_VERIFICATION is not a Search Console token');
+  return html.replace('</head>', `  <meta name="google-site-verification" content="${token}" />\n  </head>`);
+}
+
 /** The shell with `head` written into it. */
 export function withHead(html: string, head: Head): string {
   const tags = [

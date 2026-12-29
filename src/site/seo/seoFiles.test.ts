@@ -56,6 +56,10 @@ describe('sitemaps', () => {
     ]);
   });
 
+  it('the index leaves the restaurants sitemap out while it is empty', () => {
+    expect(locs(sitemapIndex(ORIGIN, false))).toEqual([`${ORIGIN}/sitemap-pages.xml`]);
+  });
+
   it('the pages sitemap holds exactly the indexed pages without parameters', () => {
     const urls = locs(urlset(ORIGIN, pageEntries()));
     expect(urls.length).toBeGreaterThan(5);

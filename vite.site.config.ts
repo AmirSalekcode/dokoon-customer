@@ -16,7 +16,13 @@ import {
   sitemapIndex,
   urlset,
 } from './src/site/seo/seoFiles';
-import { fallbackShell, fileOf, isSitePath, prerenderPages } from './src/site/seo/prerender';
+import {
+  fallbackShell,
+  fileOf,
+  isSitePath,
+  prerenderPages,
+  withGoogleVerification,
+} from './src/site/seo/prerender';
 
 /**
  * Public website (customer + restaurant owner, KAN-111) — the fourth entry of this repo (KAN-126).
@@ -132,7 +138,7 @@ function siteSeo(): Plugin {
       async handler(_options, bundle) {
         const shell = bundle['site.html'];
         if (shell?.type === 'asset') {
-          const html = String(shell.source);
+          const html = withGoogleVerification(String(shell.source), env.VITE_SITE_GOOGLE_VERIFICATION);
           for (const page of prerenderPages(html, origin(), noindex()))
             this.emitFile({ type: 'asset', fileName: page.fileName, source: page.source });
           shell.source = fallbackShell(html, origin(), noindex());
@@ -141,14 +147,15 @@ function siteSeo(): Plugin {
         const restaurants = api ? await apiRestaurants(api) : mode === 'mock' ? await mockRestaurants() : [];
         if (!api && mode !== 'mock')
           this.warn(
-            'SITE_SITEMAP_API_URL is not set: sitemap-restaurants.xml is empty (see contract note 61).',
+            'SITE_SITEMAP_API_URL is not set: the sitemap has no restaurants (see contract note 61).',
           );
         const contact = env.SITE_SECURITY_CONTACT?.trim() || `mailto:security@${BRAND.domain}`;
+        const restaurantUrls = restaurantEntries(restaurants);
         const files: Record<string, string> = {
           'robots.txt': robotsTxt(origin(), noindex()),
-          'sitemap.xml': sitemapIndex(origin()),
+          'sitemap.xml': sitemapIndex(origin(), restaurantUrls.length > 0),
           'sitemap-pages.xml': urlset(origin(), pageEntries()),
-          'sitemap-restaurants.xml': urlset(origin(), restaurantEntries(restaurants)),
+          'sitemap-restaurants.xml': urlset(origin(), restaurantUrls),
           '.well-known/security.txt': securityTxt(origin(), contact, new Date()),
         };
         for (const [fileName, source] of Object.entries(files))
