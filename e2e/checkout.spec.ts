@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import { BRAND } from '../src/brand/index';
 
 const visible = (page: Page) => page.locator('main:not([hidden])');
 const screen = (page: Page, id: string) => page.locator(`main[data-screen="${id}"]:not([hidden])`);
@@ -56,9 +55,9 @@ test('checkout: add an address, pay cash → paid; back goes home', async ({ pag
     .getByRole('button', { name: /ادامه و تکمیل سفارش/ })
     .click();
   const co = screen(page, 'checkout');
-  await expect(co.getByRole('region', { name: 'زمان تحویل' })).toContainText(
-    'ارسال حدود ۲۵ تا ۳۵ دقیقه‌ی دیگر',
-  );
+  // The server gives no price, courier or time before there is an address (D-275); the page says so.
+  await expect(co.getByText('هزینه‌ی ارسال و مبلغ نهایی بعد از انتخاب آدرس محاسبه می‌شود.')).toBeVisible();
+  await expect(co.getByRole('button', { name: /^ثبت سفارش/ })).toBeDisabled();
   await co.getByRole('button', { name: 'افزودن آدرس' }).click();
 
   const add = screen(page, 'addaddr');
@@ -69,6 +68,9 @@ test('checkout: add an address, pay cash → paid; back goes home', async ({ pag
   await add.getByRole('button', { name: 'ذخیره‌ی آدرس' }).click();
 
   await expect(co.getByRole('region', { name: 'آدرس تحویل' })).toContainText('خیابان امام، کوچه‌ی ۱۲');
+  await expect(co.getByRole('region', { name: 'زمان تحویل' })).toContainText(
+    'ارسال حدود ۲۵ تا ۳۵ دقیقه‌ی دیگر',
+  );
   await co.getByRole('radio', { name: /پرداخت نقدی به پیک/ }).click();
   await co.getByRole('button', { name: /^ثبت سفارش/ }).click();
 
@@ -104,11 +106,14 @@ test('checkout: pickup hides the address, shows the restaurant and pays cash at 
     .click();
   const co = screen(page, 'checkout');
   const method = co.getByRole('radiogroup', { name: 'روش تحویل' });
-  await expect(method.getByRole('radio', { name: new RegExp(`ارسال با پیک ${BRAND.name}`) })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
+  await expect(method.getByRole('radio', { name: /ارسال با پیک/ })).toHaveAttribute('aria-checked', 'true');
   await method.getByRole('radio', { name: /مراجعهٔ حضوری/ }).click();
+  // «برای خودم» takes the account's name and phone; the fields appear only when the account has none.
+  const name = co.getByLabel('نام گیرنده');
+  if (await name.isVisible()) {
+    await name.fill('سارا');
+    await co.getByLabel('موبایل گیرنده').fill('09121234567');
+  }
   await expect(co.getByRole('region', { name: 'آدرس رستوران' })).toContainText('نبش کوچه‌ی ۴');
   await expect(co.getByRole('region', { name: 'آدرس تحویل' })).toHaveCount(0);
   await expect(co.getByRole('region', { name: 'زمان آماده شدن' })).toContainText(
@@ -117,12 +122,6 @@ test('checkout: pickup hides the address, shows the restaurant and pays cash at 
   const sum = co.getByRole('region', { name: 'خلاصه‌ی سفارش' });
   await expect(sum).toContainText('۴۲۰٬۰۰۰');
   await expect(sum).not.toContainText('هزینه‌ی ارسال');
-  // «برای خودم» takes the account's name and phone; the fields appear only when the account has none.
-  const name = co.getByLabel('نام گیرنده');
-  if (await name.isVisible()) {
-    await name.fill('سارا');
-    await co.getByLabel('موبایل گیرنده').fill('09121234567');
-  }
   await co.getByRole('radio', { name: /پرداخت نقدی در رستوران/ }).click();
   await co.getByRole('button', { name: /^ثبت سفارش/ }).click();
   const paid = screen(page, 'paid');
