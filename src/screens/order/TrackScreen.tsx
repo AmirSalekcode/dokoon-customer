@@ -15,6 +15,7 @@ import { TopBar } from '@/components/library/TopBar';
 import { summaryRows } from '@/features/checkout';
 import {
   ACTIVE_STATUSES as ACTIVE,
+  canAskSupportToCancel,
   etaLine,
   isLastStage,
   orderContacts,
@@ -22,11 +23,13 @@ import {
   payText,
   stageSteps,
   statusText,
+  SUPPORT_CANCEL,
   type OrderLineVM,
 } from '@/features/orderStatus';
 import { isSearching, SEARCHING_TEXT, type ChoiceOutcome } from '@/features/noCourier';
 import { useOrder } from '@/features/orders';
 import { formatMoney, formatPhone, toFaDigits } from '@/lib/format';
+import { CANCEL_TICKET } from '@/lib/support';
 import { useNav } from '@/nav/nav';
 import type { ScreenProps } from '../registry';
 import s from './order.module.css';
@@ -146,6 +149,21 @@ export function TrackScreen({ route }: ScreenProps) {
             <Button size="lg" block variant="danger" onClick={() => push('cancel', { orderId })}>
               لغو سفارش
             </Button>
+          ) : null}
+          {canAskSupportToCancel(o) ? (
+            <>
+              <p className={s.eta}>{SUPPORT_CANCEL.hint}</p>
+              <Button
+                size="lg"
+                block
+                variant="danger"
+                onClick={() =>
+                  push('newticket', { orderId, orderNumber: o.number ?? '', topic: CANCEL_TICKET.topic })
+                }
+              >
+                {SUPPORT_CANCEL.label}
+              </Button>
+            </>
           ) : null}
           <Button
             size="lg"

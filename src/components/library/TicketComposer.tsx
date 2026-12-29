@@ -17,6 +17,8 @@ export interface TicketComposerProps {
   submitLabel: string;
   label?: string;
   placeholder?: string;
+  /** Text the box starts with (the user can change it). */
+  initialText?: string;
   /** Block sending (e.g. no reason picked yet). */
   blocked?: boolean;
 }
@@ -37,9 +39,10 @@ export function TicketComposer({
   submitLabel,
   label = 'پیام',
   placeholder = 'مشکل را بنویسید',
+  initialText = '',
   blocked = false,
 }: TicketComposerProps) {
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initialText);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);

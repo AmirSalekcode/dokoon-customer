@@ -8,7 +8,15 @@ import { fulfillmentTitle } from './checkoutModel';
  * order is final. The steps come from the server's per-method `stages` (D-208, KAN-264).
  */
 export const POLL_MS = 15_000;
-const FINAL = new Set(['DELIVERED', 'CANCELED_BY_CUSTOMER', 'REJECTED', 'EXPIRED', 'PAYMENT_FAILED']);
+/** `CANCELLED`: the server's status after the no-courier «لغو سفارش» choice. */
+const FINAL = new Set([
+  'DELIVERED',
+  'CANCELED_BY_CUSTOMER',
+  'CANCELLED',
+  'REJECTED',
+  'EXPIRED',
+  'PAYMENT_FAILED',
+]);
 export const isFinal = (o: Order | null | undefined) => !!o && FINAL.has(o.status ?? '');
 
 /** Old 5-step labels: only for a server that does not send `stages` yet. */
@@ -23,6 +31,17 @@ export const ACTIVE_STATUSES = new Set([
   'ON_THE_WAY',
   'DELIVERED',
 ]);
+
+/**
+ * Cancelling after the restaurant accepted (D-267): the customer cannot cancel alone any more, only through
+ * support, and only while the food is not ready. The no-courier card has its own cancel choice.
+ */
+export const canAskSupportToCancel = (o: Pick<Order, 'status' | 'canCancel' | 'dispatch'>): boolean =>
+  !o.canCancel && (o.status === 'ACCEPTED' || o.status === 'PREPARING') && o.dispatch?.state !== 'NOT_FOUND';
+export const SUPPORT_CANCEL = {
+  label: 'درخواست لغو از پشتیبانی',
+  hint: 'رستوران سفارش را پذیرفته است. برای لغو به پشتیبانی تیکت بزنید؛ فقط اگر آماده‌سازی غذا شروع نشده باشد، سفارش لغو می‌شود.',
+};
 
 /** Which of the three delivery methods the order was placed with (snapshot on the order, D-207/D-208). */
 export type OrderMethod = 'LOGHMECHI' | 'RESTAURANT' | 'PICKUP';
@@ -62,8 +81,9 @@ export function isLastStage(o: Pick<Order, 'stages' | 'step' | 'status'>): boole
 }
 
 export function statusText(o: Order): string {
-  switch (o.status) {
+  switch (o.status as string) {
     case 'CANCELED_BY_CUSTOMER':
+    case 'CANCELLED':
       return 'سفارش لغو شد';
     case 'REJECTED':
       return 'رستوران سفارش را نپذیرفت';

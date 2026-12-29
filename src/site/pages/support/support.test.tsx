@@ -93,6 +93,20 @@ describe('new ticket page', () => {
     expect(api.posts[1].key).toBeTruthy();
   });
 
+  it('cancel request (D-267): sends with the order id and no reason to pick', async () => {
+    open('/support/new?order=o1&topic=cancel');
+    render(<NewTicketPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'ثبت درخواست لغو' }));
+    expect(screen.queryByRole('radiogroup')).toBeNull();
+    await waitFor(() => expect(api.posts).toHaveLength(1));
+    expect(api.posts[0].body).toEqual({
+      reasonCode: 'other',
+      text: 'درخواست لغو این سفارش را دارم.',
+      attachmentIds: [],
+      orderId: 'o1',
+    });
+  });
+
   it('without an order the order-only reasons are not offered and no order id is sent', async () => {
     open('/support/new');
     render(<NewTicketPage />);

@@ -249,6 +249,28 @@ describe('new ticket (§3.3)', () => {
     expect(body.attachmentIds).toEqual([expect.stringMatching(/^up\d+$/)]);
   });
 
+  it('cancel request (D-267): ready to send without picking a reason, the phone stays as the second way', async () => {
+    login();
+    info();
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.post('*/v1/support/tickets', async ({ request }) => {
+        body = (await request.clone().json()) as Record<string, unknown>;
+        return undefined;
+      }),
+    );
+    go('newticket', { orderId: 'o1', orderNumber: '10254', topic: 'cancel' });
+    const sendBtn = await screen.findByRole('button', { name: 'ثبت درخواست لغو' });
+    expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(screen.getByLabelText('پیام')).toHaveValue('درخواست لغو این سفارش را دارم.');
+    expect(screen.getByRole('link', { name: /^تماس با پشتیبانی/ })).toHaveAttribute(
+      'href',
+      'tel:03153000000',
+    );
+    await userEvent.click(sendBtn);
+    await waitFor(() => expect(body).toMatchObject({ reasonCode: 'other', orderId: 'o1' }));
+  });
+
   it('failed send keeps text and photos; «تلاش دوباره» reuses the same Idempotency-Key', async () => {
     login();
     info();

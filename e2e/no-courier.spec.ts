@@ -4,9 +4,14 @@ import { expect, test, type Page } from '@playwright/test';
 // and the offline state. The mock serves it with localStorage `dk-mock-dispatch=not-found`.
 const screen = (page: Page, id: string) => page.locator(`main[data-screen="${id}"]:not([hidden])`);
 
-async function placeOrder(page: Page, theme: 'light' | 'dark', mode: 'found' | 'not-found' = 'not-found') {
+async function placeOrder(
+  page: Page,
+  theme: 'light' | 'dark',
+  mode: 'found' | 'not-found' = 'not-found',
+  stepMs = 1200,
+) {
   await page.addInitScript(
-    ({ theme, mode }) => {
+    ({ theme, mode, stepMs }) => {
       if (sessionStorage.getItem('seeded')) return;
       sessionStorage.setItem('seeded', '1');
       const set = (k: string, v: unknown) => localStorage.setItem(k, JSON.stringify(v));
@@ -36,9 +41,9 @@ async function placeOrder(page: Page, theme: 'light' | 'dark', mode: 'found' | '
         seq: 1,
       });
       localStorage.setItem('dk-mock-dispatch', mode);
-      localStorage.setItem('dk-mock-step-ms', '1200');
+      localStorage.setItem('dk-mock-step-ms', String(stepMs));
     },
-    { theme, mode },
+    { theme, mode, stepMs },
   );
   await page.goto('/');
   await page.getByRole('navigation', { name: 'منوی اصلی' }).getByRole('button', { name: /سبد/ }).click();
@@ -120,4 +125,23 @@ test('(3) no courier found: the customer cancels after a confirmation', async ({
   await track.getByRole('group', { name: 'تأیید انتخاب' }).getByRole('button', { name: 'تأیید' }).click();
   await expect(track.getByRole('heading', { name: 'پیکی پیدا نشد' })).toHaveCount(0);
   await expect(track.getByText(/لغو/).first()).toBeVisible();
+});
+
+test('accepted order: cancelling is a ready-made support ticket, with the phone as the second way (D-267)', async ({
+  page,
+}, info) => {
+  const track = await placeOrder(page, 'light', 'found', 12_000);
+  const ask = track.getByRole('button', { name: 'درخواست لغو از پشتیبانی' });
+  // The page polls every 15 s; at 12 s a step the first poll finds the order accepted.
+  await expect(ask).toBeVisible({ timeout: 25_000 });
+  await expect(track.getByRole('button', { name: 'لغو سفارش', exact: true })).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('track.png'), fullPage: true });
+  await ask.click();
+  const form = screen(page, 'newticket');
+  await expect(form.getByLabel('پیام')).toHaveValue('درخواست لغو این سفارش را دارم.');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: info.outputPath('ticket.png'), fullPage: true });
+  await form.getByRole('button', { name: 'ثبت درخواست لغو' }).click();
+  await expect(screen(page, 'ticket').getByText('درخواست لغو این سفارش را دارم.')).toBeVisible();
 });
