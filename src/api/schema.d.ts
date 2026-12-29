@@ -1211,6 +1211,7 @@ export interface paths {
          * @description Called again on every change of fulfillmentType, address, lines or promo (the client keeps cart, note and selected address when the method changes).
          *     A DELIVERY draft whose address is outside the restaurant's range (own courier: radius, D-214) or whose restaurant has no provider still answers 200: `fulfillmentOptions[DELIVERY].available = false` with the reason, and PICKUP stays available.
          *     `quoteId` is returned so POST /orders can detect a stale quote (409 FULFILLMENT_CHANGED).
+         *     Guest (no Authorization header and no session cookie; an expired session still gets 401): `addressId` is not needed and is ignored. `deliveryFee` (also in `fulfillmentOptions[DELIVERY]`) is left out when it depends on the address (LOGHMECHI courier) and `total` is then without it; show "after choosing an address", never "free". Promo codes are not checked (`promo.status = err`, `message = PROMO_SIGN_IN_REQUIRED`) and there is no `quoteId`. At most 100 lines. POST /orders still needs a signed-in customer.
          */
         post: {
             parameters: {
@@ -1234,6 +1235,15 @@ export interface paths {
                         "application/json": components["schemas"]["Quote"];
                     };
                 };
+                /** @description a session was sent but it is not valid any more (renew it); never returned to a guest */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
                 /** @description items changed / restaurant closed */
                 409: {
                     headers: {
@@ -1243,7 +1253,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description VALIDATION — e.g. DELIVERY without addressId, PICKUP without recipient name/phone */
+                /** @description VALIDATION — e.g. signed-in DELIVERY without addressId, PICKUP without recipient name/phone */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -2422,7 +2432,7 @@ export interface components {
          */
         FulfillmentType: "DELIVERY" | "PICKUP";
         /**
-         * @description fulfillmentType omitted = DELIVERY (older clients). addressId is required for DELIVERY and ignored for PICKUP (the client may keep it in state).
+         * @description fulfillmentType omitted = DELIVERY (older clients). addressId is required for DELIVERY (except a guest's price check) and ignored for PICKUP (the client may keep it in state).
          *     PICKUP needs recipient.name + recipient.phone (no address to take them from). quoteId: the Quote the customer confirmed (409 FULFILLMENT_CHANGED when stale).
          */
         OrderDraft: {
@@ -2451,7 +2461,7 @@ export interface components {
             unavailableCode?: "OUT_OF_DELIVERY_RANGE" | "DELIVERY_UNAVAILABLE" | null;
             /** @description Persian, e.g. «خارج از محدودهٔ ارسال این رستوران» */
             unavailableMessage?: string | null;
-            /** @description 0 for PICKUP */
+            /** @description 0 for PICKUP; absent = not known yet (guest without an address) */
             deliveryFee?: number;
             /** @description what the customer would pay with this option */
             total?: number;
@@ -2469,8 +2479,10 @@ export interface components {
                 available?: boolean;
             }[];
             itemsTotal?: number;
+            /** @description absent = not known yet (guest without an address) */
             deliveryFee?: number;
             discount?: number;
+            /** @description without the delivery fee when deliveryFee is absent */
             total?: number;
             minOrder?: number;
             belowMinBy?: number;
@@ -2484,7 +2496,7 @@ export interface components {
             etaMax?: number;
             /** @description cash label: DELIVERY = «پرداخت نقدی به پیک», PICKUP = «پرداخت نقدی در رستوران» */
             payMethods?: ("online" | "cash")[];
-            /** @description echo in POST /orders */
+            /** @description echo in POST /orders; absent for a guest */
             quoteId?: string;
             fulfillmentType?: components["schemas"]["FulfillmentType"];
             deliveryProvider?: components["schemas"]["DeliveryProvider"] | null;
@@ -2571,7 +2583,7 @@ export interface components {
             options?: components["schemas"]["NoCourierOption"][];
             /** @description toman returned when PICKUP is chosen (online: to the same card; cash: lowers the amount due); only with state = NOT_FOUND */
             deliveryFeeRefund?: number;
-            /** @description true when this NOT_FOUND follows a rescue of an own-courier order (D-251); only changes the wording */
+            /** @description true when this NOT_FOUND follows a rescue of an own-courier order; only changes the wording. Canceling then puts no fault or cost on the restaurant and refunds the full payment (D-269) */
             restaurantFault?: boolean;
         };
         /** @enum {unknown} */
@@ -2662,7 +2674,7 @@ export interface components {
             } | null;
         };
         TicketReason: {
-            /** @description stable id, e.g. late, missing_or_wrong, quality, payment_refund, other (customer) */
+            /** @description stable id, e.g. cancel_request (always orderRequired, D-269), late, missing_or_wrong, quality, payment_refund, other (customer) */
             code: string;
             label: string;
             /** @description true = only offered from an order */

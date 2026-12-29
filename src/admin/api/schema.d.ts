@@ -4454,7 +4454,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Shared inbox of customer, restaurant and courier tickets (KAN-234); ACTIVE_ORDER first, then newest activity */
+        /** Shared inbox of customer, restaurant and courier tickets (KAN-234); unanswered customer cancel_request tickets first (D-269), then ACTIVE_ORDER, then newest activity */
         get: {
             parameters: {
                 query?: {
@@ -5185,7 +5185,7 @@ export interface components {
              * @enum {string|null}
              */
             customerChoice?: "WAIT" | "PICKUP" | "CANCEL" | null;
-            /** @description true when the order was rescued from an own-courier order (D-251) */
+            /** @description true when the order was rescued from an own-courier order; a cancel after NOT_FOUND carries no restaurant cost (D-269) */
             restaurantFault?: boolean;
         };
         /**

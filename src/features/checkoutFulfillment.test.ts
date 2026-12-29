@@ -57,6 +57,13 @@ describe('delivery method helpers', () => {
     });
   });
 
+  it('an unknown delivery fee (guest, no address) is never shown as free', () => {
+    const guest = quote({ deliveryFee: undefined });
+    guest.fulfillmentOptions![0] = { ...guest.fulfillmentOptions![0], deliveryFee: undefined };
+    expect(summaryRows(guest)[1]).toEqual({ label: 'هزینه‌ی ارسال', value: 'بعد از انتخاب آدرس' });
+    expect(fulfillmentChoices(guest)[0].sub).toBe('هزینه‌ی ارسال بعد از انتخاب آدرس معلوم می‌شود');
+  });
+
   it('cash label per method', () => {
     expect(cashLabel('DELIVERY')).toBe('پرداخت نقدی به پیک');
     expect(cashLabel('PICKUP')).toBe('پرداخت نقدی در رستوران');
@@ -91,7 +98,7 @@ describe('delivery method helpers', () => {
     expect(d).toMatchObject({ fulfillmentType: 'PICKUP', quoteId: 'q1' });
     expect(d).not.toHaveProperty('addressId');
     expect(toDraft(cart, { fulfillmentType: 'PICKUP', addressId: 'a1' }).addressId).toBe('a1');
-    expect(toDraft(cart, {}).addressId).toBe('');
+    expect(toDraft(cart, {})).not.toHaveProperty('addressId');
   });
 
   it('recipient: name + phone in both methods', () => {

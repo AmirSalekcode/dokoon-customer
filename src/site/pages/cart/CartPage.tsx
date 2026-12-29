@@ -7,7 +7,7 @@ import { CartItemRow } from '@/components/library/CartItemRow';
 import { EmptyState } from '@/components/library/EmptyState';
 import { PriceSummary } from '@/components/library/PriceSummary';
 import { PromoCodeInput } from '@/components/library/PromoCodeInput';
-import { summaryRows, unavailableFoods } from '@/features/checkoutModel';
+import { promoText, summaryRows, unavailableFoods } from '@/features/checkoutModel';
 import { formatMoney, toFaDigits } from '@/lib/format';
 import { loadSession, siteApi, useSiteSession } from '../../auth/session';
 import { CartRestRow } from '../../cart/CartRestRow';
@@ -23,15 +23,17 @@ import s from './CartPage.module.css';
 
 /**
  * `/cart` (KAN-151, screen-specs §3 cart): the shared cart's lines, the one cart note, the promo code and,
- * for a signed-in customer, the server's quote. One column on a phone, lines + summary from 1200px.
+ * the server's quote (a guest's has no address yet). One column on a phone, lines + summary from 1200px.
  * Design parity (KAN-186): restaurant row with picture (no minimum order, D-151), the design's section headings
  * and the bottom action bar.
  * No minimum order (D-151); only unavailable foods block «ادامه». A guest goes to the login first.
  */
 export default function CartPage() {
   const cart = useCart();
-  const signedIn = useSiteSession((st) => st.customer === 'in');
-  const { quote, error, loading, retry } = useSiteQuote({ enabled: signedIn });
+  const session = useSiteSession((st) => st.customer);
+  const signedIn = session === 'in';
+  // A guest is quoted too; only wait until it is known which of the two this is.
+  const { quote, error, loading, retry } = useSiteQuote({ enabled: session !== 'unknown' });
   const [code, setCode] = useState(cart.promoCode);
   const { overlay } = useOverlay();
   const restId = cart.restaurant?.id ?? '';
@@ -65,8 +67,8 @@ export default function CartPage() {
 
   const off = unavailableFoods(quote);
   const blocked = cartBlock(quote);
-  // A guest can always go on (to the login); a customer waits for a clean quote.
-  const canGo = !signedIn || (!!quote && !loading && !error && !blocked);
+  // A guest can go on (to the login) without waiting for the quote; a customer waits for a clean one.
+  const canGo = !blocked && (!signedIn || (!!quote && !loading && !error));
   const promo = quote?.promo;
   const promoShown = !!cart.promoCode && !!promo && promo.status !== 'none';
   const removing = overlay?.kind === 'delconfirm' ? cart.lines.find((l) => l.lineId === overlay.value) : null;
@@ -119,7 +121,7 @@ export default function CartPage() {
           <PromoCodeInput
             value={code}
             status={promoShown ? (promo?.status === 'ok' ? 'ok' : 'err') : ''}
-            message={promoShown ? promo?.message : undefined}
+            message={promoShown ? promoText(promo?.message) : undefined}
             busy={loading}
             onInput={setCode}
             onApply={() => cart.setPromo(code.trim())}
@@ -131,9 +133,10 @@ export default function CartPage() {
               totalLabel="مبلغ قابل پرداخت"
               totalValue={formatMoney(quote.total ?? 0)}
             />
-          ) : signedIn && !error ? (
+          ) : !error ? (
             <div className={s.quoting} role="status" aria-label="در حال محاسبه‌ی قیمت" />
-          ) : !signedIn ? (
+          ) : null}
+          {session === 'out' ? (
             <p className={s.hint}>هزینه‌ی ارسال و تخفیف بعد از ورود و انتخاب آدرس محاسبه می‌شود.</p>
           ) : null}
           {error ? (

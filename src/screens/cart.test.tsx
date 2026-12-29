@@ -1,9 +1,11 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useAuthFlow } from '@/auth/flow';
 import { useSession } from '@/auth/session';
 import { useCart } from '@/cart/cart';
+import { server } from '@/mocks/node';
 import { useNav } from '@/nav/nav';
 import { useToast } from '@/ui/toast';
 import type { Route } from '@/nav/types';
@@ -65,6 +67,32 @@ describe('<CartScreen /> — spec §3 cart', () => {
     expect(s).toHaveTextContent('هزینه‌ی ارسالرایگان');
     await waitFor(() => expect(screen.getByRole('button', { name: /ادامه و تکمیل سفارش/ })).toBeEnabled());
     expect(screen.queryByText(/حداقل سفارش/)).toBeNull();
+  });
+
+  it('a guest gets a price: no empty addressId is sent and an unknown delivery fee is not called free', async () => {
+    let sent: Record<string, unknown> = {};
+    server.use(
+      http.post('*/checkout/quote', async ({ request }) => {
+        sent = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({
+          lines: [{ foodId: 'n2', qty: 1, unitPrice: 420000, total: 420000, available: true }],
+          itemsTotal: 420000,
+          discount: 0,
+          total: 420000,
+          promo: { status: 'err', message: 'PROMO_SIGN_IN_REQUIRED' },
+          fulfillmentType: 'DELIVERY',
+        });
+      }),
+    );
+    useCart.getState().add(naghsh, barg);
+    useCart.getState().setPromo('WELCOME');
+    render(<CartScreen route={route} />);
+    const s = await summary();
+    await waitFor(() => expect(s).toHaveTextContent('هزینه‌ی ارسالبعد از انتخاب آدرس'));
+    expect(s).toHaveTextContent('مبلغ قابل پرداخت۴۲۰٬۰۰۰ تومان');
+    expect(sent).not.toHaveProperty('addressId');
+    expect(screen.getByText('برای استفاده از کد تخفیف وارد شوید')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /ادامه و تکمیل سفارش/ })).toBeEnabled();
   });
 
   it('promo code: valid → discount row; invalid → error message', async () => {

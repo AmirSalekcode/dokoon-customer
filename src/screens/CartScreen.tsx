@@ -8,7 +8,7 @@ import { PriceSummary } from '@/components/library/PriceSummary';
 import { PromoCodeInput } from '@/components/library/PromoCodeInput';
 import { TopBar } from '@/components/library/TopBar';
 import { useAddresses } from '@/features/addresses';
-import { summaryRows, unavailableFoods, useQuote } from '@/features/checkout';
+import { promoText, summaryRows, unavailableFoods, useQuote } from '@/features/checkout';
 import { formatMoney, toFaDigits } from '@/lib/format';
 import { useNav } from '@/nav/nav';
 import type { ScreenProps } from './registry';
@@ -94,7 +94,7 @@ export function CartScreen(_: ScreenProps) {
         <PromoCodeInput
           value={code}
           status={promoShown ? (promo?.status === 'ok' ? 'ok' : 'err') : ''}
-          message={promoShown ? promo?.message : undefined}
+          message={promoShown ? promoText(promo?.message) : undefined}
           busy={loading}
           onInput={setCode}
           onApply={() => cart.setPromo(code.trim())}

@@ -579,6 +579,7 @@ export const supportBase = {
   attachments: SAMPLE_ATTACHMENTS,
 };
 export const ticketReasons: TicketReasonData[] = [
+  { code: 'cancel_request', label: 'درخواست لغو سفارش', orderRequired: true },
   { code: 'late', label: 'سفارش دیر رسید', orderRequired: true },
   { code: 'missing_or_wrong', label: 'غذا کم یا اشتباه بود', orderRequired: true },
   { code: 'quality', label: 'کیفیت غذا', orderRequired: true },
