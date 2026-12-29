@@ -152,7 +152,7 @@
   block-size: var(--touch);
   border-radius: var(--r-md);
   background: var(--soft);
-  color: var(--brand-dark);
+  color: var(--pr2);
 }
 .rowText {
   display: flex;

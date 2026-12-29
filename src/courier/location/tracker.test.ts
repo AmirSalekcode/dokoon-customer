@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { distanceM, LocationTracker, type GeoErrorKind, type GeoFix, type GeoSource } from './tracker';
+import { distanceM, fixedGeoSource, LocationTracker, type GeoErrorKind, type GeoFix, type GeoSource } from './tracker';
 
 // KAN-93 (CP-09): the tracker sends only while running, throttled by time and distance, and a stop is final.
 function fakeSource() {
@@ -125,7 +125,7 @@ describe('LocationTracker', () => {
     expect(states).toEqual(['waiting', 'active', 'denied', 'off']);
   });
 
-  it('a failed send does not throw and the next due position goes out', async () => {
+  it('a lost report goes out again after the shortest interval, not only at the next heartbeat', async () => {
     const source = fakeSource();
     let calls = 0;
     const t = new LocationTracker({
@@ -136,7 +136,9 @@ describe('LocationTracker', () => {
     t.start();
     source.emit(at(BASE));
     await tick(0);
-    await tick(60_000);
+    await tick(10_000);
+    expect(calls).toBe(2);
+    await tick(10_000);
     expect(calls).toBe(2);
     t.stop();
   });
@@ -157,4 +159,12 @@ it('without a source option the browser watch is used (an undefined option keeps
   t.stop();
   expect(clearWatch).toHaveBeenCalledWith(1);
   vi.unstubAllGlobals();
+});
+
+it('a fixed point is reported once; anything that is not a point leaves the browser watch', () => {
+  const onFix = vi.fn();
+  fixedGeoSource('32.8675,53.0805')?.watch(onFix, () => {});
+  vi.runAllTimers();
+  expect(onFix).toHaveBeenCalledWith(expect.objectContaining({ lat: 32.8675, lng: 53.0805 }));
+  expect(fixedGeoSource('')).toBeUndefined();
 });

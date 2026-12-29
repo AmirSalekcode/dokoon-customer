@@ -49,6 +49,10 @@ async function withAddress() {
 const mockDelivery = (v: Record<string, unknown>) =>
   localStorage.setItem('dk-mock-delivery', JSON.stringify(v));
 
+/** The server prices a pickup only with a name and phone. */
+const withAccount = () =>
+  useSession.getState().setUser({ id: 'u1', name: 'امیر', phone: '09131234567' } as never);
+
 const submit = () => screen.getByRole('button', { name: /ثبت سفارش/ });
 const methodGroup = () => screen.findByRole('radiogroup', { name: 'روش تحویل' });
 const sum = () => screen.getByRole('region', { name: 'خلاصه‌ی سفارش' });
@@ -104,6 +108,7 @@ describe('<CheckoutScreen /> — «روش تحویل» (KAN-263)', () => {
 
   it('pickup row: no customer address, the restaurant address with Neshan/Balad routing, prep ETA, no fee row, «پرداخت نقدی در رستوران»', async () => {
     await withAddress();
+    withAccount();
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     render(<CheckoutScreen route={route} />);
     await userEvent.click(await within(await methodGroup()).findByRole('radio', { name: /مراجعهٔ حضوری/ }));
@@ -126,6 +131,7 @@ describe('<CheckoutScreen /> — «روش تحویل» (KAN-263)', () => {
 
   it('switching re-quotes at once and keeps the cart, the note and the selected address', async () => {
     await withAddress();
+    withAccount();
     useCart.getState().setNote('بدون پیاز');
     const types: unknown[] = [];
     server.events.on('request:start', async ({ request }) => {
@@ -228,6 +234,7 @@ describe('<CheckoutScreen /> — «روش تحویل» (KAN-263)', () => {
 
   it('no courier chosen by the restaurant (provider null) → pickup only', async () => {
     await withAddress();
+    withAccount();
     cartFrom('cafe');
     render(<CheckoutScreen route={route} />);
     const group = await methodGroup();

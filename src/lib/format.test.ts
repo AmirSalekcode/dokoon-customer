@@ -1,4 +1,5 @@
 import {
+  faList,
   formatDecimal,
   formatEtaRange,
   formatMmss,
@@ -48,4 +49,8 @@ describe('format', () => {
     expect(greeting('امیر')).toBe('سلام امیر عزیز');
     expect(formatEtaRange(25, 35)).toBe('۲۵–۳۵');
   });
+});
+
+it('faList: Latin commas between options become Persian ones', () => {
+  expect(faList('پنیر اضافه, قارچ,سس')).toBe('پنیر اضافه، قارچ، سس');
 });

@@ -42,7 +42,8 @@ export function SiteApp({ extra }: { extra?: ReactNode }) {
   // The restaurant panel brings its own shell (KAN-119).
   const panel = useRouter((st) => !!st.match?.name.startsWith('panel'));
   // The page fills from the top down on entry and on every page change (KAN-239).
-  useEntryCascade(useRouter((st) => st.match?.name));
+  const page = useRouter((st) => st.match?.name);
+  useEntryCascade(page);
   return (
     <div data-app="site" onClick={followInternalLink}>
       <ArtSprite />
@@ -53,7 +54,7 @@ export function SiteApp({ extra }: { extra?: ReactNode }) {
       <CursorGlow />
       {panel ? <OfflineBanner /> : <SiteHeader />}
       <main id="site-main" tabIndex={-1}>
-        <SiteErrorBoundary>
+        <SiteErrorBoundary page={page}>
           <RouterView />
         </SiteErrorBoundary>
       </main>

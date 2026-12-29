@@ -77,6 +77,9 @@ describe('no local calculation', () => {
     });
     expect(rows.find((r) => r.label === 'شبای مقصد')?.value).toBe('⁦IR۶۲ **** ۴۵۶۷⁩');
     expect(rows.find((r) => r.label === 'تاریخ واریز')?.value).toMatch(/آبان/);
+    expect(settlementRow({ ...settlement, status: 'open', title: 'Open settlement' }).title).toBe(
+      'دوره‌ی جاری',
+    );
     expect(settlementRow(settlement)).toMatchObject({ title: 'هفته‌ی ۴ آبان', meta: '۴۲ تومان', dot: false });
   });
 

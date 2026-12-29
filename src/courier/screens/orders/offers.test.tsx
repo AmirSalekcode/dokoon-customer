@@ -62,6 +62,7 @@ beforeEach(() => {
   activeReply = () => new HttpResponse(null, { status: 204 });
   server.use(
     http.put('*/v1/c/status', async ({ request }) => HttpResponse.json(await request.json())),
+    http.post('*/v1/c/stream/ticket', () => HttpResponse.json({ ticket: 't1' })),
     http.post('*/v1/c/location', () => new HttpResponse(null, { status: 204 })),
     http.get('*/v1/c/offers', () => {
       offerGets += 1;

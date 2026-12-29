@@ -56,6 +56,7 @@ beforeEach(() => {
       serverOrder ? HttpResponse.json(serverOrder) : new HttpResponse(null, { status: 204 }),
     ),
     http.get('*/v1/c/offers', () => HttpResponse.json([])),
+    http.post('*/v1/c/stream/ticket', () => HttpResponse.json({ ticket: 't1' })),
     http.post('*/v1/c/location', () => new HttpResponse(null, { status: 204 })),
     http.post('*/v1/c/orders/:id/stage', async ({ request }) => {
       const b = (await request.json()) as { stage: ActiveOrder['stage'] };

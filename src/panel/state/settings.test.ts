@@ -41,8 +41,14 @@ describe('settings store', () => {
         return new HttpResponse(null, { status: 200 });
       }),
     );
-    expect(await useSettings.getState().save({ ...cur, allowCash: false, etaMin: 20 }, api())).toBeNull();
+    expect(
+      await useSettings
+        .getState()
+        .save({ ...cur, defaultCourier: 'own', allowCash: false, etaMin: 20 } as typeof cur, api()),
+    ).toBeNull();
     expect(body).not.toHaveProperty('acceptTimeoutSec');
+    // The server's older field: sent back unchanged, it refuses a new delivery method.
+    expect(body).not.toHaveProperty('defaultCourier');
     expect(db.settings).toMatchObject({ allowCash: false, etaMin: 20 });
     expect(useSettings.getState().settings).toMatchObject({ allowCash: false, etaMin: 20 });
   });

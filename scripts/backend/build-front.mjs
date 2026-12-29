@@ -2,7 +2,14 @@
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 
-const env = { ...process.env, VITE_API_BASE_URL: '', VITE_ADMIN_API_BASE_URL: '', VITE_USE_MOCKS: '0' };
+const env = {
+  ...process.env,
+  VITE_API_BASE_URL: '',
+  VITE_ADMIN_API_BASE_URL: '',
+  VITE_USE_MOCKS: '0',
+  // The server offers orders only to couriers inside the restaurant's city: here the courier stands in Nain.
+  VITE_COURIER_TEST_POINT: process.env.VITE_COURIER_TEST_POINT ?? '32.8675,53.0805',
+};
 if (existsSync('.env.frontend'))
   for (const [, key, value] of readFileSync('.env.frontend', 'utf8').matchAll(
     /^(VITE_(?:NESHAN|BALAD)_MAP_KEY|VITE_DEFAULT_MAP)=(.*)$/gm,

@@ -1,6 +1,7 @@
 import createClient from 'openapi-fetch';
 import { createHttp, type HttpOptions } from '@/api/http';
 import type { paths } from '@/api/schema';
+import { withServiceArea } from '@/api/serviceArea';
 import { cookieSession } from '@/api/sessionAdapter';
 import { apiBaseUrl } from '@/lib/apiBase';
 import type { PanelPaths } from '@/panel/public';
@@ -31,8 +32,10 @@ function cookieHttp(auth: string, client: string, { baseUrl = apiBaseUrl(), onSi
 }
 
 /** Customer contract (contract/dokoon-openapi.yaml). */
-export const createSiteApi = (opts: Options = {}) =>
-  createClient<paths>(cookieHttp('/auth', CUSTOMER_CLIENT, opts));
+export const createSiteApi = (opts: Options = {}) => {
+  const http = cookieHttp('/auth', CUSTOMER_CLIENT, opts);
+  return createClient<paths>({ ...http, fetch: withServiceArea(http.fetch) });
+};
 /** Restaurant contract, for the owner's pages. */
 export const createSiteRestaurantApi = (opts: Options = {}) =>
   createClient<PanelPaths>(cookieHttp('/r/auth', RESTAURANT_CLIENT, opts));

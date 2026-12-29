@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCart } from '@/cart/cart';
-import { useSiteSession } from '../../auth/session';
+import { bindSession, useSiteSession } from '../../auth/session';
+import { useSiteAddresses } from '../../addresses/useSiteAddresses';
 import { initRouter, useRouter } from '../../router/router';
 import CartPage from './CartPage';
 
@@ -37,6 +38,7 @@ beforeEach(() => {
   api.quote = null;
   useCart.getState().clear();
   useSiteSession.setState({ customer: 'out', user: null, error: null });
+  useSiteAddresses.setState({ list: [], loaded: true, selectedId: null });
   window.history.replaceState(null, '', '/cart');
   stop = initRouter();
 });
@@ -107,6 +109,7 @@ describe('CartPage', () => {
 
   it('quotes a signed-in customer; an unavailable food blocks, a minimum order does not', async () => {
     useSiteSession.setState({ customer: 'in' });
+    useSiteAddresses.setState({ list: [{ id: 'a1', title: 'خانه' } as never], selectedId: 'a1' });
     add('f1', 120000);
     api.quote = {
       lines: [{ foodId: 'f1', unitPrice: 120000, available: false }],
@@ -120,6 +123,19 @@ describe('CartPage', () => {
     expect(screen.getByRole('button', { name: /ادامه/ }).hasAttribute('disabled')).toBe(true);
     expect(screen.queryByText(/حداقل/)).toBeNull();
     expect(api.calls).toBeGreaterThan(0);
+  });
+
+  it('a signed-in customer without an address goes on to choose one instead of being stuck', async () => {
+    useSiteSession.setState({ customer: 'in' });
+    add('f1', 120000);
+    render(<CartPage />);
+    expect(await screen.findByText(/بعد از انتخاب آدرس محاسبه می‌شود/)).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(api.calls).toBe(0);
+    const off = bindSession();
+    fireEvent.click(screen.getByRole('button', { name: /ادامه/ }));
+    expect(useRouter.getState().url).toBe('/checkout');
+    off();
   });
 
   it('shows the design sections: restaurant row, note, promo and costs', async () => {

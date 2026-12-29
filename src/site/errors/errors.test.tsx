@@ -9,6 +9,7 @@ import { AsyncView } from '../components/AsyncView/AsyncView';
 import { OfflineBanner } from '../components/OfflineBanner/OfflineBanner';
 import { useSiteQuery } from '../lib/useSiteQuery';
 import { initRouter, setAccessCheck } from '../router/router';
+import { SiteErrorBoundary } from './SiteErrorBoundary';
 import { SiteErrorPage } from './SiteErrorPage';
 
 // KAN-136: every failure ends on the right page, with generic Persian text only.
@@ -24,6 +25,26 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/restaurants');
   initRouter();
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, value: true });
+});
+
+it('a page whose code did not load: the offline page, and another page starts fresh', () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const Broken = () => {
+    throw new TypeError('Failed to fetch dynamically imported module: http://x/a.js');
+  };
+  const { rerender } = render(
+    <SiteErrorBoundary page="restaurants">
+      <Broken />
+    </SiteErrorBoundary>,
+  );
+  expect(screen.getByRole('heading', { name: 'اینترنت متصل نیست' })).toBeInTheDocument();
+  rerender(
+    <SiteErrorBoundary page="home">
+      <p>خانه</p>
+    </SiteErrorBoundary>,
+  );
+  expect(screen.getByText('خانه')).toBeInTheDocument();
+  log.mockRestore();
 });
 
 describe('status → page', () => {

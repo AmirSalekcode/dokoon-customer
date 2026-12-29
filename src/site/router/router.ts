@@ -79,8 +79,10 @@ function navigate(url: string, mode: 'push' | 'replace') {
     sync(0);
   } else {
     const dkOverlay = !!entry()?.dkOverlay && hasOverlay(url);
+    const samePage = new URL(url, window.location.href).pathname === window.location.pathname;
     window.history.replaceState({ dkIdx: index, dkOverlay }, '', url);
-    sync(window.scrollY);
+    // A filter or tab keeps the place; another page (the order was placed) opens at its top.
+    sync(samePage ? window.scrollY : 0);
   }
 }
 

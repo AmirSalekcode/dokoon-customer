@@ -62,10 +62,23 @@ export const webGeoSource: GeoSource = {
   },
 };
 
+/** A fixed point («lat,lng»), for trying the app outside the service city on a local build. */
+export function fixedGeoSource(point: string): GeoSource | undefined {
+  const [lat, lng] = point.split(',').map(Number);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return undefined;
+  return {
+    watch(onFix) {
+      const id = setTimeout(() => onFix({ lat, lng, at: Date.now() }), 0);
+      return () => clearTimeout(id);
+    },
+  };
+}
+
 export class LocationTracker {
   private readonly o: Required<Omit<TrackerOptions, 'onState'>> & Pick<TrackerOptions, 'onState'>;
   private unwatch: (() => void) | null = null;
   private beat: ReturnType<typeof setInterval> | null = null;
+  private again: ReturnType<typeof setTimeout> | null = null;
   private last: GeoFix | null = null;
   private sent: { fix: GeoFix; time: number } | null = null;
   private inFlight = false;
@@ -101,6 +114,8 @@ export class LocationTracker {
     this.unwatch = null;
     if (this.beat) clearInterval(this.beat);
     this.beat = null;
+    if (this.again) clearTimeout(this.again);
+    this.again = null;
     this.last = null;
     this.sent = null;
     this.setState('off');
@@ -136,10 +151,16 @@ export class LocationTracker {
     if (this.inFlight) return;
     this.inFlight = true;
     this.sent = { fix, time: now };
-    // A failed report (offline, server error) is not retried: the next due position or heartbeat carries on.
+    // A lost report would leave the courier without offers until the next heartbeat: send the latest
+    // position again after the shortest interval.
     void this.o
       .send(fix)
-      .catch(() => {})
+      .catch(() => {
+        if (!this.running) return;
+        this.sent = null;
+        if (this.again) clearTimeout(this.again);
+        this.again = setTimeout(() => this.heartbeat(), this.o.minIntervalMs);
+      })
       .finally(() => {
         this.inFlight = false;
       });

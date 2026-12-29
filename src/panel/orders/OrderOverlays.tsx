@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
-import { toFaDigits } from '@/lib/format';
+import { faList, toFaDigits } from '@/lib/format';
 import type { RejectReason } from '../api/types';
 import { NewOrderAlert } from '../components/NewOrderAlert';
 import { ReasonSheet } from '@/components/library/ReasonSheet';
@@ -45,7 +45,7 @@ export function AlertOverlay() {
         items: (order.items ?? []).map((i) => ({
           q: `${toFaDigits(i.qty ?? 1)}×`,
           name: i.name ?? '',
-          opt: i.optionsText || undefined,
+          opt: i.optionsText ? faList(i.optionsText) : undefined,
         })),
         note: order.note || undefined,
         pay: order.payment === 'cash' ? 'cash' : 'online',

@@ -1,10 +1,11 @@
 import { create } from 'zustand';
+import { config } from '@/config/env';
 import { ApiError } from '@/api/errors';
 import { toast } from '@/ui/toast';
 import { courierApi } from '../api/client';
 import { hasActiveOrder } from '../api/errors';
 import { showFullPageError } from '../errors/fullPage';
-import { LocationTracker, type GeoSource, type TrackState } from '../location/tracker';
+import { LocationTracker, fixedGeoSource, type GeoSource, type TrackState } from '../location/tracker';
 import { offerSound } from '../alert/sound';
 import { useCourierNav } from '../nav/nav';
 import { permissionProvider } from '../permissions/provider';
@@ -39,14 +40,20 @@ interface OnlineState {
   reset: () => void;
 }
 
-let source: GeoSource | undefined;
+// Only the local Docker build sets it (scripts/backend/build-front.mjs).
+const localPoint = fixedGeoSource(config.courierTestPoint ?? '');
+let source: GeoSource | undefined = localPoint;
 let tracker: LocationTracker | null = null;
 
 const getTracker = () =>
   (tracker ??= new LocationTracker({
     source,
-    send: ({ lat, lng, at }) =>
-      courierApi().POST('/c/location', { body: { lat, lng, at: new Date(at).toISOString() } }),
+    send: async ({ lat, lng, at }) => {
+      const { error } = await courierApi().POST('/c/location', {
+        body: { lat, lng, at: new Date(at).toISOString() },
+      });
+      if (error !== undefined) throw error;
+    },
     onState: (tracking) => useOnline.setState({ tracking }),
   }));
 

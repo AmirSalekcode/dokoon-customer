@@ -24,6 +24,10 @@
 .bt:active:not(:disabled) {
   transform: scale(0.97);
 }
+/* Without an amount the label stands in the middle. */
+.bt > :only-child {
+  margin-inline: auto;
+}
 .bt:focus-visible {
   outline: 3px solid var(--ink);
 }

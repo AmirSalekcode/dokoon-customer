@@ -5,7 +5,6 @@ import { InfoList } from '@/components/library/InfoList';
 import { LoadingState } from '@/components/library/LoadingState';
 import { TopBar } from '@/components/library/TopBar';
 import { Art } from '@/components/primitives/Art';
-import { toFaDigits } from '@/lib/format';
 import { saveFile } from '@/lib/saveFile';
 import { toast } from '@/ui/toast';
 import { panelApi } from '../../api/client';
@@ -13,7 +12,7 @@ import type { Settlement } from '../../api/types';
 import { showFullPageError } from '../../errors/fullPage';
 import { usePanelNav } from '../../nav/nav';
 import { PDF_FAILED, SAVED_TEXT, settlementFileName, XLSX_FAILED } from '../../reports/names';
-import { SETTLE_STATUS, settlementRows } from '../../reports/present';
+import { SETTLE_STATUS, settlementRows, settlementTitle } from '../../reports/present';
 import { PANEL_TOAST_MS } from '../../shell/openSwitch';
 import { useReports } from '../../state/reports';
 import type { PanelScreenProps } from '../StackScreens';
@@ -93,7 +92,7 @@ export function SettleScreen({ route }: PanelScreenProps) {
     }
   };
 
-  const title = load.kind === 'ready' ? toFaDigits(load.data.title ?? 'جزئیات تسویه') : 'جزئیات تسویه';
+  const title = load.kind === 'ready' ? settlementTitle(load.data) || 'جزئیات تسویه' : 'جزئیات تسویه';
   return (
     <div className={s.wrap}>
       <TopBar title={title} onBack={() => usePanelNav.getState().back()} />

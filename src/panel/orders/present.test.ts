@@ -78,6 +78,10 @@ describe('order presentation', () => {
     expect(extraText(o, NOW)).toBe('مهلت پاسخ: ۲:۰۵');
     expect(secondsLeft(o, NOW + 200_000)).toBe(0);
     expect(extraText(order({ status: 'prep', prepMinutes: 20 }), NOW)).toBe('زمان آماده‌سازی: ۲۰ دقیقه');
+    // The server's stage code is put into words.
+    expect(extraText(order({ status: 'way', courier: { name: 'حسین', statusText: 'toCust' } }), NOW)).toBe(
+      'پیک: حسین · در مسیر مشتری',
+    );
     expect(extraText(order({ status: 'rejected', rejectReason: 'شلوغ' }), NOW)).toBe('دلیل: شلوغ');
     expect(
       extraText(order({ status: 'ready', courier: { name: 'حسین', statusText: 'در راه · 3 دقیقه' } }), NOW),

@@ -1,3 +1,4 @@
+import { toFaDigits } from '@/lib/format';
 import { unwrap } from '@/api/useApi';
 import { ListRow } from '@/components/library/ListRow';
 import { siteApi, updateUser, useSiteSession } from '../../auth/session';
@@ -65,8 +66,8 @@ export default function NotificationsPage() {
                 {items.map((n) => (
                   <li key={n.id}>
                     <ListRow
-                      title={n.title ?? ''}
-                      sub={n.body}
+                      title={toFaDigits(n.title ?? '')}
+                      sub={n.body ? toFaDigits(n.body) : undefined}
                       meta={n.createdAt ? dateFmt.format(new Date(n.createdAt)) : undefined}
                       d={BELL}
                       dot={!n.read}

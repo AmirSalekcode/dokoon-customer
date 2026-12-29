@@ -45,6 +45,11 @@ export function HomeScreen(_: ScreenProps) {
     [cityId, at.key],
   );
   const cities = useApi(() => unwrap(api.GET('/cities')), [], { fullPageErrors: false });
+  useEffect(() => {
+    // A saved city that is not served (any more): go on with the first one that is.
+    const list = cities.data ?? [];
+    if (cityId && list[0]?.id && !list.some((c) => c.id === cityId)) useLaunch.getState().setCity(list[0].id);
+  }, [cities.data, cityId]);
   const queryKey = JSON.stringify(toQuery(category, applied));
   const results = useApi(
     () =>

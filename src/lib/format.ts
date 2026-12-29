@@ -61,3 +61,6 @@ export function formatMmss(sec: number): string {
   const ss = String(sec % 60).padStart(2, '0');
   return toFaDigits(`${mm}:${ss}`);
 }
+
+/** The server joins food options with a Latin comma. */
+export const faList = (text: string): string => text.replace(/\s*,\s*/g, '، ');

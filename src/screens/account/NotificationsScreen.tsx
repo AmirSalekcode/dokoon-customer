@@ -1,3 +1,4 @@
+import { toFaDigits } from '@/lib/format';
 import { api } from '@/api/client';
 import { unwrap, useApi } from '@/api/useApi';
 import { useSession } from '@/auth/session';
@@ -73,8 +74,8 @@ export function NotificationsScreen({ route }: ScreenProps) {
           {items.map((n) => (
             <li key={n.id}>
               <ListRow
-                title={n.title ?? ''}
-                sub={n.body}
+                title={toFaDigits(n.title ?? '')}
+                sub={n.body ? toFaDigits(n.body) : undefined}
                 meta={n.createdAt ? dateFmt.format(new Date(n.createdAt)) : undefined}
                 d={BELL}
                 dot={!n.read}

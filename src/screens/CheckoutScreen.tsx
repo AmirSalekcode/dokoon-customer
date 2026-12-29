@@ -14,6 +14,7 @@ import { ICONS } from '@/components/primitives/Icon';
 import { selectedAddress, useAddresses } from '@/features/addresses';
 import {
   FULFILLMENT_CHANGED_TEXT,
+  NEED_TEXT,
   PRICE_CHANGED_TEXT,
   cashHint,
   cashLabel,
@@ -56,15 +57,23 @@ export function CheckoutScreen(_: ScreenProps) {
   const restaurantId = cart.restaurant?.id ?? '';
   const chosen = useFulfillmentChoice((st) => chosenFulfillment(st, restaurantId));
   const choose = useFulfillmentChoice((st) => st.set);
+  const [mode, setMode] = useState<'self' | 'other'>('self');
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
   // The hook may quote pickup instead of delivery when the restaurant has no courier (D-222 ②).
-  const { quote, loading, error, retry, fulfillmentType: type } = useQuote(address?.id ?? '', chosen);
+  const {
+    quote,
+    loading,
+    error,
+    need,
+    last,
+    retry,
+    fulfillmentType: type,
+  } = useQuote(address?.id ?? '', chosen, recipientFor('PICKUP', mode, { name, phone }, account));
   /** 409 FULFILLMENT_CHANGED: the new quote the customer has to confirm again. */
   const [changed, setChanged] = useState<Quote | null>(null);
   /** 422 CASH_NOT_ALLOWED: the server's text; cash stays visible but disabled. */
   const [cashOff, setCashOff] = useState<string | null>(null);
-  const [mode, setMode] = useState<'self' | 'other'>('self');
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
   const method = usePayMethod((st) => st.method);
   const setMethod = usePayMethod((st) => st.set);
   const [busy, setBusy] = useState(false);
@@ -90,7 +99,7 @@ export function CheckoutScreen(_: ScreenProps) {
   }
 
   const pickup = type === 'PICKUP';
-  const choices = fulfillmentChoices(quote);
+  const choices = fulfillmentChoices(need ? last : quote, need);
   const methods = (quote?.payMethods ?? ['online']) as PayMethod[];
   const cashAllowed = methods.includes('cash') && !cashOff;
   const pay: PayMethod = cashAllowed && method === 'cash' ? 'cash' : 'online';
@@ -256,6 +265,8 @@ export function CheckoutScreen(_: ScreenProps) {
             </h2>
             {quoteFits && quote?.pickup?.address ? (
               <PickupPlace address={quote.pickup.address} location={quote.pickup.location} />
+            ) : need ? (
+              <p className={s.hint}>{NEED_TEXT[need]}</p>
             ) : (
               <div className={s.quoting} role="status" aria-label="در حال بارگذاری آدرس رستوران" />
             )}
@@ -345,6 +356,7 @@ export function CheckoutScreen(_: ScreenProps) {
             />
           ) : null}
         </section>
+        {need ? <p className={s.hint}>{NEED_TEXT[need]}</p> : null}
         {error ? (
           <div className={s.alert} role="alert">
             محاسبه‌ی قیمت انجام نشد.

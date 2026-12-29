@@ -63,6 +63,37 @@ export function toDraft(
   } as OrderDraft;
 }
 
+/** The draft with the pickup recipient the server asks for; delivery takes it from the address. */
+export const withRecipient = (draft: OrderDraft, recipient?: OrderDraft['recipient'] | null): OrderDraft =>
+  draft.fulfillmentType === 'PICKUP' && recipient ? { ...draft, recipient } : draft;
+
+/**
+ * What the server still needs before it prices a signed-in customer's cart ('' = nothing): an address for
+ * delivery, a name and phone for pickup; without them it answers 422. A guest is priced without either.
+ */
+export type QuoteNeed = '' | 'address' | 'recipient';
+export const quoteNeed = (o: {
+  signedIn: boolean;
+  type?: FulfillmentType;
+  addressId: string;
+  recipient?: OrderDraft['recipient'] | null;
+}): QuoteNeed =>
+  !o.signedIn
+    ? ''
+    : o.type === 'PICKUP'
+      ? o.recipient?.name && o.recipient.phone
+        ? ''
+        : 'recipient'
+      : o.addressId
+        ? ''
+        : 'address';
+
+/** Shown instead of the price while `quoteNeed` is not empty. */
+export const NEED_TEXT = {
+  address: 'هزینه‌ی ارسال و مبلغ نهایی بعد از انتخاب آدرس محاسبه می‌شود.',
+  recipient: 'برای محاسبه‌ی مبلغ، نام و موبایل تحویل‌گیرنده را وارد کنید.',
+};
+
 /** Quote → PriceSummary rows (shared by cart and checkout). PICKUP has no delivery-fee row (§1.4). */
 export function summaryRows(
   q: Pick<Quote, 'itemsTotal' | 'deliveryFee' | 'discount'> & Partial<Pick<Quote, 'fulfillmentType'>>,
@@ -130,9 +161,25 @@ export interface FulfillmentChoice {
 /**
  * The selector's two cards, straight from `Quote.fulfillmentOptions` (always both): the delivery card names
  * the restaurant's courier and its fee, or the server's reason when it cannot deliver (out of range, no
- * provider); pickup has no fee. Nothing is computed here.
+ * provider); pickup has no fee. Nothing is computed here. Before the first quote is possible (`need`), both
+ * can be picked: the quote that follows decides.
  */
-export function fulfillmentChoices(q: Quote | null | undefined): FulfillmentChoice[] {
+export function fulfillmentChoices(q: Quote | null | undefined, need: QuoteNeed = ''): FulfillmentChoice[] {
+  if (!q && need)
+    return [
+      {
+        type: 'DELIVERY',
+        title: deliveryTitle(null),
+        sub: 'هزینه‌ی ارسال بعد از انتخاب آدرس معلوم می‌شود',
+        available: true,
+      },
+      {
+        type: 'PICKUP',
+        title: PICKUP_TITLE,
+        sub: 'تحویل از رستوران، بدون هزینه‌ی ارسال',
+        available: true,
+      },
+    ];
   const opts = q?.fulfillmentOptions ?? [];
   const delivery = opts.find((o) => o.fulfillmentType === 'DELIVERY');
   const pickup = opts.find((o) => o.fulfillmentType === 'PICKUP');

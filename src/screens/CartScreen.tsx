@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { openGuarded } from '@/auth/flow';
+import { useSession } from '@/auth/session';
 import { cartItemsTotal, useCart } from '@/cart/cart';
 import { Button } from '@/components/base/Button';
 import { CartItemRow } from '@/components/library/CartItemRow';
@@ -7,8 +8,8 @@ import { EmptyState } from '@/components/library/EmptyState';
 import { PriceSummary } from '@/components/library/PriceSummary';
 import { PromoCodeInput } from '@/components/library/PromoCodeInput';
 import { TopBar } from '@/components/library/TopBar';
-import { useAddresses } from '@/features/addresses';
-import { promoText, summaryRows, unavailableFoods, useQuote } from '@/features/checkout';
+import { selectedAddress, useAddresses } from '@/features/addresses';
+import { NEED_TEXT, promoText, summaryRows, unavailableFoods, useQuote } from '@/features/checkout';
 import { formatMoney, toFaDigits } from '@/lib/format';
 import { useNav } from '@/nav/nav';
 import type { ScreenProps } from './registry';
@@ -18,9 +19,14 @@ import s from './cart/cart.module.css';
 export function CartScreen(_: ScreenProps) {
   const cart = useCart();
   const { resetTo, push } = useNav.getState();
-  const addressId = useAddresses((st) => st.selectedId) ?? '';
-  const { quote, error, loading, retry } = useQuote(addressId);
+  const signedIn = useSession((st) => !!st.accessToken);
+  const address = useAddresses(selectedAddress);
+  const { quote, error, loading, need, retry } = useQuote(signedIn ? (address?.id ?? '') : '');
   const [code, setCode] = useState(cart.promoCode);
+
+  useEffect(() => {
+    if (signedIn && !useAddresses.getState().loaded) void useAddresses.getState().load();
+  }, [signedIn]);
 
   if (cart.lines.length === 0) {
     return (
@@ -39,7 +45,8 @@ export function CartScreen(_: ScreenProps) {
   const off = unavailableFoods(quote);
   // No minimum order (owner decision D-89): only unavailable foods block checkout.
   const blocked = off.size > 0 ? 'غذاهای ناموجود را از سبد حذف کنید' : '';
-  const canGo = !!quote && !loading && !error && !blocked;
+  // Without an address there is no price yet: go on and choose one there.
+  const canGo = !blocked && (!!need || (!!quote && !loading && !error));
   const total = quote?.total ?? cartItemsTotal(cart);
   const promo = quote?.promo;
   const promoShown = !!cart.promoCode && !!promo && promo.status !== 'none';
@@ -106,6 +113,8 @@ export function CartScreen(_: ScreenProps) {
               totalLabel="مبلغ قابل پرداخت"
               totalValue={formatMoney(quote.total ?? 0)}
             />
+          ) : need ? (
+            <p className={s.hint}>{NEED_TEXT[need]}</p>
           ) : error ? null : (
             <div className={s.quoting} role="status" aria-label="در حال محاسبه‌ی قیمت" />
           )}

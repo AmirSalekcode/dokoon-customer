@@ -106,11 +106,15 @@ export const SETTLE_STATUS: Record<NonNullable<Settlement['status']>, string> = 
 const rateText = (s: Settlement) =>
   typeof s.commissionPercent === 'number' ? ` · کمیسیون ${formatDecimal(s.commissionPercent)}٪` : '';
 
+/** The server names the running period in English («Open settlement»). */
+export const settlementTitle = (s: Settlement) =>
+  s.status === 'open' && !/[آ-ی]/.test(s.title ?? '') ? 'دوره‌ی جاری' : toFaDigits(s.title ?? '');
+
 export function settlementRow(s: Settlement) {
   const paid = s.status === 'paid';
   const status = paid && s.paidAt ? `واریز شد · ${dateText(s.paidAt)}` : SETTLE_STATUS[s.status ?? 'pending'];
   return {
-    title: toFaDigits(s.title ?? ''),
+    title: settlementTitle(s),
     sub: (s.netKind === 'debt' ? `بدهی به ${BRAND.name} · ` : '') + status + rateText(s),
     meta: formatMoney(Math.abs(s.net ?? s.netPayable ?? 0)),
     dot: !paid,

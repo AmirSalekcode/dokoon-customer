@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { apiBaseUrl } from '@/lib/apiBase';
 import { createLiveClient, type LiveClient, type LiveStatus } from '@/lib/liveClient';
+import { courierApi } from '../api/client';
 import { useActiveOrder } from '../state/active';
 import { useOffers } from '../state/offers';
 import { useOnline } from '../state/online';
@@ -95,11 +96,15 @@ function dispatch(msg: CourierRealtimeMessage) {
   }
 }
 
-/**
- * The web socket is authenticated by the session cookie (no ticket). The Android app needs the one-time
- * ticket of contract-notes 33 (`POST /c/stream/ticket`), which is not in the contract yet.
- */
-const getTicket = () => Promise.resolve('');
+/** The one-time ticket is the only credential the server takes on the socket (contract-notes 33). */
+async function getTicket(): Promise<string | null> {
+  try {
+    const { data, error } = await courierApi().POST('/c/stream/ticket');
+    return error === undefined && data?.ticket ? data.ticket : null;
+  } catch {
+    return null;
+  }
+}
 
 function start() {
   client ??= createLiveClient({

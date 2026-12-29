@@ -1,9 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FulfillmentType, OrderDraft, Quote } from '@/api/types';
 import { useCart } from '@/cart/cart';
-import { PRICE_CHANGED_TEXT, effectiveFulfillment, repricedLines, toDraft } from '@/features/checkoutModel';
+import {
+  PRICE_CHANGED_TEXT,
+  effectiveFulfillment,
+  quoteNeed,
+  repricedLines,
+  toDraft,
+  withRecipient,
+} from '@/features/checkoutModel';
 import { toast } from '@/ui/toast';
-import { siteApi } from '../auth/session';
+import { siteApi, useSiteSession } from '../auth/session';
 
 interface Settled {
   key: string;
@@ -20,23 +27,37 @@ export function useSiteQuote({
   addressId = '',
   enabled = true,
   fulfillmentType,
-}: { addressId?: string; enabled?: boolean; fulfillmentType?: FulfillmentType } = {}) {
+  recipient,
+}: {
+  addressId?: string;
+  enabled?: boolean;
+  fulfillmentType?: FulfillmentType;
+  recipient?: OrderDraft['recipient'] | null;
+} = {}) {
   const cart = useCart();
+  const signedIn = useSiteSession((st) => st.customer === 'in');
   const [settled, setSettled] = useState<Settled | null>(null);
   // A restaurant without a courier answers DELIVERY_UNAVAILABLE: ask again (and show) pickup (D-222 ②).
   // Only a successful quote changes this, so a failing request cannot flip the method back and forth.
   const [pickupOnly, setPickupOnly] = useState(false);
   const type = fulfillmentType && (pickupOnly && fulfillmentType === 'DELIVERY' ? 'PICKUP' : fulfillmentType);
+  const need = quoteNeed({ signedIn, type, addressId, recipient });
   const draft = toDraft(cart, { addressId, fulfillmentType: type });
-  const key = enabled && cart.lines.length ? JSON.stringify(draft) : '';
+  const key = enabled && cart.lines.length && !need ? JSON.stringify(draft) : '';
   const [tick, setTick] = useState(0);
   const fullKey = `${key}#${tick}`;
+
+  // The pickup recipient is sent but does not change the price, so typing a name does not ask again.
+  const contact = useRef(recipient);
+  useEffect(() => {
+    contact.current = recipient;
+  });
 
   useEffect(() => {
     if (!key) return;
     let alive = true;
     siteApi()
-      .POST('/checkout/quote', { body: JSON.parse(key) as OrderDraft })
+      .POST('/checkout/quote', { body: withRecipient(JSON.parse(key) as OrderDraft, contact.current) })
       .then(({ data, error }) => {
         if (!alive) return;
         if (data) setPickupOnly(effectiveFulfillment('DELIVERY', data) === 'PICKUP');
@@ -65,6 +86,10 @@ export function useSiteQuote({
     quote: key ? (settled?.quote ?? null) : null,
     error: !loading && key && settled?.error ? settled.error : null,
     loading,
+    /** What is missing before a price can be asked for. */
+    need,
+    /** The last answer, also while something is missing: it still says which methods this restaurant has. */
+    last: settled?.quote ?? null,
     retry: () => setTick((t) => t + 1),
     /** The method actually quoted (the choice, or pickup when the restaurant has no courier). */
     fulfillmentType: type ?? 'DELIVERY',
