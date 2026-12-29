@@ -1,3 +1,4 @@
+import { sectionTitle } from '@/lib/homeSections';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/base/Button';
 import { Art } from '@/components/primitives/Art';
@@ -177,7 +178,7 @@ export default function RestaurantsPage() {
                   onClick={() => update({ ...state, category: on ? 'all' : c.id! })}
                 >
                   <span className={s.catArt}>
-                    <Art src={c.imageUrl} />
+                    <Art src={c.imageUrl} name={c.title} />
                   </span>
                   <span className={s.catName}>{c.title}</span>
                 </button>
@@ -220,7 +221,7 @@ export default function RestaurantsPage() {
         {plain && spot?.restaurants ? (
           <section className={s.spotWrap} aria-labelledby="spot-title">
             <h2 id="spot-title" className={s.h2}>
-              {spot.title}
+              {sectionTitle(spot)}
             </h2>
             <div className={s.spot}>
               {spot.restaurants.slice(0, 2).map((r, i) => (

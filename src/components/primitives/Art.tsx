@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { foodArt } from '@/lib/foodArt';
 import s from './primitives.module.css';
 
 /**
@@ -8,6 +10,8 @@ import s from './primitives.module.css';
 export interface ArtProps {
   src?: string | null;
   className?: string;
+  /** Name of the food, restaurant or category: picks the drawing when there is no picture or it fails to load. */
+  name?: string | null;
   /** Decorative by default. Pass alt for meaningful images. */
   alt?: string;
 }
@@ -19,8 +23,11 @@ export function resolveArt(src?: string | null): { symbol: string } | { url: str
   return { url: src };
 }
 
-export function Art({ src, className, alt }: ArtProps) {
-  const r = resolveArt(src);
+export function Art({ src, className, alt, name }: ArtProps) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const own = resolveArt(src);
+  const fallback = { symbol: foodArt(name) ?? 'dk-all' };
+  const r = !src || ('url' in own && own.url === failed) ? fallback : own;
   if ('url' in r) {
     return (
       <img
@@ -29,6 +36,7 @@ export function Art({ src, className, alt }: ArtProps) {
         alt={alt ?? ''}
         loading="lazy"
         decoding="async"
+        onError={() => setFailed(r.url)}
       />
     );
   }

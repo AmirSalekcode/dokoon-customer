@@ -84,7 +84,7 @@ export function FoodCard({ f, qtyText = '', onOpen, onAdd, onInc, onDec, href }:
           ) : null}
         </div>
         <div className={s.fi}>
-          <Art src={f.art} className={s.fa} />
+          <Art src={f.art} name={f.name} className={s.fa} />
           {showAdd ? (
             <button
               type="button"

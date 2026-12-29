@@ -18,7 +18,7 @@ export function CategoryItem({ title, art, selected, onPick }: CategoryItemProps
       onClick={onPick}
     >
       <span className={s.cc}>
-        <Art src={art} className={s.art} />
+        <Art src={art} name={title} className={s.art} />
       </span>
       <span>{title}</span>
     </button>

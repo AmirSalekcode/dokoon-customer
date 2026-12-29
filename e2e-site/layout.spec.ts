@@ -5,6 +5,8 @@ const CASES = [
   { width: 390, container: 390, gutter: '16px' },
   { width: 768, container: 768, gutter: '24px' },
   { width: 1280, container: 1200, gutter: '32px' },
+  // D-273: 94% of a large screen, at most 1800px
+  { width: 1920, container: 1800, gutter: '32px' },
 ];
 
 for (const c of CASES) {

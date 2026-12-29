@@ -23,8 +23,16 @@ export interface StatView {
 }
 
 /** Comparison with the previous period: the server's text, with Persian digits. */
-const delta = (r: Report, k: string) =>
-  r.deltas?.[k] ? toFaDigits(r.deltas[k]).replace(/%/g, '٪') : undefined;
+const delta = (r: Report, k: string, unit: (n: number) => string) => {
+  const text = r.deltas?.[k];
+  if (!text) return undefined;
+  // The server may send only the signed difference («-9488000», note 110): say it in words.
+  if (!/^[+-]?\d+$/.test(text)) return toFaDigits(text).replace(/%/g, '٪');
+  const n = Number(text);
+  return n === 0 ? 'بدون تغییر' : `${unit(Math.abs(n))} ${n > 0 ? 'بیشتر' : 'کمتر'}`;
+};
+const orders = (n: number) => `${formatNumber(n)} سفارش`;
+const minutes = (n: number) => `${formatNumber(n)} دقیقه`;
 
 export function statCards(r: Report): StatView[] {
   return [
@@ -32,28 +40,28 @@ export function statCards(r: Report): StatView[] {
       key: 'revenue',
       label: 'درآمد',
       value: formatMoney(r.revenue ?? 0),
-      sub: delta(r, 'revenue'),
+      sub: delta(r, 'revenue', formatMoney),
       d: D_WALLET,
     },
     {
       key: 'orders',
       label: 'تعداد سفارش',
       value: formatNumber(r.orders ?? 0),
-      sub: delta(r, 'orders'),
+      sub: delta(r, 'orders', orders),
       d: D_RECEIPT,
     },
     {
       key: 'avgOrder',
       label: 'میانگین هر سفارش',
       value: formatMoney(r.avgOrder ?? 0),
-      sub: delta(r, 'avgOrder'),
+      sub: delta(r, 'avgOrder', formatMoney),
       d: D_BARS,
     },
     {
       key: 'avgPrepMinutes',
       label: 'زمان آماده‌سازی',
       value: `${formatNumber(r.avgPrepMinutes ?? 0)} دقیقه`,
-      sub: delta(r, 'avgPrepMinutes'),
+      sub: delta(r, 'avgPrepMinutes', minutes),
       d: D_CLOCK,
     },
   ];

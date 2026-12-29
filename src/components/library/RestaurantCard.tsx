@@ -52,7 +52,7 @@ export function RestaurantCard({ r, onOpen, onFav, href }: RestaurantCardProps) 
         : { role: 'button', tabIndex: 0, 'aria-label': r.name, onClick: onOpen, onKeyDown: onKey })}
     >
       <div className={s.rp}>
-        <Art src={r.art} className={s.rf} />
+        <Art src={r.art} name={r.name} className={s.rf} />
         {r.badge ? (
           <span className={s.rb}>
             <Badge text={r.badge} tone={r.badgeTone} />

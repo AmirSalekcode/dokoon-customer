@@ -38,7 +38,7 @@ export function ListRow({
   return (
     <button type="button" className={s.r} onClick={onTap}>
       <span className={s.ib}>
-        {art ? <Art src={art} className={s.art} /> : d ? <Icon d={d} /> : null}
+        {art ? <Art src={art} name={title} className={s.art} /> : d ? <Icon d={d} /> : null}
         {dot ? (
           <>
             <i className={s.dt} aria-hidden="true" />

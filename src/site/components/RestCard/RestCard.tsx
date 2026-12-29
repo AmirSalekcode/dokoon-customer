@@ -33,7 +33,7 @@ export function RestCard({ r, href, onOpen, variant = 'grid', index = 0 }: RestC
   return (
     <article className={cls} data-tint={index % TINTS}>
       <div className={s.cover}>
-        <Art src={r.coverUrl} className={s.art} />
+        <Art src={r.coverUrl} name={r.name} className={s.art} />
         {vm.badge ? (
           <span className={s.badge}>
             <Badge text={vm.badge} tone={vm.badgeTone} />

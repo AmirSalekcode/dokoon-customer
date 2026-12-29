@@ -43,12 +43,13 @@ export function toRestaurantCardVM(r: RestaurantCard): RestaurantCardData {
 
 /**
  * «روش تحویل» of a restaurant as the customer sees it (D-207): which courier it uses with the fee, and
- * whether the customer can collect the order. A restaurant without a courier is pickup only.
+ * whether the customer can collect the order. `null` = no courier chosen, pickup only; a server that leaves the
+ * field out (note 110) has not said that, so the courier is shown without naming whose it is.
  */
 export function deliveryInfoVM(
   r: Pick<Restaurant, 'deliveryProvider' | 'deliveryAvailable' | 'pickupAvailable' | 'fee'>,
 ): { delivery: string; pickup: string } {
-  const delivers = !!r.deliveryProvider && r.deliveryAvailable !== false;
+  const delivers = r.deliveryProvider !== null && r.deliveryAvailable !== false;
   const fee =
     r.fee == null
       ? 'هزینه‌ی ارسال پس از انتخاب موقعیت'
@@ -56,7 +57,9 @@ export function deliveryInfoVM(
         ? `هزینه‌ی ارسال ${formatNumber(r.fee)} تومان`
         : 'ارسال رایگان';
   return {
-    delivery: delivers ? `${deliveryTitle(r.deliveryProvider)} · ${fee}` : 'ارسال با پیک ندارد',
+    delivery: delivers
+      ? `${r.deliveryProvider ? deliveryTitle(r.deliveryProvider) : 'ارسال با پیک'} · ${fee}`
+      : 'ارسال با پیک ندارد',
     pickup:
       r.pickupAvailable === false
         ? 'مراجعهٔ حضوری ممکن نیست'
@@ -74,7 +77,7 @@ export function toRestaurantHeaderVM(r: Restaurant): RestaurantHeaderData {
     cover: r.coverUrl,
     art: r.coverUrl,
     feeShort: r.fee == null ? '—' : r.fee ? formatNumber(r.fee) : 'رایگان',
-    hours: r.hours,
+    hours: r.hours && toFaDigits(r.hours),
     opensNext: r.opensNext,
     offer: r.offer || undefined,
   };
@@ -98,10 +101,11 @@ export function foodDiscountVM(f: Food, now: number = Date.now()): FoodDiscountV
   const d = f.discount;
   const price = f.price ?? 0;
   const old = f.oldPrice ?? 0;
-  if (!d || !isActive(d.endsAt, now) || !price || old <= price) return undefined;
-  const percent = d.percent || discountPercent(old, price);
-  const ends = endsText(d.endsAt, now);
-  return { percent, badge: discountBadge(percent, d.label), ...(ends ? { ends } : {}) };
+  if (!price || old <= price || (d && !isActive(d.endsAt, now))) return undefined;
+  // The server may send only the struck price (note 110): that is a plain discount without an end.
+  const percent = d?.percent || discountPercent(old, price);
+  const ends = d ? endsText(d.endsAt, now) : undefined;
+  return { percent, badge: discountBadge(percent, d?.label ?? 'special'), ...(ends ? { ends } : {}) };
 }
 
 /** Unit price before the discount (base + options) for the cart's struck price; undefined without one. */

@@ -24,7 +24,7 @@ export default function RestaurantInfoPage() {
         {(r) => (
           <div className={s.body}>
             <div className={s.row}>
-              <Art src={r.coverUrl} className={s.logo} />
+              <Art src={r.coverUrl} name={r.name} className={s.logo} />
               <div className={s.titles}>
                 <h1 className={s.name}>{r.name}</h1>
                 {r.sub ? <p className={s.sub}>{r.sub}</p> : null}

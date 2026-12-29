@@ -45,7 +45,7 @@ export function Banners({ items, onOpen }: { items: Campaign[]; onOpen: (c: Camp
                 <Icon name="forward" size={16} />
               </i>
             </button>
-            <Art src={b.imageUrl} className={s.art} />
+            <Art src={b.imageUrl} name={b.title} className={s.art} />
           </div>
         ))}
       </div>

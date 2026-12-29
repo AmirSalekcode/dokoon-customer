@@ -10,6 +10,8 @@
   /* page container (includes the gutters) and readable column */
   --site-max: 1200px;
   --site-text-max: 760px;
+  /* sign-in and account pages */
+  --site-narrow-max: 960px;
   --gutter: 16px;
   /* vertical padding of a page section */
   --site-section: 56px;
@@ -37,5 +39,13 @@
 @media (min-width: 1200px) {
   :root[data-app='site'] {
     --gutter: 32px;
+  }
+}
+/* D-273: large screens use the room instead of leaving empty sides; lines of text stay readable. */
+@media (min-width: 1360px) {
+  :root[data-app='site'] {
+    --site-max: min(94vw, 1800px);
+    --site-text-max: 1000px;
+    --site-narrow-max: 1200px;
   }
 }

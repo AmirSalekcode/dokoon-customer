@@ -28,7 +28,7 @@ export function MenuItemRow({ item, busy, onToggle, onEdit, onEndDiscount }: Men
       <div className={s.r}>
         <button type="button" className={s.ed} aria-label={`ویرایش ${item.name}`} onClick={onEdit}>
           <span className={s.ar}>
-            <Art src={item.art} />
+            <Art src={item.art} name={item.name} />
           </span>
           <span className={s.tx}>
             <span className={s.n}>{item.name}</span>
