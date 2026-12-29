@@ -34,7 +34,10 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- The logo while the scripts load (D-271); React replaces it with the entry animation. -->
+    <div id="root">
+      <div class="boot"><img src="/icons/icon.svg" width="72" height="72" alt="" /></div>
+    </div>
     <noscript>برای استفاده از %BRAND_NAME%، جاوااسکریپت مرورگر را فعال کنید.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
