@@ -9,11 +9,16 @@ import { fileURLToPath } from 'node:url';
 import { runnerImport } from 'vite';
 import { CUSTOMERS, OPTIONS, RESTAURANTS } from './demo-fa.data.mjs';
 
-const { module: design } = await runnerImport('/src/mocks/data.ts', {
-  configFile: false,
-  logLevel: 'silent',
-  resolve: { alias: { '@': fileURLToPath(new URL('../../src', import.meta.url)) } },
-});
+const load = async (path) =>
+  (
+    await runnerImport(path, {
+      configFile: false,
+      logLevel: 'silent',
+      resolve: { alias: { '@': fileURLToPath(new URL('../../src', import.meta.url)) } },
+    })
+  ).module;
+const design = await load('/src/mocks/data.ts');
+const { BRAND: brand } = await load('/src/brand/index.ts');
 
 const check = (ok, what) => {
   if (!ok) throw new Error(`demo-fa: ${what}`);
@@ -264,7 +269,7 @@ rename('ordering.orders', 'courier_name', COURIERS);
 // ── offers ──
 const first = (n) => q(`{${seeded(`200${n}`)}}`);
 sql.push(
-  `UPDATE promotions.campaigns SET title='به لقمه‌چی خوش آمدید', text='از رستوران‌های شهر خودتان سفارش بدهید.', badge_text='پیشنهاد ویژه', badge_tone='amber', image_url='', restaurant_ids=${first(1)} WHERE id='${seeded('9011')}';`,
+  `UPDATE promotions.campaigns SET title=${q(`به ${brand.name} خوش آمدید`)}, text='از رستوران‌های شهر خودتان سفارش بدهید.', badge_text='پیشنهاد ویژه', badge_tone='amber', image_url='', restaurant_ids=${first(1)} WHERE id='${seeded('9011')}';`,
   `UPDATE promotions.campaigns SET title='پیشنهاد ناهار', text='منوی ناهار رستوران‌ها را ببینید.', image_url='', restaurant_ids=${first(2)} WHERE id='${seeded('9012')}';`,
   `UPDATE promotions.promo_codes SET title='تخفیف اولین سفارش', sub='۲۰٪ تا سقف ۵۰٬۰۰۰ تومان', badge='۲۰٪' WHERE code='WELCOME';`,
   `UPDATE promotions.promo_codes SET title='۳۰٬۰۰۰ تومان تخفیف', sub='برای خرید بالای ۱۵۰٬۰۰۰ تومان', badge='۳۰٬۰۰۰' WHERE code='FIX30';`,
