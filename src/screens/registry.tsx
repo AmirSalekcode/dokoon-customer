@@ -11,7 +11,6 @@ import { RestaurantScreen } from './RestaurantScreen';
 import { RestInfoScreen } from './RestInfoScreen';
 import { CartScreen } from './CartScreen';
 import { CheckoutScreen } from './CheckoutScreen';
-import { AddAddressScreen } from './AddAddressScreen';
 import { PaidScreen } from './PaidScreen';
 import { GatewayScreen } from './GatewayScreen';
 import { PayFailScreen } from './PayFailScreen';
@@ -48,11 +47,20 @@ export interface ScreenProps {
 }
 
 /** Every ScreenId must map to a real screen — the type makes a missing one a compile error. */
-// Tracking is not needed to paint the start page: its own chunk keeps the first load small (Lighthouse budget).
+// Not needed to paint the start page: their own chunks keep the first load small (Lighthouse budget).
 const TrackLazy = lazy(() => import('./order/TrackScreen').then((m) => ({ default: m.TrackScreen })));
 const TrackScreen = (props: ScreenProps) => (
   <Suspense fallback={<LoadingState variant="list" rows={3} />}>
     <TrackLazy {...props} />
+  </Suspense>
+);
+
+const AddAddressLazy = lazy(() =>
+  import('./AddAddressScreen').then((m) => ({ default: m.AddAddressScreen })),
+);
+const AddAddressScreen = (props: ScreenProps) => (
+  <Suspense fallback={<LoadingState variant="list" rows={3} />}>
+    <AddAddressLazy {...props} />
   </Suspense>
 );
 
