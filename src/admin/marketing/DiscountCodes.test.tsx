@@ -129,7 +129,7 @@ describe('discount codes (mock API)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(dialog).not.toBeInTheDocument();
     expect(await screen.findByText('NOWRUZ15')).toBeInTheDocument();
-    const again = await fill('YALDA20');
+    await fill('YALDA20');
     await waitFor(() => expect(mockCodes().filter((c) => c.code === 'YALDA20')).toHaveLength(1));
     expect(await screen.findByText(/قبلاً ساخته شده/)).toBeInTheDocument();
     expect(mockCodes().filter((c) => c.code === 'YALDA20')).toHaveLength(1);
