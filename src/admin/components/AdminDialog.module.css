@@ -21,6 +21,18 @@
   flex-direction: column;
   gap: var(--sp-3);
 }
+/* Thin bar without arrows that stays inside the rounded corners. */
+.dlg::-webkit-scrollbar {
+  width: 10px;
+}
+.dlg::-webkit-scrollbar-track {
+  margin-block: var(--r-xl);
+}
+.dlg::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 25%, transparent) content-box;
+}
 .title {
   margin: 0;
   font-size: var(--fs-20);
@@ -45,4 +57,15 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
+}
+/* A dropdown field reads like the text fields: label above, full width. */
+.form label:has(> select) {
+  display: grid;
+  gap: var(--sp-1);
+}
+.form label > select {
+  margin: 0;
+  width: 100%;
+  min-height: var(--h-input);
+  border-radius: var(--r-lg);
 }

@@ -40,43 +40,47 @@ export function AdminShell({ children }: { children: ReactNode }) {
         className={`${s.sb} ${open ? s.open : ''}`}
         {...(open ? { role: 'dialog', 'aria-modal': true, 'aria-label': 'منوی اصلی' } : {})}
       >
-        <div className={s.sbh}>
-          <Logo className={s.logo} height={26} />
-          <button type="button" className={s.x} aria-label="بستن منو" onClick={close}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        </div>
-        <nav className={s.sbn} aria-label="منوی اصلی">
-          {navFor(me.role).map((g) => (
-            <div key={g.title} className={s.mg}>
-              <b className={s.mt}>{g.title}</b>
-              {g.items.map((i) => {
-                const url = pathOf(i.route);
-                return (
-                  <a
-                    key={i.key}
-                    href={url}
-                    className={s.mi}
-                    aria-current={
-                      route === i.route || (route && i.also?.includes(route)) ? 'page' : undefined
-                    }
-                    onClick={follow(url)}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d={NAV_ICONS[i.icon]} />
-                    </svg>
-                    <span>{i.label}</span>
-                  </a>
-                );
-              })}
+        <div className={s.sbs}>
+          <div className={s.sbc}>
+            <div className={s.sbh}>
+              <Logo className={s.logo} height={26} />
+              <button type="button" className={s.x} aria-label="بستن منو" onClick={close}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
             </div>
-          ))}
-        </nav>
-        <div className={s.sbf}>
-          <span className={`${s.rl} ${me.role === 'city' ? s.rlCity : ''}`}>{roleLabel(me)}</span>
-          <span className={s.mu2}>{cityLabel}</span>
+            <nav className={s.sbn} aria-label="منوی اصلی">
+              {navFor(me.role).map((g) => (
+                <div key={g.title} className={s.mg}>
+                  <b className={s.mt}>{g.title}</b>
+                  {g.items.map((i) => {
+                    const url = pathOf(i.route);
+                    return (
+                      <a
+                        key={i.key}
+                        href={url}
+                        className={s.mi}
+                        aria-current={
+                          route === i.route || (route && i.also?.includes(route)) ? 'page' : undefined
+                        }
+                        onClick={follow(url)}
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d={NAV_ICONS[i.icon]} />
+                        </svg>
+                        <span>{i.label}</span>
+                      </a>
+                    );
+                  })}
+                </div>
+              ))}
+            </nav>
+            <div className={s.sbf}>
+              <span className={`${s.rl} ${me.role === 'city' ? s.rlCity : ''}`}>{roleLabel(me)}</span>
+              <span className={s.mu2}>{cityLabel}</span>
+            </div>
+          </div>
         </div>
       </div>
       <div className={`${s.scrim} ${open ? s.open : ''}`} onClick={close} aria-hidden="true" />

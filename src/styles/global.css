@@ -1,6 +1,7 @@
 /* Single source of truth for tokens + @font-face (fonts resolve from /assets/fonts). */
 @import '../../design-tokens/dokoon-tokens.css';
 @import './derived-tokens.css';
+@import './select.css';
 
 *,
 *::before,
