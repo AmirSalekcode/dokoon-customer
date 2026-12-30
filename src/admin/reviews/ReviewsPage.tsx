@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/library/EmptyState';
 import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
 import { toFaDigits } from '@/lib/format';
-import { toast } from '@/ui/toast';
+import { toast, errorToast } from '@/ui/toast';
 import type { components } from '../api/schema';
 import { adminApi, useAdminSession } from '../auth/session';
 import { AdminDialog } from '../components/AdminDialog';
@@ -101,7 +101,6 @@ function ModerationCard() {
   const [words, setWords] = useState('');
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
   const show = (x: Moderation) => {
     setSaved(x);
     setAuto(x.autoApproveDeliveredOrders);
@@ -124,19 +123,18 @@ function ModerationCard() {
     e.preventDefault();
     if (busy) return;
     const bannedWords = [...new Set(words.split(/[\n،,]/).map((w) => w.trim()))].filter(Boolean);
-    if (bannedWords.some((w) => w.length > 64)) return setError('هر کلمه حداکثر ۶۴ حرف باشد.');
+    if (bannedWords.some((w) => w.length > 64)) return errorToast('هر کلمه حداکثر ۶۴ حرف باشد.');
     setBusy(true);
-    setError('');
     try {
       const { data, error: problem } = await adminApi().PUT('/admin/settings/review-moderation', {
         params: { header: { 'Idempotency-Key': crypto.randomUUID() } },
         body: { autoApproveDeliveredOrders: auto, bannedWords },
       });
-      if (!data) return setError(problem?.message ?? 'ذخیره نشد؛ دوباره تلاش کنید.');
+      if (!data) return errorToast(problem?.message ?? 'ذخیره نشد؛ دوباره تلاش کنید.');
       show(data);
       toast('قانون نظرها ذخیره شد.', 'success');
     } catch {
-      setError('ذخیره نشد؛ دوباره تلاش کنید.');
+      errorToast('ذخیره نشد؛ دوباره تلاش کنید.');
     } finally {
       setBusy(false);
     }
@@ -154,11 +152,6 @@ function ModerationCard() {
         value={words}
         onChange={setWords}
       />
-      {error ? (
-        <p className={m.err} role="alert">
-          {error}
-        </p>
-      ) : null}
       <div className={m.actions}>
         <Button type="submit" disabled={busy}>
           ذخیره

@@ -43,3 +43,13 @@ test('the sidebar scrolls as a whole, with its bar on the right', async ({ page 
   await nav.getByRole('link').last().scrollIntoViewIfNeeded();
   await expect(nav.getByRole('link').last()).toBeInViewport();
 });
+
+// D-277: announcements are themed toasts fixed to the window, so a long page never hides them.
+test('a refused sign-in is announced by a toast inside the window', async ({ context, page }) => {
+  await context.clearCookies();
+  await page.goto('/login');
+  await expect(page.getByText('نشست پس از')).toHaveCount(0);
+  await page.getByLabel('موبایل یا ایمیل').fill('0912');
+  await page.getByRole('button', { name: 'ادامه' }).click();
+  await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 });
+});

@@ -5,7 +5,7 @@ import { TextField } from '@/components/base/TextField';
 import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
 import { toFaDigits } from '@/lib/format';
-import { toast } from '@/ui/toast';
+import { toast, errorToast } from '@/ui/toast';
 import type { components } from '../api/schema';
 import { adminApi } from '../auth/session';
 import { RiskyActionDialog } from '../components/RiskyActionDialog';
@@ -28,7 +28,6 @@ function PageForm({ slug }: { slug: Slug }) {
   const [form, setForm] = useState<typeof EMPTY | null>(null);
   const [isNew, setNew] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState(false);
   const load = useCallback(async () => {
@@ -54,12 +53,11 @@ function PageForm({ slug }: { slug: Slug }) {
   const value = { title: form.title.trim(), body: form.body.trim(), published: form.published };
   const put = (patch: Partial<typeof EMPTY>) => {
     setForm({ ...form, ...patch });
-    setError('');
   };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    if (!value.title || !value.body) return setError('عنوان و متن را بنویسید.');
+    if (!value.title || !value.body) return errorToast('عنوان و متن را بنویسید.');
     if (partner) return setAsk(true);
     setBusy(true);
     try {
@@ -67,12 +65,12 @@ function PageForm({ slug }: { slug: Slug }) {
         params: { path: { slug } },
         body: value,
       });
-      if (!data) return setError(problem?.message ?? 'ذخیره نشد؛ دوباره تلاش کنید.');
+      if (!data) return errorToast(problem?.message ?? 'ذخیره نشد؛ دوباره تلاش کنید.');
       setForm(data);
       setNew(false);
       toast('متن ذخیره شد.', 'success');
     } catch {
-      setError('ذخیره نشد؛ دوباره تلاش کنید.');
+      errorToast('ذخیره نشد؛ دوباره تلاش کنید.');
     } finally {
       setBusy(false);
     }
@@ -106,11 +104,6 @@ function PageForm({ slug }: { slug: Slug }) {
             در اپ و سایت نمایش داده شود
           </label>
         )}
-        {error ? (
-          <p className={m.err} role="alert">
-            {error}
-          </p>
-        ) : null}
         <div className={m.actions}>
           <Button type="submit" disabled={busy}>
             {partner ? 'انتشار نسخه‌ی تازه' : 'ذخیره'}
@@ -151,7 +144,6 @@ function PageForm({ slug }: { slug: Slug }) {
 function FaqForm() {
   const [items, setItems] = useState<FaqItem[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     const { data } = await adminApi()
@@ -168,7 +160,6 @@ function FaqForm() {
   if (!items) return <LoadingState variant="list" rows={2} />;
   const edit = (next: FaqItem[]) => {
     setItems(next);
-    setError('');
   };
   const set = (i: number, patch: Partial<FaqItem>) =>
     edit(items.map((x, j) => (j === i ? { ...x, ...patch } : x)));
@@ -176,17 +167,17 @@ function FaqForm() {
     e.preventDefault();
     if (busy) return;
     const clean = items.map((x) => ({ question: x.question.trim(), answer: x.answer.trim() }));
-    if (clean.some((x) => !x.question || !x.answer)) return setError('سؤال و پاسخ هیچ ردیفی خالی نباشد.');
+    if (clean.some((x) => !x.question || !x.answer)) return errorToast('سؤال و پاسخ هیچ ردیفی خالی نباشد.');
     setBusy(true);
     try {
       const { data, error: problem } = await adminApi().PUT('/admin/content/faqs', {
         body: { items: clean },
       });
-      if (!data) return setError(problem?.message ?? 'ذخیره نشد؛ دوباره تلاش کنید.');
+      if (!data) return errorToast(problem?.message ?? 'ذخیره نشد؛ دوباره تلاش کنید.');
       setItems(data.items);
       toast('پرسش‌ها ذخیره شد.', 'success');
     } catch {
-      setError('ذخیره نشد؛ دوباره تلاش کنید.');
+      errorToast('ذخیره نشد؛ دوباره تلاش کنید.');
     } finally {
       setBusy(false);
     }
@@ -217,11 +208,6 @@ function FaqForm() {
           </Button>
         </div>
       ))}
-      {error ? (
-        <p className={m.err} role="alert">
-          {error}
-        </p>
-      ) : null}
       <div className={m.actions}>
         <Button variant="secondary" onClick={() => edit([...items, { question: '', answer: '' }])}>
           پرسش تازه

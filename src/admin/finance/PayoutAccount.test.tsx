@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ToastHost } from '@/components/base/Toast';
 import { http, HttpResponse } from 'msw';
 import { installMockFetch } from '@/lib/mockFetch';
 import { useAdminSession } from '../auth/session';
@@ -78,11 +79,16 @@ describe('payout accounts and the second approver', () => {
       ),
     );
     const user = userEvent.setup();
-    render(<SettlementsPage kind="COURIER" />);
+    render(
+      <>
+        <SettlementsPage kind="COURIER" />
+        <ToastHost />
+      </>,
+    );
     expect(await screen.findByRole('button', { name: 'بررسی شبا امیر نوری' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'کپی شبا امیر نوری' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'ثبت واریز امیر نوری' }));
     await confirm(user, 'ثبت واریز');
-    expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent('اول صاحب شبا');
+    expect(await screen.findByRole('alert')).toHaveTextContent('اول صاحب شبا');
   });
 });

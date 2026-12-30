@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ApiError } from '@/api/errors';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
+import { errorToast } from '@/ui/toast';
 import { Logo } from '@/components/primitives/Logo';
 import type { components } from '../api/schema';
 import { login, resendCode, verifyCode, type Outcome } from '../auth/loginFlow';
@@ -31,7 +32,6 @@ export default function LoginPage() {
   const [identifier, setIdentifier] = useState('');
   const [pw, setPw] = useState('');
   const [code, setCode] = useState('');
-  const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [resendAt, setResendAt] = useState(0);
@@ -42,14 +42,13 @@ export default function LoginPage() {
   /** Runs one sign-in call; the outcome's errors land on the screen. */
   async function attempt<T>(call: () => Promise<Outcome<T>>, done: (data: T) => void) {
     setBusy(true);
-    setErr('');
     try {
       const r = await call();
       if (r.ok) done(r.data);
       else if (r.kind === 'locked') setLockedUntil(Date.now() + r.retryAfterSec * 1000);
-      else setErr(r.message);
+      else errorToast(r.message);
     } catch (e) {
-      setErr(
+      errorToast(
         e instanceof ApiError && e.kind === 'offline'
           ? 'اینترنت متصل نیست؛ اتصال را بررسی کنید.'
           : 'خطایی پیش آمد؛ دوباره تلاش کنید.',
@@ -73,9 +72,8 @@ export default function LoginPage() {
     if (busy) return;
     if (step === 'id') {
       const r = identifierSchema.safeParse(idv);
-      if (!r.success) return setErr(r.error.issues[0].message);
+      if (!r.success) return errorToast(r.error.issues[0].message);
       setIdentifier(r.data);
-      setErr('');
       return setStep('pw');
     }
     if (step === 'pw')
@@ -94,7 +92,6 @@ export default function LoginPage() {
   }
 
   const backStep = () => {
-    setErr('');
     setCode('');
     setPw('');
     setStep(step === 'otp' ? 'pw' : 'id');
@@ -104,7 +101,6 @@ export default function LoginPage() {
     setStep('id');
     setPw('');
     setCode('');
-    setErr('');
   };
 
   const locked = lockedUntil > 0;
@@ -138,12 +134,9 @@ export default function LoginPage() {
         ) : first ? (
           <FirstPassword
             busy={busy}
-            err={err}
-            setErr={setErr}
             attempt={attempt}
             onSignedIn={enter}
             onBack={() => {
-              setErr('');
               setFirst(false);
             }}
           />
@@ -157,7 +150,6 @@ export default function LoginPage() {
                 value={idv}
                 onChange={(v) => {
                   setIdv(v);
-                  setErr('');
                 }}
                 ltr
                 autoComplete="username"
@@ -172,7 +164,6 @@ export default function LoginPage() {
                 value={pw}
                 onChange={(v) => {
                   setPw(v);
-                  setErr('');
                 }}
                 ltr
                 autoComplete="current-password"
@@ -185,7 +176,6 @@ export default function LoginPage() {
                 value={code}
                 onChange={(v) => {
                   setCode(v);
-                  setErr('');
                 }}
                 numeric
                 maxDigits={6}
@@ -194,11 +184,6 @@ export default function LoginPage() {
                 inputClassName={s.code}
                 autoFocus
               />
-            ) : null}
-            {err ? (
-              <p className={s.er} role="alert">
-                {err}
-              </p>
             ) : null}
             <Button type="submit" block size="lg" disabled={off} loading={busy}>
               {cta}
@@ -222,19 +207,12 @@ export default function LoginPage() {
               <Button
                 variant="ghost"
                 onClick={() => {
-                  setErr('');
                   setFirst(true);
                 }}
               >
                 تعیین رمز ورود اول
               </Button>
             )}
-            <ul className={s.notes}>
-              <li>نشست پس از ۱۵ دقیقه بی‌فعالیتی بسته می‌شود.</li>
-              <li>رمز حداقل ۱۲ نویسه، شامل حرف و عدد؛ هر ۹۰ روز باید عوض شود.</li>
-              <li>پس از ۵ رمز یا کد اشتباه، ورود برای ۱۵ دقیقه قفل می‌شود.</li>
-              <li>ورود از دستگاه جدید به شما اطلاع داده می‌شود.</li>
-            </ul>
           </form>
         )}
       </main>

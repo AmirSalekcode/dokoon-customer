@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
+import { errorToast } from '@/ui/toast';
 import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
 import { isValidSheba, normalizeSheba } from '@/lib/validation';
@@ -36,7 +37,6 @@ export function PayoutAccountDialog({
   const [attempt, setAttempt] = useState(0);
   const [sheba, setSheba] = useState('');
   const [holder, setHolder] = useState('');
-  const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState(false);
   const path = { kind: t.kind, id: t.id };
@@ -62,15 +62,14 @@ export function PayoutAccountDialog({
 
   async function reveal() {
     setBusy(true);
-    setErr('');
     try {
       const { data, error } = await adminApi().POST('/admin/payout-accounts/{kind}/{id}/reveal', {
         params: { path },
       });
       if (data) setSheba(data.value);
-      else setErr(error?.message ?? 'شبا دریافت نشد؛ دوباره تلاش کنید.');
+      else errorToast(error?.message ?? 'شبا دریافت نشد؛ دوباره تلاش کنید.');
     } catch {
-      setErr('شبا دریافت نشد؛ دوباره تلاش کنید.');
+      errorToast('شبا دریافت نشد؛ دوباره تلاش کنید.');
     } finally {
       setBusy(false);
     }
@@ -78,8 +77,8 @@ export function PayoutAccountDialog({
 
   function next(e: FormEvent) {
     e.preventDefault();
-    if (!isValidSheba(sheba)) return setErr('شماره‌ی شبا درست نیست.');
-    if (holder.trim().length < 2) return setErr('نام صاحب حساب را همان‌طور که بانک نشان می‌دهد بنویسید.');
+    if (!isValidSheba(sheba)) return errorToast('شماره‌ی شبا درست نیست.');
+    if (holder.trim().length < 2) return errorToast('نام صاحب حساب را همان‌طور که بانک نشان می‌دهد بنویسید.');
     setAsk(true);
   }
 
@@ -131,7 +130,6 @@ export function PayoutAccountDialog({
             value={sheba}
             onChange={(v) => {
               setSheba(v);
-              setErr('');
             }}
             placeholder="IR…"
           />
@@ -146,14 +144,8 @@ export function PayoutAccountDialog({
             value={holder}
             onChange={(v) => {
               setHolder(v);
-              setErr('');
             }}
           />
-          {err ? (
-            <p className={d.er} role="alert">
-              {err}
-            </p>
-          ) : null}
           <div className={d.actions}>
             <Button variant="secondary" onClick={onClose}>
               انصراف

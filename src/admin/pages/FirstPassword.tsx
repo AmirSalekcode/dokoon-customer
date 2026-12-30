@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
+import { errorToast } from '@/ui/toast';
 import type { components } from '../api/schema';
 import { requestPhoneCode, setFirstPassword, verifyFirst, type Outcome } from '../auth/loginFlow';
 import { adminApi } from '../auth/session';
@@ -25,13 +26,11 @@ const TEXT: Record<Step, [string, string]> = {
  */
 export function FirstPassword(props: {
   busy: boolean;
-  err: string;
-  setErr: (text: string) => void;
   attempt: Attempt;
   onSignedIn: (me: Me) => void;
   onBack: () => void;
 }) {
-  const { busy, err, setErr, attempt } = props;
+  const { busy, attempt } = props;
   const [step, setStep] = useState<Step>('phone');
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
@@ -41,12 +40,11 @@ export function FirstPassword(props: {
   const resendLeft = useCountdown(resendAt);
   const edit = (set: (v: string) => void) => (v: string) => {
     set(v);
-    setErr('');
   };
 
   const sendCode = () => {
     const r = mobileSchema.safeParse(phone);
-    if (!r.success) return setErr(r.error.issues[0].message);
+    if (!r.success) return errorToast(r.error.issues[0].message);
     void attempt(
       () => requestPhoneCode(adminApi(), r.data),
       (c) => {
@@ -64,7 +62,7 @@ export function FirstPassword(props: {
     if (step === 'phone') return sendCode();
     if (step === 'code') {
       const r = phoneCodeSchema.safeParse(code);
-      if (!r.success) return setErr('کد ۴رقمی را کامل وارد کنید.');
+      if (!r.success) return errorToast('کد ۴رقمی را کامل وارد کنید.');
       return void attempt(
         () => verifyFirst(adminApi(), phone, r.data),
         (setupToken) => {
@@ -74,7 +72,7 @@ export function FirstPassword(props: {
       );
     }
     const r = newPasswordSchema.safeParse(form);
-    if (!r.success) return setErr(r.error.issues[0].message);
+    if (!r.success) return errorToast(r.error.issues[0].message);
     void attempt(() => setFirstPassword(adminApi(), token, r.data.next), props.onSignedIn);
   }
 
@@ -128,11 +126,6 @@ export function FirstPassword(props: {
             autoComplete="new-password"
           />
         </>
-      ) : null}
-      {err ? (
-        <p className={s.er} role="alert">
-          {err}
-        </p>
       ) : null}
       <Button type="submit" block size="lg" loading={busy} disabled={busy}>
         {cta}

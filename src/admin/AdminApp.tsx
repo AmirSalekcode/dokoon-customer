@@ -147,7 +147,7 @@ export function AdminApp() {
           </div>
         </AdminDialog>
       ) : null}
-      <ToastHost />
+      <ToastHost placement="page" />
     </div>
   );
 }

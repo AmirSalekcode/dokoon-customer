@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/base/Button';
-import { toast } from '@/ui/toast';
+import { toast, errorToast } from '@/ui/toast';
 import { adminApi } from '../auth/session';
 import { AdminDialog } from '../components/AdminDialog';
 import d from '../components/AdminDialog.module.css';
@@ -24,7 +24,6 @@ export function AssignCourierDialog(props: {
   const [couriers, setCouriers] = useState<Courier[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [pick, setPick] = useState('');
-  const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
 
@@ -44,7 +43,7 @@ export function AssignCourierDialog(props: {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (sending.current) return;
-    if (!pick) return setErr('یک پیک را انتخاب کنید.');
+    if (!pick) return errorToast('یک پیک را انتخاب کنید.');
     sending.current = true;
     setBusy(true);
     try {
@@ -60,9 +59,9 @@ export function AssignCourierDialog(props: {
         toast('پیک دیگری قبول کرد؛ سفارش دوباره بارگذاری شد.', 'error');
         return onDone();
       }
-      setErr((error as { message?: string } | undefined)?.message ?? 'انجام نشد؛ دوباره تلاش کنید.');
+      errorToast((error as { message?: string } | undefined)?.message ?? 'انجام نشد؛ دوباره تلاش کنید.');
     } catch {
-      setErr('اتصال برقرار نشد؛ دوباره تلاش کنید.');
+      errorToast('اتصال برقرار نشد؛ دوباره تلاش کنید.');
     } finally {
       sending.current = false;
       setBusy(false);
@@ -87,18 +86,12 @@ export function AssignCourierDialog(props: {
                   checked={pick === c.id}
                   onChange={() => {
                     setPick(c.id);
-                    setErr('');
                   }}
                 />
                 {c.name}
               </label>
             ))}
           </fieldset>
-        ) : null}
-        {err ? (
-          <p className={s.err} role="alert">
-            {err}
-          </p>
         ) : null}
         <div className={d.actions}>
           <Button type="submit" disabled={busy || !couriers?.length}>

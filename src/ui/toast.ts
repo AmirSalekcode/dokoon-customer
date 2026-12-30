@@ -28,3 +28,8 @@ export const useToast = create<ToastState>((set, get) => ({
 /** Show a toast. `ms`: visible time (customer default 2.5 s; the restaurant app uses 2.6 s). */
 export const toast = (text: string, tone?: ToastItem['tone'], ms?: number) =>
   useToast.getState().show(text, tone, ms);
+
+/** A failed action or a refused form (owner, D-277): read as an alert and shown long enough to read. */
+export const errorToast = (text: string) => {
+  if (text) toast(text, 'error', 5000);
+};

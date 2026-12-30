@@ -65,24 +65,9 @@
   font-weight: var(--fw-xbold);
   letter-spacing: 0.4em;
 }
-.er {
-  margin: 0;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-  background: var(--primary-tint);
-  color: var(--danger);
-  font-weight: var(--fw-bold);
-}
 .lock {
   margin: 0;
   font-size: var(--fs-16);
-}
-.notes {
-  margin: 0;
-  padding-inline-start: var(--sp-4);
-  color: var(--mu);
-  font-size: var(--fs-12);
-  line-height: 1.9;
 }
 @media (max-width: 959px) {
   .brand {

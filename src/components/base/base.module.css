@@ -304,25 +304,44 @@
   position: fixed;
   bottom: calc(var(--sp-6) + env(safe-area-inset-bottom));
 }
+/* A card in the app's own surface, light or dark; only the mark carries the tone (D-277). */
 .toast {
-  max-width: 100%;
-  padding: var(--sp-3) var(--sp-5);
-  border-radius: var(--r-pill);
-  background: var(--dock);
-  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  max-width: min(100%, var(--dialog-max));
+  padding-block: var(--sp-2);
+  padding-inline: var(--sp-2) var(--sp-5);
+  border: 1px solid var(--ln);
+  border-radius: var(--r-xl);
+  background: var(--sf);
+  color: var(--ink);
   font-size: var(--fs-14);
   font-weight: var(--fw-bold);
+  line-height: 1.6;
   box-shadow: var(--sh-card-hi);
   animation: rise 0.3s ease-out both;
 }
-.toast_success {
-  background: var(--success);
+.toastMark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-circle);
+  background: var(--soft);
+  color: var(--pr2);
 }
-.toast_error {
+.toast_success .toastMark {
+  background: var(--success);
+  color: var(--white);
+}
+.toast_error .toastMark {
   background: var(--danger);
+  color: var(--white);
 }
 /* Restaurant warnings (restaurant closed, order expired): amber with dark ink. */
-.toast_warn {
+.toast_warn .toastMark {
   background: var(--warning);
   color: var(--dock);
 }

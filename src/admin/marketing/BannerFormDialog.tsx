@@ -35,7 +35,6 @@ export function BannerFormDialog({
   today,
   readSize,
   saving,
-  failure,
   onSubmit,
   onClose,
 }: {
@@ -44,7 +43,6 @@ export function BannerFormDialog({
   today: string;
   readSize?: (file: Blob) => Promise<{ width: number; height: number }>;
   saving: boolean;
-  failure: string;
   onSubmit: (values: BannerFormValues) => void;
   onClose: () => void;
 }) {
@@ -156,11 +154,6 @@ export function BannerFormDialog({
         {errors.destination ? (
           <p role="alert" className={s.err}>
             {errors.destination}
-          </p>
-        ) : null}
-        {failure ? (
-          <p role="alert" className={s.err}>
-            {failure}
           </p>
         ) : null}
         <div className={d.actions}>

@@ -99,6 +99,6 @@ describe('content, reviews, refunds and statements (mock API)', () => {
     await close();
     expect(await screen.findByText(/صورت‌حساب بسته شد/)).toBeInTheDocument();
     await close();
-    expect(await within(screen.getByRole('dialog')).findByRole('alert')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
 });
