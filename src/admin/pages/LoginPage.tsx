@@ -118,11 +118,6 @@ export default function LoginPage() {
         <div className={s.brandIn}>
           <Logo className={s.logo} height={56} />
           <span className={s.tag}>پنل مدیریت</span>
-          <p className={s.h1}>مدیریت {BRAND.name}، امن و سریع</p>
-          <p className={s.lead}>
-            سفارش‌ها، پرداخت‌ها، رستوران‌ها و پیک‌های همه‌ی شهرها در یک‌جا. ورود با رمز عبور و کد پیامک. بدون
-            برنامه‌ی احراز هویت.
-          </p>
         </div>
       </aside>
       <main className={s.side}>
