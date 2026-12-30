@@ -26,7 +26,7 @@ afterEach(() => vi.useRealTimers());
 describe('courier mock stream', () => {
   it('opens and pushes a new offer every N ms, only while online and free', async () => {
     const stream = createCourierMockStream({ newOfferEveryMs: 5000 });
-    const socket = stream.connect('wss://x/v1/c/stream');
+    const socket = stream.connect('wss://x/v1/c/stream?ticket=t1');
     const { got } = listen(socket);
     await flush();
     expect(socket.readyState).toBe(1);
@@ -46,7 +46,7 @@ describe('courier mock stream', () => {
 
   it('expired offers leave with offer.gone {reason: expired}', async () => {
     const stream = createCourierMockStream();
-    const { got } = listen(stream.connect('wss://x'));
+    const { got } = listen(stream.connect('wss://x?ticket=t1'));
     await flush();
     S.setOnline(true);
     vi.advanceTimersByTime(31_000);
@@ -57,8 +57,8 @@ describe('courier mock stream', () => {
 
   it('takeByOther: the offer leaves every device with reason taken; accepting it is then 409', async () => {
     const stream = createCourierMockStream();
-    const a = listen(stream.connect('wss://x'));
-    const b = listen(stream.connect('wss://x'));
+    const a = listen(stream.connect('wss://x?ticket=t1'));
+    const b = listen(stream.connect('wss://x?ticket=t1'));
     await flush();
     S.setOnline(true);
     stream.takeByOther('of2');
@@ -71,16 +71,16 @@ describe('courier mock stream', () => {
 
   it('dropAll and outages close with 1006; new connections fail until the outage ends', async () => {
     const stream = createCourierMockStream();
-    const first = listen(stream.connect('wss://x'));
+    const first = listen(stream.connect('wss://x?ticket=t1'));
     await flush();
     expect(stream.connected).toBe(1);
     stream.outage(true);
     expect(first.closes).toEqual([1006]);
-    const during = listen(stream.connect('wss://x'));
+    const during = listen(stream.connect('wss://x?ticket=t1'));
     await flush();
     expect(during.closes).toEqual([1006]);
     stream.outage(false);
-    const after = stream.connect('wss://x');
+    const after = stream.connect('wss://x?ticket=t1');
     await flush();
     expect(after.readyState).toBe(1);
     stream.dropAll();

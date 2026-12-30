@@ -87,7 +87,7 @@
 /* Sticky CTA (above the bottom navigation on the cart tab). */
 .dock {
   position: sticky;
-  bottom: calc(var(--h-bottomnav) + env(safe-area-inset-bottom));
+  bottom: calc(var(--h-bottomnav) + var(--gutter) + var(--sp-2) + env(safe-area-inset-bottom));
   z-index: var(--z-sticky);
   margin-top: var(--sp-4);
   padding: var(--sp-3) var(--gutter);
@@ -100,4 +100,11 @@
   margin-top: var(--sp-4);
   padding: var(--sp-3) var(--gutter) calc(var(--sp-3) + env(safe-area-inset-bottom));
   background: var(--bg);
+}
+
+.hint {
+  margin: 0;
+  color: var(--mu);
+  font-size: var(--fs-13);
+  line-height: 1.8;
 }

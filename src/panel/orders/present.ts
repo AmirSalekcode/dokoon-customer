@@ -15,6 +15,19 @@ export interface PrimaryAction {
   tone: 'new' | 'ok' | 'dark';
 }
 
+/** The server sends the courier's stage as a code. */
+const COURIER_STAGE: Record<string, string> = {
+  toRest: 'در راه رستوران',
+  pickup: 'در رستوران',
+  toCust: 'در مسیر مشتری',
+  handover: 'نزد مشتری',
+  done: 'تحویل داد',
+};
+export function courierStatus(o: Order): string {
+  const text = o.courier?.statusText ?? '';
+  return toFaDigits(COURIER_STAGE[text] ?? text);
+}
+
 /** How an order is delivered, from the order's own snapshot (D-207), never from today's settings. */
 export type Method = 'RESTAURANT' | 'LOGHMECHI' | 'PICKUP';
 export const METHOD_LABEL: Record<Method, string> = {
@@ -168,7 +181,7 @@ export function extraText(o: Order, now: number): string {
     case 'ready':
     case 'way':
       return methodOf(o) === 'LOGHMECHI' && o.courier?.name
-        ? toFaDigits(`پیک: ${o.courier.name}${o.courier.statusText ? ` · ${o.courier.statusText}` : ''}`)
+        ? toFaDigits(`پیک: ${o.courier.name}${courierStatus(o) ? ` · ${courierStatus(o)}` : ''}`)
         : '';
     case 'rejected':
     case 'cancelled':

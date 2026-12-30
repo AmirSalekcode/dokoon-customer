@@ -100,6 +100,7 @@ const OPS: Op[] = [
     status: 204,
     setup: online,
   },
+  { method: 'post', path: '/c/stream/ticket', url: '/c/stream/ticket', status: 200 },
   { method: 'get', path: '/c/offers', url: '/c/offers', status: 200, setup: online },
   { method: 'post', path: '/c/offers/{id}/accept', url: '/c/offers/of1/accept', status: 200, setup: online },
   { method: 'post', path: '/c/offers/{id}/reject', url: '/c/offers/of1/reject', status: 204, setup: online },

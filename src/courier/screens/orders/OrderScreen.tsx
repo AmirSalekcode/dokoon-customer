@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ActionBar } from '@/components/library/ActionBar';
 import { EmptyState } from '@/components/library/EmptyState';
 import { TopBar } from '@/components/library/TopBar';
-import { formatDecimal, formatMoney, normalizeDigits, toFaDigits } from '@/lib/format';
+import { faList, formatDecimal, formatMoney, normalizeDigits, toFaDigits } from '@/lib/format';
 import type { MapProviderId } from '@/providers/map/MapProvider';
 import { toast } from '@/ui/toast';
 import type { ActiveOrder, OrderStage } from '../../api/types';
@@ -149,7 +149,7 @@ function Pickup({ order }: { order: ActiveOrder }) {
       {(order.items ?? []).map((it) => (
         <ItemCheckRow
           key={it.id}
-          item={{ q: toFaDigits(it.q ?? 1), name: it.name ?? '', opt: it.opt, checked: checked.includes(it.id ?? '') }}
+          item={{ q: toFaDigits(it.q ?? 1), name: it.name ?? '', opt: it.opt ? faList(it.opt) : undefined, checked: checked.includes(it.id ?? '') }}
           onToggle={() => toggle(it.id ?? '')}
         />
       ))}

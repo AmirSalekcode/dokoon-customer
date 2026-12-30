@@ -10,7 +10,7 @@ import { toast } from '@/ui/toast';
 import { courierApi, verifyOtp } from '../../api/client';
 import { businessError } from '../../api/errors';
 import { useCourierSession } from '../../api/session';
-import { enter } from '../../auth/flow';
+import { loadName, enter } from '../../auth/flow';
 import { CookieCard } from '../../consent/CookieCard';
 import { syncCourierConsent } from '../../consent/consent';
 import { showFullPageError } from '../../errors/fullPage';
@@ -145,6 +145,8 @@ export function LoginScreen({ route }: CourierScreenProps) {
       }
       const status = useCourierSession.getState().status;
       await enter(status);
+      // The server's sign-in answer has no name: the greeting takes it from the profile.
+      if (!data.name) void loadName(api);
       void syncCourierConsent(api);
       if (register && status !== 'new') toast('این شماره قبلاً ثبت‌نام کرده است؛ وارد حساب شدید', 'info', 2600);
     } catch (e) {

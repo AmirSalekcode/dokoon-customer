@@ -1,7 +1,7 @@
 import { buildXlsx, XLSX_MIME, type XlsxCell } from '@/lib/xlsx';
 import type { Settlement } from '../api/types';
 import { DUE_LABEL } from './finance';
-import { SETTLE_STATUS } from './present';
+import { SETTLE_STATUS, settlementTitle } from './present';
 import { BRAND } from '@/brand';
 
 /**
@@ -29,7 +29,7 @@ export function settlementStatementRows(s: Settlement): XlsxCell[][] {
   const [paidFa, paidIso] = dates(s.paidAt);
   const rows: XlsxCell[][] = [
     ['شرح', 'مقدار'],
-    ['دوره', s.title ?? ''],
+    ['دوره', settlementTitle(s)],
     ['شناسه‌ی تسویه', s.id ?? ''],
     ['وضعیت', status(s)],
     ['فروش آنلاین (تومان)', num(s.onlineSales)],
@@ -80,7 +80,7 @@ export function settlementsTableRows(list: Settlement[]): XlsxCell[][] {
     ...list.map((s) => {
       const [paidFa, paidIso] = s.status === 'paid' ? dates(s.paidAt) : ['', ''];
       return [
-        s.title ?? '',
+        settlementTitle(s),
         s.id ?? '',
         status(s),
         num(s.onlineSales),

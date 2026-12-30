@@ -59,7 +59,7 @@
   border: 0;
   border-radius: var(--r-pill);
   background: var(--soft);
-  color: var(--brand-dark);
+  color: var(--pr2);
   font: inherit;
   font-size: var(--fs-14);
   font-weight: var(--fw-xbold);
@@ -103,7 +103,7 @@
 .cityOption:hover,
 .cityOption[aria-pressed='true'] {
   background: var(--soft);
-  color: var(--brand-dark);
+  color: var(--pr2);
 }
 
 /* Inline search */
@@ -214,7 +214,7 @@
   block-size: var(--touch);
   border-radius: var(--r-circle);
   background: var(--sf);
-  color: var(--brand-dark);
+  color: var(--pr2);
   box-shadow: var(--sh-card);
   transition: transform var(--t-fast);
 }
@@ -268,7 +268,7 @@
   padding-inline: var(--sp-4);
   border-radius: var(--r-pill);
   background: var(--soft);
-  color: var(--brand-dark);
+  color: var(--pr2);
   font-size: var(--fs-15);
   font-weight: var(--fw-xbold);
   text-decoration: none;
@@ -282,7 +282,7 @@
   border: 0;
   border-radius: var(--r-circle);
   background: var(--soft);
-  color: var(--brand-dark);
+  color: var(--pr2);
   cursor: pointer;
 }
 

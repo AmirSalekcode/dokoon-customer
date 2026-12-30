@@ -240,6 +240,15 @@ export const courierHandlers = [
   ),
 
   // ---- offers ----
+  http.post(
+    p('/c/stream/ticket'),
+    authed(() =>
+      HttpResponse.json({
+        ticket: `ct-${Date.now().toString(36)}`,
+        expiresAt: new Date(Date.now() + 30_000).toISOString(),
+      }),
+    ),
+  ),
   http.get(
     p('/c/offers'),
     approved(() => {

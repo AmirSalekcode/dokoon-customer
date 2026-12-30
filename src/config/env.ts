@@ -24,6 +24,8 @@ export interface PublicConfig {
   webPushPublicKey: string | null;
   /** Where the forced-update page sends Android users (store/download page). Null = reload only. */
   updateUrl: string | null;
+  /** «lat,lng»: a fixed courier position, set only by the local Docker build (scripts/backend/build-front.mjs). */
+  courierTestPoint: string | null;
 }
 
 type RawEnv = Record<string, string | boolean | undefined>;
@@ -84,6 +86,7 @@ export function parseEnv(raw: RawEnv): PublicConfig {
     ),
     webPushPublicKey: str(raw.VITE_WEBPUSH_VAPID_PUBLIC_KEY),
     updateUrl: httpsUrl('VITE_UPDATE_URL', raw.VITE_UPDATE_URL),
+    courierTestPoint: str(raw.VITE_COURIER_TEST_POINT),
   };
 }
 

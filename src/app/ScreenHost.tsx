@@ -17,7 +17,8 @@ export function ScreenHost() {
     lastTop.current = topKey;
     // Move focus to the new screen for screen readers / keyboard users.
     const el = document.querySelector<HTMLElement>(`[data-route-key="${topKey}"]`);
-    el?.focus({ preventScroll: true });
+    // …unless the screen already focused its own field (the sign-in code).
+    if (!el?.contains(document.activeElement)) el?.focus({ preventScroll: true });
   }, [topKey]);
 
   return (

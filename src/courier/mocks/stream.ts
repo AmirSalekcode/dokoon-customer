@@ -76,13 +76,15 @@ export function createCourierMockStream({ newOfferEveryMs = 0 }: CourierMockStre
     timers = [];
   }
 
-  function connect(_url = ''): SocketLike {
+  function connect(url = ''): SocketLike {
     const socket = new MockSocket((s) => {
       sockets.delete(s);
       if (!sockets.size) stop();
     });
     queueMicrotask(() => {
       if (down) return socket.finish(1006, 'server unreachable');
+      // Like the server: the ticket is the only credential on the socket.
+      if (!/[?&]ticket=./.test(url)) return socket.finish(1006, 'no ticket');
       sockets.add(socket);
       socket.open();
       startTimers();

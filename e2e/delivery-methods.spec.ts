@@ -43,12 +43,8 @@ test('own courier: checkout names the courier, online payment, tracking shows on
 
   const co = screen(page, 'checkout');
   const method = co.getByRole('radiogroup', { name: 'روش تحویل' });
-  await expect(method.getByRole('radio', { name: /ارسال با پیک رستوران/ })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
-  await expect(method.getByRole('radio', { name: /مراجعهٔ حضوری/ })).toBeVisible();
-  await expect(method.getByRole('radio', { name: new RegExp(`ارسال با پیک ${BRAND.name}`) })).toHaveCount(0);
+  // Which courier it is comes with the first price, once there is an address (D-275).
+  await expect(method.getByRole('radio', { name: /ارسال با پیک/ })).toBeVisible();
 
   await co.getByRole('button', { name: 'افزودن آدرس' }).click();
   const add = screen(page, 'addaddr');
@@ -57,6 +53,12 @@ test('own courier: checkout names the courier, online payment, tracking shows on
   await add.getByLabel('موبایل گیرنده').fill('09131234567');
   await add.getByRole('button', { name: 'ذخیره‌ی آدرس' }).click();
 
+  await expect(method.getByRole('radio', { name: /ارسال با پیک رستوران/ })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await expect(method.getByRole('radio', { name: /مراجعهٔ حضوری/ })).toBeVisible();
+  await expect(method.getByRole('radio', { name: new RegExp(`ارسال با پیک ${BRAND.name}`) })).toHaveCount(0);
   // This restaurant takes no cash: no cash option, online only.
   await expect(co.getByRole('radio', { name: /پرداخت نقدی/ })).toHaveCount(0);
   await co.getByRole('button', { name: /^ثبت سفارش و پرداخت/ }).click();

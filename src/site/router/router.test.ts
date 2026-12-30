@@ -72,6 +72,16 @@ describe('router', () => {
     expect(here()).toBe('/restaurants?sort=rating');
   });
 
+  it('replacing with another page starts at the top; a filter on the same page keeps the place', () => {
+    go('restaurants');
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 420 });
+    replace('restaurants', {}, { sort: 'rating' });
+    expect(useRouter.getState().scrollY).toBe(420);
+    replace('offers');
+    expect(useRouter.getState().scrollY).toBe(0);
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+  });
+
   it('a new page starts at the top; back restores the scroll position', async () => {
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 420 });
     go('restaurants');

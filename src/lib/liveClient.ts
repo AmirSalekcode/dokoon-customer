@@ -14,10 +14,7 @@ export const BACKOFF_MS = [1000, 2000, 4000, 8000, 15000, 30000];
 export const TICKET_REFUSED = 4401;
 
 export interface LiveClientDeps<M> {
-  /**
-   * A new ticket, or null when it could not be fetched (offline, 5xx…). `''` = no ticket needed (the web
-   * courier app authenticates the socket with its session cookie).
-   */
+  /** A new ticket, or null when it could not be fetched (offline, 5xx…). `''` = no ticket needed. */
   getTicket: () => Promise<string | null>;
   socket: SocketFactory;
   /** Stream URL without the ticket. */

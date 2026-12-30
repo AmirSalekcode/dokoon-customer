@@ -194,7 +194,7 @@
   block-size: calc(var(--touch) + var(--sp-2));
   border-radius: var(--r-circle);
   background: var(--soft);
-  color: var(--brand-dark);
+  color: var(--pr2);
   font-size: var(--fs-22);
   font-weight: var(--fw-xbold);
 }

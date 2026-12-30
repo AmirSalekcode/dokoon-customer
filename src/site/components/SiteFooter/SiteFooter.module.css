@@ -106,7 +106,7 @@
   border: 1px solid var(--ln);
   border-radius: var(--r-pill);
   background: var(--bg);
-  color: var(--brand-dark);
+  color: var(--pr2);
   font: inherit;
   font-size: var(--fs-13);
   font-weight: var(--fw-bold);

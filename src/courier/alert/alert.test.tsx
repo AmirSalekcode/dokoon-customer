@@ -66,6 +66,7 @@ beforeEach(() => {
   acceptReply = () => HttpResponse.json(ORDER);
   server.use(
     http.put('*/v1/c/status', async ({ request }) => HttpResponse.json(await request.json())),
+    http.post('*/v1/c/stream/ticket', () => HttpResponse.json({ ticket: 't1' })),
     http.post('*/v1/c/location', () => new HttpResponse(null, { status: 204 })),
     http.get('*/v1/c/offers', () =>
       HttpResponse.json([offer('of1', 'پیتزا پاتوق'), offer('of2', 'کباب‌سرای نقش', 45_000)]),

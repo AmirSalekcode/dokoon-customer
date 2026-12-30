@@ -577,9 +577,17 @@ export const handlers = [
     HttpResponse.json([...D.promos, ...(refundUsable(D.refundPromo.code) ? [D.refundPromo] : [])]),
   ),
 
-  http.post(p('/checkout/quote'), async ({ request }) =>
-    HttpResponse.json(quote((await request.json()) as OrderDraft)),
-  ),
+  http.post(p('/checkout/quote'), async ({ request }) => {
+    const draft = (await request.json()) as OrderDraft;
+    // The server prices a signed-in customer only with an address (delivery) or a name and phone (pickup).
+    if (request.headers.get('Authorization')) {
+      if (draft.fulfillmentType === 'PICKUP') {
+        if (!(draft.recipient?.name && draft.recipient.phone))
+          return validation({ recipient: 'نام و شماره‌ی تحویل‌گیرنده را بنویسید' });
+      } else if (!draft.addressId) return validation({ addressId: 'آدرس را انتخاب کنید' });
+    }
+    return HttpResponse.json(quote(draft));
+  }),
   http.post(p('/orders'), async ({ request }) => {
     if (!request.headers.get('Idempotency-Key'))
       return err(400, 'IDEMPOTENCY_KEY_REQUIRED', 'کلید یکتایی ارسال نشد');

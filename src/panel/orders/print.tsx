@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { create } from 'zustand';
-import { formatMoney, toFaDigits } from '@/lib/format';
+import { faList, formatMoney, toFaDigits } from '@/lib/format';
 import { readStorage, writeStorage } from '@/lib/storage';
 import type { Order } from '../api/types';
 import { useRestaurant } from '../state/restaurant';
@@ -75,7 +75,7 @@ export function Receipt({ order: o, paper, restaurant }: { order: Order; paper: 
               <td>{toFaDigits(i.qty ?? 1)}</td>
               <td>
                 {i.name}
-                {i.optionsText ? <small>{i.optionsText}</small> : null}
+                {i.optionsText ? <small>{faList(i.optionsText)}</small> : null}
               </td>
               <td>{formatMoney(i.price ?? 0)}</td>
             </tr>

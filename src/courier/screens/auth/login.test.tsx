@@ -114,6 +114,16 @@ describe('code step', () => {
     expect(useCourierSession.getState().status).toBeNull();
   });
 
+  it('a sign-in answer without a name: the greeting takes it from the profile', async () => {
+    server.use(
+      http.post('*/v1/c/auth/verify', () => HttpResponse.json({ status: 'approved', docs: [] })),
+      http.get('*/v1/c/me', () => HttpResponse.json({ status: 'approved', name: 'مهدی کریمی' })),
+    );
+    const field = await toCodeStep();
+    await userEvent.type(field, '1234');
+    expect(await screen.findByText(/سلام مهدی کریمی عزیز/)).toBeInTheDocument();
+  });
+
   it('429 on verify shows the rate-limit text', async () => {
     server.use(
       http.post('*/v1/c/auth/verify', () =>

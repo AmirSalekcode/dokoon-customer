@@ -37,17 +37,18 @@ export const useSettings = create<SettingsState>((set, get) => ({
   },
 
   save: async (next, api = panelApi()) => {
-    // acceptTimeoutSec is read-only (server value).
-    const {
-      acceptTimeoutSec: _t,
-      ownCourierLimits: _l,
-      commissionPercent: _c,
-      cashEnabled: _e,
-      cashDisabledReason: _r,
-      ownCourierAvailableToday: _a,
-      ownCourierUnavailableUntil: _u,
-      ...body
-    } = next;
+    // Only the fields this app edits: the answer also carries read-only ones and the server's older
+    // `defaultCourier`, which refuses a new delivery method when it is sent back unchanged.
+    const body = {
+      allowCash: next.allowCash,
+      allowExtras: next.allowExtras,
+      etaMin: next.etaMin,
+      etaMax: next.etaMax,
+      deliveryProvider: next.deliveryProvider,
+      ownCourierFee: next.ownCourierFee,
+      ownCourierRadiusKm: next.ownCourierRadiusKm,
+      fallbackToLoghmechi: next.fallbackToLoghmechi,
+    };
     try {
       const { error } = await api.PUT('/r/settings', { body });
       if (error !== undefined) return businessError(error) ?? { code: 'UNKNOWN', message: SAVE_FAILED };

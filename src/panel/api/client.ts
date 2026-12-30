@@ -18,6 +18,7 @@ function refreshTokens(baseUrl: string, fetchImpl: typeof fetch): Promise<boolea
     try {
       const res = await fetchImpl(`${baseUrl}/r/auth/refresh`, {
         method: 'POST',
+        credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),
       });
@@ -48,6 +49,8 @@ export function createPanelApi(
   const raw: typeof fetch = opts.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
   const client = createClient<paths>({
     baseUrl,
+    // Signed in with tokens only: a site cookie on the same host makes the server refuse the request (403).
+    credentials: 'omit',
     fetch: createHttp({
       ...opts,
       getAccessToken: () => usePanelSession.getState().accessToken,

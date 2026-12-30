@@ -232,11 +232,14 @@ const rename = (table, column, pairs) =>
     sql.push(`UPDATE ${table} SET ${column}=${q(to)} WHERE ${column}=${q(from)};`),
   );
 rename('ordering.orders', 'recipient_name', { 'Seed Customer': 'سارا محمدی', Test: 'رضا کریمی' });
-rename('ordering.orders', 'address_title', { Home: 'خانه' });
-rename('ordering.orders', 'address_full_text', {
+const STREETS = {
   'Seed street 1, Nain': 'نایین، خیابان امام خمینی، کوچه‌ی ۱',
   'Test street 1': 'نایین، بلوار معلم، کوچه‌ی ۱',
-});
+};
+rename('ordering.orders', 'address_title', { Home: 'خانه' });
+rename('ordering.orders', 'address_full_text', STREETS);
+rename('customers.addresses', 'title', { Home: 'خانه' });
+rename('customers.addresses', 'full_text', STREETS);
 rename('ordering.orders', 'restaurant_name', {
   'Pars Grill': RESTAURANTS[0].name,
   'Azadi Pizza': RESTAURANTS[1].name,

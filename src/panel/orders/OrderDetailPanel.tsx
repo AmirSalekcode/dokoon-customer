@@ -4,7 +4,7 @@ import { EmptyState } from '@/components/library/EmptyState';
 import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
 import { OrderSupportCard } from '@/components/library/SupportPages';
-import { formatMoney, toFaDigits } from '@/lib/format';
+import { faList, formatMoney, toFaDigits } from '@/lib/format';
 import { panelApi } from '../api/client';
 import type { Order } from '../api/types';
 import { OrderDetail, type OrderDetailView } from '../components/OrderDetail';
@@ -30,6 +30,7 @@ import {
   statusTone,
   totalText,
   actionsOf,
+  courierStatus,
 } from './present';
 import { orderFinanceView } from '../reports/finance';
 import { printReceipt, usePrint } from './print';
@@ -105,7 +106,7 @@ export function detailView(o: Order, now: number): OrderDetailView {
     items: (o.items ?? []).map((i) => ({
       q: toFaDigits(i.qty ?? 1),
       name: i.name ?? '',
-      opt: i.optionsText || undefined,
+      opt: i.optionsText ? faList(i.optionsText) : undefined,
       price: formatMoney(i.price ?? 0),
     })),
     note: o.note || undefined,
@@ -121,9 +122,7 @@ export function detailView(o: Order, now: number): OrderDetailView {
     location: o.recipient?.phoneFull
       ? { lat: o.recipient.lat ?? undefined, lng: o.recipient.lng ?? undefined }
       : null,
-    courier: o.courier?.name
-      ? { name: o.courier.name, sub: o.courier.statusText ? toFaDigits(o.courier.statusText) : undefined }
-      : null,
+    courier: o.courier?.name ? { name: o.courier.name, sub: courierStatus(o) || undefined } : null,
     primary: act ? { label: act.label, tone: act.tone } : null,
     secondaryLabel: canReject(o) ? (o.status === 'prep' ? 'لغو سفارش' : 'رد سفارش') : '',
   };

@@ -34,6 +34,12 @@ export function applyMe(me: Me): CourierStatus {
   return status;
 }
 
+/** The profile's name after sign-in; without it the header shows the app's name. */
+export async function loadName(api: CourierApi): Promise<void> {
+  const res = await api.GET('/c/me').catch(() => null);
+  if (res?.data) applyMe(res.data);
+}
+
 /** Approved couriers go through the permissions page until location and notifications are allowed. */
 export async function screenFor(status: CourierStatus | null): Promise<CourierScreen> {
   const screen = routeFor(status);
