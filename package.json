@@ -74,7 +74,7 @@
   "dependencies": {
     "@capacitor/android": "^8.6.2",
     "@capacitor/app": "^8.1.2",
-    "@capacitor/core": "^8.6.2",
+    "@capacitor/core": "^9.2.1",
     "@neshan-maps-platform/maplibre-sdk": "6.16.0",
     "maplibre-gl": "6.16.0",
     "openapi-fetch": "^0.17.0",
