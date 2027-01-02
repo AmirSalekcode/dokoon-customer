@@ -73,6 +73,20 @@ describe('filterRestaurants (filters /search cannot take yet)', () => {
     ]);
   });
 
+  // Backend PR 82: food discounts reach the card as a «تا X٪ تخفیف» badge and the food as `discount`.
+  it('hasDiscount keeps restaurants and foods with a running food discount', () => {
+    const f = { ...DEFAULT_FILTERS, hasDiscount: true };
+    const shop = r('d', { badge: { text: 'تا ۲۰٪ تخفیف', tone: 'red' } });
+    const fresh = r('n', { badge: { text: 'جدید', tone: 'green' } });
+    expect(filterRestaurants([shop, fresh], f).map((x) => x.id)).toEqual(['d']);
+    const discount = { percent: 20, label: 'special' as const, endsAt: null };
+    const hits: FoodHit[] = [
+      { food: { id: 'f1', discount }, restaurant: shop },
+      { food: { id: 'f2', discount: null }, restaurant: shop },
+    ];
+    expect(filterFoods(hits, f).map((h) => h.food?.id)).toEqual(['f1']);
+  });
+
   it('food hits follow their restaurant', () => {
     const hits: FoodHit[] = [
       { food: { id: 'f1', title: 'کباب' }, restaurant: list[0] },

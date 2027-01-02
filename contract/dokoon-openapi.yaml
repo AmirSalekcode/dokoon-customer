@@ -445,7 +445,8 @@ components:
         title: {type: string}
         desc: {type: string}
         price: {type: integer}
-        oldPrice: {type: [integer, 'null']}
+        oldPrice: {type: [integer, 'null'], description: 'base price while a discount runs, else null; `price` is what the customer pays now'}
+        discount: {oneOf: [{$ref: '#/components/schemas/FoodDiscount'}, {type: 'null'}], description: 'the discount that runs now (D-131, note 39); null when there is none'}
         imageUrl: {type: string}
         available: {type: boolean}
         rating: {type: number}
@@ -454,6 +455,13 @@ components:
     OptionGroup:
       type: object
       properties: {id: {type: string}, title: {type: string}, required: {type: boolean}, min: {type: integer}, max: {type: integer}, isExtra: {type: boolean, description: hidden when restaurant allowExtras=false}, options: {type: array, items: {type: object, properties: {id: {type: string}, title: {type: string}, priceDelta: {type: integer}, available: {type: boolean}}}}}
+    FoodDiscount:
+      type: object
+      required: [percent, label, endsAt]
+      properties:
+        percent: {type: integer, minimum: 1, maximum: 90, description: 'whole percent off, rounded down'}
+        label: {enum: [special, festival]}
+        endsAt: {type: [string, 'null'], format: date-time, description: 'null = no end'}
     FoodHit: {type: object, properties: {food: {$ref: '#/components/schemas/Food'}, restaurant: {$ref: '#/components/schemas/RestaurantCard'}}}
     Review: {type: object, properties: {id: {type: string}, userName: {type: string}, stars: {type: integer}, text: {type: string}, createdAt: {type: string, format: date-time}}}
     ReviewPage: {type: object, properties: {average: {type: number}, count: {type: integer}, distribution: {type: array, items: {type: integer}, description: 'count for 5..1 stars'}, items: {type: array, items: {$ref: '#/components/schemas/Review'}}, nextCursor: {type: [string, 'null']}}}
