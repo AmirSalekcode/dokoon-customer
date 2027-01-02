@@ -2347,7 +2347,10 @@ export interface components {
             title?: string;
             desc?: string;
             price?: number;
+            /** @description base price while a discount runs, else null; `price` is what the customer pays now */
             oldPrice?: number | null;
+            /** @description the discount that runs now (D-131, note 39); null when there is none */
+            discount?: components["schemas"]["FoodDiscount"] | null;
             imageUrl?: string;
             available?: boolean;
             rating?: number;
@@ -2368,6 +2371,17 @@ export interface components {
                 priceDelta?: number;
                 available?: boolean;
             }[];
+        };
+        FoodDiscount: {
+            /** @description whole percent off, rounded down */
+            percent: number;
+            /** @enum {unknown} */
+            label: "special" | "festival";
+            /**
+             * Format: date-time
+             * @description null = no end
+             */
+            endsAt: string | null;
         };
         FoodHit: {
             food?: components["schemas"]["Food"];

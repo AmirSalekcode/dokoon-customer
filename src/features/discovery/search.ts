@@ -22,10 +22,13 @@ const SORTERS: Partial<Record<Filters['sort'], (r: RestaurantCard) => number>> =
   distance: (r) => r.distanceKm ?? 0,
 };
 
-function passes(r: RestaurantCard | undefined, f: Filters): boolean {
+/** A campaign offer, or the server's «تا X٪ تخفیف» badge for restaurants with a discounted food (note 39). */
+const discounted = (r: RestaurantCard) => !!r.offer || !!r.badge?.text?.includes('تخفیف');
+
+function passes(r: RestaurantCard | undefined, f: Filters, food?: FoodHit['food']): boolean {
   if (!r) return false;
   if (f.openNow && !r.open) return false;
-  if (f.hasDiscount && !r.offer) return false;
+  if (f.hasDiscount && !(food ? food.discount || r.offer : discounted(r))) return false;
   if (f.minRating && (r.rating ?? 0) < f.minRating) return false;
   return true;
 }
@@ -41,7 +44,7 @@ export function filterRestaurants(list: RestaurantCard[], f: Filters): Restauran
 }
 
 export function filterFoods(hits: FoodHit[], f: Filters): FoodHit[] {
-  const kept = hits.filter((h) => h.food && passes(h.restaurant, f));
+  const kept = hits.filter((h) => h.food && passes(h.restaurant, f, h.food));
   const by = SORTERS[f.sort];
   return by ? [...kept].sort((a, b) => by(a.restaurant!) - by(b.restaurant!)) : kept;
 }
