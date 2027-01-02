@@ -52,14 +52,12 @@ export function DiscountCodeFormDialog({
   today,
   restaurants,
   saving,
-  failure,
   onSubmit,
   onClose,
 }: {
   today: string;
   restaurants: readonly Row[];
   saving: boolean;
-  failure: string;
   onSubmit: (v: CodeValues) => void;
   onClose: () => void;
 }) {
@@ -220,11 +218,6 @@ export function DiscountCodeFormDialog({
             </p>
             <PreviewBox p={preview} />
           </>
-        ) : null}
-        {failure ? (
-          <p role="alert" className={m.err}>
-            {failure}
-          </p>
         ) : null}
         <div className={d.actions}>
           <Button variant="secondary" onClick={onClose}>

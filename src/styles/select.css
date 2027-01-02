@@ -1,0 +1,105 @@
+/*
+ * Themed dropdowns for every app (D-276). They stay real <select>s, so keyboard, screen readers, forms and tests
+ * keep working; browsers with customizable selects (Chrome/Edge/Android 135+) draw the open list with our
+ * tokens, the others (Safari, Firefox) keep their own list in the theme's light or dark colours.
+ * `:where()` keeps the specificity at zero: each screen's own class still sets the closed field.
+ */
+
+/* Default closed field, for selects without a class of their own (admin dialogs). */
+:where(select) {
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border: 1.5px solid var(--ln);
+  border-radius: var(--r-md);
+  background: var(--sf);
+  font-size: var(--fs-14);
+}
+/* «label [select]» on one line. */
+:where(label:not([class]) > select) {
+  margin-inline-start: var(--sp-2);
+}
+
+@supports (appearance: base-select) {
+  :where(select),
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  /* Closed field */
+  :where(select) {
+    align-items: center;
+    gap: var(--sp-2);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  :where(select:disabled) {
+    cursor: default;
+    opacity: 0.6;
+  }
+  select::picker-icon {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-inline-start: auto;
+    border: solid var(--mu);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform var(--t-fast);
+  }
+  select:open::picker-icon {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  /* Open list */
+  ::picker(select) {
+    min-width: anchor-size(self-inline);
+    max-height: min(320px, 60vh);
+    margin-block: var(--sp-1);
+    padding: var(--sp-2);
+    border: 1px solid var(--ln);
+    border-radius: var(--r-lg);
+    background: var(--sf);
+    color: var(--ink);
+    font-family: var(--font);
+    box-shadow: var(--sh-card-hi);
+    scrollbar-width: thin;
+    scrollbar-color: var(--ln) transparent;
+  }
+  select option {
+    min-height: var(--touch);
+    padding: 0 var(--sp-3);
+    border-radius: var(--r-md);
+    font-size: var(--fs-14);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+  }
+  select option:hover,
+  select option:focus-visible {
+    outline: none;
+    background: var(--soft);
+  }
+  select option:checked {
+    color: var(--pr2);
+    font-weight: var(--fw-bold);
+  }
+  select option:disabled {
+    background: none;
+    color: var(--mu);
+    cursor: default;
+  }
+  select option::checkmark {
+    content: '';
+    order: 1;
+    flex: none;
+    width: 6px;
+    height: 11px;
+    margin-inline: auto var(--sp-1);
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+}

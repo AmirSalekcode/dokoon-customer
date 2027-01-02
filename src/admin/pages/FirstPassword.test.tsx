@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ToastHost } from '@/components/base/Toast';
 import { installMockFetch } from '@/lib/mockFetch';
 import { AdminApp } from '../AdminApp';
 import { useAdminSession } from '../auth/session';
@@ -53,7 +54,12 @@ describe('admin passwords with an SMS code (mock API)', () => {
     const user = userEvent.setup();
     document.cookie = 'dk_mock_admin=a1; Path=/';
     const onClose = vi.fn();
-    render(<ChangePasswordDialog onClose={onClose} />);
+    render(
+      <>
+        <ChangePasswordDialog onClose={onClose} />
+        <ToastHost />
+      </>,
+    );
     const dialog = within(screen.getByRole('dialog'));
     await user.type(dialog.getByLabelText('شماره‌ی موبایل شما'), '09131112233');
     await user.click(dialog.getByRole('button', { name: 'ارسال کد' }));
@@ -62,7 +68,7 @@ describe('admin passwords with an SMS code (mock API)', () => {
     await user.type(dialog.getByLabelText('رمز جدید'), 'newPassword12');
     await user.type(dialog.getByLabelText('تکرار رمز جدید'), 'newPassword12');
     await user.click(dialog.getByRole('button', { name: 'تغییر رمز' }));
-    expect(await dialog.findByRole('alert')).toHaveTextContent('کد پیامک یا رمز فعلی نادرست است');
+    expect(await screen.findByRole('alert')).toHaveTextContent('کد پیامک یا رمز فعلی نادرست است');
     await user.clear(dialog.getByLabelText('کد پیامک (۴ رقم)'));
     await user.type(dialog.getByLabelText('کد پیامک (۴ رقم)'), DEMO_PHONE_CODE);
     await user.click(dialog.getByRole('button', { name: 'تغییر رمز' }));

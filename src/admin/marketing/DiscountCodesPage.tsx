@@ -5,7 +5,7 @@ import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
 import { formatMoney, formatNumber, toFaDigits } from '@/lib/format';
 import { tehranIsoDay } from '@/lib/jalali';
-import { toast } from '@/ui/toast';
+import { toast, errorToast } from '@/ui/toast';
 import type { components } from '../api/schema';
 import { cityQuery, useAdminCity } from '../auth/access';
 import { adminApi, useAdminSession } from '../auth/session';
@@ -100,7 +100,6 @@ export default function DiscountCodesPage({ today: todayProp }: { today?: string
   const [form, setForm] = useState(false);
   const [usage, setUsage] = useState<Code | null>(null);
   const [saving, setSaving] = useState(false);
-  const [failure, setFailure] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -126,7 +125,6 @@ export default function DiscountCodesPage({ today: todayProp }: { today?: string
   }, [attempt, me, cityId, kind, page]);
 
   async function openForm() {
-    setFailure('');
     setForm(true);
     const { data: r } = await adminApi().GET('/admin/restaurants', {
       params: { query: { ...cityQuery(me, cityId), pageSize: 100 } },
@@ -136,14 +134,13 @@ export default function DiscountCodesPage({ today: todayProp }: { today?: string
 
   async function create(v: CodeValues) {
     setSaving(true);
-    setFailure('');
     try {
       const r = await adminApi().POST('/admin/discount-codes', {
         params: { header: { 'Idempotency-Key': crypto.randomUUID() } },
         body: v,
       });
       if (!r.data) {
-        setFailure(
+        errorToast(
           r.response?.status === 409
             ? 'این کد قبلاً ساخته شده است؛ کد دیگری بنویسید.'
             : 'ذخیره نشد؛ اطلاعات را بررسی کنید.',
@@ -154,7 +151,7 @@ export default function DiscountCodesPage({ today: todayProp }: { today?: string
       toast('کد ساخته شد.', 'success');
       reload();
     } catch {
-      setFailure('ذخیره نشد؛ اطلاعات را بررسی کنید.');
+      errorToast('ذخیره نشد؛ اطلاعات را بررسی کنید.');
     } finally {
       setSaving(false);
     }
@@ -295,7 +292,6 @@ export default function DiscountCodesPage({ today: todayProp }: { today?: string
           today={today}
           restaurants={restaurants}
           saving={saving}
-          failure={failure}
           onSubmit={(v) => void create(v)}
           onClose={() => setForm(false)}
         />

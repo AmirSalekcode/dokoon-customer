@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
-import { toast } from '@/ui/toast';
+import { toast, errorToast } from '@/ui/toast';
 import { signOut } from '../auth/session';
 import { REASON_MAX, riskConfirmSchema, type RiskConfirm } from '../validation/risk';
 import { AdminDialog } from './AdminDialog';
@@ -63,7 +63,6 @@ export function RiskyActionDialog(props: RiskyActionDialogProps) {
   const [key] = useState(() => crypto.randomUUID());
   const [form, setForm] = useState({ reason: '', password: '' });
   const [fieldErr, setFieldErr] = useState<{ reason?: string; password?: string }>({});
-  const [err, setErr] = useState('');
   const [conflict, setConflict] = useState(false);
   const [conflictText, setConflictText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -72,7 +71,6 @@ export function RiskyActionDialog(props: RiskyActionDialogProps) {
   const set = (k: keyof typeof form) => (v: string) => {
     setForm((f) => ({ ...f, [k]: v }));
     setFieldErr((e) => ({ ...e, [k]: undefined }));
-    setErr('');
   };
 
   async function onSubmit(e: FormEvent) {
@@ -97,7 +95,7 @@ export function RiskyActionDialog(props: RiskyActionDialogProps) {
         toast(typeof done === 'string' ? done : done(data), 'success');
         return props.onDone();
       }
-      if (p.code && RULES.includes(p.code)) return setErr(p.message ?? '');
+      if (p.code && RULES.includes(p.code)) return errorToast(p.message ?? '');
       if (response.status === 409 || response.status === 412) {
         setConflictText(p.message ?? '');
         return setConflict(true);
@@ -110,9 +108,9 @@ export function RiskyActionDialog(props: RiskyActionDialogProps) {
         setForm((f) => ({ ...f, password: '' }));
         return setFieldErr({ password: 'رمز عبور نادرست است.' });
       }
-      setErr(p.message ?? 'انجام نشد؛ دوباره تلاش کنید.');
+      errorToast(p.message ?? 'انجام نشد؛ دوباره تلاش کنید.');
     } catch {
-      setErr('اتصال برقرار نشد؛ دوباره تلاش کنید.');
+      errorToast('اتصال برقرار نشد؛ دوباره تلاش کنید.');
     } finally {
       sending.current = false;
       setBusy(false);
@@ -167,11 +165,6 @@ export function RiskyActionDialog(props: RiskyActionDialogProps) {
             />
           </>
         )}
-        {err ? (
-          <p className={d.er} role="alert">
-            {err}
-          </p>
-        ) : null}
         <div className={d.actions}>
           {conflict ? (
             <Button

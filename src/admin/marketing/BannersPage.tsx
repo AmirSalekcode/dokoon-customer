@@ -4,7 +4,7 @@ import { Badge } from '@/components/library/Badge';
 import { ErrorState } from '@/components/library/ErrorState';
 import { LoadingState } from '@/components/library/LoadingState';
 import { tehranIsoDay } from '@/lib/jalali';
-import { toast } from '@/ui/toast';
+import { toast, errorToast } from '@/ui/toast';
 import type { components } from '../api/schema';
 import { cityQuery, useAdminCity } from '../auth/access';
 import { adminApi, useAdminSession } from '../auth/session';
@@ -48,7 +48,6 @@ export default function BannersPage({
   const [attempt, setAttempt] = useState(0);
   const [form, setForm] = useState<{ banner: Banner | null } | null>(null);
   const [saving, setSaving] = useState(false);
-  const [failure, setFailure] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -87,7 +86,6 @@ export default function BannersPage({
   async function save(v: BannerFormValues) {
     const editing = form?.banner ?? null;
     setSaving(true);
-    setFailure('');
     try {
       let imageId: string | undefined;
       if (v.file) {
@@ -124,7 +122,7 @@ export default function BannersPage({
       toast(editing ? 'بنر ویرایش شد.' : 'بنر ساخته شد.', 'success');
       reload();
     } catch {
-      setFailure('ذخیره نشد؛ عکس و اطلاعات را بررسی کنید و دوباره تلاش کنید.');
+      errorToast('ذخیره نشد؛ عکس و اطلاعات را بررسی کنید و دوباره تلاش کنید.');
     } finally {
       setSaving(false);
     }
@@ -154,7 +152,6 @@ export default function BannersPage({
         <p className={s.sub}>عکس بنر، شهر، بازه‌ی نمایش و مقصد. وضعیت از روی تاریخ‌ها محاسبه می‌شود.</p>
         <Button
           onClick={() => {
-            setFailure('');
             setForm({ banner: null });
           }}
         >
@@ -204,7 +201,6 @@ export default function BannersPage({
                             variant="ghost"
                             aria-label={`ویرایش ${b.title}`}
                             onClick={() => {
-                              setFailure('');
                               setForm({ banner: b });
                             }}
                           >
@@ -236,7 +232,6 @@ export default function BannersPage({
           today={today}
           readSize={readSize}
           saving={saving}
-          failure={failure}
           onSubmit={(v) => void save(v)}
           onClose={() => setForm(null)}
         />

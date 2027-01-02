@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/base/Button';
 import { TextField } from '@/components/base/TextField';
-import { toast } from '@/ui/toast';
+import { toast, errorToast } from '@/ui/toast';
 import { AdminDialog } from '../components/AdminDialog';
 import d from '../components/AdminDialog.module.css';
 import { changePassword, requestPhoneCode } from '../auth/loginFlow';
@@ -16,11 +16,9 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
   const [phone, setPhone] = useState('');
   const [sent, setSent] = useState(false);
   const [form, setForm] = useState({ code: '', current: '', next: '', repeat: '' });
-  const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof form) => (v: string) => {
     setForm((f) => ({ ...f, [k]: v }));
-    setErr('');
   };
 
   async function submit(e: FormEvent) {
@@ -28,21 +26,21 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
     if (busy) return;
     if (!sent) {
       const p = mobileSchema.safeParse(phone);
-      if (!p.success) return setErr(p.error.issues[0].message);
+      if (!p.success) return errorToast(p.error.issues[0].message);
       setBusy(true);
       try {
         const r = await requestPhoneCode(adminApi(), p.data);
         if (r.ok) setSent(true);
-        else if (r.kind !== 'locked') setErr(r.message);
+        else if (r.kind !== 'locked') errorToast(r.message);
       } catch {
-        setErr('خطایی پیش آمد؛ دوباره تلاش کنید.');
+        errorToast('خطایی پیش آمد؛ دوباره تلاش کنید.');
       } finally {
         setBusy(false);
       }
       return;
     }
     const r = changePasswordSchema.safeParse(form);
-    if (!r.success) return setErr(r.error.issues[0].message);
+    if (!r.success) return errorToast(r.error.issues[0].message);
     setBusy(true);
     try {
       const { code, current, next } = r.data;
@@ -55,9 +53,9 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
         signOut();
         return toast('ورود برای ۱۵ دقیقه قفل شد.', 'error');
       }
-      setErr(done.message);
+      errorToast(done.message);
     } catch {
-      setErr('خطایی پیش آمد؛ دوباره تلاش کنید.');
+      errorToast('خطایی پیش آمد؛ دوباره تلاش کنید.');
     } finally {
       setBusy(false);
     }
@@ -80,7 +78,6 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
             value={phone}
             onChange={(v) => {
               setPhone(v);
-              setErr('');
             }}
             autoComplete="tel"
           />
@@ -121,11 +118,6 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
             />
           </>
         )}
-        {err ? (
-          <p className={d.er} role="alert">
-            {err}
-          </p>
-        ) : null}
         <div className={d.actions}>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             انصراف

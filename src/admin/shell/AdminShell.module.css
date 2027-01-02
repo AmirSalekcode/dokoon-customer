@@ -14,13 +14,49 @@
   position: sticky;
   inset-block-start: 0;
   height: 100vh;
-  display: flex;
-  flex-direction: column;
   background: var(--dock);
   color: color-mix(in srgb, var(--white) 88%, transparent);
   z-index: var(--z-nav);
 }
+/* The whole sidebar scrolls, so its bar runs the full height; `ltr` puts it at the outer (right) edge. */
+.sbs {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  direction: ltr;
+}
+.sbc {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  direction: rtl;
+}
+.sbs::-webkit-scrollbar {
+  width: 8px;
+}
+.sbs::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sbs::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--white) 24%, transparent) content-box;
+}
+.sbs:hover::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--white) 42%, transparent);
+}
+/* Firefox has only the standard properties; in Chrome they would bring back the wide default bar. */
+@supports not selector(::-webkit-scrollbar) {
+  .sbs {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--white) 30%, transparent) transparent;
+  }
+}
 .sbh {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-base);
+  background: var(--dock);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -55,7 +91,6 @@
 }
 .sbn {
   flex: 1;
-  overflow-y: auto;
   padding: var(--sp-2) var(--sp-2) var(--sp-4);
 }
 .mg {
@@ -69,6 +104,8 @@
   color: color-mix(in srgb, var(--white) 55%, transparent);
 }
 .mi {
+  /* Keyboard focus must not end up under the fixed logo and role. */
+  scroll-margin-block: 96px;
   display: flex;
   align-items: center;
   gap: var(--sp-3);
@@ -100,6 +137,9 @@
   outline-offset: 2px;
 }
 .sbf {
+  position: sticky;
+  inset-block-end: 0;
+  background: var(--dock);
   display: flex;
   flex-direction: column;
   align-items: flex-start;

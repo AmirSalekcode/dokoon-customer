@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ToastHost } from '@/components/base/Toast';
 import { useAdminSession } from '../auth/session';
 import { RiskyActionDialog, type RiskResult, type RiskyActionDialogProps } from './RiskyActionDialog';
 
@@ -21,7 +22,12 @@ function setup(submit: RiskyActionDialogProps['submit']) {
     onClose: vi.fn(),
     onReload: vi.fn(),
   };
-  render(<RiskyActionDialog {...props} />);
+  render(
+    <>
+      <RiskyActionDialog {...props} />
+      <ToastHost />
+    </>,
+  );
   return props;
 }
 
